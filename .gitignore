@@ -1,0 +1,12 @@
+# Local engine checkouts and reference game
+/Godot/
+/Frontline/
+
+# Machine-specific state and raw conversation exports
+/.codex/
+.DS_Store
+**/.godot/
+*完整聊天记录*.md
+.env
+.env.*
+!.env.example
