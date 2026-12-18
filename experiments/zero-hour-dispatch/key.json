@@ -1,0 +1,112 @@
+[
+  {
+    "gold": [
+      "B",
+      "D",
+      "G"
+    ],
+    "answer": "B"
+  },
+  {
+    "gold": [
+      "B",
+      "D",
+      "G"
+    ],
+    "answer": "A"
+  },
+  {
+    "gold": [
+      "E",
+      "G"
+    ],
+    "answer": "A"
+  },
+  {
+    "gold": [
+      "E",
+      "G"
+    ],
+    "answer": "C"
+  },
+  {
+    "gold": [
+      "B",
+      "H"
+    ],
+    "answer": "B"
+  },
+  {
+    "gold": [
+      "B",
+      "H"
+    ],
+    "answer": "A"
+  },
+  {
+    "gold": [
+      "C",
+      "E",
+      "H"
+    ],
+    "answer": "B"
+  },
+  {
+    "gold": [
+      "C",
+      "E",
+      "H"
+    ],
+    "answer": "A"
+  },
+  {
+    "gold": [
+      "F",
+      "H"
+    ],
+    "answer": "A"
+  },
+  {
+    "gold": [
+      "F",
+      "H"
+    ],
+    "answer": "C"
+  },
+  {
+    "gold": [
+      "C"
+    ],
+    "answer": "B"
+  },
+  {
+    "gold": [
+      "C"
+    ],
+    "answer": "A"
+  },
+  {
+    "gold": [],
+    "answer": "C"
+  },
+  {
+    "gold": [
+      "F"
+    ],
+    "answer": "A"
+  },
+  {
+    "gold": [
+      "A",
+      "D"
+    ],
+    "answer": "B"
+  },
+  {
+    "gold": [
+      "A",
+      "D"
+    ],
+    "answer": "A"
+  }
+]

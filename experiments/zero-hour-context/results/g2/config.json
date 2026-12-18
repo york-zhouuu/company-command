@@ -1,0 +1,53 @@
+{
+  "name": "mlx-community/gemma-4-E2B-it-4bit",
+  "device": "Device(gpu, 0)",
+  "sha256": {
+    "model.safetensors": "038e39a37a7667373d2c3991375446b10c96ae1d717a68674870343db376b76e",
+    "tokenizer_config.json": "080d9e1aff284e2f6043889cd05367966f7c7b80e025fbc0b06745e218158656",
+    "config.json": "6397cb6eca41b911d1dcab74e17941351057bd759284052a2331918ff6f9246c",
+    "tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+    "processor_config.json": "de3e580aebdc98272d4c4547daffe6525fcbae18a83a0e0bcf0d7444d4ee6f37",
+    "generation_config.json": "d4226bbe3117d2d253ba4609720ba82c6c4ce4627a9a6ae05387c78983ac03de",
+    "chat_template.jinja": "2f1b4d75d067bae3fe44e676721c7f077d243bc007156cb9c2f8b5836613d082",
+    "model.safetensors.index.json": "edb157dbf495e23f37377af4a628a9ad13c4ee7937f93ccb36ec9e9a19940f16"
+  },
+  "weights_bytes": 3550670554,
+  "max_positions": 131072,
+  "bits": 4,
+  "backend": "mlx_vlm",
+  "packages": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "mlx-vlm": "0.8.4",
+    "transformers": "5.27.1"
+  },
+  "load_ms": 1549.21,
+  "sources": {
+    "zero-hour-context/cases.py": "b4c789c80e899c8255e2a1206e85932ef75b48b0cf00ae75a79678a4d36a5f04",
+    "zero-hour-context/trial.py": "09f876fa231c7064309b6d45c674aaa2496f7eedebef7d81216493b8261b2360",
+    "zero-hour-context/snapshots.json": "74c5de11b0b13791258468e1ada91438d754f0ab1c0d6a800f8f3135ff47a706",
+    "zero-hour/battle.py": "8ba9cce5ff8abc200262e6cf5c9a2419cefd906357658a8da32679eb08771524",
+    "zero-hour/run.py": "cbf71d7ab2e9fe9f385c600fff16a053e02fdeb5928e767554b877ec90b2fa7c",
+    "zero-hour/protocol.py": "528f9f23fad38f45db0e993c118d1501da2facef0431870aff53ad7f826a450e",
+    "zero-hour/cycle.py": "0ccc11a8455f3b7f4c599c8d553021f19cc149af5fe989029c641848ece1741e"
+  },
+  "batch": 1,
+  "max_tokens": 128,
+  "temperature": 0,
+  "enable_thinking": false,
+  "seed": 7,
+  "prefix_cache": false,
+  "warmup": {
+    "raw": "7",
+    "ms": 1289.2,
+    "first_ms": 1263.82,
+    "prompt_sha256": "30b7f0cf141fe7e715cba739365d105d2f6a393d4f942ce1890109c99500f4c4",
+    "input_tokens": 14,
+    "output_tokens": 2,
+    "input_tps": 11.5,
+    "output_tps": 110.5,
+    "peak_gb": 3.564,
+    "finish": "stop",
+    "wire_raw": "7"
+  }
+}

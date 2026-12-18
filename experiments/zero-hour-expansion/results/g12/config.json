@@ -1,0 +1,90 @@
+{
+  "device": "Device(gpu, 0)",
+  "packages": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "mlx-vlm": "0.8.4",
+    "transformers": "5.27.1",
+    "tokenizers": "0.23.3"
+  },
+  "batch": 1,
+  "seed": 7,
+  "training": false,
+  "key": "g12",
+  "metadata": {
+    "name": "mlx-community/gemma-4-12B-it-4bit",
+    "sha256": {
+      "chat_template.jinja": "36e3a42e5cf14cd0020e72d92e1fdd9970f59b82170e421f0cbe1bb42bead3f0",
+      "config.json": "fbc1c1cb48ed86ec98482b2d41f5a03d3991aba74b7c29a93d430761e6518a38",
+      "generation_config.json": "a8349d9bd64cc5841297fcb5002f0fdc4749c473c8f1b10ea337f9ce4ee7014e",
+      "model-00001-of-00002.safetensors": "0d58feed0c98a69c07317b4481aeae5ab2785f12a496ea96ab24c4842808de78",
+      "model-00002-of-00002.safetensors": "5b00a1bcb596ce6e827b4cdea6ecf2a0f35bb01306eb87c1ea4b3bcde36c7755",
+      "model.safetensors.index.json": "9ac99e7a6cf3e4d40eb8df01644fe9c04036ace94f3389df35db9d9449758516",
+      "processor_config.json": "016a1db9c4f41ea0c61919c46855ea5e7c45c6e4ae4bfbedfb5b6bed79a2fe92",
+      "tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokenizer_config.json": "fc1384a911d2c9860ac07bc3ceafff20bff26695991744b7dbe5e1e4522bfa57"
+    }
+  },
+  "base": {
+    "name": "mlx-community/gemma-4-12B-it-4bit",
+    "sha256": {
+      "chat_template.jinja": "36e3a42e5cf14cd0020e72d92e1fdd9970f59b82170e421f0cbe1bb42bead3f0",
+      "config.json": "fbc1c1cb48ed86ec98482b2d41f5a03d3991aba74b7c29a93d430761e6518a38",
+      "generation_config.json": "a8349d9bd64cc5841297fcb5002f0fdc4749c473c8f1b10ea337f9ce4ee7014e",
+      "model-00001-of-00002.safetensors": "0d58feed0c98a69c07317b4481aeae5ab2785f12a496ea96ab24c4842808de78",
+      "model-00002-of-00002.safetensors": "5b00a1bcb596ce6e827b4cdea6ecf2a0f35bb01306eb87c1ea4b3bcde36c7755",
+      "model.safetensors.index.json": "9ac99e7a6cf3e4d40eb8df01644fe9c04036ace94f3389df35db9d9449758516",
+      "processor_config.json": "016a1db9c4f41ea0c61919c46855ea5e7c45c6e4ae4bfbedfb5b6bed79a2fe92",
+      "tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokenizer_config.json": "fc1384a911d2c9860ac07bc3ceafff20bff26695991744b7dbe5e1e4522bfa57"
+    }
+  },
+  "bytes": 6741039511,
+  "bits": 4,
+  "backend": "mlx_vlm",
+  "max_input": 262144,
+  "adapter_projections": 0,
+  "load_ms": 1613.03,
+  "max_tokens": 128,
+  "thinking": false,
+  "temperature": 0,
+  "cache": false,
+  "warmup": {
+    "raw": "7",
+    "ms": 321.28,
+    "first_ms": 282.98,
+    "prompt_sha256": "294a39810129cd89af27c478c0caece284aa28d92e99b91057b8d355178880c4",
+    "input_tokens": 18,
+    "output_tokens": 2,
+    "input_tps": 86.4,
+    "output_tps": 70.2,
+    "peak_gb": 6.875,
+    "finish": "stop",
+    "wire_raw": "7"
+  },
+  "sources": {
+    "zero-hour-expansion/evaluate.py": "b1be902ae3d0985bbefee47b717c0815d25a930b28e065e1430e7e6b5f4b42e9",
+    "zero-hour-expansion/arena.py": "1a85f37add96b121f3c5fe6fecd63f31e5b28275870f33dc19265393cec0cac6",
+    "zero-hour-expansion/local.py": "3aadc74791ba61d166cbf7437bce6df3bd8e8a7ee3600a695d5cd63b0db509bc",
+    "zero-hour-expansion/weights.json": "d640e0bb6dbdeb56294f23b39ba3f907cdf00fa4d56feb1484895878b36bd61f",
+    "zero-hour-context/cases.py": "b4c789c80e899c8255e2a1206e85932ef75b48b0cf00ae75a79678a4d36a5f04",
+    "zero-hour-context/trial.py": "09f876fa231c7064309b6d45c674aaa2496f7eedebef7d81216493b8261b2360",
+    "zero-hour-context/ready.py": "83852413147e087bc956396a144509355ea16b9a0c6fe7c5a7d1a7af0aaf2895",
+    "zero-hour-context/linked.py": "dca5ee517848587636eeafcd31c35501db9ce10c42969c90c630e6b197eadeab",
+    "zero-hour/battle.py": "8ba9cce5ff8abc200262e6cf5c9a2419cefd906357658a8da32679eb08771524",
+    "zero-hour/cycle.py": "0ccc11a8455f3b7f4c599c8d553021f19cc149af5fe989029c641848ece1741e",
+    "zero-hour/protocol.py": "528f9f23fad38f45db0e993c118d1501da2facef0431870aff53ad7f826a450e",
+    "zero-hour/run.py": "cbf71d7ab2e9fe9f385c600fff16a053e02fdeb5928e767554b877ec90b2fa7c"
+  },
+  "warm_choice": {
+    "choice": "A",
+    "relative": {
+      "A": 0.8805943727493286,
+      "B": 0.09281397610902786,
+      "C": 0.026591645553708076
+    },
+    "ms": 142.42,
+    "input_tokens": 56,
+    "peak_gb": 7.049
+  }
+}

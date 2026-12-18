@@ -1,0 +1,57 @@
+{
+  "device": "Device(gpu, 0)",
+  "packages": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "mlx-vlm": "0.8.4",
+    "transformers": "5.27.1",
+    "tokenizers": "0.23.3"
+  },
+  "batch": 1,
+  "seed": 7,
+  "training": false,
+  "key": "nano",
+  "metadata": {
+    "name": "C-Tianyu/NanoJev",
+    "revision": "047b927b30882a1138fc504821b82ac145a4b81a",
+    "sha256": {
+      "backbone_config/config.json": "30c011854471509747858ac07ffb8a4dab2bc6c04035b184729b69500c557c54",
+      "best.safetensors": "f68c47d66998231b86b7e91b4ed5e82ae23acf104c8b7cd6d165c3ac7b7ffe1b",
+      "config.json": "901038b5f1785c748c3fb4d35131e910951f2178f9a8bf024ff57aca556a30e9",
+      "tokenizer/tokenizer.json": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+      "tokenizer/tokenizer_config.json": "1cc816812993bff176eb4f7495433b736f06fba9b6e7b05cac7b4a1780650c95"
+    }
+  },
+  "bytes": 2385039280,
+  "backend": "mlx_lm.qwen3 + MLX attention head",
+  "dtype": "mlx.core.float32",
+  "max_input": 8192,
+  "load_ms": 103.35,
+  "cache": false,
+  "warmup": {
+    "choice": "B",
+    "relative": {
+      "A": 0.2601041793823242,
+      "B": 0.4047369956970215,
+      "C": 0.3351587951183319
+    },
+    "ms": 1604.38,
+    "input_tokens": 78,
+    "peak_gb": 2.459,
+    "max_path": 26
+  },
+  "sources": {
+    "zero-hour-expansion/evaluate.py": "b1be902ae3d0985bbefee47b717c0815d25a930b28e065e1430e7e6b5f4b42e9",
+    "zero-hour-expansion/arena.py": "1a85f37add96b121f3c5fe6fecd63f31e5b28275870f33dc19265393cec0cac6",
+    "zero-hour-expansion/local.py": "3aadc74791ba61d166cbf7437bce6df3bd8e8a7ee3600a695d5cd63b0db509bc",
+    "zero-hour-expansion/weights.json": "d640e0bb6dbdeb56294f23b39ba3f907cdf00fa4d56feb1484895878b36bd61f",
+    "zero-hour-context/cases.py": "b4c789c80e899c8255e2a1206e85932ef75b48b0cf00ae75a79678a4d36a5f04",
+    "zero-hour-context/trial.py": "09f876fa231c7064309b6d45c674aaa2496f7eedebef7d81216493b8261b2360",
+    "zero-hour-context/ready.py": "83852413147e087bc956396a144509355ea16b9a0c6fe7c5a7d1a7af0aaf2895",
+    "zero-hour-context/linked.py": "dca5ee517848587636eeafcd31c35501db9ce10c42969c90c630e6b197eadeab",
+    "zero-hour/battle.py": "8ba9cce5ff8abc200262e6cf5c9a2419cefd906357658a8da32679eb08771524",
+    "zero-hour/cycle.py": "0ccc11a8455f3b7f4c599c8d553021f19cc149af5fe989029c641848ece1741e",
+    "zero-hour/protocol.py": "528f9f23fad38f45db0e993c118d1501da2facef0431870aff53ad7f826a450e",
+    "zero-hour/run.py": "cbf71d7ab2e9fe9f385c600fff16a053e02fdeb5928e767554b877ec90b2fa7c"
+  }
+}

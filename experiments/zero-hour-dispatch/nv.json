@@ -1,0 +1,12 @@
+{
+  "name": "mlx-community/NVIDIA-Nemotron-3-Nano-4B-4bit",
+  "sha256": {
+    "chat_template.jinja": "ab7813c3abdd9cb655905a410728b26c7884eca45ddfab8d9f931553485a7862",
+    "config.json": "8ce56fadc46e425aa3a7350cd8faa32f8aaf12b3d99bd395b44040c20010cf85",
+    "generation_config.json": "676822c7918b11500095f25dd35405ed73ef77020d0941458c91ee8ef7ef60ad",
+    "model.safetensors": "8750133f3cbe7a0f3eeffbdd3b0a4ba5287d1abca86b5d9afbd8e827373dfe29",
+    "model.safetensors.index.json": "42c5a9e03e377104a4c63c6833bbc53569bb771c440ac86337b17e0de5ad887f",
+    "tokenizer.json": "623c34567aebb18582765289fbe23d901c62704d6518d71866e0e58db892b5b7",
+    "tokenizer_config.json": "2440a4b36fd030f0c610c75bc8f5563af193e73c1da5130471300f4ff277b99d"
+  }
+}

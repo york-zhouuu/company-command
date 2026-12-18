@@ -1,0 +1,43 @@
+{
+  "key": "ibm",
+  "files": {
+    "name": "mlx-community/granite-4.1-3b-4bit",
+    "sha256": {
+      "chat_template.jinja": "fed2756d2d24e127b951dcf139d0b03ab7db8ef23a456128ebc9c2db4901d476",
+      "config.json": "4e7692aa044e9faefc7ef89a09844f4db1d038e08ee9862eaf34cae209c0651f",
+      "generation_config.json": "9117fb03fed79dbb459373edeef9a3eec966bce52a1842e03a6716e83117f0d1",
+      "model.safetensors": "cff9d052cc3c68ea66b3d364788eb96fca2be82868d9ad92bd968e73b125194d",
+      "model.safetensors.index.json": "7e986d9c490d1ae27e1acbc2d3227ed90c5e5d38872813fd7a8591f073b30165",
+      "tokenizer.json": "24665f2815ee47aba521e4710bfc52f8ca045a552ec3f60925cce5e0edecb657",
+      "tokenizer_config.json": "fb2f8b5d9980cc7c2e4aa3361b34d3f43c6ff94f675276ac2e32fb2e9b751594"
+    }
+  },
+  "sources": {
+    "zero-hour-dispatch/models.json": "dbc5419e9351f16a24b264e16cd783bbecfaf98735c2f283c43da3be04dab378",
+    "zero-hour-dispatch/backend.py": "9f81fdde16c8ab076a8d1ce87d26faa3a6614e641c7cbf1e957a816c7b1cd291",
+    "zero-hour-expansion/arena.py": "1a85f37add96b121f3c5fe6fecd63f31e5b28275870f33dc19265393cec0cac6",
+    "zero-hour-expansion/fixtures/input.jsonl": "26b932d1c30a561c8d7c187e5ec0e025b8a93a70b90a5c57f00fda79fda4a0f9",
+    "zero-hour-expansion/fixtures/choices.jsonl": "5ff939eb716a56736ace29c1cae75884fbfc47973167f4d9b464588e09714873"
+  },
+  "device": {
+    "resource_limit": 499000,
+    "max_buffer_length": 30150672384,
+    "architecture": "applegpu_g17s",
+    "memory_size": 51539607552,
+    "max_recommended_working_set_size": 40200896512,
+    "device_name": "Apple M5 Pro"
+  },
+  "versions": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "transformers": "5.27.1",
+    "tokenizers": "0.23.3"
+  },
+  "load_ms": 314.437,
+  "seed": 7,
+  "training": false,
+  "temperature": 0,
+  "cache_reuse": false,
+  "prefill_limit": 8,
+  "script": "4a119786ab891b4937a2469c5f627f5ad2002fa0aabd9742f8696a774f0306bb"
+}

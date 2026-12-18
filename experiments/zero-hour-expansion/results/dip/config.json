@@ -1,0 +1,86 @@
+{
+  "device": "Device(gpu, 0)",
+  "packages": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "mlx-vlm": "0.8.4",
+    "transformers": "5.27.1",
+    "tokenizers": "0.23.3"
+  },
+  "batch": 1,
+  "seed": 7,
+  "training": false,
+  "key": "dip",
+  "metadata": {
+    "name": "IntelligenceLab/COS-PLAY",
+    "revision": "f82919cf7326589ea2dab346b258aa5768723d77",
+    "scope": "diplomacy/adapters/decision/action_taking",
+    "base": "base8",
+    "sha256": {
+      "adapter_config.json": "c3d05dea132e78936458fca68e456f3cfe15f23e1f02d775a020b9f3cf8bc71b",
+      "adapter_model.safetensors": "42e0db9bc50301300bcec0e8b96a99434b9f5da12c65ec74933a4fdaae80f710"
+    }
+  },
+  "base": {
+    "name": "mlx-community/Qwen3-8B-4bit",
+    "sha256": {
+      "added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+      "config.json": "e5485285fd7e289e76e9cffa112f6dc2e3426519082f7db9b69041589f81a218",
+      "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "model.safetensors": "f2d29621aab300336ad645567ff38c42aac755513006ef4e8a579cf7ef5256d8",
+      "model.safetensors.index.json": "3fb25463b4078b1fc27159daa605190029c2e965f533bf0b1b594f96cbfceb8a",
+      "special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "253153d0738ceb4c668d2eff957714dd2bea0b56de772a9fdccd96cbf517e6a0",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  },
+  "bytes": 4676312766,
+  "bits": 4,
+  "backend": "mlx_lm",
+  "max_input": 40960,
+  "adapter_projections": 216,
+  "load_ms": 472.17,
+  "max_tokens": 128,
+  "thinking": false,
+  "temperature": 0,
+  "cache": false,
+  "warmup": {
+    "raw": "7",
+    "ms": 859.85,
+    "first_ms": 836.56,
+    "prompt_sha256": "0274d2147e8e58e80eab2565022359f3264bd2a9f92f54077e6aa58a528a924c",
+    "input_tokens": 17,
+    "output_tokens": 2,
+    "input_tps": 21.7,
+    "output_tps": 114.0,
+    "peak_gb": 4.868,
+    "finish": "stop",
+    "wire_raw": "7"
+  },
+  "sources": {
+    "zero-hour-expansion/evaluate.py": "b1be902ae3d0985bbefee47b717c0815d25a930b28e065e1430e7e6b5f4b42e9",
+    "zero-hour-expansion/arena.py": "1a85f37add96b121f3c5fe6fecd63f31e5b28275870f33dc19265393cec0cac6",
+    "zero-hour-expansion/local.py": "3aadc74791ba61d166cbf7437bce6df3bd8e8a7ee3600a695d5cd63b0db509bc",
+    "zero-hour-expansion/weights.json": "d640e0bb6dbdeb56294f23b39ba3f907cdf00fa4d56feb1484895878b36bd61f",
+    "zero-hour-context/cases.py": "b4c789c80e899c8255e2a1206e85932ef75b48b0cf00ae75a79678a4d36a5f04",
+    "zero-hour-context/trial.py": "09f876fa231c7064309b6d45c674aaa2496f7eedebef7d81216493b8261b2360",
+    "zero-hour-context/ready.py": "83852413147e087bc956396a144509355ea16b9a0c6fe7c5a7d1a7af0aaf2895",
+    "zero-hour-context/linked.py": "dca5ee517848587636eeafcd31c35501db9ce10c42969c90c630e6b197eadeab",
+    "zero-hour/battle.py": "8ba9cce5ff8abc200262e6cf5c9a2419cefd906357658a8da32679eb08771524",
+    "zero-hour/cycle.py": "0ccc11a8455f3b7f4c599c8d553021f19cc149af5fe989029c641848ece1741e",
+    "zero-hour/protocol.py": "528f9f23fad38f45db0e993c118d1501da2facef0431870aff53ad7f826a450e",
+    "zero-hour/run.py": "cbf71d7ab2e9fe9f385c600fff16a053e02fdeb5928e767554b877ec90b2fa7c"
+  },
+  "warm_choice": {
+    "choice": "A",
+    "relative": {
+      "A": 0.8796321749687195,
+      "B": 0.11904527992010117,
+      "C": 0.0013224735157564282
+    },
+    "ms": 102.74,
+    "input_tokens": 55,
+    "peak_gb": 5.049
+  }
+}

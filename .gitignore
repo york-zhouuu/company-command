@@ -7,6 +7,12 @@
 .DS_Store
 **/.godot/
 *完整聊天记录*.md
+/本地对话出处.md
 .env
 .env.*
 !.env.example
+
+# Local Python state from the research tools
+__pycache__/
+*.pyc
+.venv/

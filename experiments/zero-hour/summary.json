@@ -1,0 +1,102 @@
+{
+  "q": {
+    "strict": {
+      "n": 32,
+      "format_ok": 0,
+      "action": 0,
+      "joint": 0,
+      "input_median": 397.5,
+      "first_ms": 176.0,
+      "median_ms": 521.7,
+      "p95_ms": 616.12,
+      "median_decode_tps": 99.7
+    },
+    "v2": {
+      "n": 32,
+      "format_ok": 32,
+      "action": 18,
+      "joint": 18,
+      "input_median": 471.5,
+      "first_ms": 199.1,
+      "median_ms": 491.5,
+      "p95_ms": 597.65,
+      "median_decode_tps": 101.2
+    },
+    "stable_correct": 8,
+    "history_medium": {
+      "n": 4,
+      "format_ok": 4,
+      "action": 3,
+      "joint": 0,
+      "input_median": 4651.0,
+      "first_ms": 1751.4,
+      "median_ms": 2085.7,
+      "p95_ms": 2144.9,
+      "median_decode_tps": 95.4
+    },
+    "history_long": {
+      "n": 4,
+      "format_ok": 4,
+      "action": 3,
+      "joint": 0,
+      "input_median": 16782.0,
+      "first_ms": 7240.4,
+      "median_ms": 7635.0,
+      "p95_ms": 7719.26,
+      "median_decode_tps": 83.2
+    },
+    "choices_correct": 18,
+    "first_choices": 11,
+    "native_tool": 1
+  },
+  "lfm": {
+    "strict": {
+      "n": 32,
+      "format_ok": 0,
+      "action": 0,
+      "joint": 0,
+      "input_median": 471.5,
+      "first_ms": 79.2,
+      "median_ms": 666.2,
+      "p95_ms": 678.62,
+      "median_decode_tps": 218.4
+    },
+    "v2": {
+      "n": 32,
+      "format_ok": 4,
+      "action": 3,
+      "joint": 2,
+      "input_median": 557.5,
+      "first_ms": 88.2,
+      "median_ms": 667.6,
+      "p95_ms": 676.91,
+      "median_decode_tps": 221.4
+    },
+    "stable_correct": 0,
+    "history_medium": {
+      "n": 4,
+      "format_ok": 2,
+      "action": 1,
+      "joint": 1,
+      "input_median": 5098.5,
+      "first_ms": 736.4,
+      "median_ms": 931.1,
+      "p95_ms": 965.05,
+      "median_decode_tps": 214.6
+    },
+    "history_long": {
+      "n": 4,
+      "format_ok": 2,
+      "action": 1,
+      "joint": 0,
+      "input_median": 18287.5,
+      "first_ms": 2909.3,
+      "median_ms": 3281.8,
+      "p95_ms": 3340.89,
+      "median_decode_tps": 187.4
+    },
+    "choices_correct": 12,
+    "first_choices": 29,
+    "native_tool": 0
+  }
+}

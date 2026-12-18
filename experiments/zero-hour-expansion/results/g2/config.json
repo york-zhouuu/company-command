@@ -1,0 +1,88 @@
+{
+  "device": "Device(gpu, 0)",
+  "packages": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "mlx-vlm": "0.8.4",
+    "transformers": "5.27.1",
+    "tokenizers": "0.23.3"
+  },
+  "batch": 1,
+  "seed": 7,
+  "training": false,
+  "key": "g2",
+  "metadata": {
+    "name": "mlx-community/gemma-4-E2B-it-4bit",
+    "sha256": {
+      "chat_template.jinja": "2f1b4d75d067bae3fe44e676721c7f077d243bc007156cb9c2f8b5836613d082",
+      "config.json": "6397cb6eca41b911d1dcab74e17941351057bd759284052a2331918ff6f9246c",
+      "generation_config.json": "d4226bbe3117d2d253ba4609720ba82c6c4ce4627a9a6ae05387c78983ac03de",
+      "model.safetensors": "038e39a37a7667373d2c3991375446b10c96ae1d717a68674870343db376b76e",
+      "model.safetensors.index.json": "edb157dbf495e23f37377af4a628a9ad13c4ee7937f93ccb36ec9e9a19940f16",
+      "processor_config.json": "de3e580aebdc98272d4c4547daffe6525fcbae18a83a0e0bcf0d7444d4ee6f37",
+      "tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokenizer_config.json": "080d9e1aff284e2f6043889cd05367966f7c7b80e025fbc0b06745e218158656"
+    }
+  },
+  "base": {
+    "name": "mlx-community/gemma-4-E2B-it-4bit",
+    "sha256": {
+      "chat_template.jinja": "2f1b4d75d067bae3fe44e676721c7f077d243bc007156cb9c2f8b5836613d082",
+      "config.json": "6397cb6eca41b911d1dcab74e17941351057bd759284052a2331918ff6f9246c",
+      "generation_config.json": "d4226bbe3117d2d253ba4609720ba82c6c4ce4627a9a6ae05387c78983ac03de",
+      "model.safetensors": "038e39a37a7667373d2c3991375446b10c96ae1d717a68674870343db376b76e",
+      "model.safetensors.index.json": "edb157dbf495e23f37377af4a628a9ad13c4ee7937f93ccb36ec9e9a19940f16",
+      "processor_config.json": "de3e580aebdc98272d4c4547daffe6525fcbae18a83a0e0bcf0d7444d4ee6f37",
+      "tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokenizer_config.json": "080d9e1aff284e2f6043889cd05367966f7c7b80e025fbc0b06745e218158656"
+    }
+  },
+  "bytes": 3550670554,
+  "bits": 4,
+  "backend": "mlx_vlm",
+  "max_input": 131072,
+  "adapter_projections": 0,
+  "load_ms": 1524.59,
+  "max_tokens": 128,
+  "thinking": false,
+  "temperature": 0,
+  "cache": false,
+  "warmup": {
+    "raw": "7",
+    "ms": 99.62,
+    "first_ms": 88.03,
+    "prompt_sha256": "82a1e2e9e2b01701a6ddc34bdb3bfebf3768cfaa76b7d0ab5c860c9f1b1547e7",
+    "input_tokens": 14,
+    "output_tokens": 2,
+    "input_tps": 253.1,
+    "output_tps": 282.4,
+    "peak_gb": 3.57,
+    "finish": "stop",
+    "wire_raw": "7"
+  },
+  "sources": {
+    "zero-hour-expansion/evaluate.py": "b1be902ae3d0985bbefee47b717c0815d25a930b28e065e1430e7e6b5f4b42e9",
+    "zero-hour-expansion/arena.py": "1a85f37add96b121f3c5fe6fecd63f31e5b28275870f33dc19265393cec0cac6",
+    "zero-hour-expansion/local.py": "3aadc74791ba61d166cbf7437bce6df3bd8e8a7ee3600a695d5cd63b0db509bc",
+    "zero-hour-expansion/weights.json": "d640e0bb6dbdeb56294f23b39ba3f907cdf00fa4d56feb1484895878b36bd61f",
+    "zero-hour-context/cases.py": "b4c789c80e899c8255e2a1206e85932ef75b48b0cf00ae75a79678a4d36a5f04",
+    "zero-hour-context/trial.py": "09f876fa231c7064309b6d45c674aaa2496f7eedebef7d81216493b8261b2360",
+    "zero-hour-context/ready.py": "83852413147e087bc956396a144509355ea16b9a0c6fe7c5a7d1a7af0aaf2895",
+    "zero-hour-context/linked.py": "dca5ee517848587636eeafcd31c35501db9ce10c42969c90c630e6b197eadeab",
+    "zero-hour/battle.py": "8ba9cce5ff8abc200262e6cf5c9a2419cefd906357658a8da32679eb08771524",
+    "zero-hour/cycle.py": "0ccc11a8455f3b7f4c599c8d553021f19cc149af5fe989029c641848ece1741e",
+    "zero-hour/protocol.py": "528f9f23fad38f45db0e993c118d1501da2facef0431870aff53ad7f826a450e",
+    "zero-hour/run.py": "cbf71d7ab2e9fe9f385c600fff16a053e02fdeb5928e767554b877ec90b2fa7c"
+  },
+  "warm_choice": {
+    "choice": "A",
+    "relative": {
+      "A": 0.9999974966049194,
+      "B": 2.5612846457079286e-06,
+      "C": 1.9555647767788287e-08
+    },
+    "ms": 26.5,
+    "input_tokens": 52,
+    "peak_gb": 3.612
+  }
+}

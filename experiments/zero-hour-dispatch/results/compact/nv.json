@@ -1,0 +1,52 @@
+{
+  "key": "nv",
+  "files": {
+    "name": "mlx-community/NVIDIA-Nemotron-3-Nano-4B-4bit",
+    "sha256": {
+      "chat_template.jinja": "ab7813c3abdd9cb655905a410728b26c7884eca45ddfab8d9f931553485a7862",
+      "config.json": "8ce56fadc46e425aa3a7350cd8faa32f8aaf12b3d99bd395b44040c20010cf85",
+      "generation_config.json": "676822c7918b11500095f25dd35405ed73ef77020d0941458c91ee8ef7ef60ad",
+      "model.safetensors": "8750133f3cbe7a0f3eeffbdd3b0a4ba5287d1abca86b5d9afbd8e827373dfe29",
+      "model.safetensors.index.json": "42c5a9e03e377104a4c63c6833bbc53569bb771c440ac86337b17e0de5ad887f",
+      "tokenizer.json": "623c34567aebb18582765289fbe23d901c62704d6518d71866e0e58db892b5b7",
+      "tokenizer_config.json": "2440a4b36fd030f0c610c75bc8f5563af193e73c1da5130471300f4ff277b99d"
+    }
+  },
+  "sources": {
+    "zero-hour-dispatch/models.json": "dbc5419e9351f16a24b264e16cd783bbecfaf98735c2f283c43da3be04dab378",
+    "zero-hour-dispatch/backend.py": "9f81fdde16c8ab076a8d1ce87d26faa3a6614e641c7cbf1e957a816c7b1cd291",
+    "zero-hour-expansion/arena.py": "1a85f37add96b121f3c5fe6fecd63f31e5b28275870f33dc19265393cec0cac6",
+    "zero-hour-expansion/fixtures/input.jsonl": "26b932d1c30a561c8d7c187e5ec0e025b8a93a70b90a5c57f00fda79fda4a0f9",
+    "zero-hour-expansion/fixtures/choices.jsonl": "5ff939eb716a56736ace29c1cae75884fbfc47973167f4d9b464588e09714873"
+  },
+  "device": {
+    "resource_limit": 499000,
+    "max_buffer_length": 30150672384,
+    "architecture": "applegpu_g17s",
+    "memory_size": 51539607552,
+    "max_recommended_working_set_size": 40200896512,
+    "device_name": "Apple M5 Pro"
+  },
+  "versions": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "transformers": "5.27.1",
+    "tokenizers": "0.23.3"
+  },
+  "load_ms": 828.961,
+  "seed": 7,
+  "training": false,
+  "temperature": 0,
+  "cache_reuse": false,
+  "prefill_limit": 8,
+  "script": "4b4787fe6bf46ece021c90e54e005d3ab3af52b9d59f0ee9a7ffdf3825e9f836",
+  "stop": [
+    [
+      2
+    ],
+    [
+      11
+    ]
+  ],
+  "probe": "8048409a132e8747f8bea6068b78a98bc5e8c109dfaaf0163009a95379482e1c"
+}

@@ -1,0 +1,55 @@
+{
+  "name": "mlx-community/Qwen3.5-4B-MLX-4bit",
+  "device": "Device(gpu, 0)",
+  "sha256": {
+    "model.safetensors": "5fb9acd0246866381cf8c5c354c6db1019f6498eec4ccb4f5edcc71ffeacb2db",
+    "tokenizer_config.json": "e98f1901ac6f0adff67b1d540bfa0c36ac1a0cf59eb72ed78146ef89aafa1182",
+    "config.json": "f3efc81b2ea8d96a45301037d3ccccbcccdef44a961845c87f286aaddbc6eaaa",
+    "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+    "processor_config.json": "14932921ca485d458a04dafd8069fbb0a4505622a48208d19ed247115801385b",
+    "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+    "model.safetensors.index.json": "52e534c41f7b97708329c85f762e5882bf48bd5955a422c6ae74eba321e6048a",
+    "video_preprocessor_config.json": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+    "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+  },
+  "weights_bytes": 3034300695,
+  "max_positions": 262144,
+  "bits": 4,
+  "backend": "mlx_vlm",
+  "packages": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "mlx-vlm": "0.8.4",
+    "transformers": "5.27.1"
+  },
+  "load_ms": 890.1,
+  "sources": {
+    "zero-hour-context/cases.py": "b4c789c80e899c8255e2a1206e85932ef75b48b0cf00ae75a79678a4d36a5f04",
+    "zero-hour-context/trial.py": "09f876fa231c7064309b6d45c674aaa2496f7eedebef7d81216493b8261b2360",
+    "zero-hour-context/snapshots.json": "74c5de11b0b13791258468e1ada91438d754f0ab1c0d6a800f8f3135ff47a706",
+    "zero-hour/battle.py": "8ba9cce5ff8abc200262e6cf5c9a2419cefd906357658a8da32679eb08771524",
+    "zero-hour/run.py": "cbf71d7ab2e9fe9f385c600fff16a053e02fdeb5928e767554b877ec90b2fa7c",
+    "zero-hour/protocol.py": "528f9f23fad38f45db0e993c118d1501da2facef0431870aff53ad7f826a450e",
+    "zero-hour/cycle.py": "0ccc11a8455f3b7f4c599c8d553021f19cc149af5fe989029c641848ece1741e"
+  },
+  "batch": 1,
+  "max_tokens": 128,
+  "temperature": 0,
+  "enable_thinking": false,
+  "seed": 7,
+  "prefix_cache": false,
+  "warmup": {
+    "raw": "7",
+    "ms": 116.76,
+    "first_ms": 99.69,
+    "prompt_sha256": "bb1db99ab42ec0f51a977c2eb42994dc7f1a1d68fda4cb4cbce270701b127fd6",
+    "input_tokens": 17,
+    "output_tokens": 2,
+    "input_tps": 237.8,
+    "output_tps": 192.8,
+    "peak_gb": 3.165,
+    "finish": "stop",
+    "wire_raw": "7"
+  }
+}

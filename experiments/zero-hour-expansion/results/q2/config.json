@@ -1,0 +1,76 @@
+{
+  "name": "mlx-community/Qwen3.5-2B-4bit",
+  "device": "Device(gpu, 0)",
+  "sha256": {
+    "model.safetensors": "713fe7e5d3c3965f7106b0d0ee17615f7869c23c8d327996df8c1196fbcf07d5",
+    "tokenizer_config.json": "e98f1901ac6f0adff67b1d540bfa0c36ac1a0cf59eb72ed78146ef89aafa1182",
+    "config.json": "beb7fc5a6e0405fe332821cf1a8ef7b69bb390a8c8933171647de5579debf949",
+    "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+    "processor_config.json": "14932921ca485d458a04dafd8069fbb0a4505622a48208d19ed247115801385b",
+    "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+    "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+    "model.safetensors.index.json": "8294c05cca7d53a6c33e3db2b379539bd296d054e0b689711b16b6ac93c7e49d",
+    "video_preprocessor_config.json": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+    "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+  },
+  "weights_bytes": 1722271785,
+  "max_positions": 262144,
+  "bits": 4,
+  "backend": "mlx_vlm",
+  "packages": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "mlx-vlm": "0.8.4",
+    "transformers": "5.27.1"
+  },
+  "load_ms": 895.3,
+  "sources": {
+    "zero-hour-expansion/evaluate.py": "b1be902ae3d0985bbefee47b717c0815d25a930b28e065e1430e7e6b5f4b42e9",
+    "zero-hour-expansion/arena.py": "1a85f37add96b121f3c5fe6fecd63f31e5b28275870f33dc19265393cec0cac6",
+    "zero-hour-expansion/local.py": "3aadc74791ba61d166cbf7437bce6df3bd8e8a7ee3600a695d5cd63b0db509bc",
+    "zero-hour-expansion/weights.json": "d640e0bb6dbdeb56294f23b39ba3f907cdf00fa4d56feb1484895878b36bd61f",
+    "zero-hour-context/cases.py": "b4c789c80e899c8255e2a1206e85932ef75b48b0cf00ae75a79678a4d36a5f04",
+    "zero-hour-context/trial.py": "09f876fa231c7064309b6d45c674aaa2496f7eedebef7d81216493b8261b2360",
+    "zero-hour-context/ready.py": "83852413147e087bc956396a144509355ea16b9a0c6fe7c5a7d1a7af0aaf2895",
+    "zero-hour-context/linked.py": "dca5ee517848587636eeafcd31c35501db9ce10c42969c90c630e6b197eadeab",
+    "zero-hour/battle.py": "8ba9cce5ff8abc200262e6cf5c9a2419cefd906357658a8da32679eb08771524",
+    "zero-hour/cycle.py": "0ccc11a8455f3b7f4c599c8d553021f19cc149af5fe989029c641848ece1741e",
+    "zero-hour/protocol.py": "528f9f23fad38f45db0e993c118d1501da2facef0431870aff53ad7f826a450e",
+    "zero-hour/run.py": "cbf71d7ab2e9fe9f385c600fff16a053e02fdeb5928e767554b877ec90b2fa7c",
+    "zero-hour-expansion/previous.py": "397b532abc07fc14b15cd012d174b0c4492dfbaf633912a630e32f422eccb85a",
+    "zero-hour-context/snapshots.json": "74c5de11b0b13791258468e1ada91438d754f0ab1c0d6a800f8f3135ff47a706"
+  },
+  "batch": 1,
+  "max_tokens": 128,
+  "temperature": 0,
+  "enable_thinking": false,
+  "seed": 7,
+  "prefix_cache": false,
+  "warmup": {
+    "raw": "7",
+    "ms": 84.69,
+    "first_ms": 73.22,
+    "prompt_sha256": "bb1db99ab42ec0f51a977c2eb42994dc7f1a1d68fda4cb4cbce270701b127fd6",
+    "input_tokens": 17,
+    "output_tokens": 2,
+    "input_tps": 373.2,
+    "output_tps": 300.1,
+    "peak_gb": 1.787,
+    "finish": "stop",
+    "wire_raw": "7"
+  },
+  "key": "q2",
+  "training": false,
+  "bytes": 1722271785,
+  "warm_choice": {
+    "choice": "A",
+    "relative": {
+      "A": 0.405500203371048,
+      "B": 0.2786959409713745,
+      "C": 0.3158038854598999
+    },
+    "ms": 35.69,
+    "input_tokens": 55,
+    "peak_gb": 1.889
+  }
+}

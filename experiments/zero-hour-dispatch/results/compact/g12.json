@@ -1,0 +1,45 @@
+{
+  "key": "g12",
+  "files": {
+    "name": "mlx-community/gemma-4-12B-it-4bit",
+    "sha256": {
+      "chat_template.jinja": "36e3a42e5cf14cd0020e72d92e1fdd9970f59b82170e421f0cbe1bb42bead3f0",
+      "config.json": "fbc1c1cb48ed86ec98482b2d41f5a03d3991aba74b7c29a93d430761e6518a38",
+      "generation_config.json": "a8349d9bd64cc5841297fcb5002f0fdc4749c473c8f1b10ea337f9ce4ee7014e",
+      "model-00001-of-00002.safetensors": "0d58feed0c98a69c07317b4481aeae5ab2785f12a496ea96ab24c4842808de78",
+      "model-00002-of-00002.safetensors": "5b00a1bcb596ce6e827b4cdea6ecf2a0f35bb01306eb87c1ea4b3bcde36c7755",
+      "model.safetensors.index.json": "9ac99e7a6cf3e4d40eb8df01644fe9c04036ace94f3389df35db9d9449758516",
+      "processor_config.json": "016a1db9c4f41ea0c61919c46855ea5e7c45c6e4ae4bfbedfb5b6bed79a2fe92",
+      "tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokenizer_config.json": "fc1384a911d2c9860ac07bc3ceafff20bff26695991744b7dbe5e1e4522bfa57"
+    }
+  },
+  "sources": {
+    "zero-hour-dispatch/models.json": "dbc5419e9351f16a24b264e16cd783bbecfaf98735c2f283c43da3be04dab378",
+    "zero-hour-dispatch/backend.py": "9f81fdde16c8ab076a8d1ce87d26faa3a6614e641c7cbf1e957a816c7b1cd291",
+    "zero-hour-expansion/arena.py": "1a85f37add96b121f3c5fe6fecd63f31e5b28275870f33dc19265393cec0cac6",
+    "zero-hour-expansion/fixtures/input.jsonl": "26b932d1c30a561c8d7c187e5ec0e025b8a93a70b90a5c57f00fda79fda4a0f9",
+    "zero-hour-expansion/fixtures/choices.jsonl": "5ff939eb716a56736ace29c1cae75884fbfc47973167f4d9b464588e09714873"
+  },
+  "device": {
+    "resource_limit": 499000,
+    "max_buffer_length": 30150672384,
+    "architecture": "applegpu_g17s",
+    "memory_size": 51539607552,
+    "max_recommended_working_set_size": 40200896512,
+    "device_name": "Apple M5 Pro"
+  },
+  "versions": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "transformers": "5.27.1",
+    "tokenizers": "0.23.3"
+  },
+  "load_ms": 1552.257,
+  "seed": 7,
+  "training": false,
+  "temperature": 0,
+  "cache_reuse": false,
+  "prefill_limit": 8,
+  "probe": "8048409a132e8747f8bea6068b78a98bc5e8c109dfaaf0163009a95379482e1c"
+}

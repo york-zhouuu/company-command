@@ -1,0 +1,73 @@
+{
+  "name": "openbmb/MiniCPM5-2B-MLX",
+  "device": "Device(gpu, 0)",
+  "sha256": {
+    "model.safetensors": "c207798696a4a454e7ac211b25227625466c693335941cee8904fb922f295cc1",
+    "tokenizer_config.json": "b89503c3e5070c6b6d33daf2e20cb4a5c88537c1670d9b7e0cfb4506a61448a9",
+    "config.json": "deb9ca33e863cbc84a9ab7209cd924fc05505dc33270c807d47f1b78fbd53a50",
+    "tokenizer.json": "3e065a558a034185fe299917b398685c1facd0169a9eea1e629eb30c171fed81",
+    "generation_config.json": "9ac4f32e5f32358697a9f438a3ea89ef80e6ba786c72c49e932f9f21c122fdb1",
+    "chat_template.jinja": "cc945752db555d60949b16989df4ccfeb52a313d6b4b5c5229dd786e2e9fcf1c",
+    "model.safetensors.index.json": "ccf202e0a06fe3c7eb8f354cfb29412a5e64956ad895413d4d9267ae4b3a6045"
+  },
+  "weights_bytes": 1416035216,
+  "max_positions": 131072,
+  "bits": 4,
+  "backend": "mlx_lm",
+  "packages": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "mlx-vlm": "0.8.4",
+    "transformers": "5.27.1"
+  },
+  "load_ms": 448.28,
+  "sources": {
+    "zero-hour-expansion/evaluate.py": "b1be902ae3d0985bbefee47b717c0815d25a930b28e065e1430e7e6b5f4b42e9",
+    "zero-hour-expansion/arena.py": "1a85f37add96b121f3c5fe6fecd63f31e5b28275870f33dc19265393cec0cac6",
+    "zero-hour-expansion/local.py": "3aadc74791ba61d166cbf7437bce6df3bd8e8a7ee3600a695d5cd63b0db509bc",
+    "zero-hour-expansion/weights.json": "d640e0bb6dbdeb56294f23b39ba3f907cdf00fa4d56feb1484895878b36bd61f",
+    "zero-hour-context/cases.py": "b4c789c80e899c8255e2a1206e85932ef75b48b0cf00ae75a79678a4d36a5f04",
+    "zero-hour-context/trial.py": "09f876fa231c7064309b6d45c674aaa2496f7eedebef7d81216493b8261b2360",
+    "zero-hour-context/ready.py": "83852413147e087bc956396a144509355ea16b9a0c6fe7c5a7d1a7af0aaf2895",
+    "zero-hour-context/linked.py": "dca5ee517848587636eeafcd31c35501db9ce10c42969c90c630e6b197eadeab",
+    "zero-hour/battle.py": "8ba9cce5ff8abc200262e6cf5c9a2419cefd906357658a8da32679eb08771524",
+    "zero-hour/cycle.py": "0ccc11a8455f3b7f4c599c8d553021f19cc149af5fe989029c641848ece1741e",
+    "zero-hour/protocol.py": "528f9f23fad38f45db0e993c118d1501da2facef0431870aff53ad7f826a450e",
+    "zero-hour/run.py": "cbf71d7ab2e9fe9f385c600fff16a053e02fdeb5928e767554b877ec90b2fa7c",
+    "zero-hour-expansion/previous.py": "397b532abc07fc14b15cd012d174b0c4492dfbaf633912a630e32f422eccb85a",
+    "zero-hour-context/snapshots.json": "74c5de11b0b13791258468e1ada91438d754f0ab1c0d6a800f8f3135ff47a706"
+  },
+  "batch": 1,
+  "max_tokens": 128,
+  "temperature": 0,
+  "enable_thinking": false,
+  "seed": 7,
+  "prefix_cache": false,
+  "warmup": {
+    "raw": "7",
+    "ms": 84.25,
+    "first_ms": 72.08,
+    "prompt_sha256": "740d126a917c112ee946974350d6aa6f92498c040a8b4669ee3925f7643e129b",
+    "input_tokens": 18,
+    "output_tokens": 2,
+    "input_tps": 429.0,
+    "output_tps": 283.0,
+    "peak_gb": 1.482,
+    "finish": "stop",
+    "wire_raw": "7"
+  },
+  "key": "m2",
+  "training": false,
+  "bytes": 1416035216,
+  "warm_choice": {
+    "choice": "A",
+    "relative": {
+      "A": 0.7953245639801025,
+      "B": 0.1774609088897705,
+      "C": 0.02721451036632061
+    },
+    "ms": 40.46,
+    "input_tokens": 55,
+    "peak_gb": 1.594
+  }
+}

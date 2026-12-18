@@ -1,0 +1,42 @@
+{
+  "key": "rr",
+  "files": {
+    "name": "mlx-community/Qwen3-Reranker-0.6B-4bit",
+    "sha256": {
+      "chat_template.jinja": "6f682162495ec5b39fd9005c01b6aa2a74669379fe967039f1e2cbbe8752369d",
+      "config.json": "09adff58b65e9305009c9caa4923b3365b18dd2f84135b44168aaf869278bea4",
+      "generation_config.json": "81051cd3f6e77013827148d0b8a6ead93f8ac390d5ab805f849199f0af6a08db",
+      "model.safetensors": "1d212560a5b1c36186787fdae19f11f20fecfc29bef91522e12a8e0d118f4545",
+      "model.safetensors.index.json": "90d82744cdb6b7d093f0b812fc21a49b6ffa9d0084a45428f0cfd01eb4adbe12",
+      "tokenizer.json": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+      "tokenizer_config.json": "1689852cc9c45010de040c8302a8acdc0d2c4c6c740dd7e9dd0a8c704e16eada"
+    }
+  },
+  "sources": {
+    "zero-hour-dispatch/models.json": "dbc5419e9351f16a24b264e16cd783bbecfaf98735c2f283c43da3be04dab378",
+    "zero-hour-dispatch/backend.py": "9f81fdde16c8ab076a8d1ce87d26faa3a6614e641c7cbf1e957a816c7b1cd291",
+    "zero-hour-expansion/arena.py": "1a85f37add96b121f3c5fe6fecd63f31e5b28275870f33dc19265393cec0cac6",
+    "zero-hour-expansion/fixtures/input.jsonl": "26b932d1c30a561c8d7c187e5ec0e025b8a93a70b90a5c57f00fda79fda4a0f9",
+    "zero-hour-expansion/fixtures/choices.jsonl": "5ff939eb716a56736ace29c1cae75884fbfc47973167f4d9b464588e09714873"
+  },
+  "device": {
+    "resource_limit": 499000,
+    "max_buffer_length": 30150672384,
+    "architecture": "applegpu_g17s",
+    "memory_size": 51539607552,
+    "max_recommended_working_set_size": 40200896512,
+    "device_name": "Apple M5 Pro"
+  },
+  "versions": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "transformers": "5.27.1",
+    "tokenizers": "0.23.3"
+  },
+  "load_ms": 476.521,
+  "seed": 7,
+  "training": false,
+  "temperature": 0,
+  "cache_reuse": false,
+  "prefill_limit": 8
+}
