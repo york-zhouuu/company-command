@@ -48,7 +48,7 @@ func commit(instance: String, at: int, source: String, effect: String,
 		return "stale"
 	for id in requires:
 		for field in requires[id]:
-			if not _initial.has(id) or _store.revision(id, field) != requires[id][field]:
+			if not _initial.get(id,{}).has(field) or _store.revision(id, field) != requires[id][field]:
 				return "recheck"
 	var before := {}
 	for id in write:
@@ -64,8 +64,10 @@ func commit(instance: String, at: int, source: String, effect: String,
 	_seen.get_or_add(source, {})[effect] = true
 	return "applied"
 
-func history() -> Array:
-	return _history.duplicate(true)
+func history(effect := "") -> Array:
+	if effect.is_empty():
+		return _history.duplicate(true)
+	return _history.filter(func(e): return e.effect==effect).duplicate(true)
 
 func save() -> Dictionary:
 	return {"initial":_initial.duplicate(true),"changes":history(),"now":now}

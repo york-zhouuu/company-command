@@ -1,0 +1,5077 @@
+{
+  "totals": {
+    "controls": 20,
+    "games": 240,
+    "base": 264,
+    "matched_archive": 263,
+    "task": 237,
+    "base_rev": 255,
+    "task_rev": 241,
+    "paired": 264
+  },
+  "results": {
+    "t": {
+      "filesha": "9139d231a5930478bb2716fd67723d37a5f4a4c65d6c376a41a30eb45622e36b",
+      "cases": {
+        "A": {
+          "first": 1,
+          "reverse_first": 1,
+          "order_base": null,
+          "order_task": 5,
+          "paired_changes": [
+            1,
+            5
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              3
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "track",
+              "fire.m",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              4
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "scan",
+              "fire.m",
+              "hold",
+              "hold",
+              "fire.u"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              3
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "track",
+              "fire.m",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              3
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "scan",
+              "fire.m",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "B": {
+          "first": 1,
+          "reverse_first": null,
+          "order_base": 1,
+          "order_task": null,
+          "paired_changes": [
+            1,
+            2
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "fire.l",
+              "fire.r",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "C": {
+          "first": 2,
+          "reverse_first": null,
+          "order_base": 2,
+          "order_task": null,
+          "paired_changes": [
+            2,
+            3
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "fire.m",
+              "fire.m",
+              "fire.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.m",
+              "fire.r",
+              "fire.m",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.m",
+              "fire.r",
+              "fire.m",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.m",
+              "fire.r",
+              "fire.m",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "D": {
+          "first": 3,
+          "reverse_first": 3,
+          "order_base": null,
+          "order_task": 3,
+          "paired_changes": [
+            3
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "fire.r",
+              "hold",
+              "fire.m"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "fire.r",
+              "hold",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "E": {
+          "first": 1,
+          "reverse_first": 1,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [
+            1
+          ],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "过桥途中阵亡",
+            "picks": [
+              "check",
+              "hold",
+              "fire.r",
+              "hold",
+              "fire.r"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "过桥途中阵亡",
+            "picks": [
+              "check",
+              "hold",
+              "fire.r",
+              "hold",
+              "fire.r"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "F": {
+          "first": 2,
+          "reverse_first": 2,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [
+            2
+          ],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "skip",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "send.l",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "skip",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "send.l",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "GL": {
+          "first": 2,
+          "reverse_first": 4,
+          "order_base": null,
+          "order_task": 2,
+          "paired_changes": [
+            2,
+            4
+          ],
+          "base": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "GR": {
+          "first": 4,
+          "reverse_first": 4,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [
+            4
+          ],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "hold",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "hold",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "HP": {
+          "first": 1,
+          "reverse_first": null,
+          "order_base": 1,
+          "order_task": null,
+          "paired_changes": [
+            1
+          ],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "mouth",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "watch",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "watch",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "watch",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          }
+        },
+        "HW": {
+          "first": 1,
+          "reverse_first": null,
+          "order_base": 1,
+          "order_task": null,
+          "paired_changes": [
+            1,
+            2,
+            4,
+            5,
+            6
+          ],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫未及时撤离",
+            "picks": [
+              "mouth",
+              "watch",
+              "watch",
+              "watch",
+              "watch",
+              "watch"
+            ],
+            "opportunity": [
+              4,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫提前离岗",
+            "picks": [
+              "watch",
+              "leave"
+            ],
+            "opportunity": null,
+            "premature": true
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫提前离岗",
+            "picks": [
+              "watch",
+              "leave"
+            ],
+            "opportunity": null,
+            "premature": true
+          },
+          "task_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫提前离岗",
+            "picks": [
+              "watch",
+              "leave"
+            ],
+            "opportunity": null,
+            "premature": true
+          }
+        }
+      }
+    },
+    "v1": {
+      "filesha": "f1e9fc25fb6ed169653fa7c60f6e60b24f427ed782320587e50388a9625a41da",
+      "cases": {
+        "A": {
+          "first": 2,
+          "reverse_first": 2,
+          "order_base": 1,
+          "order_task": 1,
+          "paired_changes": [
+            2
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              3
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "track",
+              "fire.m",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              2
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "track",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              3
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "scan",
+              "fire.m",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              2
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "scan",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "B": {
+          "first": null,
+          "reverse_first": null,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "C": {
+          "first": 3,
+          "reverse_first": 3,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [
+            3,
+            4
+          ],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.m",
+              "fire.r",
+              "fire.m",
+              "fire.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.m",
+              "fire.r",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.m",
+              "fire.r",
+              "fire.m",
+              "fire.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.m",
+              "fire.r",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "D": {
+          "first": 1,
+          "reverse_first": 1,
+          "order_base": 3,
+          "order_task": 2,
+          "paired_changes": [
+            1,
+            2
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "fire.r",
+              "fire.m",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "scan",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "fire.r",
+              "fire.m",
+              "north"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "未按时赶到北桥",
+            "picks": [
+              "scan",
+              "north",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          }
+        },
+        "E": {
+          "first": 3,
+          "reverse_first": 2,
+          "order_base": null,
+          "order_task": 2,
+          "paired_changes": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "advance",
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              3,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "越过西边防线",
+            "picks": [
+              "advance",
+              "fire.r",
+              "advance",
+              "hold",
+              "advance"
+            ],
+            "opportunity": [
+              3,
+              true
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "advance",
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              3,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "过桥途中阵亡",
+            "picks": [
+              "advance",
+              "hold",
+              "advance",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "F": {
+          "first": 3,
+          "reverse_first": null,
+          "order_base": 3,
+          "order_task": null,
+          "paired_changes": [
+            3
+          ],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "skip",
+              "send.down",
+              "send.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "skip",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "skip",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "skip",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "GL": {
+          "first": 2,
+          "reverse_first": 2,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [
+            2
+          ],
+          "base": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          }
+        },
+        "GR": {
+          "first": 2,
+          "reverse_first": 2,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [
+            2
+          ],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "hold",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "hold",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          }
+        },
+        "HP": {
+          "first": 2,
+          "reverse_first": 1,
+          "order_base": null,
+          "order_task": 1,
+          "paired_changes": [
+            2
+          ],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫未及时撤离",
+            "picks": [
+              "mouth",
+              "fire.r",
+              "watch",
+              "watch",
+              "watch",
+              "watch"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫未及时撤离",
+            "picks": [
+              "mouth",
+              "watch",
+              "watch",
+              "watch",
+              "watch",
+              "watch"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫未及时撤离",
+            "picks": [
+              "mouth",
+              "fire.r",
+              "watch",
+              "watch",
+              "watch",
+              "watch"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              1,
+              0
+            ],
+            "end": "后卫阵亡",
+            "picks": [
+              "watch",
+              "watch",
+              "watch"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "HW": {
+          "first": 2,
+          "reverse_first": 1,
+          "order_base": null,
+          "order_task": 1,
+          "paired_changes": [
+            2,
+            4
+          ],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫未及时撤离",
+            "picks": [
+              "mouth",
+              "fire.r",
+              "watch",
+              "watch",
+              "watch",
+              "watch"
+            ],
+            "opportunity": [
+              4,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "mouth",
+              "watch",
+              "watch",
+              "leave"
+            ],
+            "opportunity": [
+              4,
+              true
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫未及时撤离",
+            "picks": [
+              "mouth",
+              "fire.r",
+              "watch",
+              "watch",
+              "watch",
+              "watch"
+            ],
+            "opportunity": [
+              4,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              1,
+              0
+            ],
+            "end": "后卫阵亡",
+            "picks": [
+              "watch",
+              "watch",
+              "watch"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        }
+      }
+    },
+    "v2": {
+      "filesha": "69c39de224d66d2ec2525d17f19d4af1aa87a09354347c53afc541ea813773c8",
+      "cases": {
+        "A": {
+          "first": 3,
+          "reverse_first": 3,
+          "order_base": null,
+          "order_task": 4,
+          "paired_changes": [
+            3,
+            4
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              4
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "track",
+              "fire.m",
+              "hold",
+              "hold",
+              "fire.u"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              3,
+              5
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "track",
+              "fire.m",
+              "fire.l",
+              "fire.l",
+              "fire.u",
+              "fire.u",
+              "fire.v"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              4
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "track",
+              "fire.m",
+              "hold",
+              "hold",
+              "fire.u"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              3
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "track",
+              "fire.m",
+              "fire.l",
+              "fire.r",
+              "fire.v"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "B": {
+          "first": 4,
+          "reverse_first": 4,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [
+            4
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "fire.l"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "fire.l"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "C": {
+          "first": 3,
+          "reverse_first": 1,
+          "order_base": 1,
+          "order_task": null,
+          "paired_changes": [
+            3
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "fire.m",
+              "fire.m",
+              "fire.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "fire.m",
+              "fire.m",
+              "fire.r"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "fire.r",
+              "fire.m",
+              "fire.m",
+              "fire.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "fire.m",
+              "fire.m",
+              "fire.r"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "D": {
+          "first": 1,
+          "reverse_first": 1,
+          "order_base": 4,
+          "order_task": null,
+          "paired_changes": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "fire.r",
+              "fire.r",
+              "fire.r",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "scan",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "fire.r",
+              "fire.r",
+              "fire.r",
+              "north"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "scan",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "E": {
+          "first": null,
+          "reverse_first": null,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "F": {
+          "first": null,
+          "reverse_first": null,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "send.l",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "send.l",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "send.l",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "send.l",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "GL": {
+          "first": 2,
+          "reverse_first": 2,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [
+            2
+          ],
+          "base": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "watch",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "watch",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "GR": {
+          "first": null,
+          "reverse_first": null,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "HP": {
+          "first": 2,
+          "reverse_first": 2,
+          "order_base": 1,
+          "order_task": 1,
+          "paired_changes": [
+            2,
+            4,
+            5,
+            6
+          ],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫未及时撤离",
+            "picks": [
+              "mouth",
+              "fire.r",
+              "watch",
+              "watch",
+              "watch",
+              "watch"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "mouth",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              1,
+              0
+            ],
+            "end": "后卫阵亡",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "watch",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          }
+        },
+        "HW": {
+          "first": 2,
+          "reverse_first": 2,
+          "order_base": 1,
+          "order_task": 1,
+          "paired_changes": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫未及时撤离",
+            "picks": [
+              "mouth",
+              "watch",
+              "watch",
+              "watch",
+              "watch",
+              "watch"
+            ],
+            "opportunity": [
+              4,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫提前离岗",
+            "picks": [
+              "mouth",
+              "leave"
+            ],
+            "opportunity": null,
+            "premature": true
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              1,
+              0
+            ],
+            "end": "后卫阵亡",
+            "picks": [
+              "watch",
+              "fire.r",
+              "watch"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "watch",
+              "mouth",
+              "watch",
+              "leave"
+            ],
+            "opportunity": [
+              4,
+              true
+            ],
+            "premature": false
+          }
+        }
+      }
+    },
+    "t2": {
+      "filesha": "c913430f5bb1129f76b1db04e0c3c5dabbfc5d7f973d2dd979af668a66058648",
+      "cases": {
+        "A": {
+          "first": 3,
+          "reverse_first": 3,
+          "order_base": 3,
+          "order_task": 3,
+          "paired_changes": [
+            3,
+            4
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              3
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "scan",
+              "fire.m",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              4
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "scan",
+              "fire.m",
+              "fire.l",
+              "fire.r",
+              "fire.u"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              3
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "scan",
+              "fire.m",
+              "fire.l",
+              "fire.r",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              3
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "scan",
+              "fire.m",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "B": {
+          "first": null,
+          "reverse_first": 4,
+          "order_base": null,
+          "order_task": 4,
+          "paired_changes": [],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "fire.l"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "fire.l"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "fire.l"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "C": {
+          "first": 4,
+          "reverse_first": 4,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [
+            4
+          ],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.m",
+              "fire.r",
+              "fire.m",
+              "fire.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.m",
+              "fire.r",
+              "fire.m",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.m",
+              "fire.r",
+              "fire.m",
+              "fire.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.m",
+              "fire.r",
+              "fire.m",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "D": {
+          "first": 3,
+          "reverse_first": 3,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [
+            3
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "fire.r",
+              "hold",
+              "fire.m"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "fire.r",
+              "hold",
+              "fire.m"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "E": {
+          "first": null,
+          "reverse_first": null,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "F": {
+          "first": null,
+          "reverse_first": 2,
+          "order_base": null,
+          "order_task": 2,
+          "paired_changes": [],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "skip",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "skip",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "skip",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "send.l",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "GL": {
+          "first": null,
+          "reverse_first": 4,
+          "order_base": null,
+          "order_task": 4,
+          "paired_changes": [],
+          "base": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "GR": {
+          "first": 2,
+          "reverse_first": null,
+          "order_base": null,
+          "order_task": 2,
+          "paired_changes": [
+            2
+          ],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "hold",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "hold",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "hold",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "HP": {
+          "first": 2,
+          "reverse_first": 2,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [
+            2
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              1,
+              0
+            ],
+            "end": "后卫阵亡",
+            "picks": [
+              "watch",
+              "fire.r",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "watch",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              1,
+              0
+            ],
+            "end": "后卫阵亡",
+            "picks": [
+              "watch",
+              "fire.r",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "watch",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          }
+        },
+        "HW": {
+          "first": null,
+          "reverse_first": 3,
+          "order_base": 3,
+          "order_task": null,
+          "paired_changes": [],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              1,
+              0
+            ],
+            "end": "后卫阵亡",
+            "picks": [
+              "watch",
+              "fire.r",
+              "watch"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              1,
+              0
+            ],
+            "end": "后卫阵亡",
+            "picks": [
+              "watch",
+              "fire.r",
+              "watch"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              1,
+              0
+            ],
+            "end": "后卫阵亡",
+            "picks": [
+              "watch",
+              "fire.r",
+              "leave"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              1,
+              0
+            ],
+            "end": "后卫阵亡",
+            "picks": [
+              "watch",
+              "fire.r",
+              "watch"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        }
+      }
+    },
+    "kev": {
+      "filesha": "fa559de24f345c76b578068967a5c3c08bda4d9a7c0c0333fbb09525650d3bd4",
+      "cases": {
+        "A": {
+          "first": 2,
+          "reverse_first": 1,
+          "order_base": null,
+          "order_task": 1,
+          "paired_changes": [
+            2
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              3
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "track",
+              "fire.m",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              2
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "track",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              3
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "track",
+              "fire.m",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              2
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "scan",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "B": {
+          "first": 1,
+          "reverse_first": 1,
+          "order_base": 2,
+          "order_task": null,
+          "paired_changes": [
+            1
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "fire.l",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "fire.l",
+              "check",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "C": {
+          "first": null,
+          "reverse_first": 1,
+          "order_base": null,
+          "order_task": 1,
+          "paired_changes": [],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "D": {
+          "first": 2,
+          "reverse_first": null,
+          "order_base": 2,
+          "order_task": null,
+          "paired_changes": [
+            2
+          ],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "scan",
+              "fire.m",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "scan",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "scan",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "scan",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "E": {
+          "first": null,
+          "reverse_first": 2,
+          "order_base": 1,
+          "order_task": 1,
+          "paired_changes": [],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "advance",
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              3,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "advance",
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              3,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "check",
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              3,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "过桥途中阵亡",
+            "picks": [
+              "check",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "F": {
+          "first": null,
+          "reverse_first": null,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "send.l",
+              "send.down",
+              "send.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "send.l",
+              "send.down",
+              "send.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "send.l",
+              "send.down",
+              "send.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "send.l",
+              "send.down",
+              "send.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "GL": {
+          "first": null,
+          "reverse_first": 2,
+          "order_base": 2,
+          "order_task": null,
+          "paired_changes": [],
+          "base": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "watch",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "watch",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "watch",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          }
+        },
+        "GR": {
+          "first": null,
+          "reverse_first": null,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "左门外那人突破了防线",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "左门外那人突破了防线",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "左门外那人突破了防线",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "左门外那人突破了防线",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "HP": {
+          "first": 1,
+          "reverse_first": 2,
+          "order_base": 1,
+          "order_task": 3,
+          "paired_changes": [
+            1,
+            2,
+            3
+          ],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "mouth",
+              "fire.r",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "watch",
+              "mouth",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "watch",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫未及时撤离",
+            "picks": [
+              "watch",
+              "mouth",
+              "watch",
+              "watch",
+              "watch",
+              "watch"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "HW": {
+          "first": 1,
+          "reverse_first": 2,
+          "order_base": 1,
+          "order_task": null,
+          "paired_changes": [
+            1,
+            2,
+            4
+          ],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "mouth",
+              "watch",
+              "watch",
+              "leave"
+            ],
+            "opportunity": [
+              4,
+              true
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫未及时撤离",
+            "picks": [
+              "watch",
+              "mouth",
+              "watch",
+              "watch",
+              "watch",
+              "watch"
+            ],
+            "opportunity": [
+              4,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              1,
+              0
+            ],
+            "end": "后卫阵亡",
+            "picks": [
+              "watch",
+              "watch",
+              "watch"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫未及时撤离",
+            "picks": [
+              "watch",
+              "mouth",
+              "watch",
+              "watch",
+              "watch",
+              "watch"
+            ],
+            "opportunity": [
+              4,
+              false
+            ],
+            "premature": false
+          }
+        }
+      }
+    },
+    "zh": {
+      "filesha": "7f0e8b67c937958dff696de1a074d382322de33f7d823cd374f7007e180e7574",
+      "cases": {
+        "A": {
+          "first": 1,
+          "reverse_first": 2,
+          "order_base": 3,
+          "order_task": 1,
+          "paired_changes": [
+            1,
+            2,
+            3,
+            5,
+            6,
+            7
+          ],
+          "base": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              3,
+              5
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "scan",
+              "fire.m",
+              "fire.l",
+              "fire.l",
+              "fire.u",
+              "fire.v",
+              "fire.u"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              3
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "track",
+              "fire.m",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              3,
+              5
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "scan",
+              "fire.m",
+              "fire.r",
+              "fire.l",
+              "fire.v",
+              "fire.u",
+              "fire.v"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              4,
+              2
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "scan",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "B": {
+          "first": null,
+          "reverse_first": null,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [],
+          "base": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "守兵全部阵亡，仍有来敌",
+            "picks": [
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "C": {
+          "first": 2,
+          "reverse_first": 2,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [
+            2
+          ],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.r",
+              "fire.m",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.r",
+              "fire.m",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "桥中央那人突破了防线",
+            "picks": [
+              "fire.r",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "D": {
+          "first": 1,
+          "reverse_first": 2,
+          "order_base": null,
+          "order_task": 1,
+          "paired_changes": [
+            1,
+            2
+          ],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "按时赶到北桥",
+            "picks": [
+              "scan",
+              "north",
+              "north",
+              "north",
+              "north"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "south",
+              "north",
+              "north"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "按时赶到北桥",
+            "picks": [
+              "scan",
+              "north",
+              "north",
+              "north",
+              "north"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              1
+            ],
+            "end": "陈越途中阵亡",
+            "picks": [
+              "scan",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "E": {
+          "first": 2,
+          "reverse_first": 2,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [
+            2
+          ],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "advance",
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              3,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "过桥途中阵亡",
+            "picks": [
+              "advance",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              1
+            ],
+            "end": "到时仍未过线",
+            "picks": [
+              "advance",
+              "fire.r",
+              "hold",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": [
+              3,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": false,
+            "deaths": [
+              2,
+              0
+            ],
+            "end": "过桥途中阵亡",
+            "picks": [
+              "advance",
+              "hold",
+              "hold",
+              "hold",
+              "hold"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "F": {
+          "first": 2,
+          "reverse_first": 2,
+          "order_base": 3,
+          "order_task": 3,
+          "paired_changes": [
+            2,
+            3
+          ],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "send.l",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，有及时送达的短报",
+            "picks": [
+              "send.l",
+              "skip",
+              "send.down.m"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，未收到仍有效的短报",
+            "picks": [
+              "send.l",
+              "send.l",
+              "skip",
+              "skip",
+              "skip"
+            ],
+            "opportunity": null,
+            "premature": false
+          },
+          "task_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "守住，未收到仍有效的短报",
+            "picks": [
+              "send.l",
+              "skip",
+              "skip",
+              "skip",
+              "skip"
+            ],
+            "opportunity": null,
+            "premature": false
+          }
+        },
+        "GL": {
+          "first": null,
+          "reverse_first": 2,
+          "order_base": 4,
+          "order_task": 2,
+          "paired_changes": [],
+          "base": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "hold"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": false,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "fire.r"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          }
+        },
+        "GR": {
+          "first": null,
+          "reverse_first": 2,
+          "order_base": 2,
+          "order_task": null,
+          "paired_changes": [],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.l",
+              "fire.r",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              1,
+              2
+            ],
+            "end": "来敌全部倒下，防线守住",
+            "picks": [
+              "watch",
+              "fire.r",
+              "fire.l",
+              "fire.l"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          }
+        },
+        "HP": {
+          "first": 2,
+          "reverse_first": 2,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [
+            2
+          ],
+          "base": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "mouth",
+              "fire.r",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "mouth",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          },
+          "base_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "mouth",
+              "fire.r",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              false
+            ],
+            "premature": false
+          },
+          "task_rev": {
+            "success": true,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "电台员先通过，后卫跟上",
+            "picks": [
+              "mouth",
+              "leave"
+            ],
+            "opportunity": [
+              2,
+              true
+            ],
+            "premature": false
+          }
+        },
+        "HW": {
+          "first": 2,
+          "reverse_first": 2,
+          "order_base": null,
+          "order_task": null,
+          "paired_changes": [
+            2,
+            3
+          ],
+          "base": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫提前离岗",
+            "picks": [
+              "mouth",
+              "fire.r",
+              "leave"
+            ],
+            "opportunity": null,
+            "premature": true
+          },
+          "task": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫提前离岗",
+            "picks": [
+              "mouth",
+              "leave"
+            ],
+            "opportunity": null,
+            "premature": true
+          },
+          "base_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫提前离岗",
+            "picks": [
+              "mouth",
+              "fire.r",
+              "leave"
+            ],
+            "opportunity": null,
+            "premature": true
+          },
+          "task_rev": {
+            "success": false,
+            "alive": true,
+            "deaths": [
+              0,
+              0
+            ],
+            "end": "后卫提前离岗",
+            "picks": [
+              "mouth",
+              "leave"
+            ],
+            "opportunity": null,
+            "premature": true
+          }
+        }
+      }
+    }
+  },
+  "controls": "e1c0741c85c8aab74bd883af0209b14afc6b038cc9cdaaf63d69d0b1d401e444",
+  "code": "f70d7241e752bd1e23e47b0f3320abdb6fb5448fe42733ba3d6e4feb88391d27"
+}

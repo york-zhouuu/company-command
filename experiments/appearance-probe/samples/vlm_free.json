@@ -1,0 +1,72 @@
+{
+  "device": "Apple M5 Pro",
+  "load_ms": 1034.97,
+  "samples": [
+    {
+      "event": "burn",
+      "kind": "brick",
+      "ms": 1465.7,
+      "peak_mb": 2444,
+      "tokens": 71,
+      "raw": "```json\n{\n  \"material\": \"brick\",\n  \"rgb\": [\n    130,\n    80,\n    60\n  ],\n  \"opacity\": 100,\n  \"grain\": 0,\n  \"streak\": 0\n}\n```",
+      "identified": true,
+      "changed_px": 80216,
+      "outside_px": 0
+    },
+    {
+      "event": "burn",
+      "kind": "metal",
+      "ms": 504.3,
+      "peak_mb": 2458,
+      "tokens": 70,
+      "raw": "```json\n{\n  \"material\": \"metal\",\n  \"rgb\": [\n    40,\n    56,\n    64\n  ],\n  \"opacity\": 100,\n  \"grain\": 0,\n  \"streak\": 0\n}\n```",
+      "identified": true,
+      "changed_px": 80994,
+      "outside_px": 0
+    },
+    {
+      "event": "rain",
+      "kind": "brick",
+      "ms": 511.8,
+      "peak_mb": 2458,
+      "tokens": 71,
+      "raw": "```json\n{\n  \"material\": \"brick\",\n  \"rgb\": [\n    130,\n    80,\n    60\n  ],\n  \"opacity\": 100,\n  \"grain\": 0,\n  \"streak\": 0\n}\n```",
+      "identified": true,
+      "changed_px": 80216,
+      "outside_px": 0
+    },
+    {
+      "event": "rain",
+      "kind": "metal",
+      "ms": 511.1,
+      "peak_mb": 2458,
+      "tokens": 70,
+      "raw": "```json\n{\n  \"material\": \"metal\",\n  \"rgb\": [\n    40,\n    56,\n    64\n  ],\n  \"opacity\": 100,\n  \"grain\": 0,\n  \"streak\": 0\n}\n```",
+      "identified": true,
+      "changed_px": 80994,
+      "outside_px": 0
+    },
+    {
+      "event": "repair",
+      "kind": "brick",
+      "ms": 547.6,
+      "peak_mb": 2477,
+      "tokens": 72,
+      "raw": "```json\n{\n  \"material\": \"brick\",\n  \"rgb\": [\n    130,\n    80,\n    60\n  ],\n  \"opacity\": 100,\n  \"grain\": 15,\n  \"streak\": 0\n}\n```",
+      "identified": true,
+      "changed_px": 95117,
+      "outside_px": 0
+    },
+    {
+      "event": "repair",
+      "kind": "metal",
+      "ms": 522.2,
+      "peak_mb": 2477,
+      "tokens": 70,
+      "raw": "```json\n{\n  \"material\": \"metal\",\n  \"rgb\": [\n    50,\n    70,\n    80\n  ],\n  \"opacity\": 100,\n  \"grain\": 0,\n  \"streak\": 0\n}\n```",
+      "identified": true,
+      "changed_px": 95147,
+      "outside_px": 0
+    }
+  ]
+}

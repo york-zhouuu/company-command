@@ -1,0 +1,47 @@
+{
+  "brick_wall_006_Diffuse.jpg": {
+    "size": 4337453,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_diff_2k.jpg",
+    "md5": "ce58078bffb33ca142240f675060e972"
+  },
+  "brick_wall_006_nor_gl.jpg": {
+    "size": 3471088,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_nor_gl_2k.jpg",
+    "md5": "4c9fe7bc3abfb9da9fb541e9b25c3995"
+  },
+  "brick_wall_006_arm.jpg": {
+    "size": 2567917,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_arm_2k.jpg",
+    "md5": "4ac18c9b094ded66e0638f6563599574"
+  },
+  "gravel_concrete_03_Diffuse.jpg": {
+    "size": 858933,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_concrete_03/gravel_concrete_03_diff_1k.jpg",
+    "md5": "aa0ac17324785bdd1156badba772d73f"
+  },
+  "gravel_concrete_03_nor_gl.jpg": {
+    "size": 790467,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_concrete_03/gravel_concrete_03_nor_gl_1k.jpg",
+    "md5": "698f7aa24977e2692faf1b06e8b4a4eb"
+  },
+  "gravel_concrete_03_arm.jpg": {
+    "size": 384514,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_concrete_03/gravel_concrete_03_arm_1k.jpg",
+    "md5": "b6d616431c27990294bda45ae1ff0603"
+  },
+  "gravel_ground_01_Diffuse.jpg": {
+    "size": 954257,
+    "md5": "ee99ef89fb50cfeb198db369bb7151f0",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_ground_01/gravel_ground_01_diff_1k.jpg"
+  },
+  "gravel_ground_01_nor_gl.jpg": {
+    "size": 1314248,
+    "md5": "8a54072ce38665da29081d57dc10cb69",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_ground_01/gravel_ground_01_nor_gl_1k.jpg"
+  },
+  "gravel_ground_01_arm.jpg": {
+    "size": 151288,
+    "md5": "1d4ee24a4dc226c24a2e8b5701c31797",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_ground_01/gravel_ground_01_arm_1k.jpg"
+  }
+}

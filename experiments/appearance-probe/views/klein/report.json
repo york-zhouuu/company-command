@@ -1,0 +1,808 @@
+{
+  "runs": {
+    "baseline": {
+      "name": "baseline",
+      "viewport": "(1139, 730)",
+      "duration_ms": 12632.47,
+      "result": "敌乙 越线，失守",
+      "focus_ratio": 1.0,
+      "deaths": [
+        3,
+        2
+      ],
+      "full": {
+        "frames": 757,
+        "fps": 60.0,
+        "median_ms": 16.63,
+        "p95_ms": 18.79,
+        "p99_ms": 19.49,
+        "max_ms": 22.36,
+        "over_25": 0,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "active": null,
+      "windows": []
+    },
+    "cold": {
+      "name": "cold",
+      "viewport": "(1139, 730)",
+      "duration_ms": 12630.91,
+      "result": "敌乙 越线，失守",
+      "focus_ratio": 1.0,
+      "deaths": [
+        3,
+        2
+      ],
+      "seed": 902,
+      "dimensions": [
+        512.0,
+        512.0
+      ],
+      "rss_gb": 4.99,
+      "mlx_peak_gb": 6.86,
+      "inference_ms": 4675.04,
+      "ingest_ms": 6.84,
+      "startup_ms": 1463.89,
+      "application_ms": 6161.2,
+      "tick": 66,
+      "full": {
+        "frames": 757,
+        "fps": 60.01,
+        "median_ms": 16.65,
+        "p95_ms": 19.14,
+        "p99_ms": 23.22,
+        "max_ms": 33.39,
+        "over_25": 3,
+        "over_33": 1,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "active": {
+        "frames": 370,
+        "fps": 59.92,
+        "median_ms": 16.66,
+        "p95_ms": 19.89,
+        "p99_ms": 24.4,
+        "max_ms": 33.39,
+        "over_25": 3,
+        "over_33": 1,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "windows": [
+        [
+          532,
+          6693
+        ]
+      ]
+    },
+    "resident": {
+      "name": "resident",
+      "viewport": "(1139, 730)",
+      "duration_ms": 12630.99,
+      "result": "敌乙 越线，失守",
+      "focus_ratio": 1.0,
+      "deaths": [
+        3,
+        2
+      ],
+      "full": {
+        "frames": 757,
+        "fps": 60.0,
+        "median_ms": 16.64,
+        "p95_ms": 18.51,
+        "p99_ms": 19.53,
+        "max_ms": 20.84,
+        "over_25": 0,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "active": null,
+      "windows": []
+    },
+    "warm1": {
+      "name": "warm1",
+      "viewport": "(1139, 730)",
+      "duration_ms": 12632.12,
+      "result": "敌乙 越线，失守",
+      "focus_ratio": 1.0,
+      "deaths": [
+        3,
+        2
+      ],
+      "seed": 912,
+      "dimensions": [
+        512.0,
+        512.0
+      ],
+      "rss_gb": 4.99,
+      "mlx_peak_gb": 6.86,
+      "inference_ms": 4690.73,
+      "ingest_ms": 6.75,
+      "startup_ms": 1463.89,
+      "application_ms": 4741.8,
+      "tick": 52,
+      "full": {
+        "frames": 757,
+        "fps": 60.0,
+        "median_ms": 16.66,
+        "p95_ms": 19.24,
+        "p99_ms": 22.57,
+        "max_ms": 27.39,
+        "over_25": 4,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "active": {
+        "frames": 285,
+        "fps": 59.91,
+        "median_ms": 16.7,
+        "p95_ms": 20.07,
+        "p99_ms": 25.68,
+        "max_ms": 27.39,
+        "over_25": 4,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "windows": [
+        [
+          533,
+          5274
+        ]
+      ]
+    },
+    "warm2": {
+      "name": "warm2",
+      "viewport": "(1139, 730)",
+      "duration_ms": 12633.07,
+      "result": "敌乙 越线，失守",
+      "focus_ratio": 1.0,
+      "deaths": [
+        3,
+        2
+      ],
+      "seed": 913,
+      "dimensions": [
+        512.0,
+        512.0
+      ],
+      "rss_gb": 4.99,
+      "mlx_peak_gb": 6.86,
+      "inference_ms": 4648.19,
+      "ingest_ms": 5.85,
+      "startup_ms": 1463.89,
+      "application_ms": 4673.9,
+      "tick": 51,
+      "full": {
+        "frames": 757,
+        "fps": 60.01,
+        "median_ms": 16.67,
+        "p95_ms": 19.61,
+        "p99_ms": 25.72,
+        "max_ms": 28.93,
+        "over_25": 11,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "active": {
+        "frames": 281,
+        "fps": 59.92,
+        "median_ms": 16.65,
+        "p95_ms": 23.76,
+        "p99_ms": 27.72,
+        "max_ms": 28.93,
+        "over_25": 11,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "windows": [
+        [
+          533,
+          5207
+        ]
+      ]
+    },
+    "warm3": {
+      "name": "warm3",
+      "viewport": "(1139, 730)",
+      "duration_ms": 12632.33,
+      "result": "敌乙 越线，失守",
+      "focus_ratio": 1.0,
+      "deaths": [
+        3,
+        2
+      ],
+      "seed": 914,
+      "dimensions": [
+        512.0,
+        512.0
+      ],
+      "rss_gb": 4.99,
+      "mlx_peak_gb": 6.86,
+      "inference_ms": 4759.98,
+      "ingest_ms": 6.9,
+      "startup_ms": 1463.89,
+      "application_ms": 4809.3,
+      "tick": 53,
+      "full": {
+        "frames": 757,
+        "fps": 60.01,
+        "median_ms": 16.65,
+        "p95_ms": 19.85,
+        "p99_ms": 24.81,
+        "max_ms": 28.52,
+        "over_25": 6,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "active": {
+        "frames": 289,
+        "fps": 59.9,
+        "median_ms": 16.66,
+        "p95_ms": 23.65,
+        "p99_ms": 27.09,
+        "max_ms": 28.52,
+        "over_25": 6,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "windows": [
+        [
+          533,
+          5342
+        ]
+      ]
+    },
+    "small1": {
+      "name": "small1",
+      "viewport": "(1139, 730)",
+      "duration_ms": 12631.73,
+      "result": "敌乙 越线，失守",
+      "focus_ratio": 1.0,
+      "deaths": [
+        3,
+        2
+      ],
+      "seed": 912,
+      "dimensions": [
+        256.0,
+        256.0
+      ],
+      "rss_gb": 4.99,
+      "mlx_peak_gb": 6.43,
+      "inference_ms": 1868.82,
+      "ingest_ms": 1.84,
+      "startup_ms": 1463.89,
+      "application_ms": 1904.9,
+      "tick": 24,
+      "full": {
+        "frames": 757,
+        "fps": 60.0,
+        "median_ms": 16.66,
+        "p95_ms": 18.57,
+        "p99_ms": 19.18,
+        "max_ms": 20.79,
+        "over_25": 0,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "active": {
+        "frames": 115,
+        "fps": 59.94,
+        "median_ms": 16.64,
+        "p95_ms": 18.36,
+        "p99_ms": 18.68,
+        "max_ms": 19.23,
+        "over_25": 0,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "windows": [
+        [
+          532,
+          2436
+        ]
+      ]
+    },
+    "small2": {
+      "name": "small2",
+      "viewport": "(1139, 730)",
+      "duration_ms": 12633.04,
+      "result": "敌乙 越线，失守",
+      "focus_ratio": 1.0,
+      "deaths": [
+        3,
+        2
+      ],
+      "seed": 913,
+      "dimensions": [
+        256.0,
+        256.0
+      ],
+      "rss_gb": 4.99,
+      "mlx_peak_gb": 6.43,
+      "inference_ms": 1819.7,
+      "ingest_ms": 0.94,
+      "startup_ms": 1463.89,
+      "application_ms": 1835.3,
+      "tick": 23,
+      "full": {
+        "frames": 757,
+        "fps": 60.0,
+        "median_ms": 16.64,
+        "p95_ms": 18.53,
+        "p99_ms": 19.38,
+        "max_ms": 20.26,
+        "over_25": 0,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "active": {
+        "frames": 111,
+        "fps": 59.98,
+        "median_ms": 16.64,
+        "p95_ms": 18.21,
+        "p99_ms": 18.55,
+        "max_ms": 18.81,
+        "over_25": 0,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "windows": [
+        [
+          533,
+          2369
+        ]
+      ]
+    },
+    "small3": {
+      "name": "small3",
+      "viewport": "(1139, 730)",
+      "duration_ms": 12631.53,
+      "result": "敌乙 越线，失守",
+      "focus_ratio": 1.0,
+      "deaths": [
+        3,
+        2
+      ],
+      "seed": 914,
+      "dimensions": [
+        256.0,
+        256.0
+      ],
+      "rss_gb": 4.99,
+      "mlx_peak_gb": 6.43,
+      "inference_ms": 1827.46,
+      "ingest_ms": 1.28,
+      "startup_ms": 1463.89,
+      "application_ms": 1853.9,
+      "tick": 23,
+      "full": {
+        "frames": 757,
+        "fps": 60.01,
+        "median_ms": 16.65,
+        "p95_ms": 18.68,
+        "p99_ms": 19.5,
+        "max_ms": 20.92,
+        "over_25": 0,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "active": {
+        "frames": 112,
+        "fps": 60.0,
+        "median_ms": 16.66,
+        "p95_ms": 18.82,
+        "p99_ms": 19.49,
+        "max_ms": 19.94,
+        "over_25": 0,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "windows": [
+        [
+          531,
+          2385
+        ]
+      ]
+    },
+    "rifle": {
+      "name": "rifle",
+      "viewport": "(1139, 730)",
+      "duration_ms": 12132.19,
+      "result": "突击组全灭，守住防线",
+      "focus_ratio": 1.0,
+      "deaths": [
+        2,
+        3
+      ],
+      "seed": 912,
+      "dimensions": [
+        640.0,
+        384.0
+      ],
+      "rss_gb": 4.99,
+      "mlx_peak_gb": 6.86,
+      "inference_ms": 4505.3,
+      "ingest_ms": 6.02,
+      "startup_ms": 1463.89,
+      "application_ms": 4543.0,
+      "tick": 50,
+      "full": {
+        "frames": 727,
+        "fps": 60.02,
+        "median_ms": 16.64,
+        "p95_ms": 18.88,
+        "p99_ms": 20.85,
+        "max_ms": 24.28,
+        "over_25": 0,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "active": {
+        "frames": 273,
+        "fps": 59.91,
+        "median_ms": 16.62,
+        "p95_ms": 19.64,
+        "p99_ms": 21.77,
+        "max_ms": 24.28,
+        "over_25": 0,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "windows": [
+        [
+          531,
+          5074
+        ]
+      ]
+    },
+    "bomb": {
+      "name": "bomb",
+      "viewport": "(1139, 730)",
+      "duration_ms": 12631.81,
+      "result": "敌乙 越线，失守",
+      "focus_ratio": 1.0,
+      "deaths": [
+        3,
+        2
+      ],
+      "seed": 912,
+      "dimensions": [
+        640.0,
+        384.0
+      ],
+      "rss_gb": 4.99,
+      "mlx_peak_gb": 6.86,
+      "inference_ms": 4503.17,
+      "ingest_ms": 4.43,
+      "startup_ms": 1463.89,
+      "application_ms": 4539.4,
+      "tick": 50,
+      "full": {
+        "frames": 757,
+        "fps": 60.01,
+        "median_ms": 16.68,
+        "p95_ms": 19.34,
+        "p99_ms": 23.15,
+        "max_ms": 26.3,
+        "over_25": 4,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "active": {
+        "frames": 273,
+        "fps": 59.94,
+        "median_ms": 16.72,
+        "p95_ms": 22.25,
+        "p99_ms": 25.62,
+        "max_ms": 26.3,
+        "over_25": 4,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "windows": [
+        [
+          532,
+          5072
+        ]
+      ]
+    },
+    "reinforce": {
+      "name": "reinforce",
+      "viewport": "(1139, 730)",
+      "duration_ms": 7332.0,
+      "result": "突击组全灭，守住防线",
+      "focus_ratio": 1.0,
+      "deaths": [
+        1,
+        3
+      ],
+      "seed": 912,
+      "dimensions": [
+        512.0,
+        512.0
+      ],
+      "rss_gb": 4.99,
+      "mlx_peak_gb": 6.86,
+      "inference_ms": 4699.29,
+      "ingest_ms": 4.9,
+      "startup_ms": 1463.89,
+      "application_ms": 4739.6,
+      "tick": 52,
+      "full": {
+        "frames": 439,
+        "fps": 60.02,
+        "median_ms": 16.71,
+        "p95_ms": 19.79,
+        "p99_ms": 26.07,
+        "max_ms": 32.12,
+        "over_25": 6,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "active": {
+        "frames": 285,
+        "fps": 59.95,
+        "median_ms": 16.75,
+        "p95_ms": 20.79,
+        "p99_ms": 26.66,
+        "max_ms": 32.12,
+        "over_25": 6,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "windows": [
+        [
+          532,
+          5272
+        ]
+      ]
+    },
+    "bridge_base": {
+      "name": "bridge_base",
+      "viewport": "(1152, 720)",
+      "duration_ms": 30025.86,
+      "result": {
+        "crossed": [
+          true,
+          false
+        ],
+        "down": [
+          3,
+          4
+        ],
+        "held": false,
+        "hurt": [
+          1,
+          2
+        ]
+      },
+      "focus_ratio": 0.398,
+      "deaths": [
+        3,
+        4
+      ],
+      "num_requests": 0,
+      "full": {
+        "frames": 1800,
+        "fps": 59.99,
+        "median_ms": 16.39,
+        "p95_ms": 22.15,
+        "p99_ms": 24.19,
+        "max_ms": 31.63,
+        "over_25": 10,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "active": null,
+      "windows": []
+    },
+    "bridge_active": {
+      "name": "bridge_active",
+      "viewport": "(1152, 720)",
+      "duration_ms": 30030.08,
+      "result": {
+        "crossed": [
+          true,
+          false
+        ],
+        "down": [
+          3,
+          4
+        ],
+        "held": false,
+        "hurt": [
+          1,
+          2
+        ]
+      },
+      "focus_ratio": 0.0,
+      "deaths": [
+        3,
+        4
+      ],
+      "num_requests": 6,
+      "full": {
+        "frames": 1800,
+        "fps": 60.01,
+        "median_ms": 16.5,
+        "p95_ms": 23.25,
+        "p99_ms": 24.78,
+        "max_ms": 28.18,
+        "over_25": 16,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "active": {
+        "frames": 1552,
+        "fps": 60.0,
+        "median_ms": 16.63,
+        "p95_ms": 23.1,
+        "p99_ms": 24.83,
+        "max_ms": 28.18,
+        "over_25": 15,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "windows": [
+        [
+          1032,
+          5430
+        ],
+        [
+          5430,
+          9714
+        ],
+        [
+          9715,
+          13948
+        ],
+        [
+          13948,
+          18347
+        ],
+        [
+          18348,
+          22614
+        ],
+        [
+          22614,
+          26880
+        ]
+      ]
+    },
+    "bridge_order": {
+      "name": "bridge_order",
+      "viewport": "(1152, 720)",
+      "duration_ms": 30028.95,
+      "result": {
+        "crossed": [
+          false,
+          false
+        ],
+        "down": [
+          2,
+          7
+        ],
+        "held": true,
+        "hurt": [
+          3,
+          0
+        ]
+      },
+      "focus_ratio": 0.0,
+      "deaths": [
+        2,
+        7
+      ],
+      "num_requests": 6,
+      "full": {
+        "frames": 1800,
+        "fps": 60.0,
+        "median_ms": 16.76,
+        "p95_ms": 23.07,
+        "p99_ms": 25.08,
+        "max_ms": 33.42,
+        "over_25": 23,
+        "over_33": 1,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "active": {
+        "frames": 1635,
+        "fps": 60.0,
+        "median_ms": 16.76,
+        "p95_ms": 23.14,
+        "p99_ms": 25.39,
+        "max_ms": 33.42,
+        "over_25": 22,
+        "over_33": 1,
+        "over_50": 0,
+        "over_100": 0
+      },
+      "windows": [
+        [
+          1031,
+          5481
+        ],
+        [
+          5481,
+          9864
+        ],
+        [
+          9864,
+          14331
+        ],
+        [
+          14331,
+          19064
+        ],
+        [
+          19064,
+          23680
+        ],
+        [
+          23680,
+          28263
+        ]
+      ]
+    }
+  },
+  "pooled": {
+    "standard": {
+      "median_latency_ms": 4741.8,
+      "active": {
+        "frames": 855,
+        "fps": 59.91,
+        "median_ms": 16.68,
+        "p95_ms": 22.86,
+        "p99_ms": 26.53,
+        "max_ms": 28.93,
+        "over_25": 21,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      }
+    },
+    "small": {
+      "median_latency_ms": 1853.9,
+      "active": {
+        "frames": 338,
+        "fps": 59.97,
+        "median_ms": 16.64,
+        "p95_ms": 18.37,
+        "p99_ms": 19.23,
+        "max_ms": 19.94,
+        "over_25": 0,
+        "over_33": 0,
+        "over_50": 0,
+        "over_100": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,970 @@
+{
+  "base": {
+    "name": "base",
+    "step_us": 320000,
+    "full": {
+      "fps": 59.99,
+      "frames": 684,
+      "p95": 18.56,
+      "max": 31.84,
+      "over33": 0,
+      "over50": 0
+    },
+    "burst": {
+      "fps": 60.01,
+      "frames": 173,
+      "p95": 19.4,
+      "max": 31.84,
+      "over33": 0,
+      "over50": 0
+    },
+    "focus": 1.0,
+    "resolution": 384,
+    "ready_ms": null,
+    "shots": [
+      {
+        "shot": 1,
+        "cell": [
+          218,
+          100
+        ],
+        "removed": 1868.0,
+        "overlap": 0.0,
+        "launch_ms": 248.67,
+        "flight_ms": 400.0,
+        "impact_ms": 421.36,
+        "compute_ms": 27.588
+      },
+      {
+        "shot": 2,
+        "cell": [
+          78,
+          73
+        ],
+        "removed": 1662.0,
+        "overlap": 0.0,
+        "launch_ms": 565.39,
+        "flight_ms": 400.0,
+        "impact_ms": 418.51,
+        "compute_ms": 27.907
+      },
+      {
+        "shot": 3,
+        "cell": [
+          311,
+          116
+        ],
+        "removed": 1945.0,
+        "overlap": 0.0,
+        "launch_ms": 882.02,
+        "flight_ms": 400.0,
+        "impact_ms": 418.47,
+        "compute_ms": 23.002
+      },
+      {
+        "shot": 4,
+        "cell": [
+          254,
+          78
+        ],
+        "removed": 1571.0,
+        "overlap": 15397.0,
+        "launch_ms": 1213.39,
+        "flight_ms": 400.0,
+        "impact_ms": 407.01,
+        "compute_ms": 21.33
+      }
+    ],
+    "combat": "敌丙 越线，失守",
+    "losses": [
+      3,
+      2
+    ],
+    "inference_ms": null,
+    "ready_median_ms": null,
+    "after_ms": null,
+    "same": null
+  },
+  "cold": {
+    "name": "cold",
+    "step_us": 320000,
+    "full": {
+      "fps": 59.98,
+      "frames": 683,
+      "p95": 18.56,
+      "max": 27.37,
+      "over33": 0,
+      "over50": 0
+    },
+    "burst": {
+      "fps": 60.01,
+      "frames": 173,
+      "p95": 19.48,
+      "max": 27.37,
+      "over33": 0,
+      "over50": 0
+    },
+    "focus": 1.0,
+    "resolution": 384,
+    "ready_ms": 2199.459,
+    "shots": [
+      {
+        "shot": 1,
+        "cell": [
+          218,
+          100
+        ],
+        "removed": 1868.0,
+        "overlap": 0.0,
+        "launch_ms": 248.87,
+        "flight_ms": 400.0,
+        "impact_ms": 420.54,
+        "compute_ms": 20.062,
+        "inference_ms": 101.814,
+        "ready_ms": 2066.92,
+        "lead_ms": -1666.92,
+        "after_ms": 1649.37,
+        "ready_before": false,
+        "same_frame": false,
+        "on_screen_ms": 2069.91,
+        "pixels": 56203.0,
+        "driver_mb": 1275.8,
+        "seed": 2111874227.0
+      },
+      {
+        "shot": 2,
+        "cell": [
+          78,
+          73
+        ],
+        "removed": 1662.0,
+        "overlap": 0.0,
+        "launch_ms": 565.44,
+        "flight_ms": 400.0,
+        "impact_ms": 402.0,
+        "compute_ms": 13.538,
+        "inference_ms": 52.174,
+        "ready_ms": 1816.85,
+        "lead_ms": -1416.85,
+        "after_ms": 1418.07,
+        "ready_before": false,
+        "same_frame": false,
+        "on_screen_ms": 1820.07,
+        "pixels": 53846.0,
+        "driver_mb": 1275.8,
+        "seed": 620214429.0
+      },
+      {
+        "shot": 3,
+        "cell": [
+          311,
+          116
+        ],
+        "removed": 1945.0,
+        "overlap": 0.0,
+        "launch_ms": 882.13,
+        "flight_ms": 400.0,
+        "impact_ms": 402.22,
+        "compute_ms": 13.451,
+        "inference_ms": 53.1,
+        "ready_ms": 1583.44,
+        "lead_ms": -1183.44,
+        "after_ms": 1184.05,
+        "ready_before": false,
+        "same_frame": false,
+        "on_screen_ms": 1586.27,
+        "pixels": 55387.0,
+        "driver_mb": 1275.8,
+        "seed": 35226217.0
+      },
+      {
+        "shot": 4,
+        "cell": [
+          254,
+          78
+        ],
+        "removed": 1571.0,
+        "overlap": 15397.0,
+        "launch_ms": 1215.51,
+        "flight_ms": 400.0,
+        "impact_ms": 418.75,
+        "compute_ms": 13.934,
+        "inference_ms": 53.017,
+        "ready_ms": 1331.71,
+        "lead_ms": -931.71,
+        "after_ms": 916.73,
+        "ready_before": false,
+        "same_frame": false,
+        "on_screen_ms": 1335.47,
+        "pixels": 30581.0,
+        "driver_mb": 1275.8,
+        "seed": 658584913.0
+      }
+    ],
+    "combat": "敌丙 越线，失守",
+    "losses": [
+      3,
+      2
+    ],
+    "inference_ms": 53.06,
+    "ready_median_ms": 1700.14,
+    "after_ms": 1301.06,
+    "same": 0
+  },
+  "reactive": {
+    "name": "reactive",
+    "step_us": 320000,
+    "full": {
+      "fps": 60.0,
+      "frames": 684,
+      "p95": 18.56,
+      "max": 28.49,
+      "over33": 0,
+      "over50": 0
+    },
+    "burst": {
+      "fps": 59.94,
+      "frames": 173,
+      "p95": 20.23,
+      "max": 28.49,
+      "over33": 0,
+      "over50": 0
+    },
+    "focus": 1.0,
+    "resolution": 384,
+    "ready_ms": null,
+    "shots": [
+      {
+        "shot": 1,
+        "cell": [
+          218,
+          100
+        ],
+        "removed": 1868.0,
+        "overlap": 0.0,
+        "launch_ms": 248.82,
+        "flight_ms": 400.0,
+        "impact_ms": 421.42,
+        "compute_ms": 27.067,
+        "inference_ms": 84.251,
+        "ready_ms": 549.74,
+        "lead_ms": -149.74,
+        "after_ms": 131.28,
+        "ready_before": false,
+        "same_frame": false,
+        "on_screen_ms": 552.7,
+        "pixels": 56203.0,
+        "driver_mb": 1275.8,
+        "seed": 2111874227.0
+      },
+      {
+        "shot": 2,
+        "cell": [
+          78,
+          73
+        ],
+        "removed": 1662.0,
+        "overlap": 0.0,
+        "launch_ms": 565.32,
+        "flight_ms": 400.0,
+        "impact_ms": 418.93,
+        "compute_ms": 21.14,
+        "inference_ms": 52.132,
+        "ready_ms": 516.63,
+        "lead_ms": -116.63,
+        "after_ms": 100.91,
+        "ready_before": false,
+        "same_frame": false,
+        "on_screen_ms": 519.83,
+        "pixels": 53846.0,
+        "driver_mb": 1275.8,
+        "seed": 620214429.0
+      },
+      {
+        "shot": 3,
+        "cell": [
+          311,
+          116
+        ],
+        "removed": 1945.0,
+        "overlap": 0.0,
+        "launch_ms": 880.4,
+        "flight_ms": 400.0,
+        "impact_ms": 403.69,
+        "compute_ms": 17.578,
+        "inference_ms": 53.164,
+        "ready_ms": 501.43,
+        "lead_ms": -101.43,
+        "after_ms": 100.82,
+        "ready_before": false,
+        "same_frame": false,
+        "on_screen_ms": 504.51,
+        "pixels": 55387.0,
+        "driver_mb": 1275.8,
+        "seed": 35226217.0
+      },
+      {
+        "shot": 4,
+        "cell": [
+          254,
+          78
+        ],
+        "removed": 1571.0,
+        "overlap": 15397.0,
+        "launch_ms": 1215.13,
+        "flight_ms": 400.0,
+        "impact_ms": 406.37,
+        "compute_ms": 22.385,
+        "inference_ms": 54.027,
+        "ready_ms": 498.77,
+        "lead_ms": -98.77,
+        "after_ms": 96.17,
+        "ready_before": false,
+        "same_frame": false,
+        "on_screen_ms": 502.54,
+        "pixels": 30581.0,
+        "driver_mb": 1275.8,
+        "seed": 658584913.0
+      }
+    ],
+    "combat": "敌丙 越线，失守",
+    "losses": [
+      3,
+      2
+    ],
+    "inference_ms": 53.6,
+    "ready_median_ms": 509.03,
+    "after_ms": 100.86,
+    "same": 0
+  },
+  "early": {
+    "name": "early",
+    "step_us": 320000,
+    "full": {
+      "fps": 59.98,
+      "frames": 684,
+      "p95": 18.51,
+      "max": 28.48,
+      "over33": 0,
+      "over50": 0
+    },
+    "burst": {
+      "fps": 59.99,
+      "frames": 172,
+      "p95": 19.96,
+      "max": 28.48,
+      "over33": 0,
+      "over50": 0
+    },
+    "focus": 1.0,
+    "resolution": 384,
+    "ready_ms": null,
+    "shots": [
+      {
+        "shot": 1,
+        "cell": [
+          218,
+          100
+        ],
+        "removed": 1868.0,
+        "overlap": 0.0,
+        "launch_ms": 251.18,
+        "flight_ms": 400.0,
+        "impact_ms": 422.4,
+        "compute_ms": 31.215,
+        "inference_ms": 100.602,
+        "ready_ms": 150.06,
+        "lead_ms": 249.94,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 422.4,
+        "pixels": 56203.0,
+        "driver_mb": 1275.8,
+        "seed": 2111874227.0
+      },
+      {
+        "shot": 2,
+        "cell": [
+          78,
+          73
+        ],
+        "removed": 1662.0,
+        "overlap": 0.0,
+        "launch_ms": 567.7,
+        "flight_ms": 400.0,
+        "impact_ms": 421.15,
+        "compute_ms": 19.73,
+        "inference_ms": 51.481,
+        "ready_ms": 100.24,
+        "lead_ms": 299.76,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 421.15,
+        "pixels": 53846.0,
+        "driver_mb": 1275.8,
+        "seed": 620214429.0
+      },
+      {
+        "shot": 3,
+        "cell": [
+          311,
+          116
+        ],
+        "removed": 1945.0,
+        "overlap": 0.0,
+        "launch_ms": 883.91,
+        "flight_ms": 400.0,
+        "impact_ms": 404.43,
+        "compute_ms": 26.463,
+        "inference_ms": 53.003,
+        "ready_ms": 100.67,
+        "lead_ms": 299.33,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 404.43,
+        "pixels": 55387.0,
+        "driver_mb": 1275.8,
+        "seed": 35226217.0
+      },
+      {
+        "shot": 4,
+        "cell": [
+          254,
+          78
+        ],
+        "removed": 1571.0,
+        "overlap": 15397.0,
+        "launch_ms": 1201.07,
+        "flight_ms": 400.0,
+        "impact_ms": 427.55,
+        "compute_ms": 32.106,
+        "inference_ms": 52.285,
+        "ready_ms": 115.31,
+        "lead_ms": 284.69,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 427.55,
+        "pixels": 30581.0,
+        "driver_mb": 1275.8,
+        "seed": 658584913.0
+      }
+    ],
+    "combat": "敌丙 越线，失守",
+    "losses": [
+      3,
+      2
+    ],
+    "inference_ms": 52.64,
+    "ready_median_ms": 107.99,
+    "after_ms": 0.0,
+    "same": 4
+  },
+  "small": {
+    "name": "small",
+    "step_us": 320000,
+    "full": {
+      "fps": 60.0,
+      "frames": 684,
+      "p95": 18.48,
+      "max": 29.42,
+      "over33": 0,
+      "over50": 0
+    },
+    "burst": {
+      "fps": 60.0,
+      "frames": 173,
+      "p95": 19.12,
+      "max": 29.42,
+      "over33": 0,
+      "over50": 0
+    },
+    "focus": 1.0,
+    "resolution": 256,
+    "ready_ms": null,
+    "shots": [
+      {
+        "shot": 1,
+        "cell": [
+          218,
+          100
+        ],
+        "removed": 1868.0,
+        "overlap": 0.0,
+        "launch_ms": 247.75,
+        "flight_ms": 400.0,
+        "impact_ms": 406.57,
+        "compute_ms": 29.289,
+        "inference_ms": 94.465,
+        "ready_ms": 151.16,
+        "lead_ms": 248.84,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 406.57,
+        "pixels": 56203.0,
+        "driver_mb": 1275.8,
+        "seed": 2111874227.0
+      },
+      {
+        "shot": 2,
+        "cell": [
+          78,
+          73
+        ],
+        "removed": 1662.0,
+        "overlap": 0.0,
+        "launch_ms": 563.58,
+        "flight_ms": 400.0,
+        "impact_ms": 404.61,
+        "compute_ms": 22.563,
+        "inference_ms": 40.44,
+        "ready_ms": 85.37,
+        "lead_ms": 314.63,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 404.61,
+        "pixels": 53846.0,
+        "driver_mb": 1275.8,
+        "seed": 620214429.0
+      },
+      {
+        "shot": 3,
+        "cell": [
+          311,
+          116
+        ],
+        "removed": 1945.0,
+        "overlap": 0.0,
+        "launch_ms": 881.99,
+        "flight_ms": 400.0,
+        "impact_ms": 420.7,
+        "compute_ms": 16.165,
+        "inference_ms": 37.938,
+        "ready_ms": 82.42,
+        "lead_ms": 317.58,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 420.7,
+        "pixels": 55387.0,
+        "driver_mb": 1275.8,
+        "seed": 35226217.0
+      },
+      {
+        "shot": 4,
+        "cell": [
+          254,
+          78
+        ],
+        "removed": 1571.0,
+        "overlap": 15397.0,
+        "launch_ms": 1215.4,
+        "flight_ms": 400.0,
+        "impact_ms": 410.75,
+        "compute_ms": 22.11,
+        "inference_ms": 66.516,
+        "ready_ms": 116.79,
+        "lead_ms": 283.21,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 410.75,
+        "pixels": 30581.0,
+        "driver_mb": 1275.8,
+        "seed": 658584913.0
+      }
+    ],
+    "combat": "敌丙 越线，失守",
+    "losses": [
+      3,
+      2
+    ],
+    "inference_ms": 53.48,
+    "ready_median_ms": 101.08,
+    "after_ms": 0.0,
+    "same": 4
+  },
+  "fast": {
+    "name": "fast",
+    "step_us": 80000,
+    "full": {
+      "fps": 59.98,
+      "frames": 684,
+      "p95": 18.55,
+      "max": 29.1,
+      "over33": 0,
+      "over50": 0
+    },
+    "burst": {
+      "fps": 59.99,
+      "frames": 129,
+      "p95": 20.87,
+      "max": 29.1,
+      "over33": 0,
+      "over50": 0
+    },
+    "focus": 1.0,
+    "resolution": 384,
+    "ready_ms": null,
+    "shots": [
+      {
+        "shot": 1,
+        "cell": [
+          218,
+          100
+        ],
+        "removed": 1868.0,
+        "overlap": 0.0,
+        "launch_ms": 250.39,
+        "flight_ms": 400.0,
+        "impact_ms": 421.83,
+        "compute_ms": 34.184,
+        "inference_ms": 140.819,
+        "ready_ms": 198.48,
+        "lead_ms": 201.52,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 421.83,
+        "pixels": 56203.0,
+        "driver_mb": 1275.8,
+        "seed": 2111874227.0
+      },
+      {
+        "shot": 2,
+        "cell": [
+          78,
+          73
+        ],
+        "removed": 1662.0,
+        "overlap": 0.0,
+        "launch_ms": 333.56,
+        "flight_ms": 400.0,
+        "impact_ms": 420.7,
+        "compute_ms": 18.166,
+        "inference_ms": 53.971,
+        "ready_ms": 193.16,
+        "lead_ms": 206.84,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 420.7,
+        "pixels": 53846.0,
+        "driver_mb": 1275.8,
+        "seed": 620214429.0
+      },
+      {
+        "shot": 3,
+        "cell": [
+          311,
+          116
+        ],
+        "removed": 1945.0,
+        "overlap": 0.0,
+        "launch_ms": 400.14,
+        "flight_ms": 400.0,
+        "impact_ms": 421.55,
+        "compute_ms": 14.754,
+        "inference_ms": 49.158,
+        "ready_ms": 200.06,
+        "lead_ms": 199.94,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 421.55,
+        "pixels": 55387.0,
+        "driver_mb": 1275.8,
+        "seed": 35226217.0
+      },
+      {
+        "shot": 4,
+        "cell": [
+          254,
+          78
+        ],
+        "removed": 1571.0,
+        "overlap": 15397.0,
+        "launch_ms": 483.46,
+        "flight_ms": 400.0,
+        "impact_ms": 421.38,
+        "compute_ms": 13.947,
+        "inference_ms": 47.634,
+        "ready_ms": 183.53,
+        "lead_ms": 216.47,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 421.38,
+        "pixels": 30581.0,
+        "driver_mb": 1275.8,
+        "seed": 658584913.0
+      }
+    ],
+    "combat": "敌丙 越线，失守",
+    "losses": [
+      3,
+      2
+    ],
+    "inference_ms": 51.56,
+    "ready_median_ms": 195.82,
+    "after_ms": 0.0,
+    "same": 4
+  },
+  "flank": {
+    "name": "flank",
+    "step_us": 320000,
+    "full": {
+      "fps": 60.0,
+      "frames": 726,
+      "p95": 18.52,
+      "max": 30.06,
+      "over33": 0,
+      "over50": 0
+    },
+    "burst": {
+      "fps": 60.02,
+      "frames": 173,
+      "p95": 18.57,
+      "max": 30.06,
+      "over33": 0,
+      "over50": 0
+    },
+    "focus": 1.0,
+    "resolution": 384,
+    "ready_ms": null,
+    "shots": [
+      {
+        "shot": 1,
+        "cell": [
+          146,
+          44
+        ],
+        "removed": 1887.0,
+        "overlap": 0.0,
+        "launch_ms": 250.05,
+        "flight_ms": 400.0,
+        "impact_ms": 422.18,
+        "compute_ms": 35.053,
+        "inference_ms": 90.041,
+        "ready_ms": 149.79,
+        "lead_ms": 250.21,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 422.18,
+        "pixels": 55516.0,
+        "driver_mb": 1275.8,
+        "seed": 2111874227.0
+      },
+      {
+        "shot": 2,
+        "cell": [
+          78,
+          73
+        ],
+        "removed": 1662.0,
+        "overlap": 4329.0,
+        "launch_ms": 566.53,
+        "flight_ms": 400.0,
+        "impact_ms": 420.96,
+        "compute_ms": 21.397,
+        "inference_ms": 52.361,
+        "ready_ms": 99.99,
+        "lead_ms": 300.01,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 420.96,
+        "pixels": 48668.0,
+        "driver_mb": 1275.8,
+        "seed": 620214429.0
+      },
+      {
+        "shot": 3,
+        "cell": [
+          311,
+          116
+        ],
+        "removed": 1945.0,
+        "overlap": 0.0,
+        "launch_ms": 883.0,
+        "flight_ms": 400.0,
+        "impact_ms": 420.92,
+        "compute_ms": 26.286,
+        "inference_ms": 54.112,
+        "ready_ms": 100.19,
+        "lead_ms": 299.81,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 420.92,
+        "pixels": 55387.0,
+        "driver_mb": 1275.8,
+        "seed": 35226217.0
+      },
+      {
+        "shot": 4,
+        "cell": [
+          254,
+          78
+        ],
+        "removed": 1753.0,
+        "overlap": 6193.0,
+        "launch_ms": 1216.39,
+        "flight_ms": 400.0,
+        "impact_ms": 423.79,
+        "compute_ms": 31.304,
+        "inference_ms": 56.76,
+        "ready_ms": 115.4,
+        "lead_ms": 284.6,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 423.79,
+        "pixels": 50998.0,
+        "driver_mb": 1275.8,
+        "seed": 658584913.0
+      }
+    ],
+    "combat": "突击组全灭，守住防线",
+    "losses": [
+      2,
+      3
+    ],
+    "inference_ms": 55.44,
+    "ready_median_ms": 107.8,
+    "after_ms": 0.0,
+    "same": 4
+  },
+  "reserve": {
+    "name": "reserve",
+    "step_us": 320000,
+    "full": {
+      "fps": 59.99,
+      "frames": 438,
+      "p95": 18.57,
+      "max": 29.03,
+      "over33": 0,
+      "over50": 0
+    },
+    "burst": {
+      "fps": 59.98,
+      "frames": 173,
+      "p95": 18.94,
+      "max": 29.03,
+      "over33": 0,
+      "over50": 0
+    },
+    "focus": 1.0,
+    "resolution": 384,
+    "ready_ms": null,
+    "shots": [
+      {
+        "shot": 1,
+        "cell": [
+          218,
+          100
+        ],
+        "removed": 1868.0,
+        "overlap": 0.0,
+        "launch_ms": 247.62,
+        "flight_ms": 400.0,
+        "impact_ms": 406.84,
+        "compute_ms": 34.861,
+        "inference_ms": 103.458,
+        "ready_ms": 168.01,
+        "lead_ms": 231.99,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 406.84,
+        "pixels": 56203.0,
+        "driver_mb": 1275.8,
+        "seed": 2111874227.0
+      },
+      {
+        "shot": 2,
+        "cell": [
+          78,
+          73
+        ],
+        "removed": 1662.0,
+        "overlap": 0.0,
+        "launch_ms": 565.48,
+        "flight_ms": 400.0,
+        "impact_ms": 420.26,
+        "compute_ms": 20.652,
+        "inference_ms": 55.003,
+        "ready_ms": 100.18,
+        "lead_ms": 299.82,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 420.26,
+        "pixels": 53846.0,
+        "driver_mb": 1275.8,
+        "seed": 620214429.0
+      },
+      {
+        "shot": 3,
+        "cell": [
+          311,
+          116
+        ],
+        "removed": 1945.0,
+        "overlap": 0.0,
+        "launch_ms": 882.25,
+        "flight_ms": 400.0,
+        "impact_ms": 420.36,
+        "compute_ms": 30.393,
+        "inference_ms": 54.627,
+        "ready_ms": 116.65,
+        "lead_ms": 283.35,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 420.36,
+        "pixels": 55387.0,
+        "driver_mb": 1275.8,
+        "seed": 35226217.0
+      },
+      {
+        "shot": 4,
+        "cell": [
+          254,
+          78
+        ],
+        "removed": 1571.0,
+        "overlap": 15397.0,
+        "launch_ms": 1215.42,
+        "flight_ms": 400.0,
+        "impact_ms": 425.6,
+        "compute_ms": 33.83,
+        "inference_ms": 53.323,
+        "ready_ms": 116.51,
+        "lead_ms": 283.49,
+        "after_ms": 0.0,
+        "ready_before": true,
+        "same_frame": true,
+        "on_screen_ms": 425.6,
+        "pixels": 30581.0,
+        "driver_mb": 1275.8,
+        "seed": 658584913.0
+      }
+    ],
+    "combat": "突击组全灭，守住防线",
+    "losses": [
+      1,
+      3
+    ],
+    "inference_ms": 54.81,
+    "ready_median_ms": 116.58,
+    "after_ms": 0.0,
+    "same": 4
+  }
+}

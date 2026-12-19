@@ -1,0 +1,26 @@
+{
+  "rifle": {
+    "seed": 912,
+    "prompt": "extreme macro photograph of chipped terracotta powder, burnt orange grains and white plaster dust speckles, rough grunge texture, material scan, evenly lit",
+    "ms": 456.36912528425455,
+    "altered": 60584,
+    "outside": 0,
+    "raw_sha256": "81f4967d1a83ace66a0621129a179071952c504cb4c4193aec5e06536c756db4"
+  },
+  "tank": {
+    "seed": 912,
+    "prompt": "extreme macro of granular soot and dark charcoal flaking powder, orange rust speckles, ash and cinders, porous rough rock texture, dense grunge pattern, texture scan, top down",
+    "ms": 102.13875025510788,
+    "altered": 426466,
+    "outside": 0,
+    "raw_sha256": "067a12e2c80be76d76ef1b25dacc292af30cdee56a3722c087530f0c79de9093"
+  },
+  "bomb": {
+    "seed": 912,
+    "prompt": "fine debris texture, macro of grey gravel fragments and reddish dust, fine gravel and ash, gray ash particles, rough texture scan, top down, even light",
+    "ms": 88.33987498655915,
+    "altered": 804971,
+    "outside": 0,
+    "raw_sha256": "d038805b5ee1b05ba4c933f03755290bea5964ef8408273c29a5cc142079160b"
+  }
+}

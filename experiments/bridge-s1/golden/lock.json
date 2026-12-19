@@ -1,0 +1,16 @@
+{
+  "hashes": {
+    "requests.jsonl": "34284371cc409b0170a7c41bac0eb075cefe22646f7a5da320f81cdb9495d054",
+    "key.jsonl": "56225d869ca36762f8ccdf781c309abd747ee27d3544ccab7c792a8429d9f467",
+    "games.jsonl": "1d569babba135bf113908a5ab7b941341315f2bb2845143995376aac4aa19fc6",
+    "engine.json": "0fcd309a4163878576f71feeb7d452d11fc94a93a90cf2ec78f6fe1566de97b5",
+    "trace.jsonl.gz": "a46f6a68364a54d63c31cb4745c4c21a31f965a5bbf4b62f08d9d4b857586a1e"
+  },
+  "sources": {
+    "capture.py": "a3dccd869f55475e24d10717357de2a3039680ae6657f38607b39f008439bb32",
+    "record.gd": "b76a5785a4a9562c28804941d2e557edb068deab0df9f60589b7fac5d122a70e",
+    "freeze.py": "b3c57d603c6eaaeb018f62c26b684011a985a2e27fead7b76c2c4aeb7ffbf7dc",
+    "criteria.md": "5d41e10aa578d20c67c1e750529c11214424cbeb10a3a811ef2f8a27e65c1aa8"
+  },
+  "n": 57
+}

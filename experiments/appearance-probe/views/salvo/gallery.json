@@ -1,0 +1,268 @@
+[
+  {
+    "box": [
+      682.0,
+      210.0,
+      384.0,
+      384.0
+    ],
+    "cell": [
+      218,
+      100
+    ],
+    "cpu_ms": 20.994,
+    "draw_us": 4827180,
+    "due": 4812484,
+    "fire": 4412484,
+    "flight": 0.4,
+    "impact": 4815466,
+    "kind": "hit",
+    "overlap": 0.0,
+    "removed": 1868.0,
+    "render": true,
+    "seq": 1,
+    "v": 1
+  },
+  {
+    "box": [
+      682.0,
+      210.0,
+      384.0,
+      384.0
+    ],
+    "draw_us": 4827180,
+    "info": {
+      "device": "MPS",
+      "guide": 0.18,
+      "id": 1.0,
+      "inference_ms": 89.348,
+      "input_sha256": "2b0a63e4a41c918ac057567119cf640c238aea5bf122f11fa8ed40f80bdcd868",
+      "key": "impact",
+      "model": "IDKiro/sdxs-512-dreamshaper",
+      "mps_driver_bytes": 1275822080.0,
+      "mps_tensor_bytes": 882635264.0,
+      "output_sha256": "15cf2dac171c500f56a8d60d23a2ac1b8b09cd66544f58af3d41bc74b93bced9",
+      "params": {
+        "net": 315746244.0,
+        "text": 123060480.0,
+        "vae": 2445063.0
+      },
+      "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+      "reference_sha256": "2b0a63e4a41c918ac057567119cf640c238aea5bf122f11fa8ed40f80bdcd868",
+      "resolution": 384.0,
+      "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+      "rss_high_water_bytes": 2301837312.0,
+      "seed": 2111874227.0,
+      "steps": 1.0,
+      "worker_ms": 98.811
+    },
+    "kind": "patch",
+    "pixels": 56203.0,
+    "queue_ms": 5.07,
+    "received": 4549056,
+    "sha": "b3487842b489e0814d675434eac5b0179b627f6c46c0a800bb357098cff5b8d1",
+    "start": 4449070,
+    "v": 1
+  },
+  {
+    "box": [
+      122.0,
+      102.0,
+      384.0,
+      384.0
+    ],
+    "cell": [
+      78,
+      73
+    ],
+    "cpu_ms": 26.781,
+    "draw_us": 7427352,
+    "due": 7406680,
+    "fire": 7006680,
+    "flight": 0.4,
+    "impact": 7415599,
+    "kind": "hit",
+    "overlap": 0.0,
+    "removed": 1662.0,
+    "render": true,
+    "seq": 2,
+    "v": 2
+  },
+  {
+    "box": [
+      122.0,
+      102.0,
+      384.0,
+      384.0
+    ],
+    "draw_us": 7427352,
+    "info": {
+      "device": "MPS",
+      "guide": 0.18,
+      "id": 2.0,
+      "inference_ms": 96.017,
+      "input_sha256": "9293e7addb6291cf1a23cfe4732b0080a04aa3054a2b3b6321eda57c2a74122c",
+      "key": "impact",
+      "model": "IDKiro/sdxs-512-dreamshaper",
+      "mps_driver_bytes": 1275822080.0,
+      "mps_tensor_bytes": 882635264.0,
+      "output_sha256": "7bba89bf0a184a3723b985c4c0f5444c067eaf0fdf9ea5e027f339a9592be259",
+      "params": {
+        "net": 315746244.0,
+        "text": 123060480.0,
+        "vae": 2445063.0
+      },
+      "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+      "reference_sha256": "9293e7addb6291cf1a23cfe4732b0080a04aa3054a2b3b6321eda57c2a74122c",
+      "resolution": 384.0,
+      "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+      "rss_high_water_bytes": 2301837312.0,
+      "seed": 620214429.0,
+      "steps": 1.0,
+      "worker_ms": 103.095
+    },
+    "kind": "patch",
+    "pixels": 53846.0,
+    "queue_ms": 6.155,
+    "received": 7148916,
+    "sha": "9af91abb517f0fb634ad98ad36b602fc52e7de604fe3b076cf3dba9fd7f244b7",
+    "start": 7032295,
+    "v": 2
+  },
+  {
+    "box": [
+      1054.0,
+      274.0,
+      384.0,
+      384.0
+    ],
+    "cell": [
+      311,
+      116
+    ],
+    "cpu_ms": 21.642,
+    "draw_us": 9773420,
+    "due": 9751156,
+    "fire": 9351156,
+    "flight": 0.4,
+    "impact": 9765034,
+    "kind": "hit",
+    "overlap": 0.0,
+    "removed": 1945.0,
+    "render": true,
+    "seq": 3,
+    "v": 3
+  },
+  {
+    "box": [
+      1054.0,
+      274.0,
+      384.0,
+      384.0
+    ],
+    "draw_us": 9773420,
+    "info": {
+      "device": "MPS",
+      "guide": 0.18,
+      "id": 3.0,
+      "inference_ms": 95.59,
+      "input_sha256": "235d0652d81df50f7fa081d704ae7917ca5658d83fb440c80c619f69b71d2be1",
+      "key": "impact",
+      "model": "IDKiro/sdxs-512-dreamshaper",
+      "mps_driver_bytes": 1275822080.0,
+      "mps_tensor_bytes": 882635264.0,
+      "output_sha256": "97b4e84f1bc5788dbf32e242b76e63efea1d5332431a4abcb0234c89b9159f4e",
+      "params": {
+        "net": 315746244.0,
+        "text": 123060480.0,
+        "vae": 2445063.0
+      },
+      "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+      "reference_sha256": "235d0652d81df50f7fa081d704ae7917ca5658d83fb440c80c619f69b71d2be1",
+      "resolution": 384.0,
+      "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+      "rss_high_water_bytes": 2301837312.0,
+      "seed": 35226217.0,
+      "steps": 1.0,
+      "worker_ms": 102.053
+    },
+    "kind": "patch",
+    "pixels": 55387.0,
+    "queue_ms": 5.263,
+    "received": 9497652,
+    "sha": "17073ba68897ca4fbed669ac8cdc833840e57ba7ae184e1a2b11e5d861e32e7e",
+    "start": 9382155,
+    "v": 3
+  },
+  {
+    "box": [
+      826.0,
+      122.0,
+      384.0,
+      384.0
+    ],
+    "cell": [
+      254,
+      78
+    ],
+    "cpu_ms": 27.831,
+    "draw_us": 12125968,
+    "due": 12106349,
+    "fire": 11706349,
+    "flight": 0.4,
+    "impact": 12114197,
+    "kind": "hit",
+    "overlap": 15397.0,
+    "removed": 1571.0,
+    "render": true,
+    "seq": 4,
+    "v": 4
+  },
+  {
+    "box": [
+      826.0,
+      122.0,
+      384.0,
+      384.0
+    ],
+    "draw_us": 12125968,
+    "info": {
+      "device": "MPS",
+      "guide": 0.18,
+      "id": 4.0,
+      "inference_ms": 79.016,
+      "input_sha256": "8ce516d87b24dbeed3165b1bf370948f18e271f672b561606671cd46c566a5f5",
+      "key": "impact",
+      "model": "IDKiro/sdxs-512-dreamshaper",
+      "mps_driver_bytes": 1275822080.0,
+      "mps_tensor_bytes": 882635264.0,
+      "output_sha256": "e4f53f477f73e330be30e20ff292204cfd2b06e94a2c0f8f4e724b33acfa86e4",
+      "params": {
+        "net": 315746244.0,
+        "text": 123060480.0,
+        "vae": 2445063.0
+      },
+      "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+      "reference_sha256": "8ce516d87b24dbeed3165b1bf370948f18e271f672b561606671cd46c566a5f5",
+      "resolution": 384.0,
+      "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+      "rss_high_water_bytes": 2301837312.0,
+      "seed": 658584913.0,
+      "steps": 1.0,
+      "worker_ms": 85.644
+    },
+    "kind": "patch",
+    "pixels": 30581.0,
+    "queue_ms": 5.741,
+    "received": 11832050,
+    "sha": "25cae508a9da7a8a524ce2c4a05143e86d5518d2003a13624265b6208a84af80",
+    "start": 11747280,
+    "v": 4
+  },
+  {
+    "draw_us": 14935492,
+    "fire": 14526396,
+    "kind": "miss",
+    "seq": 5
+  }
+]

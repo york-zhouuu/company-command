@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>临街民房 · 四组实景对照</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;--bg:#101719;--sub:#acc0be;--fg:#f4f3e9;--line:#334044;--gold:#f7c287;--mint:#92dac7}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{max-width:1600px;width:96%;margin:auto;padding:25px 14px 48px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:29px;letter-spacing:.05em}h2{font-size:23px}small,.over{font:12px/1.6 ui-monospace,monospace;letter-spacing:.09em;color:var(--gold)}
+a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+p,footer{color:var(--sub)}b{color:var(--fg)}.row,header,nav,figcaption{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:16px}nav{padding:4px;gap:4px;border-radius:8px;background:#1b282a}
+button,select{border:none;background:#243437;color:var(--fg);font:inherit;border-radius:5px;padding:7px 15px;cursor:pointer}
+button:hover{background:#36494d}nav button{background:transparent}button[aria-pressed=true]{background:var(--gold);color:#1c2220;font-weight:650}
+#controls{padding:15px 0;gap:10px}#stage{color:var(--fg);font-weight:600;font-size:18px}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{min-width:0;position:relative}
+figcaption{font-size:16px;position:absolute;top:9px;left:9px;background:#0e191ced;border:1px solid #ffffff25;border-radius:5px;padding:5px 11px;gap:10px;pointer-events:none}
+figcaption span{color:var(--gold);font:13px ui-monospace,monospace}
+img{display:block;width:100%;border-radius:6px}#grid img{aspect-ratio:1280/820;cursor:zoom-in}
+#grid figure:last-child figcaption span{color:var(--mint)}
+#notes{padding-top:11px}#notes b,.num{color:var(--mint)}
+section,footer{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+#swipe{position:relative;isolation:isolate;overflow:hidden;border-radius:6px}
+#swipe img{border-radius:0}#right{position:absolute;inset:0}
+#range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#cursor{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 5px #000;pointer-events:none}
+#cursor:after{content:"↔";font-size:22px;line-height:36px;text-align:center;border-radius:22px;background:#101719;color:var(--gold);position:absolute;top:47%;left:-19px;width:38px;height:38px}
+#swipe:focus-within{outline:2px solid var(--gold)}.opts{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+#comparison .row{margin-bottom:10px}#comparison p{margin-top:9px}#code{font-size:13px;color:var(--sub)}
+#comparison.diff #right{mix-blend-mode:difference}#comparison.diff #swipe{background:black}#comparison.diff #swipe img{clip-path:none!important}
+#comparison.diff #cursor,#comparison.diff #range{display:none}
+#samples{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:13px 0}
+#samples img{background:#1a2529;object-fit:contain;max-height:245px;aspect-ratio:1.38;margin-bottom:7px;cursor:zoom-in}
+.scroll{overflow:auto;margin:10px 0 16px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:10px 14px}
+th{color:var(--sub);font-weight:400}th:first-child,td:first-child{text-align:left}tr.sel{background:#213132}td:last-child{color:var(--mint)}td span{display:inline-block;min-width:72px}
+.em{color:var(--gold)}.fine{font-size:14px;color:var(--sub)}
+#light{padding:12px;background:#101719;border:1px solid var(--line);max-width:98vw;max-height:98vh;border-radius:9px}#light::backdrop{background:#000c}#large{max-height:83vh;object-fit:contain;border-radius:0;margin-top:9px}
+#printhead{display:none}
+@media(max-width:820px){main{padding:16px 7px}h1{font-size:24px}header,nav,.row{gap:7px}button,select{font-size:14px;padding:6px 9px}#grid{gap:7px}figcaption{position:static;padding:4px 0;font-size:14px;background:none;border:0;gap:4px;justify-content:flex-start}#samples{grid-template-columns:1fr 1fr}#samples img{max-height:160px}#code{display:none}}
+@media(max-width:580px){#grid{grid-template-columns:1fr}#grid figure figcaption{position:absolute;top:5px;left:5px;padding:3px 8px;background:#0e191ceb}#controls{padding:10px 0}.over{font-size:11px}}
+.print main{max-width:none;width:100%;padding:20px 24px}
+.print main>:not(#grid):not(#printhead){display:none!important}.print #printhead{display:flex;align-items:baseline;justify-content:space-between;padding:0 0 15px}
+.print #printhead h1{font-size:28px}.print #printhead p{font-size:18px}.print figcaption{font-size:20px;left:13px;top:13px;padding:6px 14px}.print figcaption span{font-size:18px}
+.print #grid{gap:12px}
+#matrix{display:none}
+.matrix main{display:none}
+.matrix #matrix{padding:20px 24px 0;display:grid;grid-template-columns:5.5% repeat(4,minmax(0,1fr));gap:9px 10px;align-items:center;min-width:830px}
+#matrix h1{font-size:clamp(20px,1.52vw,35px);grid-column:1/4;letter-spacing:.03em}
+#matrix a{text-align:right;grid-column:4/6;font-size:clamp(14px,1vw,25px);color:var(--sub)}
+#matrix img{aspect-ratio:1280/820;border-radius:3px}
+#matrix h2{font-weight:550;font-size:clamp(15px,1.16vw,29px);text-align:center;padding:3px 0;color:#d3dfd8}
+#matrix h2 i{color:var(--gold);font:inherit}
+#matrix h3{font-size:clamp(14px,1.19vw,28px);font-weight:550;text-align:center}
+#matrix small{display:block;font:500 clamp(13px,.99vw,26px)/1.35 ui-monospace,monospace}
+</style>
+<div id="matrix"></div>
+<main>
+<div id="printhead"><h1 id="printname"></h1><p>34 米指挥视角　 /　SDXS　·　384 × 384　 /　M5 Pro</p></div>
+<header><div><div class="over">街巷 12　 /　GODOT × SDXS　 /　M5 PRO</div><h1>临街民房 · 四组对照</h1></div>
+<nav id="stages" aria-label="损伤阶段"><button>完整</button><button>炮击</button><button>火灾</button><button>降雨</button></nav>
+<nav id="views" aria-label="镜头横向视宽"><button>指挥 34 m</button><button>远景 62 m</button><button>近景 16 m</button></nav></header>
+<div id="controls" class="row"><div id="stage"></div><div class="opts"><a href="?all">全阶段总览</a><button id="toggle">左右拖动对比</button><a href="#measure">查看帧时间 ↓</a></div></div>
+<div id="grid"></div>
+<div id="comparison" hidden>
+<div class="row"><div class="opts">左侧<select id="a" aria-label="左图"></select>右侧<select id="b" aria-label="右图"></select></div><div class="opts"><button id="diff">只看差异</button><button id="flip">交换左右</button></div></div>
+<div id="swipe"><img id="left" alt="左图"><img id="right" alt="右图"><div id="cursor"></div><input type="range" min="0" max="1000" value="438" id="range" aria-label="拖动分割线"></div>
+<p id="tip"></p></div>
+<p id="notes"></p>
+<section><div class="row"><h2>有多少像素变了？</h2><small id="lens"></small></div>
+<div class="scroll"><table><thead><tr><th>相对基础材质</th><th>局部细节 · 楼体</th><th>区域重绘 · 楼体</th><th>区域重绘 · 整屏</th><th>两种生成方式之差 · 楼体</th></tr></thead><tbody id="deltas"></tbody></table></div>
+<p class="fine">在相机、特效时刻和几何完全一致的两张 1280 × 820 画面中，统计目标建筑范围内，任一 RGB 通道相差至少 16 / 255 的像素。楼体占比以可见建筑和碎石为分母，整屏占比以整个画面为分母。变化量不代表画质评分。</p></section>
+<section id="source"><div class="row"><h2>这一阶段的材质输入与输出</h2><small>同一参考图 · 同一随机种子 · 单步推理</small></div>
+<div id="samples"></div>
+<p class="fine">模型每次处理 7.68 米见方的材质区域。局部组取颗粒与少量明暗，区域组允许改变更大范围的颜色和图案。白色表示允许写入，黑色保留原材质。程序把贴图映射到真实存在的表面，火焰、雨丝、瓦顶缺口和瓦砾均由引擎绘制。</p></section>
+<section id="measure"><div id="focused"><div class="row"><div><div class="over">1280 × 820　 /　60 FPS 上限　 /　前台复核</div><h2>窗口保持焦点的完整一轮</h2></div><a href="views/street/foreground/timings.json">独立记录 ↗</a></div>
+<div class="scroll"><table><thead><tr><th>显示方式</th><th>整局 FPS</th><th>整局 P95</th><th>最长帧间隔</th><th>炮击等待</th><th>火灾等待</th><th>降雨等待</th></tr></thead><tbody id="foreground"></tbody></table></div>
+<p id="anomaly" class="fine"></p></div></section>
+<section><div class="row"><div><div class="over">1280 × 820　 /　60 FPS 上限　 /　每组 3 局</div><h2>三轮限帧统计与生成延迟</h2></div><a href="views/street/timings.json">原始记录 ↗</a></div>
+<div class="scroll"><table><thead><tr><th>显示方式</th><th>整局 FPS</th><th>整局 P95</th><th>事件窗口 P95</th><th>最大帧间隔</th><th>超过 33.3 ms</th><th>推理中位数</th><th>请求至就绪</th></tr></thead><tbody id="perf"></tbody></table></div>
+<p class="fine" id="env"></p>
+<div class="scroll"><table><thead><tr><th>阶段</th><th>局部 · 请求至就绪</th><th>局部 · 画面等待</th><th>区域 · 请求至就绪</th><th>区域 · 画面等待</th><th>区域 · 三局最长等待</th></tr></thead><tbody id="delays"></tbody></table></div>
+<p class="fine">炮弹发射时提前 400 毫秒提交。火灾和降雨在事件生效时才提交。等待从该阶段第一帧算到贴图第一帧，包含排队、读回和绘制。上表以三局中位数为主。每次测试仅启用一组，四格来自同一镜头的分次截图。</p></section>
+<section><div class="row"><h2>解除帧率上限</h2><a href="views/street/uncapped.json">每组 1 局 · 原始记录 ↗</a></div>
+<div class="scroll"><table><thead><tr><th>显示方式</th><th>整局 FPS</th><th>整局 P95</th><th>事件窗口 P95</th><th>最大帧间隔</th><th>窗口有焦点</th></tr></thead><tbody id="free"></tbody></table></div>
+<p class="fine">基础材质局在加载模型前运行。其余三局保留模型，白模不发请求。只有一轮，不能用平均帧率差推算模型的固定成本。FPS 和帧间隔均按 Godot 的绘制完成回调统计。</p></section>
+<footer><h3>守街演练 · 裁判视角</h3><p id="combat"></p>
+<p><a href="views/street/r0_m3.png">原位警戒</a>　·　<a href="views/street/reserve.png">增援左翼</a>　·　<a href="views/street/report.json">测量摘要</a>　·　<a href="临街民房说明.md">实验说明和适用范围</a></p></footer>
+</main>
+<dialog id="light"><div class="row"><b id="title"></b><button id="close">关闭 ×</button></div><img id="large" alt="原尺寸预览"></dialog>
+<script src="views/street/report.js"></script>
+<script>
+const $=id=>document.getElementById(id),D=window.street,folder='views/street/',stages=['完整','炮击','火灾','降雨'],names=['白模','基础材质','局部细节','区域重绘'],labels=['未受损，检查三种材质是否相同','两层外墙破开，注意洞沿和后墙','屋顶烧穿，注意檐下烟熏和室内墙面','雨水冲刷，注意洞顶和右侧墙皮']
+const query=new URLSearchParams(location.search)
+let stage=Number(query.get('stage')??1),view=0,split=false
+if(!Number.isInteger(stage)||stage<0||stage>3)stage=1
+if(query.has('sheet'))document.body.classList.add('print')
+const press=(id,i)=>[...$(id).children].forEach((el,j)=>el.setAttribute('aria-pressed',i===j))
+const shot=m=>folder+'shots/'+view+'_'+stage+'_'+m+'.png'
+const lens=()=>['指挥 · 34 米','远景 · 62 米','近景 · 16 米'][view]
+const pct=x=>x.toFixed(2)+'%',ms=x=>x==null?'—':x.toFixed(1)+' ms'
+function zoom(src,title){$('title').textContent=title;$('large').src=src;$('light').showModal()}
+$('close').onclick=()=>$('light').close()
+for(const id of ['a','b']){names.forEach((v,i)=>$(id).add(new Option(v,i)));$(id).onchange=pair}
+$('a').value=1;$('b').value=3
+function matrix(){
+ document.body.classList.add('matrix')
+ let content='<h1>临街民房　 /　四阶段材质对照</h1><a href="临街民房.html">指挥视角　·　横向 34 米　 /　SDXS　·　384 × 384</a><div></div>'
+ content+=names.map((n,i)=>'<h2><i>'+'ABCD'[i]+'</i>　'+n+'</h2>').join('')
+ for(let k=0;k<4;k++){
+    content+='<h3><small>0'+(k+1)+'</small>'+stages[k]+'</h3>'
+    content+=names.map((n,i)=>'<img role="button" tabindex="0" alt="'+stages[k]+' · '+n+'" src="'+folder+'shots/0_'+k+'_'+i+'.png">').join('')
+ }
+ $('matrix').innerHTML=content
+}
+function move(){const x=$('range').value/10;$('right').style.clipPath='inset(0 0 0 '+x+'%)';$('cursor').style.left=x+'%'}
+$('range').oninput=move
+function pair(){
+ $('left').src=shot($('a').value);$('right').src=shot($('b').value);move()
+ const diff=$('comparison').classList.contains('diff')
+ $('diff').textContent=diff?'恢复原图':'只看差异'
+ $('tip').textContent=diff?'两张原图做 RGB 差值。黑色表示相同，越亮表示变化越大。':'拖动分割线查看同一位置。按空格交换左右，观察模型是否真的让材质更自然。'
+}
+$('flip').onclick=()=>{const a=$('a').value;$('a').value=$('b').value;$('b').value=a;pair()}
+$('diff').onclick=()=>{$('comparison').classList.toggle('diff');pair()}
+$('toggle').onclick=()=>{split=!split;show()}
+const rows=(id,data,mark=-1)=>$(id).innerHTML=data.map((row,i)=>'<tr class="'+(i===mark?'sel':'')+'">'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
+function show(){
+ press('views',view);press('stages',stage)
+ $('printname').textContent='临街民房　 /　0'+(stage+1)+'　'+stages[stage]
+ $('stage').textContent='0'+(stage+1)+'　'+labels[stage]
+ $('lens').textContent=lens()
+ $('grid').style.display=split?'none':'grid';$('comparison').hidden=!split
+ $('toggle').textContent=split?'返回四组对照':'左右拖动对比'
+ $('grid').innerHTML=names.map((label,i)=>'<figure><figcaption><span>'+'ABCD'[i]+'</span>'+label+'</figcaption><img tabindex="0" role="button" alt="'+label+'" src="'+shot(i)+'"></figure>').join('')
+ if(split)pair();if(!stage)$('samples').innerHTML=''
+ const d=D.shots[view][stage].diff
+ $('notes').innerHTML=stage?'相对基础材质，局部细节改变了 <b>'+pct(d[0].house)+'</b> 的可见楼体，区域重绘改变了 <b>'+pct(d[1].house)+'</b>，相当于整屏的 <b>'+pct(d[1].screen)+'</b>。':'完好阶段没有触发模型。B、C、D 共用完好材质。点击任一画面放大，按左右键切换阶段。'
+ rows('deltas',D.shots[view].map((t,i)=>[stages[i],pct(t.diff[0].house),pct(t.diff[1].house),pct(t.diff[1].screen),pct(t.diff[2].house)]),stage)
+ $('source').hidden=!stage
+ if(stage)$('samples').innerHTML=['maps/ref'+stage,'samples/'+stage+'_3','maps/local'+stage,'maps/wide'+stage].map((n,i)=>{const l=['程序提供的材质参考','SDXS 原始输出','局部细节的写入范围','区域重绘的写入范围'][i];return '<div><img role="button" tabindex="0" alt="'+l+'" src="'+folder+n+'.png"><p>'+l+'</p></div>'}).join('')
+ rows('delays',stages.slice(1).map((s,i)=>{const x=D.modes[2].events[i],y=D.modes[3].events[i];return[s,ms(x.ready),ms(x.delay),ms(y.ready),ms(y.delay),ms(y.maxDelay)]}),stage-1)
+}
+for(const id of ['views','stages'])[...$(id).children].forEach((b,i)=>b.onclick=()=>{if(id==='views')view=i;else stage=i;show()})
+document.addEventListener('click',e=>{if(e.target.matches('img[role=button]'))zoom(e.target.src,e.target.closest('#matrix')?e.target.alt:lens()+'　/　'+stages[stage]+'　/　'+e.target.alt)})
+document.addEventListener('keydown',e=>{
+ if($('light').open||['SELECT','INPUT'].includes(e.target.tagName))return
+ if(e.key==='Enter'&&e.target.tagName==='IMG')e.target.click()
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){stage=(stage+(e.key==='ArrowRight'?1:3))%4;show()}
+ if(split&&e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('flip').click()}
+})
+rows('perf',D.modes.map((t,i)=>[names[i],t.all.fps.toFixed(2),ms(t.all.p95),ms(t.burst.p95),ms(t.all.maximum),t.all.slow,ms(t.inference),ms(t.ready)]))
+$('env').textContent='单栋建筑、七人守街。模型启动和预热用时 '+(D.cold/1000).toFixed(2)+' 秒，四组均保留模型进程，前两组不提交生成请求。事件窗口取发射、火灾、降雨各自开始后的 0.5 秒。'
+if(D.focus_check){
+ const front=D.focus_check
+ rows('foreground',front.slice(0,4).map((t,i)=>[names[i],t.all.fps.toFixed(2),ms(t.all.p95),ms(t.all.maximum),...[0,1,2].map(k=>ms(t.wait[k]))]))
+ $('anomaly').textContent='来自首轮完整前台复核，按阶段记录生效后等到新贴图的时间。追加一局区域重绘时，窗口有焦点的采样降至 '+pct(front[4].focus*100)+'，最长帧间隔 '+ms(front[4].all.maximum)+'。此局单列，后续测试中断。'
+}else $('focused').hidden=true
+rows('free',D.free.map((t,i)=>[names[i],t.all.fps.toFixed(2),ms(t.all.p95),ms(t.burst.p95),ms(t.all.maximum),pct(100*t.focus)]))
+$('env').textContent+=' 限帧时各组有焦点的采样占比依次为 '+D.modes.map(r=>pct(100*r.focus)).join('、')+'。'
+function battle(f){return f.result+'，我方阵亡 '+f.deaths[0]+' 人、敌方 '+f.deaths[1]+' 人'}
+$('combat').textContent='四组各三局，交火记录完全一致。原位警戒时'+battle(D.fight)+'。只改为增援左翼时'+battle(D.reserve)+'。'
+show()
+if(query.has('all'))matrix()
+</script>
+</html>

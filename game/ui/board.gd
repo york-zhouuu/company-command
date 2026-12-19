@@ -1,4 +1,6 @@
 extends Control
+const WatchPanel = preload("res://ui/watch_panel.gd")
+var page := "people"
 ## The tactical overlay receives a projection, never a world or a session.
 const INK = Color("0c171d")
 const PAPER = Color("14242c")
@@ -37,12 +39,15 @@ func _draw() -> void:
 	box(0,0,1280,800,INK)
 	box(28,26,4,49,MINT)
 	label(46,50,"西站接应",28)
-	label(47,76,"01    /    单人指挥演练     ·     北站台",15,DIM)
+	label(47,76,"02    /    观察分工     ·     北站台" if view.has("plan") else "01    /    单人指挥演练     ·     北站台",15,DIM)
 	var mode: String = {"preparing":"待命","running":"指挥中","paused":"已暂停","finished":"局后复盘"}[phase]
 	label(536,52,mode,19,GOLD if phase=="paused" else MINT)
 	label(646,54,stamp(view.at),30)
 	label(744,53,"/  20.00 秒",16,DIM)
-	label(890,53,"空格  重新部署             L  读档" if phase=="finished" else "空格  开始 / 暂停 / 继续     S 存档   L 读档",16,DIM)
+	label(890,53,"空格  重新部署" if phase=="finished" else "空格  开始 / 暂停 / 继续     S 存档   L 读档",16,DIM)
+	if view.has("plan"):
+		WatchPanel.draw(self)
+		return
 	box(28,100,796,462,PAPER)
 	box(842,100,410,462,PAPER)
 	_map()
@@ -73,8 +78,10 @@ func _map() -> void:
 	for y in [71,284]:
 		line(424,y,741,y,LINE,2)
 	label(20,28,"西侧来向",14,DIM)
-	label(452,102,"北站台",15,DIM)
-	label(50,312,"集结区",15,DIM)
+	if not view.has("plan"):
+		label(452,102,"北站台",15,DIM)
+	if not view.has("plan") or real or phase=="preparing":
+		label(50,312,"集结区",15,DIM)
 	for r in [Rect2(348,0,24,130),Rect2(348,270,24,36),Rect2(348,362,24,28)]:
 		draw_rect(r,Color("547077"))
 		for row in range(int(r.position.y)+5,int(r.end.y),9):
@@ -92,7 +99,10 @@ func _map() -> void:
 	label(646,210,"接应点",15,MINT)
 	box(301,83,117,33,INK)
 	label(316,106,"主防护门",16,GOLD)
-	label(320,342,"手动侧门",15,DIM)
+	if not view.has("plan"):
+		label(320,342,"手动侧门",15,DIM)
+	else:
+		WatchPanel.overlay(self)
 	if real:
 		if not view.facts.door.open:
 			box(352,130,16,140,RED if view.facts.door.jam else GOLD)
@@ -147,6 +157,8 @@ func _inbox() -> void:
 		var item: Dictionary = items[i]
 		label(865,y,stamp(item.at)+" s",14,GOLD if real else MINT)
 		label(951,y,_source(item.source) if real else item.from,14,DIM)
+		if not real and view.has("plan") and item.has("seen"):
+			label(1117,y,"旧通告" if item.seen < 0 else stamp(item.seen)+" s 观察",13,DIM)
 		label(865,y+24,item.text,16,LIGHT,365)
 		y += 57
 	line(864,461,1230,461,LINE)

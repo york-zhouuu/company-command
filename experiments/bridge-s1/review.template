@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双桥 · 林川的瞬时选择</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f6f5f0;color:#1e2c2a;font:15px/1.62 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:36px 22px 64px}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em;line-height:1.3;margin:7px 0}
+h2{font-size:20px;margin:0}p{margin:6px 0 12px}.muted,small{color:#596760}small{font-size:13px}.eyebrow{font:600 12px ui-monospace,monospace;letter-spacing:.13em;color:#236653}
+section,article{border-radius:12px;border:1px solid #d8dfd8;background:white;padding:18px;margin-top:12px;min-width:0}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid #e7ebe6}tr:last-child td{border:0}th{font-size:13px;color:#52645c;font-weight:500}
+td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+.box{background:#e9efe8;padding:11px 13px;border-radius:8px;line-height:1.7;margin:12px 0}
+.win{color:#096547;font-weight:600}.fail{color:#a23320;font-weight:600}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:24px 0 0}nav h2{margin-right:auto}
+button,select{font:inherit;padding:6px 10px;border:1px solid #b8c7bd;border-radius:7px;background:white;color:inherit;cursor:pointer;min-height:38px}
+button:hover,select:hover{background:#e2eee6}button:focus-visible,select:focus-visible{outline:2px solid #01664b}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(395px,100%),1fr));gap:14px}
+pre{font:14px/1.7 ui-monospace,"PingFang SC",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+summary{cursor:pointer;color:#236653;margin:12px 0 0}b{font-weight:650}.tick{color:#155746;background:#e3eee8;font-size:13px;padding:4px 9px;border-radius:6px;margin-right:6px}footer{margin-top:15px}#hint{margin-top:12px}.num{font-size:17px;font-weight:600}
+@media(max-width:640px){main{padding:18px 12px}article,section{padding:13px}nav h2{width:100%}td,th{padding:6px}#group{max-width:100%}}
+</style><main>
+<div class="eyebrow">SYSTEM 1　/　双桥　·　初评</div>
+<h1>林川这次该跟踪谁？</h1>
+<p class="muted">同一名守桥员，每次只看本人的简报和当前候选。三款模型离线作答，战斗仍由引擎原规则推进。</p>
+<section>
+<div class="scroll"><table><thead><tr><th>决策方式</th><th>原序合理</th><th>倒序合理</th><th>两次都合理</th><th>倒序后换人</th><th>前后都通过</th><th>热态 P50 / P95</th></tr></thead><tbody id="board"></tbody></table></div>
+<small>前四项按 57 个不同输入计。前后都通过按 6 对计，每对两个时点、两种排序都要选对。计时单位为毫秒。规则行按同一身份判断复核，未重放规则的遍历顺序。</small>
+</section>
+<nav><h2>逐题复盘</h2><select id="group" aria-label="选择题组"><option value="pair">开火前后 · 6 对</option><option value="miss">主集中有模型失分</option><option value="flip">倒序后有人改选</option><option value="stock">原版布阵</option><option value="main">主集全部</option><option value="swap">换位对照 · 11 对</option></select>
+<button id="prev" aria-label="上一题">上一题</button><select id="num" aria-label="选择题号"></select><button id="next" aria-label="下一题">下一题</button></nav>
+<div id="hint" class="muted"></div>
+<section><b>三款共用的评审指令</b><div id="policy"></div></section>
+<div id="cards"></div>
+<footer><small>可接受集合按事先约定划定。选项得分只用于同次判断，不能比较各模型信心。这里没有提交动作、实际采纳率或模型导致的伤亡差异。</small></footer>
+<noscript>请启用本地 JavaScript 查看逐题记录，或阅读同目录 README.md。</noscript></main>
+<script>
+const [stats,items]=/*payload*/;
+const el=id=>document.getElementById(id),models={v2:"Strands E2B v2",v1:"Strands 2B v1",t:"T-Decision 0.8B",rule:"引擎原规则",min_x:"只看最小横坐标"};
+const tag=(v,n)=>v+' / '+n,main=Object.keys(items).filter(i=>i[0]==='B'),test=['v2','v1','t'];
+el('board').innerHTML=Object.entries(models).map(([k,label])=>{
+ const a=stats[k].main,b=stats[k].changing,m=a.ms;
+ return '<tr>'+[label,tag(a.original,a.n),tag(a.reverse,a.n),'<span class="num">'+tag(a.both,a.n)+'</span>',a.flip,tag(b.both,b.n),m?m.p50.toFixed(1)+' / '+m.p95.toFixed(1):'—'].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+}).join('');
+el('policy').textContent=items.P01.request.questions.contact.instructions;
+function card(i){
+ let {request:r,key:k,picks:p}=items[i],menu=Object.keys(r.questions.contact.criteria);
+ let markup='<article><span class="tick">'+i+'</span><b>'+(k.at/1e6).toFixed(1)+' 秒</b>　<small>'+k.anchor+'</small><pre>'+r.state+'</pre><b>可选</b>　'+menu.join('　');
+ markup+='<div class="box"><b>可接受　'+k.accepted.join(' 或 ')+'</b><br>'+k.why+'</div>';
+ let rows=Object.entries(models).map(([key,label])=>'<tr><td>'+label+'</td>'+p[key].map(x=>'<td class="'+(k.accepted.includes(x.pick)?'win">✓ ':'fail">× ')+x.pick+'</td>').join('')+'</tr>').join('');
+ markup+='<div class="scroll"><table><thead><tr><th>选择</th><th>原序</th><th>倒序</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ markup+='<details><summary>显示逐项得分和耗时</summary>'+test.map(m=>'<p><b>'+models[m]+'</b>'+p[m].map((x,n)=>'<br>'+(n?'倒序':'原序')+'　'+x.tokens+' tokens　'+x.ms.toFixed(1)+' ms<br>'+Object.entries(x.scores).map(([w,s])=>w+' '+(100*s).toFixed(1)+'%').join('　')).join('')+'</p>').join('')+'</details>';
+ if(k.refs)markup+='<details><summary>个人记录与全部出处</summary><p>'+k.refs.join(' · ')+'</p>'+k.appearances.join(' · ')+'</details>';
+ return markup+'</article>';
+}
+let ids=[];
+function show(){el('cards').innerHTML=ids[el('num').selectedIndex].map(card).join('')}
+function group(){
+ const mode=el('group').value;
+ ids=mode==='pair'?stats.rule.changing.ids:mode==='swap'?stats.rule.swaps.ids:main.filter(i=>{
+ let {key:k,picks:p}=items[i];
+ if(mode==='miss')return test.some(m=>p[m].some(x=>!k.accepted.includes(x.pick)));
+ if(mode==='flip')return test.some(m=>p[m][0].pick!==p[m][1].pick);
+ return mode==='main'||k.anchor.startsWith('stock/');
+ }).map(i=>[i]);
+ el('hint').textContent=mode==='pair'?'两次判断只隔 0.1 秒，中间发生一次真实开火。观察原动作剩余时间，以及改选会不会额外延误。':mode==='swap'?'同一时刻与同一玩家操作，调换初始位置后，同一组编号的合理答案发生改变。':'原序和倒序只改变菜单排列，个人简报原文保持不变。';
+ el('num').innerHTML=ids.map((r,n)=>'<option value="'+n+'">'+r.join(' / ')+'</option>').join('');
+ show()
+}
+el('num').onchange=show;el('group').onchange=group;
+for(const [id,d] of [['next',1],['prev',-1]])el(id).onclick=()=>{const a=el('num');a.selectedIndex=(a.selectedIndex+d+ids.length)%ids.length;show()};
+group();
+</script></html>

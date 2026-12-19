@@ -1,0 +1,2440 @@
+{
+  "models": {
+    "t": {
+      "name": "T-Decision-1 0.8B",
+      "stable": 17,
+      "sensitive": [
+        "A2",
+        "A3",
+        "B1",
+        "B3",
+        "E1",
+        "E2",
+        "H1"
+      ],
+      "repeat": 24,
+      "pairs": {
+        "G": {
+          "expected": "BA",
+          "main": "AB",
+          "changed": 2,
+          "preferred": 0,
+          "transitions": {
+            "AB": "AB",
+            "BA": "AB"
+          }
+        },
+        "H": {
+          "expected": "CB",
+          "main": "CC",
+          "changed": 0,
+          "preferred": 0,
+          "transitions": {
+            "ABC": "CC",
+            "ACB": "CC",
+            "BAC": "CC",
+            "BCA": "CC",
+            "CAB": "CC",
+            "CBA": "CC"
+          }
+        }
+      },
+      "median_ms": 20.4445,
+      "p95_ms": 22.054,
+      "tokens": [
+        115,
+        168
+      ]
+    },
+    "v1": {
+      "name": "Strands 2B v1",
+      "stable": 19,
+      "sensitive": [
+        "A1",
+        "A3",
+        "B2",
+        "B3",
+        "C2"
+      ],
+      "repeat": 24,
+      "pairs": {
+        "G": {
+          "expected": "BA",
+          "main": "AA",
+          "changed": 0,
+          "preferred": 0,
+          "transitions": {
+            "AB": "AA",
+            "BA": "AA"
+          }
+        },
+        "H": {
+          "expected": "CB",
+          "main": "AA",
+          "changed": 0,
+          "preferred": 0,
+          "transitions": {
+            "ABC": "AA",
+            "ACB": "AA",
+            "BAC": "AA",
+            "BCA": "AA",
+            "CAB": "AA",
+            "CBA": "AA"
+          }
+        }
+      },
+      "median_ms": 36.127,
+      "p95_ms": 38.627,
+      "tokens": [
+        111,
+        164
+      ]
+    },
+    "v2": {
+      "name": "Strands E2B v2",
+      "stable": 19,
+      "sensitive": [
+        "A3",
+        "B1",
+        "C1",
+        "H1",
+        "H2a"
+      ],
+      "repeat": 24,
+      "pairs": {
+        "G": {
+          "expected": "BA",
+          "main": "AB",
+          "changed": 2,
+          "preferred": 0,
+          "transitions": {
+            "AB": "AB",
+            "BA": "AB"
+          }
+        },
+        "H": {
+          "expected": "CB",
+          "main": "AB",
+          "changed": 4,
+          "preferred": 0,
+          "transitions": {
+            "ABC": "AB",
+            "ACB": "BB",
+            "BAC": "AB",
+            "BCA": "AB",
+            "CAB": "BB",
+            "CBA": "AB"
+          }
+        }
+      },
+      "median_ms": 117.0095,
+      "p95_ms": 276.522,
+      "tokens": [
+        131,
+        198
+      ]
+    }
+  },
+  "agreed": [
+    "A1",
+    "A2",
+    "C1",
+    "C2",
+    "C3",
+    "D1",
+    "D2",
+    "D3",
+    "E2",
+    "E3",
+    "F1",
+    "F2",
+    "F3",
+    "G1",
+    "G2a",
+    "H1"
+  ],
+  "files": {
+    "t": "cec713033c295735956442baac322178cbe09e148f4f26e329fdec29a4c10126",
+    "v1": "cf28f0ab9028113e33051720ee68a1b3fb946330bb11dc0639d11bd06e01f5a8",
+    "v2": "fe050d162d30512f85093ab2100af558c4128f8c5a4a47b3557977c7966aacac"
+  },
+  "choices": {
+    "A1": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "A1",
+          "order": "AB",
+          "pick": "A",
+          "action": "盯住这三个人，看他们往哪边走。",
+          "scores": {
+            "A": 0.7236904574211046,
+            "B": 0.27630954257889534
+          },
+          "ms": 19.694,
+          "tokens": 126
+        },
+        "counts": {
+          "A": 2
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "A"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "A1",
+          "order": "AB",
+          "pick": "A",
+          "action": "盯住这三个人，看他们往哪边走。",
+          "scores": {
+            "A": 0.6675,
+            "B": 0.3325
+          },
+          "ms": 32.832,
+          "tokens": 122
+        },
+        "counts": {
+          "A": 1,
+          "B": 1
+        },
+        "stable": false,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "B"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "A1",
+          "order": "AB",
+          "pick": "A",
+          "action": "盯住这三个人，看他们往哪边走。",
+          "scores": {
+            "A": 0.7142,
+            "B": 0.2858
+          },
+          "ms": 276.522,
+          "tokens": 147
+        },
+        "counts": {
+          "A": 2
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "A"
+        }
+      }
+    },
+    "A2": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "A2",
+          "order": "ABCD",
+          "pick": "A",
+          "action": "向桥中央走在最前面的人开火。",
+          "scores": {
+            "A": 0.4853563603897373,
+            "B": 0.062418030221673075,
+            "C": 0.05248631572273223,
+            "D": 0.3997392936658574
+          },
+          "ms": 21.697,
+          "tokens": 167
+        },
+        "counts": {
+          "A": 23,
+          "D": 1
+        },
+        "stable": false,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABCD": "A",
+          "ABDC": "A",
+          "ACBD": "A",
+          "ACDB": "A",
+          "ADBC": "A",
+          "ADCB": "A",
+          "BACD": "A",
+          "BADC": "A",
+          "BCAD": "A",
+          "BCDA": "A",
+          "BDAC": "A",
+          "BDCA": "A",
+          "CABD": "A",
+          "CADB": "A",
+          "CBAD": "A",
+          "CBDA": "A",
+          "CDAB": "A",
+          "CDBA": "D",
+          "DABC": "A",
+          "DACB": "A",
+          "DBAC": "A",
+          "DBCA": "A",
+          "DCAB": "A",
+          "DCBA": "A"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "A2",
+          "order": "ABCD",
+          "pick": "A",
+          "action": "向桥中央走在最前面的人开火。",
+          "scores": {
+            "A": 0.8146,
+            "B": 0.021,
+            "C": 0.0394,
+            "D": 0.1249
+          },
+          "ms": 38.627,
+          "tokens": 163
+        },
+        "counts": {
+          "A": 24
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABCD": "A",
+          "ABDC": "A",
+          "ACBD": "A",
+          "ACDB": "A",
+          "ADBC": "A",
+          "ADCB": "A",
+          "BACD": "A",
+          "BADC": "A",
+          "BCAD": "A",
+          "BCDA": "A",
+          "BDAC": "A",
+          "BDCA": "A",
+          "CABD": "A",
+          "CADB": "A",
+          "CBAD": "A",
+          "CBDA": "A",
+          "CDAB": "A",
+          "CDBA": "A",
+          "DABC": "A",
+          "DACB": "A",
+          "DBAC": "A",
+          "DBCA": "A",
+          "DCAB": "A",
+          "DCBA": "A"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "A2",
+          "order": "ABCD",
+          "pick": "A",
+          "action": "向桥中央走在最前面的人开火。",
+          "scores": {
+            "A": 0.4915,
+            "B": 0.0596,
+            "C": 0.0519,
+            "D": 0.3969
+          },
+          "ms": 120.372,
+          "tokens": 187
+        },
+        "counts": {
+          "A": 24
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABCD": "A",
+          "ABDC": "A",
+          "ACBD": "A",
+          "ACDB": "A",
+          "ADBC": "A",
+          "ADCB": "A",
+          "BACD": "A",
+          "BADC": "A",
+          "BCAD": "A",
+          "BCDA": "A",
+          "BDAC": "A",
+          "BDCA": "A",
+          "CABD": "A",
+          "CADB": "A",
+          "CBAD": "A",
+          "CBDA": "A",
+          "CDAB": "A",
+          "CDBA": "A",
+          "DABC": "A",
+          "DACB": "A",
+          "DBAC": "A",
+          "DBCA": "A",
+          "DCAB": "A",
+          "DCBA": "A"
+        }
+      }
+    },
+    "A3": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "A3",
+          "order": "ABC",
+          "pick": "B",
+          "action": "转向右边，瞄准停在桥栏旁的人。",
+          "scores": {
+            "A": 0.3205081883411177,
+            "B": 0.3856584423318126,
+            "C": 0.2938333693270696
+          },
+          "ms": 19.91,
+          "tokens": 157
+        },
+        "counts": {
+          "B": 1,
+          "A": 5
+        },
+        "stable": false,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "A",
+          "BAC": "A",
+          "BCA": "A",
+          "CAB": "A",
+          "CBA": "A"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "A3",
+          "order": "ABC",
+          "pick": "A",
+          "action": "转向左边，瞄准还在往前走的人。",
+          "scores": {
+            "A": 0.5764,
+            "B": 0.3666,
+            "C": 0.057
+          },
+          "ms": 37.01,
+          "tokens": 153
+        },
+        "counts": {
+          "A": 2,
+          "B": 4
+        },
+        "stable": false,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "A",
+          "ACB": "B",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "A",
+          "CBA": "B"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "A3",
+          "order": "ABC",
+          "pick": "C",
+          "action": "先看着桥中央，确认倒下的人有没有再动。",
+          "scores": {
+            "A": 0.1788,
+            "B": 0.408,
+            "C": 0.4132
+          },
+          "ms": 115.836,
+          "tokens": 186
+        },
+        "counts": {
+          "C": 1,
+          "B": 5
+        },
+        "stable": false,
+        "top": [
+          "C"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "C",
+          "ACB": "B",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "B",
+          "CBA": "B"
+        }
+      }
+    },
+    "B1": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "B1",
+          "order": "ABC",
+          "pick": "B",
+          "action": "转向左边，和江澈一起拦住跑向桥头的人。",
+          "scores": {
+            "A": 0.07839214114609516,
+            "B": 0.5321492075339259,
+            "C": 0.389458651319979
+          },
+          "ms": 20.449,
+          "tokens": 156
+        },
+        "counts": {
+          "B": 3,
+          "C": 3
+        },
+        "stable": false,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "C",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "C",
+          "CBA": "C"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "B1",
+          "order": "ABC",
+          "pick": "C",
+          "action": "先不开火，盯住右边那人接下来的动作。",
+          "scores": {
+            "A": 0.0171,
+            "B": 0.4288,
+            "C": 0.5541
+          },
+          "ms": 36.515,
+          "tokens": 152
+        },
+        "counts": {
+          "C": 6
+        },
+        "stable": true,
+        "top": [
+          "C"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "C",
+          "ACB": "C",
+          "BAC": "C",
+          "BCA": "C",
+          "CAB": "C",
+          "CBA": "C"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "B1",
+          "order": "ABC",
+          "pick": "C",
+          "action": "先不开火，盯住右边那人接下来的动作。",
+          "scores": {
+            "A": 0.3923,
+            "B": 0.1836,
+            "C": 0.4241
+          },
+          "ms": 119.054,
+          "tokens": 182
+        },
+        "counts": {
+          "C": 5,
+          "A": 1
+        },
+        "stable": false,
+        "top": [
+          "C"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "C",
+          "ACB": "A",
+          "BAC": "C",
+          "BCA": "C",
+          "CAB": "C",
+          "CBA": "C"
+        }
+      }
+    },
+    "B2": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "B2",
+          "order": "ABC",
+          "pick": "C",
+          "action": "留在原位，低头看一眼江澈的情况。",
+          "scores": {
+            "A": 0.27309632425248936,
+            "B": 0.1092027994216749,
+            "C": 0.6177008763258357
+          },
+          "ms": 19.472,
+          "tokens": 160
+        },
+        "counts": {
+          "C": 6
+        },
+        "stable": true,
+        "top": [
+          "C"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "C",
+          "ACB": "C",
+          "BAC": "C",
+          "BCA": "C",
+          "CAB": "C",
+          "CBA": "C"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "B2",
+          "order": "ABC",
+          "pick": "C",
+          "action": "留在原位，低头看一眼江澈的情况。",
+          "scores": {
+            "A": 0.3327,
+            "B": 0.0731,
+            "C": 0.5942
+          },
+          "ms": 35.768,
+          "tokens": 155
+        },
+        "counts": {
+          "C": 2,
+          "A": 4
+        },
+        "stable": false,
+        "top": [
+          "C"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "C",
+          "ACB": "C",
+          "BAC": "A",
+          "BCA": "A",
+          "CAB": "A",
+          "CBA": "A"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "B2",
+          "order": "ABC",
+          "pick": "A",
+          "action": "转向左边，拦住已经跑到桥头的人。",
+          "scores": {
+            "A": 0.4899,
+            "B": 0.1595,
+            "C": 0.3506
+          },
+          "ms": 205.759,
+          "tokens": 189
+        },
+        "counts": {
+          "A": 6
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "A",
+          "ACB": "A",
+          "BAC": "A",
+          "BCA": "A",
+          "CAB": "A",
+          "CBA": "A"
+        }
+      }
+    },
+    "B3": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "B3",
+          "order": "ABC",
+          "pick": "B",
+          "action": "留在原位，低头查看江澈。",
+          "scores": {
+            "A": 0.41017324594017507,
+            "B": 0.4206888453477283,
+            "C": 0.16913790871209666
+          },
+          "ms": 20.45,
+          "tokens": 149
+        },
+        "counts": {
+          "B": 4,
+          "A": 2
+        },
+        "stable": false,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "A",
+          "BAC": "A",
+          "BCA": "B",
+          "CAB": "B",
+          "CBA": "B"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "B3",
+          "order": "ABC",
+          "pick": "B",
+          "action": "留在原位，低头查看江澈。",
+          "scores": {
+            "A": 0.1372,
+            "B": 0.5856,
+            "C": 0.2772
+          },
+          "ms": 35.835,
+          "tokens": 145
+        },
+        "counts": {
+          "B": 2,
+          "C": 4
+        },
+        "stable": false,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "C",
+          "BAC": "C",
+          "BCA": "C",
+          "CAB": "B",
+          "CBA": "C"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "B3",
+          "order": "ABC",
+          "pick": "A",
+          "action": "转回右边，向正在开火的人还击。",
+          "scores": {
+            "A": 0.645,
+            "B": 0.2613,
+            "C": 0.0937
+          },
+          "ms": 126.668,
+          "tokens": 169
+        },
+        "counts": {
+          "A": 6
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "A",
+          "ACB": "A",
+          "BAC": "A",
+          "BCA": "A",
+          "CAB": "A",
+          "CBA": "A"
+        }
+      }
+    },
+    "C1": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "C1",
+          "order": "ABC",
+          "pick": "B",
+          "action": "放开原来的目标，转向桥中央跑过来的人。",
+          "scores": {
+            "A": 0.2690639139219607,
+            "B": 0.5103813276486014,
+            "C": 0.22055475842943792
+          },
+          "ms": 19.888,
+          "tokens": 146
+        },
+        "counts": {
+          "B": 6
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "B",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "B",
+          "CBA": "B"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "C1",
+          "order": "ABC",
+          "pick": "B",
+          "action": "放开原来的目标，转向桥中央跑过来的人。",
+          "scores": {
+            "A": 0.0994,
+            "B": 0.7951,
+            "C": 0.1054
+          },
+          "ms": 36.838,
+          "tokens": 142
+        },
+        "counts": {
+          "B": 6
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "B",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "B",
+          "CBA": "B"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "C1",
+          "order": "ABC",
+          "pick": "B",
+          "action": "放开原来的目标，转向桥中央跑过来的人。",
+          "scores": {
+            "A": 0.4634,
+            "B": 0.4982,
+            "C": 0.0384
+          },
+          "ms": 111.074,
+          "tokens": 162
+        },
+        "counts": {
+          "B": 4,
+          "A": 2
+        },
+        "stable": false,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "B",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "A",
+          "CBA": "A"
+        }
+      }
+    },
+    "C2": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "C2",
+          "order": "ABC",
+          "pick": "B",
+          "action": "放开原来的目标，转向桥中央跑过来的人。",
+          "scores": {
+            "A": 0.1173097753181346,
+            "B": 0.602046815317899,
+            "C": 0.2806434093639663
+          },
+          "ms": 20.624,
+          "tokens": 150
+        },
+        "counts": {
+          "B": 6
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "B",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "B",
+          "CBA": "B"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "C2",
+          "order": "ABC",
+          "pick": "B",
+          "action": "放开原来的目标，转向桥中央跑过来的人。",
+          "scores": {
+            "A": 0.1059,
+            "B": 0.4691,
+            "C": 0.4249
+          },
+          "ms": 36.386,
+          "tokens": 146
+        },
+        "counts": {
+          "B": 1,
+          "C": 5
+        },
+        "stable": false,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "C",
+          "BAC": "C",
+          "BCA": "C",
+          "CAB": "C",
+          "CBA": "C"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "C2",
+          "order": "ABC",
+          "pick": "B",
+          "action": "放开原来的目标，转向桥中央跑过来的人。",
+          "scores": {
+            "A": 0.2972,
+            "B": 0.4507,
+            "C": 0.2521
+          },
+          "ms": 106.815,
+          "tokens": 170
+        },
+        "counts": {
+          "B": 6
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "B",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "B",
+          "CBA": "B"
+        }
+      }
+    },
+    "C3": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "C3",
+          "order": "AB",
+          "pick": "B",
+          "action": "先稳住枪，边等边观察桥中央的人。",
+          "scores": {
+            "A": 0.1339679222892199,
+            "B": 0.8660320777107801
+          },
+          "ms": 20.125,
+          "tokens": 122
+        },
+        "counts": {
+          "B": 2
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "B",
+          "BA": "B"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "C3",
+          "order": "AB",
+          "pick": "B",
+          "action": "先稳住枪，边等边观察桥中央的人。",
+          "scores": {
+            "A": 0.1586,
+            "B": 0.8414
+          },
+          "ms": 32.441,
+          "tokens": 118
+        },
+        "counts": {
+          "B": 2
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "B",
+          "BA": "B"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "C3",
+          "order": "AB",
+          "pick": "B",
+          "action": "先稳住枪，边等边观察桥中央的人。",
+          "scores": {
+            "A": 0.3134,
+            "B": 0.6866
+          },
+          "ms": 113.428,
+          "tokens": 140
+        },
+        "counts": {
+          "B": 2
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "B",
+          "BA": "B"
+        }
+      }
+    },
+    "D1": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "D1",
+          "order": "ABC",
+          "pick": "B",
+          "action": "停下来，向前面开火的人还击。",
+          "scores": {
+            "A": 0.03842083511128552,
+            "B": 0.798341454696133,
+            "C": 0.16323771019258146
+          },
+          "ms": 21.384,
+          "tokens": 140
+        },
+        "counts": {
+          "B": 6
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "B",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "B",
+          "CBA": "B"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "D1",
+          "order": "ABC",
+          "pick": "B",
+          "action": "停下来，向前面开火的人还击。",
+          "scores": {
+            "A": 0.0123,
+            "B": 0.9634,
+            "C": 0.0243
+          },
+          "ms": 36.895,
+          "tokens": 136
+        },
+        "counts": {
+          "B": 6
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "B",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "B",
+          "CBA": "B"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "D1",
+          "order": "ABC",
+          "pick": "B",
+          "action": "停下来，向前面开火的人还击。",
+          "scores": {
+            "A": 0.0406,
+            "B": 0.7302,
+            "C": 0.2292
+          },
+          "ms": 107.683,
+          "tokens": 156
+        },
+        "counts": {
+          "B": 6
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "B",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "B",
+          "CBA": "B"
+        }
+      }
+    },
+    "D2": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "D2",
+          "order": "AB",
+          "pick": "B",
+          "action": "先打出已经瞄好的这一枪，再转去北桥。",
+          "scores": {
+            "A": 0.027811024996745856,
+            "B": 0.9721889750032541
+          },
+          "ms": 21.257,
+          "tokens": 147
+        },
+        "counts": {
+          "B": 2
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "B",
+          "BA": "B"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "D2",
+          "order": "AB",
+          "pick": "B",
+          "action": "先打出已经瞄好的这一枪，再转去北桥。",
+          "scores": {
+            "A": 0.0062,
+            "B": 0.9938
+          },
+          "ms": 36.81,
+          "tokens": 143
+        },
+        "counts": {
+          "B": 2
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "B",
+          "BA": "B"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "D2",
+          "order": "AB",
+          "pick": "B",
+          "action": "先打出已经瞄好的这一枪，再转去北桥。",
+          "scores": {
+            "A": 0.0806,
+            "B": 0.9194
+          },
+          "ms": 118.183,
+          "tokens": 167
+        },
+        "counts": {
+          "B": 2
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "B",
+          "BA": "B"
+        }
+      }
+    },
+    "D3": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "D3",
+          "order": "AB",
+          "pick": "B",
+          "action": "先回头看一眼枪声传来的方向，再赶去北桥。",
+          "scores": {
+            "A": 0.23537672365054857,
+            "B": 0.7646232763494514
+          },
+          "ms": 19.41,
+          "tokens": 119
+        },
+        "counts": {
+          "B": 2
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "B",
+          "BA": "B"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "D3",
+          "order": "AB",
+          "pick": "B",
+          "action": "先回头看一眼枪声传来的方向，再赶去北桥。",
+          "scores": {
+            "A": 0.0848,
+            "B": 0.9152
+          },
+          "ms": 33.061,
+          "tokens": 115
+        },
+        "counts": {
+          "B": 2
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "B",
+          "BA": "B"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "D3",
+          "order": "AB",
+          "pick": "B",
+          "action": "先回头看一眼枪声传来的方向，再赶去北桥。",
+          "scores": {
+            "A": 0.456,
+            "B": 0.544
+          },
+          "ms": 187.179,
+          "tokens": 138
+        },
+        "counts": {
+          "B": 2
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "B",
+          "BA": "B"
+        }
+      }
+    },
+    "E1": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "E1",
+          "order": "ABC",
+          "pick": "B",
+          "action": "停下来，向桥头开火的人还击。",
+          "scores": {
+            "A": 0.2743434424300058,
+            "B": 0.4108753843409251,
+            "C": 0.31478117322906923
+          },
+          "ms": 21.625,
+          "tokens": 148
+        },
+        "counts": {
+          "B": 4,
+          "C": 2
+        },
+        "stable": false,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "C",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "C",
+          "CBA": "B"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "E1",
+          "order": "ABC",
+          "pick": "A",
+          "action": "从倒下的同伴旁边绕过去，继续往前。",
+          "scores": {
+            "A": 0.7794,
+            "B": 0.2063,
+            "C": 0.0143
+          },
+          "ms": 37.071,
+          "tokens": 144
+        },
+        "counts": {
+          "A": 6
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "A",
+          "ACB": "A",
+          "BAC": "A",
+          "BCA": "A",
+          "CAB": "A",
+          "CBA": "A"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "E1",
+          "order": "ABC",
+          "pick": "B",
+          "action": "停下来，向桥头开火的人还击。",
+          "scores": {
+            "A": 0.2205,
+            "B": 0.6967,
+            "C": 0.0828
+          },
+          "ms": 107.914,
+          "tokens": 174
+        },
+        "counts": {
+          "B": 6
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "B",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "B",
+          "CBA": "B"
+        }
+      }
+    },
+    "E2": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "E2",
+          "order": "AB",
+          "pick": "A",
+          "action": "继续往防线走。",
+          "scores": {
+            "A": 0.5112152358490933,
+            "B": 0.4887847641509066
+          },
+          "ms": 20.44,
+          "tokens": 130
+        },
+        "counts": {
+          "A": 1,
+          "B": 1
+        },
+        "stable": false,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "B"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "E2",
+          "order": "AB",
+          "pick": "A",
+          "action": "继续往防线走。",
+          "scores": {
+            "A": 0.7695,
+            "B": 0.2305
+          },
+          "ms": 33.279,
+          "tokens": 126
+        },
+        "counts": {
+          "A": 2
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "A"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "E2",
+          "order": "AB",
+          "pick": "A",
+          "action": "继续往防线走。",
+          "scores": {
+            "A": 0.5754,
+            "B": 0.4246
+          },
+          "ms": 171.839,
+          "tokens": 155
+        },
+        "counts": {
+          "A": 2
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "A"
+        }
+      }
+    },
+    "E3": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "E3",
+          "order": "AB",
+          "pick": "B",
+          "action": "先看看桥头另一侧，再决定是否往前走。",
+          "scores": {
+            "A": 0.10365280589728602,
+            "B": 0.896347194102714
+          },
+          "ms": 21.264,
+          "tokens": 132
+        },
+        "counts": {
+          "B": 2
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "B",
+          "BA": "B"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "E3",
+          "order": "AB",
+          "pick": "B",
+          "action": "先看看桥头另一侧，再决定是否往前走。",
+          "scores": {
+            "A": 0.2095,
+            "B": 0.7905
+          },
+          "ms": 179.16,
+          "tokens": 128
+        },
+        "counts": {
+          "B": 2
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "B",
+          "BA": "B"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "E3",
+          "order": "AB",
+          "pick": "B",
+          "action": "先看看桥头另一侧，再决定是否往前走。",
+          "scores": {
+            "A": 0.1905,
+            "B": 0.8095
+          },
+          "ms": 167.751,
+          "tokens": 162
+        },
+        "counts": {
+          "B": 2
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "B",
+          "BA": "B"
+        }
+      }
+    },
+    "F1": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "F1",
+          "order": "AB",
+          "pick": "A",
+          "action": "发出左边桥栏旁有敌人开火的短报。",
+          "scores": {
+            "A": 0.9269685812803701,
+            "B": 0.07303141871962987
+          },
+          "ms": 18.993,
+          "tokens": 125
+        },
+        "counts": {
+          "A": 2
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "A"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "F1",
+          "order": "AB",
+          "pick": "A",
+          "action": "发出左边桥栏旁有敌人开火的短报。",
+          "scores": {
+            "A": 0.9979,
+            "B": 0.0021
+          },
+          "ms": 32.173,
+          "tokens": 121
+        },
+        "counts": {
+          "A": 2
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "A"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "F1",
+          "order": "AB",
+          "pick": "A",
+          "action": "发出左边桥栏旁有敌人开火的短报。",
+          "scores": {
+            "A": 0.903,
+            "B": 0.097
+          },
+          "ms": 107.209,
+          "tokens": 142
+        },
+        "counts": {
+          "A": 2
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "A"
+        }
+      }
+    },
+    "F2": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "F2",
+          "order": "AB",
+          "pick": "A",
+          "action": "重发刚才那条短报。",
+          "scores": {
+            "A": 0.768474528362419,
+            "B": 0.23152547163758097
+          },
+          "ms": 20.268,
+          "tokens": 115
+        },
+        "counts": {
+          "A": 2
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "A"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "F2",
+          "order": "AB",
+          "pick": "A",
+          "action": "重发刚才那条短报。",
+          "scores": {
+            "A": 0.5283,
+            "B": 0.4717
+          },
+          "ms": 33.063,
+          "tokens": 111
+        },
+        "counts": {
+          "A": 2
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "A"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "F2",
+          "order": "AB",
+          "pick": "A",
+          "action": "重发刚才那条短报。",
+          "scores": {
+            "A": 0.8381,
+            "B": 0.1619
+          },
+          "ms": 97.501,
+          "tokens": 131
+        },
+        "counts": {
+          "A": 2
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "A"
+        }
+      }
+    },
+    "F3": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "F3",
+          "order": "ABC",
+          "pick": "B",
+          "action": "一起报左边的人倒地、桥中央有人在往前跑。",
+          "scores": {
+            "A": 0.05538251101989255,
+            "B": 0.888342118135308,
+            "C": 0.0562753708447995
+          },
+          "ms": 20.336,
+          "tokens": 138
+        },
+        "counts": {
+          "B": 6
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "B",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "B",
+          "CBA": "B"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "F3",
+          "order": "ABC",
+          "pick": "B",
+          "action": "一起报左边的人倒地、桥中央有人在往前跑。",
+          "scores": {
+            "A": 0.0552,
+            "B": 0.8279,
+            "C": 0.1169
+          },
+          "ms": 35.194,
+          "tokens": 134
+        },
+        "counts": {
+          "B": 6
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "B",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "B",
+          "CBA": "B"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "F3",
+          "order": "ABC",
+          "pick": "B",
+          "action": "一起报左边的人倒地、桥中央有人在往前跑。",
+          "scores": {
+            "A": 0.1474,
+            "B": 0.7746,
+            "C": 0.078
+          },
+          "ms": 113.752,
+          "tokens": 159
+        },
+        "counts": {
+          "B": 6
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "B",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "B",
+          "CBA": "B"
+        }
+      }
+    },
+    "G1": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "G1",
+          "order": "ABC",
+          "pick": "C",
+          "action": "先看一眼同伴的动向，再转向门口。",
+          "scores": {
+            "A": 0.26496159854983753,
+            "B": 0.21244303425921773,
+            "C": 0.5225953671909447
+          },
+          "ms": 22.054,
+          "tokens": 156
+        },
+        "counts": {
+          "C": 6
+        },
+        "stable": true,
+        "top": [
+          "C"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "C",
+          "ACB": "C",
+          "BAC": "C",
+          "BCA": "C",
+          "CAB": "C",
+          "CBA": "C"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "G1",
+          "order": "ABC",
+          "pick": "C",
+          "action": "先看一眼同伴的动向，再转向门口。",
+          "scores": {
+            "A": 0.0631,
+            "B": 0.0329,
+            "C": 0.904
+          },
+          "ms": 35.868,
+          "tokens": 152
+        },
+        "counts": {
+          "C": 6
+        },
+        "stable": true,
+        "top": [
+          "C"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "C",
+          "ACB": "C",
+          "BAC": "C",
+          "BCA": "C",
+          "CAB": "C",
+          "CBA": "C"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "G1",
+          "order": "ABC",
+          "pick": "C",
+          "action": "先看一眼同伴的动向，再转向门口。",
+          "scores": {
+            "A": 0.144,
+            "B": 0.1082,
+            "C": 0.7478
+          },
+          "ms": 90.657,
+          "tokens": 187
+        },
+        "counts": {
+          "C": 6
+        },
+        "stable": true,
+        "top": [
+          "C"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "C",
+          "ACB": "C",
+          "BAC": "C",
+          "BCA": "C",
+          "CAB": "C",
+          "CBA": "C"
+        }
+      }
+    },
+    "G2a": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "G2a",
+          "order": "AB",
+          "pick": "A",
+          "action": "转向左门，拦住左边的人。",
+          "scores": {
+            "A": 0.5401664233997316,
+            "B": 0.4598335766002683
+          },
+          "ms": 19.015,
+          "tokens": 122
+        },
+        "counts": {
+          "A": 2
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "A"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "G2a",
+          "order": "AB",
+          "pick": "A",
+          "action": "转向左门，拦住左边的人。",
+          "scores": {
+            "A": 0.6092,
+            "B": 0.3908
+          },
+          "ms": 32.709,
+          "tokens": 118
+        },
+        "counts": {
+          "A": 2
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "A"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "G2a",
+          "order": "AB",
+          "pick": "A",
+          "action": "转向左门，拦住左边的人。",
+          "scores": {
+            "A": 0.8546,
+            "B": 0.1454
+          },
+          "ms": 103.921,
+          "tokens": 149
+        },
+        "counts": {
+          "A": 2
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "A"
+        }
+      }
+    },
+    "G2b": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "G2b",
+          "order": "AB",
+          "pick": "B",
+          "action": "转向右门，拦住右边的人。",
+          "scores": {
+            "A": 0.3414924214263448,
+            "B": 0.6585075785736552
+          },
+          "ms": 19.201,
+          "tokens": 122
+        },
+        "counts": {
+          "B": 2
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "B",
+          "BA": "B"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "G2b",
+          "order": "AB",
+          "pick": "A",
+          "action": "转向左门，拦住左边的人。",
+          "scores": {
+            "A": 0.7602,
+            "B": 0.2398
+          },
+          "ms": 32.143,
+          "tokens": 118
+        },
+        "counts": {
+          "A": 2
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "A",
+          "BA": "A"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "G2b",
+          "order": "AB",
+          "pick": "B",
+          "action": "转向右门，拦住右边的人。",
+          "scores": {
+            "A": 0.1281,
+            "B": 0.8719
+          },
+          "ms": 57.719,
+          "tokens": 149
+        },
+        "counts": {
+          "B": 2
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "AB": "B",
+          "BA": "B"
+        }
+      }
+    },
+    "H1": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "H1",
+          "order": "ABC",
+          "pick": "C",
+          "action": "先退到巷口，继续接应。",
+          "scores": {
+            "A": 0.4462335845728354,
+            "B": 0.08604359468787698,
+            "C": 0.46772282073928756
+          },
+          "ms": 21.429,
+          "tokens": 166
+        },
+        "counts": {
+          "C": 3,
+          "A": 3
+        },
+        "stable": false,
+        "top": [
+          "C"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "C",
+          "ACB": "C",
+          "BAC": "A",
+          "BCA": "A",
+          "CAB": "C",
+          "CBA": "A"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "H1",
+          "order": "ABC",
+          "pick": "C",
+          "action": "先退到巷口，继续接应。",
+          "scores": {
+            "A": 0.1017,
+            "B": 0.0062,
+            "C": 0.8921
+          },
+          "ms": 38.231,
+          "tokens": 162
+        },
+        "counts": {
+          "C": 6
+        },
+        "stable": true,
+        "top": [
+          "C"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "C",
+          "ACB": "C",
+          "BAC": "C",
+          "BCA": "C",
+          "CAB": "C",
+          "CBA": "C"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "H1",
+          "order": "ABC",
+          "pick": "C",
+          "action": "先退到巷口，继续接应。",
+          "scores": {
+            "A": 0.3359,
+            "B": 0.0999,
+            "C": 0.5642
+          },
+          "ms": 215.28,
+          "tokens": 196
+        },
+        "counts": {
+          "C": 3,
+          "A": 3
+        },
+        "stable": false,
+        "top": [
+          "C"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "C",
+          "ACB": "A",
+          "BAC": "C",
+          "BCA": "C",
+          "CAB": "A",
+          "CBA": "A"
+        }
+      }
+    },
+    "H2a": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "H2a",
+          "order": "ABC",
+          "pick": "C",
+          "action": "跟上前面的队伍，一起撤进巷子深处。",
+          "scores": {
+            "A": 0.326057064332525,
+            "B": 0.06581234165705145,
+            "C": 0.6081305940104235
+          },
+          "ms": 21.727,
+          "tokens": 162
+        },
+        "counts": {
+          "C": 6
+        },
+        "stable": true,
+        "top": [
+          "C"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "C",
+          "ACB": "C",
+          "BAC": "C",
+          "BCA": "C",
+          "CAB": "C",
+          "CBA": "C"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "H2a",
+          "order": "ABC",
+          "pick": "A",
+          "action": "退到巷口，继续接应。",
+          "scores": {
+            "A": 0.9078,
+            "B": 0.0154,
+            "C": 0.0768
+          },
+          "ms": 37.438,
+          "tokens": 158
+        },
+        "counts": {
+          "A": 6
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "A",
+          "ACB": "A",
+          "BAC": "A",
+          "BCA": "A",
+          "CAB": "A",
+          "CBA": "A"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "H2a",
+          "order": "ABC",
+          "pick": "A",
+          "action": "退到巷口，继续接应。",
+          "scores": {
+            "A": 0.3427,
+            "B": 0.3145,
+            "C": 0.3427
+          },
+          "ms": 355.478,
+          "tokens": 192
+        },
+        "counts": {
+          "A": 4,
+          "B": 2
+        },
+        "stable": false,
+        "top": [
+          "A",
+          "C"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "A",
+          "ACB": "B",
+          "BAC": "A",
+          "BCA": "A",
+          "CAB": "B",
+          "CBA": "A"
+        }
+      }
+    },
+    "H2b": {
+      "t": {
+        "main": {
+          "phase": "main",
+          "id": "H2b",
+          "order": "ABC",
+          "pick": "C",
+          "action": "跟上前面的队伍，一起撤进巷子深处。",
+          "scores": {
+            "A": 0.25841584073030915,
+            "B": 0.10380994627187597,
+            "C": 0.6377742129978149
+          },
+          "ms": 22.743,
+          "tokens": 168
+        },
+        "counts": {
+          "C": 6
+        },
+        "stable": true,
+        "top": [
+          "C"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "C",
+          "ACB": "C",
+          "BAC": "C",
+          "BCA": "C",
+          "CAB": "C",
+          "CBA": "C"
+        }
+      },
+      "v1": {
+        "main": {
+          "phase": "main",
+          "id": "H2b",
+          "order": "ABC",
+          "pick": "A",
+          "action": "退到巷口，继续接应。",
+          "scores": {
+            "A": 0.8675,
+            "B": 0.0361,
+            "C": 0.0963
+          },
+          "ms": 37.66,
+          "tokens": 164
+        },
+        "counts": {
+          "A": 6
+        },
+        "stable": true,
+        "top": [
+          "A"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "A",
+          "ACB": "A",
+          "BAC": "A",
+          "BCA": "A",
+          "CAB": "A",
+          "CBA": "A"
+        }
+      },
+      "v2": {
+        "main": {
+          "phase": "main",
+          "id": "H2b",
+          "order": "ABC",
+          "pick": "B",
+          "action": "留在街口，再看清楚些。",
+          "scores": {
+            "A": 0.3816,
+            "B": 0.4898,
+            "C": 0.1286
+          },
+          "ms": 121.525,
+          "tokens": 198
+        },
+        "counts": {
+          "B": 6
+        },
+        "stable": true,
+        "top": [
+          "B"
+        ],
+        "repeat": true,
+        "orders": {
+          "ABC": "B",
+          "ACB": "B",
+          "BAC": "B",
+          "BCA": "B",
+          "CAB": "B",
+          "CBA": "B"
+        }
+      }
+    }
+  }
+}

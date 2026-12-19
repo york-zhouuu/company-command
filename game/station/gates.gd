@@ -20,8 +20,8 @@ static func update(world, id: String) -> void:
 	var unit: String = world.read(id,["supply"]).get("supply","")
 	if unit.is_empty():
 		return
-	var state = world.read(unit,["working","failure_at"])
-	if state.working and state.failure_at <= world.now:
+	var state = world.read(unit,["working","failure_at","restored"])
+	if state.working and not state.get("restored",false) and state.failure_at <= world.now:
 		power_loss(world,unit,id,"outage/%d" % state.failure_at)
 
 static func operate(world, id: String, opened: bool, action: String) -> void:

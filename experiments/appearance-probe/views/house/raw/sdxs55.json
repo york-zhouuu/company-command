@@ -1,0 +1,23 @@
+{
+  "ms": 71.11,
+  "guide": 0.55,
+  "seed": 18126,
+  "model": "IDKiro/sdxs-512-dreamshaper",
+  "rev": "76f720262bb051da75666b22c902a78c8e16c763",
+  "prompt": "Documentary architectural photograph, isometric view of the same two-story lived-in 1939 French farmhouse, real ochre plaster, irregular exposed stone and weathered terracotta roof tiles, sage green shutters, old front door, lace curtains, geraniums, one brick chimney, keep the same windows, photorealistic, grey studio backdrop",
+  "steps": 1,
+  "device": "MPS",
+  "load_ms": 3033.44,
+  "driver": 1266909184,
+  "files": [
+    {
+      "name": "square_color.png",
+      "hash": "45ace6c6db667fcc83c55ffbcde2df4b00d355e98df0d8343e41c70008ed3d5a"
+    }
+  ],
+  "output": "1d673ea56bf6374129c6bdd0d4754f858f6685283be900cd1387a5a63c71e8bd",
+  "resolution": [
+    512,
+    512
+  ]
+}

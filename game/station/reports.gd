@@ -9,9 +9,19 @@ var _known := {"exit":Site.EXIT_X, "route":"主入口", "blocked":false}
 var _sent_status := ""
 var _last_attempt := -1
 
-func _init(instance: String) -> void:
+func _init(instance: String, legacy := true) -> void:
 	_mail = Progress.new(instance)
-	_mail.schedule("platform",0,3*Site.SECOND,{"from":"二班","text":"站台已清空，接应点在东侧。"})
+	if legacy:
+		_mail.schedule("platform",0,3*Site.SECOND,{"from":"二班","text":"站台已清空，接应点在东侧。"})
+
+func submit(world, key: String, message: Dictionary) -> bool:
+	if not _can_send(world):
+		return false
+	_mail.schedule(key,world.now,Site.SECOND,message)
+	return true
+
+func ask(key: String, now: int, request: Dictionary) -> void:
+	_mail.schedule(key,now,Site.SECOND,request)
 
 func route() -> Dictionary:
 	return _known.duplicate(true)
@@ -47,12 +57,21 @@ func check_in(world, dispatched: bool) -> void:
 	_mail.schedule("team/%d" % world.now,world.now,Site.SECOND,
 		{"from":"一班","text":status,"x":team.x,"y":team.y,"seen":world.now})
 
-func deliver(world) -> void:
+func deliver(world) -> Array:
+	var arrivals := []
 	for envelope in _mail.take_through(world.now):
+		if envelope.data.has("to"):
+			var unit: String = world.read("rack",["unit"]).unit
+			if world.read(unit,["receive"]).get("receive",false):
+				arrivals.append(envelope.data.merged({"at":envelope.due}))
+			continue
 		if envelope.key != "platform" and not _can_send(world):
 			_sent_status = ""
 			continue
-		_received.append(envelope.data.merged({"at":envelope.due}))
+		var item: Dictionary = envelope.data.merged({"at":envelope.due})
+		_received.append(item)
+		arrivals.append(item.duplicate(true))
+	return arrivals
 
 func inbox(at: int) -> Array:
 	var seen := []

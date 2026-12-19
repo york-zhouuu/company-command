@@ -1,0 +1,35 @@
+{
+  "ms": 11995.09,
+  "seed": 18126,
+  "model": "Runpod/FLUX.2-klein-4B-mflux-4bit",
+  "rev": "7ee1b3aa8178a1240050490072196a57da2bf2a9",
+  "prompt": "Turn the first reference into a high resolution color PHOTOGRAPH of the exact same building. Replace every flat surface with real world photographic materials. The same rural French house in Normandy, vacant and reclaimed by nature for twenty years. Neglected, extensive darkened grey crumbling lime render revealing large patches of brown rubble stone and old brick underneath, a continuous dark grey tiled roof in long straight rows across its entire width, patches of thick green ivy climbing up along the stonework below the eaves only, soot stained brick chimney, weathered splintered shutters and dusty dark windows, rough boards across several lower windows. Roof intact, windows stay in their frames. Identical orthographic three-quarter camera, framing, roofline and scale. Keep seven windows and one door on the long facade and four windows on the end wall. Preserve every opening at its precise pixel location. The roof is one uninterrupted expanse of flat tiles, from ridge to eaves. One brick chimney. Solid closed gables above upper windows. Soft overcast daylight, authentic fine texture, matte light grey studio background, building only. No ground, people, sky, vehicles or text. Auxiliary views when present are geometric guides only: white clay, grayscale depth (near is white), part labels. Never copy label colors.",
+  "steps": 4,
+  "device": "Apple M5 Pro",
+  "bits": 4,
+  "load_ms": 1322.82,
+  "peak": 7706543190,
+  "files": [
+    {
+      "name": "front_color.png",
+      "hash": "4e534ce50e9030890e248ee7b42fb22589c608e8ed6a53b4403c370811ec2c3d"
+    },
+    {
+      "name": "front_white.png",
+      "hash": "f9cb2ec1a210966154fc16e2d7a458ad00462b734cca276e9434c161cf44562a"
+    },
+    {
+      "name": "front_depth.png",
+      "hash": "59e98a76664147a40d1ad3dbd00dd90fa734333a09865892a891e7fadf2bed15"
+    },
+    {
+      "name": "front_parts.png",
+      "hash": "4092ca57ee46f116d625b795880d30353dde9b36a18cf570b76b3a59fe1491c4"
+    }
+  ],
+  "output": "9d682d79cf7bce6ed32b7dbd1240d0abaa83f279157c221ed9ba77e2c132f116",
+  "resolution": [
+    768,
+    640
+  ]
+}

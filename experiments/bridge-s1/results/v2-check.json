@@ -1,0 +1,28 @@
+{
+  "check": [
+    {
+      "vector": 0,
+      "question": "route",
+      "reference": "returns",
+      "pick": "returns",
+      "max_delta": 0.012402984237670944
+    },
+    {
+      "vector": 1,
+      "question": "route",
+      "reference": "technical",
+      "pick": "technical",
+      "max_delta": 7.023019790652896e-05
+    },
+    {
+      "vector": 2,
+      "question": "route",
+      "reference": "billing",
+      "pick": "billing",
+      "max_delta": 0.005075603318214411
+    }
+  ],
+  "backend": "strands-decider PyTorch MPS BF16 prefix_bidir",
+  "revision": "eca68159a790d1e7ff93559d166dc3fbe24d5975",
+  "bench": "6d8580ae3c05d44ad1abcd97804f01a9af14ebb58dd68289f5274048db43fdf1"
+}

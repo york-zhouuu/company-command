@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>现场判断 · 三款 System 1 逐轮复盘</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ee;color:#18302e;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1300px;padding:27px clamp(13px,3vw,42px) 64px;margin:auto}
+header{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;color:#28665b;font-size:13px;font-weight:600;letter-spacing:.06em}
+header span{background:#deebe3;border-radius:5px;padding:3px 9px}h1{font-size:clamp(25px,3vw,36px);letter-spacing:-.02em;margin:12px 0 3px;line-height:1.3}h2{font-size:21px;margin:0}p{margin:0 0 7px}
+.muted,footer{color:#52655f;font-size:14px}nav{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0}button{font:inherit;cursor:pointer;color:#1b4039;padding:7px 12px;border:1px solid #c5d4cb;background:white;border-radius:7px}
+button:hover,summary:hover{background:#edf6ef}button:focus-visible,summary:focus-visible{outline:3px solid #85bda8;outline-offset:2px}
+button[aria-pressed=true]{background:#145345;border-color:#145345;color:white}
+section{margin:18px 0 26px}section>h2{margin-bottom:3px}
+.info{font-size:14px;margin-bottom:10px;color:#35594f;max-width:1080px}.grid{display:grid;grid-template-columns:1.02fr repeat(3,1.2fr);gap:0}
+.matrix{border:1px solid #cedad3;border-radius:11px;overflow:hidden;background:#fff}
+.head{font-weight:620;background:#e3ede6;font-size:14px}.grid>div{padding:13px 16px;min-width:0}.grid>div+div{border-left:1px solid #e4eae4}
+details{border-top:1px solid #d6dfd8}summary{cursor:pointer;display:block}summary::-webkit-details-marker{display:none}
+summary>div:first-child{background:#f7faf6}summary>div:first-child b{display:block;color:#215c50}
+summary small{color:#567369;display:block;margin-top:5px;font-size:12px}details[open] summary{background:#f3f9f6}
+.badge{background:#dceee5;font-weight:680;color:#185849;font-size:13px;margin-right:7px;padding:1px 6px;border-radius:4px}
+.warn{color:#8b4d15;font-size:12px;display:block;margin-top:6px}.mini{display:none}
+.more{padding:18px 20px;background:#f7faf7;border-top:1px dashed #bbd0c5;display:grid;grid-template-columns:1fr 1.13fr;gap:22px}
+.more>div{min-width:0}pre{font-size:14px;line-height:1.66;font-family:inherit;white-space:pre-wrap;margin:6px 0 11px}
+.scroll{overflow:auto}table{font-size:13px;width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+th{color:#52635e;font-weight:600}td,th{border-bottom:1px solid #dbe4dc;padding:6px}td:first-child,th:first-child{text-align:left;padding-left:0}
+.callout{margin-top:8px;padding:9px 12px;background:#f7efde;font-size:13px;color:#6b4c2b;border-radius:6px}
+.hint{font-size:13px;color:#576c62;margin:8px 0}
+.box{padding:15px 17px;border-left:4px solid #26685b;border-radius:6px;background:#e6eee7;margin-top:12px}
+article{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+article div{padding:10px 13px;background:#fff;border:1px solid #d6dfd8;border-radius:7px}
+article strong{display:block;font-weight:580}article span{font-size:14px;color:#5c7167}
+footer{border-top:1px solid #c7d3c9;padding-top:14px}a{color:#155648}
+@media(max-width:900px){.more{grid-template-columns:1fr}.grid>div{padding:11px 10px}nav button{font-size:14px;padding:6px 9px}}
+@media(max-width:740px){.grid,.more,article{grid-template-columns:1fr}.grid.head{display:none}summary>div:first-child b,summary small{display:inline-block;margin:0 6px 0 0}.mini{display:block;color:#52675f;font-size:12px;margin-bottom:3px}.grid>div+div{border-left:none;border-top:1px dashed #e0eae1}.grid>div{padding:10px 13px}article{gap:4px}article div{padding:6px 11px}article strong{display:inline-block;margin-right:10px}article span{font-size:13px}.more{padding:12px;gap:8px}main{padding-top:17px}}
+</style></head>
+<body><main>
+<header>连队指挥　/　SYSTEM 1　·　普通战斗员<span>8 组手写情境　·　24 张独立输入</span></header>
+<h1>情况变了，三款模型怎么选？</h1>
+<p class="muted">三款模型有 16 轮选择相同。点开一行，查看当轮输入、每项得分、换序结果和前情是否接得上。所有字母按原卡还原。</p>
+<nav id="nav" aria-label="选择情境"></nav>
+<div id="view"></div>
+<article id="metrics"></article>
+<footer>换序稳定表示该卡所有排列都选择同一行动。稳定与合理分别判断。每轮读自己的完整输入，前轮结果不写回。没有实战采纳或胜负数据。<br>
+<a href="逐轮选择.md">逐轮文字版</a>　·　<a href="README.md">结论与方法</a>　·　<a href="protocol.md">事先约定</a></footer>
+<noscript>请打开同目录的逐轮选择.md 阅读完整结果。</noscript>
+</main>
+<script>
+const [stats,groups]=/*DATA*/;
+const keys=Object.keys(stats),names=keys.map(k=>stats[k].name),el=id=>document.getElementById(id);
+const titles=['北桥','同伴倒下','自己负伤','改令','过桥','短报','院门','街口'];
+function cell(d,n){
+ const a=d.main,N=Object.keys(d.orders).length;
+ return '<div><span class="mini">'+n+'</span><span class="badge">'+a.pick+'</span>'+a.action+
+ (d.stable?'':'<span class="warn">换序后有改选　原动作共 '+d.counts[a.pick]+'/'+N+' 次</span>')+
+ (d.top.length>1?'<span class="warn">返回分数并列　'+d.top.join('、')+'</span>':'')+'</div>'
+}
+function tbl(head,body){
+ return '<div class="scroll"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+
+ body.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+function row(r){
+ const list=keys.map(k=>r.data[k]),letters=[...list[0].main.order],a=r.assumes;
+ const premise=a?'<div class="callout">这张卡假设 '+a.id+' 选了 '+a.pick+'　'+a.action+'<br>上一张原序符合该前提的模型有 '+a.matches.length+' 款'+(a.matches.length&&a.matches.length<3?'（'+a.matches.map(k=>stats[k].name).join('、')+'）':'')+'。</div>':'';
+ const matrix=tbl(['原卡',...names],letters.map(l=>[l,...list.map(d=>(d.main.scores[l]*100).toFixed(2)+'%')]).concat([['返回用时',...list.map(d=>d.main.ms.toFixed(1)+' ms')]]));
+ const orders=tbl(['展示顺序',...names],Object.keys(list[0].orders).map(o=>[o,...list.map(d=>d.orders[o])]));
+ return '<details><summary class="grid"><div><b>'+r.code+'</b>'+r.event+'<small>输入与明细　⌄</small></div>'+list.map((d,i)=>cell(d,names[i])).join('')+'</summary><div class="more"><div><b>本轮完整输入</b><pre>'+r.input+'</pre>'+premise+'</div><div><b>原序的选项得分</b>'+matrix+'<p class="hint">只表示本次候选的相对分数，不能当作任务成功率。用时来自该次主测。</p><b>每种排列实际选了什么</b>'+orders+'<p class="hint">例如 BAC 表示先展示原卡的 B，再展示 A、C。表内字母指向原卡的行动。</p></div></div></details>'
+}
+function group(g){
+ const info=g.extra?'第一轮后的两个平行版本。用同一展示顺序比较 2a 与 2b。':'每轮独立作答，后一轮按手写前提推进。';
+ return '<section><h2>'+g.id+'　'+g.title+'</h2><p class="info">'+g.place+'　·　'+g.who+'　/　'+info+'</p>'+
+ '<div class="matrix"><div class="grid head"><div>原序实选</div>'+names.map(n=>'<div>'+n+'</div>').join('')+'</div>'+
+ g.rounds.map(row).join('')+'</div><div class="box">'+g.comment+'</div></section>'
+}
+function draw(target){
+ const cur=groups.find(g=>g.id===target);
+ el('view').innerHTML=(cur?[cur]:groups).map(group).join('');
+ document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.value===(cur?target:'all'))))
+}
+el('nav').innerHTML='<button value="all">全部 24 轮</button>'+groups.map((g,i)=>'<button value="'+g.id+'">'+g.id+' · '+titles[i]+'</button>').join('');
+el('nav').onclick=e=>{if(e.target.tagName==='BUTTON'){const k=e.target.value;history.replaceState(null,'','#'+k);draw(k)}};
+el('metrics').innerHTML=keys.map(k=>'<div><strong>'+stats[k].name+'</strong><span>换序稳定 '+stats[k].stable+'/24　原序复测一致 '+stats[k].repeat+'/24</span></div>').join('');
+window.onhashchange=()=>draw(location.hash.slice(1));draw(location.hash.slice(1)||'G');
+</script></body></html>

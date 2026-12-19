@@ -1,0 +1,8 @@
+/.models/
+/.venv/
+/.work/
+/.cache/
+/.mlx/
+/wall/.godot/
+/wall/*.uid
+/.klein/

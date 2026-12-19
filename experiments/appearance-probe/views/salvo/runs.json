@@ -1,0 +1,4150 @@
+[
+  {
+    "cap": 60,
+    "early": true,
+    "end_us": 12503763,
+    "events": [
+      {
+        "box": [
+          682.0,
+          210.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          218,
+          100
+        ],
+        "cpu_ms": 27.588,
+        "draw_us": 1742602,
+        "due": 1721242,
+        "fire": 1321242,
+        "flight": 0.4,
+        "impact": 1737519,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1868.0,
+        "render": false,
+        "seq": 1,
+        "v": 1
+      },
+      {
+        "box": [
+          122.0,
+          102.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          78,
+          73
+        ],
+        "cpu_ms": 27.907,
+        "draw_us": 2056478,
+        "due": 2037968,
+        "fire": 1637968,
+        "flight": 0.4,
+        "impact": 2054156,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1662.0,
+        "render": false,
+        "seq": 2,
+        "v": 2
+      },
+      {
+        "box": [
+          1054.0,
+          274.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          311,
+          116
+        ],
+        "cpu_ms": 23.002,
+        "draw_us": 2373056,
+        "due": 2354590,
+        "fire": 1954590,
+        "flight": 0.4,
+        "impact": 2370805,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1945.0,
+        "render": false,
+        "seq": 3,
+        "v": 3
+      },
+      {
+        "box": [
+          826.0,
+          122.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          254,
+          78
+        ],
+        "cpu_ms": 21.33,
+        "draw_us": 2692975,
+        "due": 2685969,
+        "fire": 2285969,
+        "flight": 0.4,
+        "impact": 2687793,
+        "kind": "hit",
+        "overlap": 15397.0,
+        "removed": 1571.0,
+        "render": false,
+        "seq": 4,
+        "v": 4
+      }
+    ],
+    "fight": {
+      "central_sight": true,
+      "deaths": [
+        3,
+        2
+      ],
+      "events": [
+        {
+          "order": "预备队警戒墙后",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 3,
+          "t": 12,
+          "to": "敌丁"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 21,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 24,
+          "to": "敌丁"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 40,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 43,
+          "to": "敌丁"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 54,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 54,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 59,
+          "to": "陈"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 61,
+          "to": "周"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止掩护",
+          "hp": 0,
+          "t": 62,
+          "to": "敌丁"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 79,
+          "to": "陈"
+        }
+      ],
+      "result": "敌丙 越线，失守",
+      "ticks": 114
+    },
+    "model": {},
+    "name": "base",
+    "resolution": 384,
+    "start_us": 1072574,
+    "step_us": 320000,
+    "viewport": "(1280, 820)",
+    "vsync": 0,
+    "wall_transitions": [
+      [
+        1,
+        6,
+        true
+      ],
+      [
+        2,
+        9,
+        true
+      ],
+      [
+        3,
+        12,
+        true
+      ],
+      [
+        4,
+        16,
+        true
+      ]
+    ]
+  },
+  {
+    "cap": 60,
+    "early": true,
+    "end_us": 24386634,
+    "events": [
+      {
+        "box": [
+          682.0,
+          210.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          218,
+          100
+        ],
+        "cpu_ms": 20.062,
+        "draw_us": 13640951,
+        "due": 13620408,
+        "fire": 13220408,
+        "flight": 0.4,
+        "impact": 13637025,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1868.0,
+        "render": true,
+        "seq": 5,
+        "v": 1
+      },
+      {
+        "box": [
+          122.0,
+          102.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          78,
+          73
+        ],
+        "cpu_ms": 13.538,
+        "draw_us": 13938980,
+        "due": 13936978,
+        "fire": 13536978,
+        "flight": 0.4,
+        "impact": 13937011,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1662.0,
+        "render": true,
+        "seq": 6,
+        "v": 2
+      },
+      {
+        "box": [
+          1054.0,
+          274.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          311,
+          116
+        ],
+        "cpu_ms": 13.451,
+        "draw_us": 14255889,
+        "due": 14253669,
+        "fire": 13853669,
+        "flight": 0.4,
+        "impact": 14253724,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1945.0,
+        "render": true,
+        "seq": 7,
+        "v": 3
+      },
+      {
+        "box": [
+          826.0,
+          122.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          254,
+          78
+        ],
+        "cpu_ms": 13.934,
+        "draw_us": 14605785,
+        "due": 14587039,
+        "fire": 14187039,
+        "flight": 0.4,
+        "impact": 14603683,
+        "kind": "hit",
+        "overlap": 15397.0,
+        "removed": 1571.0,
+        "render": true,
+        "seq": 8,
+        "v": 4
+      },
+      {
+        "box": [
+          682.0,
+          210.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 15290322,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 1.0,
+          "inference_ms": 101.814,
+          "input_sha256": "2b0a63e4a41c918ac057567119cf640c238aea5bf122f11fa8ed40f80bdcd868",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275838464.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "15cf2dac171c500f56a8d60d23a2ac1b8b09cd66544f58af3d41bc74b93bced9",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "2b0a63e4a41c918ac057567119cf640c238aea5bf122f11fa8ed40f80bdcd868",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 2111874227.0,
+          "steps": 1.0,
+          "worker_ms": 111.659
+        },
+        "kind": "patch",
+        "pixels": 56203.0,
+        "queue_ms": 4.498,
+        "received": 15287332,
+        "sha": "b3487842b489e0814d675434eac5b0179b627f6c46c0a800bb357098cff5b8d1",
+        "start": 13237205,
+        "v": 1
+      },
+      {
+        "box": [
+          122.0,
+          102.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 15357046,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 2.0,
+          "inference_ms": 52.174,
+          "input_sha256": "9293e7addb6291cf1a23cfe4732b0080a04aa3054a2b3b6321eda57c2a74122c",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "7bba89bf0a184a3723b985c4c0f5444c067eaf0fdf9ea5e027f339a9592be259",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "9293e7addb6291cf1a23cfe4732b0080a04aa3054a2b3b6321eda57c2a74122c",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 620214429.0,
+          "steps": 1.0,
+          "worker_ms": 58.232
+        },
+        "kind": "patch",
+        "pixels": 53846.0,
+        "queue_ms": 1723.463,
+        "received": 15353830,
+        "sha": "9af91abb517f0fb634ad98ad36b602fc52e7de604fe3b076cf3dba9fd7f244b7",
+        "start": 15288864,
+        "v": 2
+      },
+      {
+        "box": [
+          1054.0,
+          274.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 15439937,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 3.0,
+          "inference_ms": 53.1,
+          "input_sha256": "235d0652d81df50f7fa081d704ae7917ca5658d83fb440c80c619f69b71d2be1",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "97b4e84f1bc5788dbf32e242b76e63efea1d5332431a4abcb0234c89b9159f4e",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "235d0652d81df50f7fa081d704ae7917ca5658d83fb440c80c619f69b71d2be1",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 35226217.0,
+          "steps": 1.0,
+          "worker_ms": 58.903
+        },
+        "kind": "patch",
+        "pixels": 55387.0,
+        "queue_ms": 1490.692,
+        "received": 15437110,
+        "sha": "17073ba68897ca4fbed669ac8cdc833840e57ba7ae184e1a2b11e5d861e32e7e",
+        "start": 15370473,
+        "v": 3
+      },
+      {
+        "box": [
+          826.0,
+          122.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 15522512,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 4.0,
+          "inference_ms": 53.017,
+          "input_sha256": "8ce516d87b24dbeed3165b1bf370948f18e271f672b561606671cd46c566a5f5",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "e4f53f477f73e330be30e20ff292204cfd2b06e94a2c0f8f4e724b33acfa86e4",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "8ce516d87b24dbeed3165b1bf370948f18e271f672b561606671cd46c566a5f5",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 658584913.0,
+          "steps": 1.0,
+          "worker_ms": 58.307
+        },
+        "kind": "patch",
+        "pixels": 30581.0,
+        "queue_ms": 1236.895,
+        "received": 15518751,
+        "sha": "25cae508a9da7a8a524ce2c4a05143e86d5518d2003a13624265b6208a84af80",
+        "start": 15438550,
+        "v": 4
+      }
+    ],
+    "fight": {
+      "central_sight": true,
+      "deaths": [
+        3,
+        2
+      ],
+      "events": [
+        {
+          "order": "预备队警戒墙后",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 3,
+          "t": 12,
+          "to": "敌丁"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 21,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 24,
+          "to": "敌丁"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 40,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 43,
+          "to": "敌丁"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 54,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 54,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 59,
+          "to": "陈"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 61,
+          "to": "周"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止掩护",
+          "hp": 0,
+          "t": 62,
+          "to": "敌丁"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 79,
+          "to": "陈"
+        }
+      ],
+      "result": "敌丙 越线，失守",
+      "ticks": 114
+    },
+    "model": {
+      "load_ms": 1458.411,
+      "params": {
+        "net": 315746244.0,
+        "text": 123060480.0,
+        "vae": 2445063.0
+      },
+      "total_ms": 2125.126,
+      "warmup_ms": {
+        "256": 338.666,
+        "384": 327.975
+      }
+    },
+    "name": "cold",
+    "ready_ms": 2199.459,
+    "resolution": 384,
+    "start_us": 12971534,
+    "step_us": 320000,
+    "viewport": "(1280, 820)",
+    "vsync": 0,
+    "wall_transitions": [
+      [
+        1,
+        6,
+        true
+      ],
+      [
+        2,
+        9,
+        true
+      ],
+      [
+        3,
+        12,
+        true
+      ],
+      [
+        4,
+        16,
+        true
+      ]
+    ]
+  },
+  {
+    "cap": 60,
+    "early": false,
+    "end_us": 36286077,
+    "events": [
+      {
+        "box": [
+          682.0,
+          210.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          218,
+          100
+        ],
+        "cpu_ms": 27.067,
+        "draw_us": 25525075,
+        "due": 25503651,
+        "fire": 25103651,
+        "flight": 0.4,
+        "impact": 25519897,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1868.0,
+        "render": true,
+        "seq": 9,
+        "v": 1
+      },
+      {
+        "box": [
+          682.0,
+          210.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 25656354,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 5.0,
+          "inference_ms": 84.251,
+          "input_sha256": "2b0a63e4a41c918ac057567119cf640c238aea5bf122f11fa8ed40f80bdcd868",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "15cf2dac171c500f56a8d60d23a2ac1b8b09cd66544f58af3d41bc74b93bced9",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "2b0a63e4a41c918ac057567119cf640c238aea5bf122f11fa8ed40f80bdcd868",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 2111874227.0,
+          "steps": 1.0,
+          "worker_ms": 90.436
+        },
+        "kind": "patch",
+        "pixels": 56203.0,
+        "queue_ms": 404.862,
+        "received": 25653394,
+        "sha": "b3487842b489e0814d675434eac5b0179b627f6c46c0a800bb357098cff5b8d1",
+        "start": 25536695,
+        "v": 1
+      },
+      {
+        "box": [
+          122.0,
+          102.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          78,
+          73
+        ],
+        "cpu_ms": 21.14,
+        "draw_us": 25839078,
+        "due": 25820152,
+        "fire": 25420152,
+        "flight": 0.4,
+        "impact": 25836500,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1662.0,
+        "render": true,
+        "seq": 10,
+        "v": 2
+      },
+      {
+        "box": [
+          122.0,
+          102.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 25939985,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 6.0,
+          "inference_ms": 52.132,
+          "input_sha256": "9293e7addb6291cf1a23cfe4732b0080a04aa3054a2b3b6321eda57c2a74122c",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "7bba89bf0a184a3723b985c4c0f5444c067eaf0fdf9ea5e027f339a9592be259",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "9293e7addb6291cf1a23cfe4732b0080a04aa3054a2b3b6321eda57c2a74122c",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 620214429.0,
+          "steps": 1.0,
+          "worker_ms": 59.049
+        },
+        "kind": "patch",
+        "pixels": 53846.0,
+        "queue_ms": 405.422,
+        "received": 25936778,
+        "sha": "9af91abb517f0fb634ad98ad36b602fc52e7de604fe3b076cf3dba9fd7f244b7",
+        "start": 25853334,
+        "v": 2
+      },
+      {
+        "box": [
+          1054.0,
+          274.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          311,
+          116
+        ],
+        "cpu_ms": 17.578,
+        "draw_us": 26138929,
+        "due": 26135234,
+        "fire": 25735234,
+        "flight": 0.4,
+        "impact": 26136510,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1945.0,
+        "render": true,
+        "seq": 11,
+        "v": 3
+      },
+      {
+        "box": [
+          1054.0,
+          274.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 26239749,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 7.0,
+          "inference_ms": 53.164,
+          "input_sha256": "235d0652d81df50f7fa081d704ae7917ca5658d83fb440c80c619f69b71d2be1",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "97b4e84f1bc5788dbf32e242b76e63efea1d5332431a4abcb0234c89b9159f4e",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "235d0652d81df50f7fa081d704ae7917ca5658d83fb440c80c619f69b71d2be1",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 35226217.0,
+          "steps": 1.0,
+          "worker_ms": 59.944
+        },
+        "kind": "patch",
+        "pixels": 55387.0,
+        "queue_ms": 393.946,
+        "received": 26236660,
+        "sha": "17073ba68897ca4fbed669ac8cdc833840e57ba7ae184e1a2b11e5d861e32e7e",
+        "start": 26153305,
+        "v": 3
+      },
+      {
+        "box": [
+          826.0,
+          122.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          254,
+          78
+        ],
+        "cpu_ms": 22.385,
+        "draw_us": 26476340,
+        "due": 26469966,
+        "fire": 26069966,
+        "flight": 0.4,
+        "impact": 26470135,
+        "kind": "hit",
+        "overlap": 15397.0,
+        "removed": 1571.0,
+        "render": true,
+        "seq": 12,
+        "v": 4
+      },
+      {
+        "box": [
+          826.0,
+          122.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 26572505,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 8.0,
+          "inference_ms": 54.027,
+          "input_sha256": "8ce516d87b24dbeed3165b1bf370948f18e271f672b561606671cd46c566a5f5",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "e4f53f477f73e330be30e20ff292204cfd2b06e94a2c0f8f4e724b33acfa86e4",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "8ce516d87b24dbeed3165b1bf370948f18e271f672b561606671cd46c566a5f5",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 658584913.0,
+          "steps": 1.0,
+          "worker_ms": 62.407
+        },
+        "kind": "patch",
+        "pixels": 30581.0,
+        "queue_ms": 393.748,
+        "received": 26568739,
+        "sha": "25cae508a9da7a8a524ce2c4a05143e86d5518d2003a13624265b6208a84af80",
+        "start": 26485574,
+        "v": 4
+      }
+    ],
+    "fight": {
+      "central_sight": true,
+      "deaths": [
+        3,
+        2
+      ],
+      "events": [
+        {
+          "order": "预备队警戒墙后",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 3,
+          "t": 12,
+          "to": "敌丁"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 21,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 24,
+          "to": "敌丁"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 40,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 43,
+          "to": "敌丁"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 54,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 54,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 59,
+          "to": "陈"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 61,
+          "to": "周"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止掩护",
+          "hp": 0,
+          "t": 62,
+          "to": "敌丁"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 79,
+          "to": "陈"
+        }
+      ],
+      "result": "敌丙 越线，失守",
+      "ticks": 114
+    },
+    "model": {
+      "load_ms": 1458.411,
+      "params": {
+        "net": 315746244.0,
+        "text": 123060480.0,
+        "vae": 2445063.0
+      },
+      "total_ms": 2125.126,
+      "warmup_ms": {
+        "256": 338.666,
+        "384": 327.975
+      }
+    },
+    "name": "reactive",
+    "resolution": 384,
+    "start_us": 24854835,
+    "step_us": 320000,
+    "viewport": "(1280, 820)",
+    "vsync": 0,
+    "wall_transitions": [
+      [
+        1,
+        6,
+        true
+      ],
+      [
+        2,
+        9,
+        true
+      ],
+      [
+        3,
+        12,
+        true
+      ],
+      [
+        4,
+        16,
+        true
+      ]
+    ]
+  },
+  {
+    "cap": 60,
+    "early": true,
+    "end_us": 48185749,
+    "events": [
+      {
+        "box": [
+          682.0,
+          210.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          218,
+          100
+        ],
+        "cpu_ms": 31.215,
+        "draw_us": 37425318,
+        "due": 37402919,
+        "fire": 37002919,
+        "flight": 0.4,
+        "impact": 37419842,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1868.0,
+        "render": true,
+        "seq": 13,
+        "v": 1
+      },
+      {
+        "box": [
+          682.0,
+          210.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 37425318,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 9.0,
+          "inference_ms": 100.602,
+          "input_sha256": "2b0a63e4a41c918ac057567119cf640c238aea5bf122f11fa8ed40f80bdcd868",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "15cf2dac171c500f56a8d60d23a2ac1b8b09cd66544f58af3d41bc74b93bced9",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "2b0a63e4a41c918ac057567119cf640c238aea5bf122f11fa8ed40f80bdcd868",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 2111874227.0,
+          "steps": 1.0,
+          "worker_ms": 107.45
+        },
+        "kind": "patch",
+        "pixels": 56203.0,
+        "queue_ms": 6.539,
+        "received": 37152978,
+        "sha": "b3487842b489e0814d675434eac5b0179b627f6c46c0a800bb357098cff5b8d1",
+        "start": 37039274,
+        "v": 1
+      },
+      {
+        "box": [
+          122.0,
+          102.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          78,
+          73
+        ],
+        "cpu_ms": 19.73,
+        "draw_us": 37740590,
+        "due": 37719439,
+        "fire": 37319439,
+        "flight": 0.4,
+        "impact": 37736466,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1662.0,
+        "render": true,
+        "seq": 14,
+        "v": 2
+      },
+      {
+        "box": [
+          122.0,
+          102.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 37740590,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 10.0,
+          "inference_ms": 51.481,
+          "input_sha256": "9293e7addb6291cf1a23cfe4732b0080a04aa3054a2b3b6321eda57c2a74122c",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "7bba89bf0a184a3723b985c4c0f5444c067eaf0fdf9ea5e027f339a9592be259",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "9293e7addb6291cf1a23cfe4732b0080a04aa3054a2b3b6321eda57c2a74122c",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 620214429.0,
+          "steps": 1.0,
+          "worker_ms": 57.249
+        },
+        "kind": "patch",
+        "pixels": 53846.0,
+        "queue_ms": 4.799,
+        "received": 37419680,
+        "sha": "9af91abb517f0fb634ad98ad36b602fc52e7de604fe3b076cf3dba9fd7f244b7",
+        "start": 37352949,
+        "v": 2
+      },
+      {
+        "box": [
+          1054.0,
+          274.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          311,
+          116
+        ],
+        "cpu_ms": 26.463,
+        "draw_us": 38040080,
+        "due": 38035651,
+        "fire": 37635651,
+        "flight": 0.4,
+        "impact": 38036117,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1945.0,
+        "render": true,
+        "seq": 15,
+        "v": 3
+      },
+      {
+        "box": [
+          1054.0,
+          274.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 38040080,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 11.0,
+          "inference_ms": 53.003,
+          "input_sha256": "235d0652d81df50f7fa081d704ae7917ca5658d83fb440c80c619f69b71d2be1",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "97b4e84f1bc5788dbf32e242b76e63efea1d5332431a4abcb0234c89b9159f4e",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "235d0652d81df50f7fa081d704ae7917ca5658d83fb440c80c619f69b71d2be1",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 35226217.0,
+          "steps": 1.0,
+          "worker_ms": 59.854
+        },
+        "kind": "patch",
+        "pixels": 55387.0,
+        "queue_ms": 5.99,
+        "received": 37736316,
+        "sha": "17073ba68897ca4fbed669ac8cdc833840e57ba7ae184e1a2b11e5d861e32e7e",
+        "start": 37668916,
+        "v": 3
+      },
+      {
+        "box": [
+          826.0,
+          122.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          254,
+          78
+        ],
+        "cpu_ms": 32.106,
+        "draw_us": 38380356,
+        "due": 38352811,
+        "fire": 37952811,
+        "flight": 0.4,
+        "impact": 38369012,
+        "kind": "hit",
+        "overlap": 15397.0,
+        "removed": 1571.0,
+        "render": true,
+        "seq": 16,
+        "v": 4
+      },
+      {
+        "box": [
+          826.0,
+          122.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 38380356,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 12.0,
+          "inference_ms": 52.285,
+          "input_sha256": "8ce516d87b24dbeed3165b1bf370948f18e271f672b561606671cd46c566a5f5",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "e4f53f477f73e330be30e20ff292204cfd2b06e94a2c0f8f4e724b33acfa86e4",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "8ce516d87b24dbeed3165b1bf370948f18e271f672b561606671cd46c566a5f5",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 658584913.0,
+          "steps": 1.0,
+          "worker_ms": 59.131
+        },
+        "kind": "patch",
+        "pixels": 30581.0,
+        "queue_ms": 6.555,
+        "received": 38068117,
+        "sha": "25cae508a9da7a8a524ce2c4a05143e86d5518d2003a13624265b6208a84af80",
+        "start": 37985262,
+        "v": 4
+      }
+    ],
+    "fight": {
+      "central_sight": true,
+      "deaths": [
+        3,
+        2
+      ],
+      "events": [
+        {
+          "order": "预备队警戒墙后",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 3,
+          "t": 12,
+          "to": "敌丁"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 21,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 24,
+          "to": "敌丁"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 40,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 43,
+          "to": "敌丁"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 54,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 54,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 59,
+          "to": "陈"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 61,
+          "to": "周"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止掩护",
+          "hp": 0,
+          "t": 62,
+          "to": "敌丁"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 79,
+          "to": "陈"
+        }
+      ],
+      "result": "敌丙 越线，失守",
+      "ticks": 114
+    },
+    "model": {
+      "load_ms": 1458.411,
+      "params": {
+        "net": 315746244.0,
+        "text": 123060480.0,
+        "vae": 2445063.0
+      },
+      "total_ms": 2125.126,
+      "warmup_ms": {
+        "256": 338.666,
+        "384": 327.975
+      }
+    },
+    "name": "early",
+    "resolution": 384,
+    "start_us": 36751740,
+    "step_us": 320000,
+    "viewport": "(1280, 820)",
+    "vsync": 0,
+    "wall_transitions": [
+      [
+        1,
+        6,
+        true
+      ],
+      [
+        2,
+        9,
+        true
+      ],
+      [
+        3,
+        12,
+        true
+      ],
+      [
+        4,
+        16,
+        true
+      ]
+    ]
+  },
+  {
+    "cap": 60,
+    "early": true,
+    "end_us": 60201352,
+    "events": [
+      {
+        "box": [
+          682.0,
+          210.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          218,
+          100
+        ],
+        "cpu_ms": 29.289,
+        "draw_us": 49424602,
+        "due": 49418032,
+        "fire": 49018032,
+        "flight": 0.4,
+        "impact": 49419385,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1868.0,
+        "render": true,
+        "seq": 17,
+        "v": 1
+      },
+      {
+        "box": [
+          682.0,
+          210.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 49424602,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 13.0,
+          "inference_ms": 94.465,
+          "input_sha256": "2662b426207fd1a037e3424509285ec7932325f8c7c6d463515764f2a4228a65",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "7bfe4f5f551e0b7c9b6d667496160a4f059d8da588a2e648edf8361e351e44c2",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "2662b426207fd1a037e3424509285ec7932325f8c7c6d463515764f2a4228a65",
+          "resolution": 256.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 2111874227.0,
+          "steps": 1.0,
+          "worker_ms": 97.978
+        },
+        "kind": "patch",
+        "pixels": 56203.0,
+        "queue_ms": 3.792,
+        "received": 49169191,
+        "sha": "b985952da09f877d2304e78bbefb8daf7e32374f84ce6b888cc9b9c063367cb3",
+        "start": 49052705,
+        "v": 1
+      },
+      {
+        "box": [
+          122.0,
+          102.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          78,
+          73
+        ],
+        "cpu_ms": 22.563,
+        "draw_us": 49738478,
+        "due": 49733869,
+        "fire": 49333869,
+        "flight": 0.4,
+        "impact": 49734861,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1662.0,
+        "render": true,
+        "seq": 18,
+        "v": 2
+      },
+      {
+        "box": [
+          122.0,
+          102.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 49738478,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 14.0,
+          "inference_ms": 40.44,
+          "input_sha256": "f70cebae7315e24ee5004eff8763cd94930fd2850a9a85c28328414c1669b039",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "3e01087c12d69c4852591598b4a02b4081937a3c3da1384c7cbac3630da6910c",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "f70cebae7315e24ee5004eff8763cd94930fd2850a9a85c28328414c1669b039",
+          "resolution": 256.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 620214429.0,
+          "steps": 1.0,
+          "worker_ms": 43.573
+        },
+        "kind": "patch",
+        "pixels": 53846.0,
+        "queue_ms": 3.074,
+        "received": 49419237,
+        "sha": "24c5c795641873a137fa53eed6c6fbe830183930112db982af7ed12994ca32d7",
+        "start": 49369149,
+        "v": 2
+      },
+      {
+        "box": [
+          1054.0,
+          274.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          311,
+          116
+        ],
+        "cpu_ms": 16.165,
+        "draw_us": 50072979,
+        "due": 50052274,
+        "fire": 49652274,
+        "flight": 0.4,
+        "impact": 50068918,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1945.0,
+        "render": true,
+        "seq": 19,
+        "v": 3
+      },
+      {
+        "box": [
+          1054.0,
+          274.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 50072979,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 15.0,
+          "inference_ms": 37.938,
+          "input_sha256": "9062a7a4256181c8de7eaee8c1a8327cfb7605d9003da95a0bf135e5aa61386d",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "b4d31a984395d9956549d32fad118fb25ae43716e8f4f1c0713bc73dd53e6ae4",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "9062a7a4256181c8de7eaee8c1a8327cfb7605d9003da95a0bf135e5aa61386d",
+          "resolution": 256.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 35226217.0,
+          "steps": 1.0,
+          "worker_ms": 41.153
+        },
+        "kind": "patch",
+        "pixels": 55387.0,
+        "queue_ms": 2.39,
+        "received": 49734691,
+        "sha": "f2bce37024189154b473979dae6f55f54cd4c3e84c302a42cd280697ff9eeda2",
+        "start": 49685914,
+        "v": 3
+      },
+      {
+        "box": [
+          826.0,
+          122.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          254,
+          78
+        ],
+        "cpu_ms": 22.11,
+        "draw_us": 50396446,
+        "due": 50385691,
+        "fire": 49985691,
+        "flight": 0.4,
+        "impact": 50385876,
+        "kind": "hit",
+        "overlap": 15397.0,
+        "removed": 1571.0,
+        "render": true,
+        "seq": 20,
+        "v": 4
+      },
+      {
+        "box": [
+          826.0,
+          122.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 50396446,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 16.0,
+          "inference_ms": 66.516,
+          "input_sha256": "56383b0e71a668ff3afdd05a677c5916d93a16caed625b3f15c399456f7f282a",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "5cb9e771585e9db9e4199230849797e84edabc68a4e2cdb20b4dce12fbae7aed",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "56383b0e71a668ff3afdd05a677c5916d93a16caed625b3f15c399456f7f282a",
+          "resolution": 256.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 658584913.0,
+          "steps": 1.0,
+          "worker_ms": 69.56
+        },
+        "kind": "patch",
+        "pixels": 30581.0,
+        "queue_ms": 2.671,
+        "received": 50102484,
+        "sha": "590c933dee6f43433f79918aca958668d1242ad9468cc07e556e9ccd1330bdaa",
+        "start": 50019186,
+        "v": 4
+      }
+    ],
+    "fight": {
+      "central_sight": true,
+      "deaths": [
+        3,
+        2
+      ],
+      "events": [
+        {
+          "order": "预备队警戒墙后",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 3,
+          "t": 12,
+          "to": "敌丁"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 21,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 24,
+          "to": "敌丁"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 40,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 43,
+          "to": "敌丁"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 54,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 54,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 59,
+          "to": "陈"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 61,
+          "to": "周"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止掩护",
+          "hp": 0,
+          "t": 62,
+          "to": "敌丁"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 79,
+          "to": "陈"
+        }
+      ],
+      "result": "敌丙 越线，失守",
+      "ticks": 114
+    },
+    "model": {
+      "load_ms": 1458.411,
+      "params": {
+        "net": 315746244.0,
+        "text": 123060480.0,
+        "vae": 2445063.0
+      },
+      "total_ms": 2125.126,
+      "warmup_ms": {
+        "256": 338.666,
+        "384": 327.975
+      }
+    },
+    "name": "small",
+    "resolution": 256,
+    "start_us": 48770287,
+    "step_us": 320000,
+    "viewport": "(1280, 820)",
+    "vsync": 0,
+    "wall_transitions": [
+      [
+        1,
+        6,
+        true
+      ],
+      [
+        2,
+        9,
+        true
+      ],
+      [
+        3,
+        12,
+        true
+      ],
+      [
+        4,
+        16,
+        true
+      ]
+    ]
+  },
+  {
+    "cap": 60,
+    "early": true,
+    "end_us": 72099671,
+    "events": [
+      {
+        "box": [
+          682.0,
+          210.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          218,
+          100
+        ],
+        "cpu_ms": 34.184,
+        "draw_us": 61340610,
+        "due": 61318778,
+        "fire": 60918778,
+        "flight": 0.4,
+        "impact": 61335515,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1868.0,
+        "render": true,
+        "seq": 21,
+        "v": 1
+      },
+      {
+        "box": [
+          682.0,
+          210.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 61340610,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 17.0,
+          "inference_ms": 140.819,
+          "input_sha256": "2b0a63e4a41c918ac057567119cf640c238aea5bf122f11fa8ed40f80bdcd868",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "15cf2dac171c500f56a8d60d23a2ac1b8b09cd66544f58af3d41bc74b93bced9",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "2b0a63e4a41c918ac057567119cf640c238aea5bf122f11fa8ed40f80bdcd868",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 2111874227.0,
+          "steps": 1.0,
+          "worker_ms": 147.436
+        },
+        "kind": "patch",
+        "pixels": 56203.0,
+        "queue_ms": 7.35,
+        "received": 61117254,
+        "sha": "b3487842b489e0814d675434eac5b0179b627f6c46c0a800bb357098cff5b8d1",
+        "start": 60952034,
+        "v": 1
+      },
+      {
+        "box": [
+          122.0,
+          102.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          78,
+          73
+        ],
+        "cpu_ms": 18.166,
+        "draw_us": 61422650,
+        "due": 61401948,
+        "fire": 61001948,
+        "flight": 0.4,
+        "impact": 61418407,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1662.0,
+        "render": true,
+        "seq": 22,
+        "v": 2
+      },
+      {
+        "box": [
+          122.0,
+          102.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 61422650,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 18.0,
+          "inference_ms": 53.971,
+          "input_sha256": "9293e7addb6291cf1a23cfe4732b0080a04aa3054a2b3b6321eda57c2a74122c",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "7bba89bf0a184a3723b985c4c0f5444c067eaf0fdf9ea5e027f339a9592be259",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "9293e7addb6291cf1a23cfe4732b0080a04aa3054a2b3b6321eda57c2a74122c",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 620214429.0,
+          "steps": 1.0,
+          "worker_ms": 59.221
+        },
+        "kind": "patch",
+        "pixels": 53846.0,
+        "queue_ms": 100.912,
+        "received": 61195110,
+        "sha": "9af91abb517f0fb634ad98ad36b602fc52e7de604fe3b076cf3dba9fd7f244b7",
+        "start": 61135302,
+        "v": 2
+      },
+      {
+        "box": [
+          1054.0,
+          274.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          311,
+          116
+        ],
+        "cpu_ms": 14.754,
+        "draw_us": 61490069,
+        "due": 61468522,
+        "fire": 61068522,
+        "flight": 0.4,
+        "impact": 61485092,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1945.0,
+        "render": true,
+        "seq": 23,
+        "v": 3
+      },
+      {
+        "box": [
+          1054.0,
+          274.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 61490069,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 19.0,
+          "inference_ms": 49.158,
+          "input_sha256": "235d0652d81df50f7fa081d704ae7917ca5658d83fb440c80c619f69b71d2be1",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "97b4e84f1bc5788dbf32e242b76e63efea1d5332431a4abcb0234c89b9159f4e",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "235d0652d81df50f7fa081d704ae7917ca5658d83fb440c80c619f69b71d2be1",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 35226217.0,
+          "steps": 1.0,
+          "worker_ms": 54.331
+        },
+        "kind": "patch",
+        "pixels": 55387.0,
+        "queue_ms": 115.48,
+        "received": 61268577,
+        "sha": "17073ba68897ca4fbed669ac8cdc833840e57ba7ae184e1a2b11e5d861e32e7e",
+        "start": 61200788,
+        "v": 3
+      },
+      {
+        "box": [
+          826.0,
+          122.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          254,
+          78
+        ],
+        "cpu_ms": 13.947,
+        "draw_us": 61573222,
+        "due": 61551846,
+        "fire": 61151846,
+        "flight": 0.4,
+        "impact": 61567339,
+        "kind": "hit",
+        "overlap": 15397.0,
+        "removed": 1571.0,
+        "render": true,
+        "seq": 24,
+        "v": 4
+      },
+      {
+        "box": [
+          826.0,
+          122.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 61573222,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 20.0,
+          "inference_ms": 47.634,
+          "input_sha256": "8ce516d87b24dbeed3165b1bf370948f18e271f672b561606671cd46c566a5f5",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "e4f53f477f73e330be30e20ff292204cfd2b06e94a2c0f8f4e724b33acfa86e4",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "8ce516d87b24dbeed3165b1bf370948f18e271f672b561606671cd46c566a5f5",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 658584913.0,
+          "steps": 1.0,
+          "worker_ms": 52.612
+        },
+        "kind": "patch",
+        "pixels": 30581.0,
+        "queue_ms": 102.889,
+        "received": 61335380,
+        "sha": "25cae508a9da7a8a524ce2c4a05143e86d5518d2003a13624265b6208a84af80",
+        "start": 61268771,
+        "v": 4
+      }
+    ],
+    "fight": {
+      "central_sight": true,
+      "deaths": [
+        3,
+        2
+      ],
+      "events": [
+        {
+          "order": "预备队警戒墙后",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 3,
+          "t": 12,
+          "to": "敌丁"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 21,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 24,
+          "to": "敌丁"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 40,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 43,
+          "to": "敌丁"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 54,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 54,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丁"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 59,
+          "to": "陈"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 61,
+          "to": "周"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止掩护",
+          "hp": 0,
+          "t": 62,
+          "to": "敌丁"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 79,
+          "to": "陈"
+        }
+      ],
+      "result": "敌丙 越线，失守",
+      "ticks": 114
+    },
+    "model": {
+      "load_ms": 1458.411,
+      "params": {
+        "net": 315746244.0,
+        "text": 123060480.0,
+        "vae": 2445063.0
+      },
+      "total_ms": 2125.126,
+      "warmup_ms": {
+        "256": 338.666,
+        "384": 327.975
+      }
+    },
+    "name": "fast",
+    "resolution": 384,
+    "start_us": 60668384,
+    "step_us": 80000,
+    "viewport": "(1280, 820)",
+    "vsync": 0,
+    "wall_transitions": [
+      [
+        1,
+        6,
+        true
+      ],
+      [
+        2,
+        7,
+        true
+      ],
+      [
+        3,
+        8,
+        true
+      ],
+      [
+        4,
+        8,
+        true
+      ]
+    ]
+  },
+  {
+    "cap": 60,
+    "early": true,
+    "end_us": 84715678,
+    "events": [
+      {
+        "box": [
+          394.0,
+          0.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          146,
+          44
+        ],
+        "cpu_ms": 35.053,
+        "draw_us": 73257279,
+        "due": 73235102,
+        "fire": 72835102,
+        "flight": 0.4,
+        "impact": 73251721,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1887.0,
+        "render": true,
+        "seq": 25,
+        "v": 1
+      },
+      {
+        "box": [
+          394.0,
+          0.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 73257279,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 21.0,
+          "inference_ms": 90.041,
+          "input_sha256": "e1da5c4d25f11b651ed748a1ce8f6325a4b623d06ee52a5c6bbd37400d5e49b4",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "6904fb7e03ba5d04609283e09052d68284f556003ed2b8dd9442f384b1f95ae8",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "e1da5c4d25f11b651ed748a1ce8f6325a4b623d06ee52a5c6bbd37400d5e49b4",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 2111874227.0,
+          "steps": 1.0,
+          "worker_ms": 97.146
+        },
+        "kind": "patch",
+        "pixels": 55516.0,
+        "queue_ms": 7.061,
+        "received": 72984894,
+        "sha": "57e6c828c43210c19777d06c8b5bbb3a61778e0b5b5796ba405de1de818fd488",
+        "start": 72868226,
+        "v": 1
+      },
+      {
+        "box": [
+          122.0,
+          102.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          78,
+          73
+        ],
+        "cpu_ms": 21.397,
+        "draw_us": 73572539,
+        "due": 73551578,
+        "fire": 73151578,
+        "flight": 0.4,
+        "impact": 73568410,
+        "kind": "hit",
+        "overlap": 4329.0,
+        "removed": 1662.0,
+        "render": true,
+        "seq": 26,
+        "v": 2
+      },
+      {
+        "box": [
+          122.0,
+          102.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 73572539,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 22.0,
+          "inference_ms": 52.361,
+          "input_sha256": "3c9f1e5ff28658bf75a766b303bdfe627c89987f6bcd8ae988b8e80c45cd96de",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "d01b07a9b3c6d2357330ff8106a4bdcd18099497af4bc0f60d65429f066eb9cf",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "3c9f1e5ff28658bf75a766b303bdfe627c89987f6bcd8ae988b8e80c45cd96de",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 620214429.0,
+          "steps": 1.0,
+          "worker_ms": 58.348
+        },
+        "kind": "patch",
+        "pixels": 48668.0,
+        "queue_ms": 5.377,
+        "received": 73251567,
+        "sha": "2accb0f7bd7faa3842011dcbc59332870acae0c2b0d9920baf6fa98a0be2f921",
+        "start": 73184808,
+        "v": 2
+      },
+      {
+        "box": [
+          1054.0,
+          274.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          311,
+          116
+        ],
+        "cpu_ms": 26.286,
+        "draw_us": 73888966,
+        "due": 73868048,
+        "fire": 73468048,
+        "flight": 0.4,
+        "impact": 73884648,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1945.0,
+        "render": true,
+        "seq": 27,
+        "v": 3
+      },
+      {
+        "box": [
+          1054.0,
+          274.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 73888966,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 23.0,
+          "inference_ms": 54.112,
+          "input_sha256": "8cb6cc0a342a0cfd4efe0d2526be582ca79ea1ca5fa497fea818ecf2a095acf6",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "1f431020a85b3c4a93690cf99fb2c3c4d58eb5a846a9acb44cbe324d89506532",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "8cb6cc0a342a0cfd4efe0d2526be582ca79ea1ca5fa497fea818ecf2a095acf6",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 35226217.0,
+          "steps": 1.0,
+          "worker_ms": 60.671
+        },
+        "kind": "patch",
+        "pixels": 55387.0,
+        "queue_ms": 6.095,
+        "received": 73568241,
+        "sha": "5f1ceafcb3a444dc602d566f82c52f6ac0981e3901818e0cc62e54c912e7cfca",
+        "start": 73499661,
+        "v": 3
+      },
+      {
+        "box": [
+          826.0,
+          122.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          254,
+          78
+        ],
+        "cpu_ms": 31.304,
+        "draw_us": 74225231,
+        "due": 74201441,
+        "fire": 73801441,
+        "flight": 0.4,
+        "impact": 74216604,
+        "kind": "hit",
+        "overlap": 6193.0,
+        "removed": 1753.0,
+        "render": true,
+        "seq": 28,
+        "v": 4
+      },
+      {
+        "box": [
+          826.0,
+          122.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 74225231,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 24.0,
+          "inference_ms": 56.76,
+          "input_sha256": "73ce1cdd03f276652861b9de784c6bc80ad31eee53f07d2028cdde4c72504622",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "a1928ba4e8c6c28032784c7b99c8046fa95679cb7636bce1a565797f13962ffe",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "73ce1cdd03f276652861b9de784c6bc80ad31eee53f07d2028cdde4c72504622",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 658584913.0,
+          "steps": 1.0,
+          "worker_ms": 63.127
+        },
+        "kind": "patch",
+        "pixels": 50998.0,
+        "queue_ms": 6.31,
+        "received": 73916841,
+        "sha": "bfaf713525462719bad7988142da478f5f511a20670d9f23a02eb730e1a51e9c",
+        "start": 73834858,
+        "v": 4
+      }
+    ],
+    "fight": {
+      "central_sight": false,
+      "deaths": [
+        2,
+        3
+      ],
+      "events": [
+        {
+          "order": "预备队警戒墙后",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 54,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 54,
+          "to": "周"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 57,
+          "to": "敌乙"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 66,
+          "to": "周"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 71,
+          "to": "敌丙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 81,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 83,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 100,
+          "to": "陈"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 102,
+          "to": "敌丙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 119,
+          "to": "陈"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 121,
+          "to": "敌丙"
+        }
+      ],
+      "result": "突击组全灭，守住防线",
+      "ticks": 121
+    },
+    "model": {
+      "load_ms": 1458.411,
+      "params": {
+        "net": 315746244.0,
+        "text": 123060480.0,
+        "vae": 2445063.0
+      },
+      "total_ms": 2125.126,
+      "warmup_ms": {
+        "256": 338.666,
+        "384": 327.975
+      }
+    },
+    "name": "flank",
+    "resolution": 384,
+    "start_us": 72585052,
+    "step_us": 320000,
+    "viewport": "(1280, 820)",
+    "vsync": 0,
+    "wall_transitions": [
+      [
+        1,
+        6,
+        false
+      ],
+      [
+        2,
+        9,
+        false
+      ],
+      [
+        3,
+        12,
+        false
+      ],
+      [
+        4,
+        16,
+        false
+      ]
+    ]
+  },
+  {
+    "cap": 60,
+    "early": true,
+    "end_us": 92649130,
+    "events": [
+      {
+        "box": [
+          682.0,
+          210.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          218,
+          100
+        ],
+        "cpu_ms": 34.861,
+        "draw_us": 85973167,
+        "due": 85966329,
+        "fire": 85566329,
+        "flight": 0.4,
+        "impact": 85967509,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1868.0,
+        "render": true,
+        "seq": 29,
+        "v": 1
+      },
+      {
+        "box": [
+          682.0,
+          210.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 85973167,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 25.0,
+          "inference_ms": 103.458,
+          "input_sha256": "2b0a63e4a41c918ac057567119cf640c238aea5bf122f11fa8ed40f80bdcd868",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "15cf2dac171c500f56a8d60d23a2ac1b8b09cd66544f58af3d41bc74b93bced9",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "2b0a63e4a41c918ac057567119cf640c238aea5bf122f11fa8ed40f80bdcd868",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 2111874227.0,
+          "steps": 1.0,
+          "worker_ms": 110.747
+        },
+        "kind": "patch",
+        "pixels": 56203.0,
+        "queue_ms": 7.499,
+        "received": 85734336,
+        "sha": "b3487842b489e0814d675434eac5b0179b627f6c46c0a800bb357098cff5b8d1",
+        "start": 85601164,
+        "v": 1
+      },
+      {
+        "box": [
+          122.0,
+          102.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          78,
+          73
+        ],
+        "cpu_ms": 20.652,
+        "draw_us": 86304446,
+        "due": 86284186,
+        "fire": 85884186,
+        "flight": 0.4,
+        "impact": 86300823,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1662.0,
+        "render": true,
+        "seq": 30,
+        "v": 2
+      },
+      {
+        "box": [
+          122.0,
+          102.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 86304446,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 26.0,
+          "inference_ms": 55.003,
+          "input_sha256": "9293e7addb6291cf1a23cfe4732b0080a04aa3054a2b3b6321eda57c2a74122c",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "7bba89bf0a184a3723b985c4c0f5444c067eaf0fdf9ea5e027f339a9592be259",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "9293e7addb6291cf1a23cfe4732b0080a04aa3054a2b3b6321eda57c2a74122c",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 620214429.0,
+          "steps": 1.0,
+          "worker_ms": 60.933
+        },
+        "kind": "patch",
+        "pixels": 53846.0,
+        "queue_ms": 5.04,
+        "received": 85984362,
+        "sha": "9af91abb517f0fb634ad98ad36b602fc52e7de604fe3b076cf3dba9fd7f244b7",
+        "start": 85916288,
+        "v": 2
+      },
+      {
+        "box": [
+          1054.0,
+          274.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          311,
+          116
+        ],
+        "cpu_ms": 30.393,
+        "draw_us": 86621324,
+        "due": 86600963,
+        "fire": 86200963,
+        "flight": 0.4,
+        "impact": 86617044,
+        "kind": "hit",
+        "overlap": 0.0,
+        "removed": 1945.0,
+        "render": true,
+        "seq": 31,
+        "v": 3
+      },
+      {
+        "box": [
+          1054.0,
+          274.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 86621324,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 27.0,
+          "inference_ms": 54.627,
+          "input_sha256": "235d0652d81df50f7fa081d704ae7917ca5658d83fb440c80c619f69b71d2be1",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "97b4e84f1bc5788dbf32e242b76e63efea1d5332431a4abcb0234c89b9159f4e",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "235d0652d81df50f7fa081d704ae7917ca5658d83fb440c80c619f69b71d2be1",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 35226217.0,
+          "steps": 1.0,
+          "worker_ms": 61.64
+        },
+        "kind": "patch",
+        "pixels": 55387.0,
+        "queue_ms": 6.522,
+        "received": 86317612,
+        "sha": "17073ba68897ca4fbed669ac8cdc833840e57ba7ae184e1a2b11e5d861e32e7e",
+        "start": 86234348,
+        "v": 3
+      },
+      {
+        "box": [
+          826.0,
+          122.0,
+          384.0,
+          384.0
+        ],
+        "cell": [
+          254,
+          78
+        ],
+        "cpu_ms": 33.83,
+        "draw_us": 86959731,
+        "due": 86934133,
+        "fire": 86534133,
+        "flight": 0.4,
+        "impact": 86951061,
+        "kind": "hit",
+        "overlap": 15397.0,
+        "removed": 1571.0,
+        "render": true,
+        "seq": 32,
+        "v": 4
+      },
+      {
+        "box": [
+          826.0,
+          122.0,
+          384.0,
+          384.0
+        ],
+        "draw_us": 86959731,
+        "info": {
+          "device": "MPS",
+          "guide": 0.18,
+          "id": 28.0,
+          "inference_ms": 53.323,
+          "input_sha256": "8ce516d87b24dbeed3165b1bf370948f18e271f672b561606671cd46c566a5f5",
+          "key": "impact",
+          "model": "IDKiro/sdxs-512-dreamshaper",
+          "mps_driver_bytes": 1275822080.0,
+          "mps_tensor_bytes": 882635264.0,
+          "output_sha256": "e4f53f477f73e330be30e20ff292204cfd2b06e94a2c0f8f4e724b33acfa86e4",
+          "params": {
+            "net": 315746244.0,
+            "text": 123060480.0,
+            "vae": 2445063.0
+          },
+          "prompt": "extreme closeup photograph, rough shattered red clay brick cross section, sharp edges and gritty crumbling plaster, pulverized lime mortar, dust specks, charcoal black soot, jagged hairline cracks, authentic flat mineral texture scan, evenly lit",
+          "reference_sha256": "8ce516d87b24dbeed3165b1bf370948f18e271f672b561606671cd46c566a5f5",
+          "resolution": 384.0,
+          "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+          "rss_high_water_bytes": 2299510784.0,
+          "seed": 658584913.0,
+          "steps": 1.0,
+          "worker_ms": 60.141
+        },
+        "kind": "patch",
+        "pixels": 30581.0,
+        "queue_ms": 6.746,
+        "received": 86650642,
+        "sha": "25cae508a9da7a8a524ce2c4a05143e86d5518d2003a13624265b6208a84af80",
+        "start": 86568030,
+        "v": 4
+      }
+    ],
+    "fight": {
+      "central_sight": true,
+      "deaths": [
+        1,
+        3
+      ],
+      "events": [
+        {
+          "order": "预备队增援左翼",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 17,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 29,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 41,
+          "to": "敌乙"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 3,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 53,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 54,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 56,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 65,
+          "to": "敌丙"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 73,
+          "to": "敌丙"
+        }
+      ],
+      "result": "突击组全灭，守住防线",
+      "ticks": 73
+    },
+    "model": {
+      "load_ms": 1458.411,
+      "params": {
+        "net": 315746244.0,
+        "text": 123060480.0,
+        "vae": 2445063.0
+      },
+      "total_ms": 2125.126,
+      "warmup_ms": {
+        "256": 338.666,
+        "384": 327.975
+      }
+    },
+    "name": "reserve",
+    "resolution": 384,
+    "start_us": 85318709,
+    "step_us": 320000,
+    "viewport": "(1280, 820)",
+    "vsync": 0,
+    "wall_transitions": [
+      [
+        1,
+        6,
+        true
+      ],
+      [
+        2,
+        9,
+        true
+      ],
+      [
+        3,
+        12,
+        true
+      ],
+      [
+        4,
+        16,
+        true
+      ]
+    ]
+  }
+]

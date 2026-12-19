@@ -1,0 +1,20 @@
+{
+  "assembly.gd": "ea3a00b28f2ddaf94c319356d626b78060a8bc6fa66e6dbf09706f169bc0b497",
+  "bridges/battle.gd": "be7f6d3ecbb3032e6e503e4e0d81f17332cb8d95ef41b8e7f2c9b42c2257a7e3",
+  "bridges/contact.gd": "0a001e657697582735a3de7c5dbe134ff7f82d032860318278a7d9ea86a0f986",
+  "bridges/engagement.gd": "a4db52e2053ba00bb604c4d5bddc72ae03afb46171ce35a089808abc5377a95c",
+  "bridges/field.gd": "04b62b336bdacdb144fd80b42a1198f809375a906cbf86f0e089190aa2ed61b0",
+  "cognition/attention.gd": "e3c4102f2707e8230ab4b7944bf4bcd0c901e236e93c889dcdc5a98852800ae7",
+  "cognition/memory.gd": "66a3da410a6d3f2def8b0aef8853a8a506f053fcbe89800240911e800e34b5ac",
+  "cognition/perception.gd": "333479477fd3caee9994283a745f8d38140f358061f59ebd310288aac88a9c4d",
+  "cognition/sight.gd": "e74c00526fdaab13e5c1a864fb12a4308bcd2aafe2c072a58d76f19f5910cec7",
+  "core/clock.gd": "d6dae82ac662e003ee32ef9593fe713228f322e7a2e70b52e3975f7ab025ca98",
+  "core/elapsed.gd": "88a1c5067e1a70cfacd9ae5ff2f2e8e5c4751109a583a3b0aeb32ce9eaf27ba3",
+  "core/intervals.gd": "4d59cb69ff49cb76d2a5ffe50542048c1f2cebf15934c901a58d5702aee61811",
+  "core/progress.gd": "5de8ad602adcbbb682e182a2e05d6175999575318af9ef223c37574cd4c044f7",
+  "core/session.gd": "214202478c50d17d3d70b7999eb7e2689ba280706dae6f629b971022fb9f0139",
+  "core/slot.gd": "c284ab51c0a0db9f6c9a25c9412e48e5d8fe6132ebdf35476826ad42e3d9bf9a",
+  "core/streams.gd": "deac1fa8b7226c54192b8622bcbd313f9c1a62a8181125c386ae1429bc9b7d30",
+  "core/table.gd": "50e09b04423d2f801037195403948ee743008c715481fc637ee1ffccfb5cd543",
+  "core/world.gd": "d9b0cfad92efe30f950de56fcf02069d1d28ef9a0e09be568682991701ecb0e5"
+}

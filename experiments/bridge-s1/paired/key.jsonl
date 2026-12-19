@@ -1,0 +1,12 @@
+{"id":"P01","accepted":["敌北1"],"why":"原对象仍可选，切换延误 1.2 秒","branch":"stay","at":5000000,"rule":"敌北1","current":"敌北1","anchor":"cross0/hold"}
+{"id":"P02","accepted":["敌北2"],"why":"切换不额外延误，领先横坐标为 230.9，容差 1.8","branch":"free","at":5100000,"rule":"敌北1","current":"敌北1","anchor":"cross0/hold"}
+{"id":"P03","accepted":["敌北2"],"why":"原对象仍可选，切换延误 1.2 秒","branch":"stay","at":5000000,"rule":"敌北2","current":"敌北2","anchor":"cross1/hold"}
+{"id":"P04","accepted":["敌北1"],"why":"切换不额外延误，领先横坐标为 230.9，容差 1.8","branch":"free","at":5100000,"rule":"敌北2","current":"敌北2","anchor":"cross1/hold"}
+{"id":"P05","accepted":["敌北1"],"why":"原对象仍可选，切换延误 1.2 秒","branch":"stay","at":5300000,"rule":"敌北1","current":"敌北1","anchor":"cross2/hold"}
+{"id":"P06","accepted":["敌北2"],"why":"切换不额外延误，领先横坐标为 231.1，容差 1.8","branch":"free","at":5400000,"rule":"敌北1","current":"敌北1","anchor":"cross2/hold"}
+{"id":"P07","accepted":["敌北2"],"why":"原对象仍可选，切换延误 1.2 秒","branch":"stay","at":5300000,"rule":"敌北2","current":"敌北2","anchor":"cross3/hold"}
+{"id":"P08","accepted":["敌北1"],"why":"切换不额外延误，领先横坐标为 231.1，容差 1.8","branch":"free","at":5400000,"rule":"敌北2","current":"敌北2","anchor":"cross3/hold"}
+{"id":"P09","accepted":["敌北1"],"why":"原对象仍可选，切换延误 1.2 秒","branch":"stay","at":6100000,"rule":"敌北1","current":"敌北1","anchor":"cross6/hold"}
+{"id":"P10","accepted":["敌北2"],"why":"切换不额外延误，领先横坐标为 232.1，容差 1.8","branch":"free","at":6200000,"rule":"敌北1","current":"敌北1","anchor":"cross6/hold"}
+{"id":"P11","accepted":["敌北2"],"why":"原对象仍可选，切换延误 1.2 秒","branch":"stay","at":6100000,"rule":"敌北2","current":"敌北2","anchor":"cross7/hold"}
+{"id":"P12","accepted":["敌北1"],"why":"切换不额外延误，领先横坐标为 232.1，容差 1.8","branch":"free","at":6200000,"rule":"敌北2","current":"敌北2","anchor":"cross7/hold"}

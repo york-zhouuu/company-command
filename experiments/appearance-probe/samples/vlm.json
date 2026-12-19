@@ -1,0 +1,72 @@
+{
+  "device": "Apple M5 Pro",
+  "load_ms": 883.26,
+  "samples": [
+    {
+      "event": "burn",
+      "kind": "brick",
+      "ms": 576.8,
+      "peak_mb": 2512,
+      "tokens": 69,
+      "raw": "```json\n{\n    \"material\": \"brick\",\n    \"rgb\": [\n        12,\n        45,\n        0\n    ],\n    \"opacity\": 85,\n    \"grain\": 55,\n    \"streak\": 0\n}\n```",
+      "identified": true,
+      "changed_px": 81437,
+      "outside_px": 0
+    },
+    {
+      "event": "burn",
+      "kind": "metal",
+      "ms": 521.3,
+      "peak_mb": 2514,
+      "tokens": 71,
+      "raw": "```json\n{\n    \"material\": \"metal\",\n    \"rgb\": [\n        12,\n        45,\n        100\n    ],\n    \"opacity\": 85,\n    \"grain\": 55,\n    \"streak\": 0\n}\n```",
+      "identified": true,
+      "changed_px": 81017,
+      "outside_px": 0
+    },
+    {
+      "event": "rain",
+      "kind": "brick",
+      "ms": 525.2,
+      "peak_mb": 2513,
+      "tokens": 72,
+      "raw": "```json\n{\n    \"material\": \"brick\",\n    \"rgb\": [\n        134,\n        82,\n        61\n    ],\n    \"opacity\": 45,\n    \"grain\": 35,\n    \"streak\": 80\n}\n```",
+      "identified": true,
+      "changed_px": 78604,
+      "outside_px": 0
+    },
+    {
+      "event": "rain",
+      "kind": "metal",
+      "ms": 509.3,
+      "peak_mb": 2513,
+      "tokens": 71,
+      "raw": "```json\n{\n    \"material\": \"metal\",\n    \"rgb\": [\n        40,\n        50,\n        60\n    ],\n    \"opacity\": 30,\n    \"grain\": 25,\n    \"streak\": 80\n}\n```",
+      "identified": true,
+      "changed_px": 79576,
+      "outside_px": 0
+    },
+    {
+      "event": "repair",
+      "kind": "brick",
+      "ms": 548.7,
+      "peak_mb": 2500,
+      "tokens": 74,
+      "raw": "```json\n{\n    \"material\": \"brick\",\n    \"rgb\": [\n        139,\n        139,\n        139\n    ],\n    \"opacity\": 90,\n    \"grain\": 40,\n    \"streak\": 10\n}\n```",
+      "identified": true,
+      "changed_px": 95429,
+      "outside_px": 0
+    },
+    {
+      "event": "repair",
+      "kind": "metal",
+      "ms": 522.8,
+      "peak_mb": 2500,
+      "tokens": 71,
+      "raw": "```json\n{\n    \"material\": \"metal\",\n    \"rgb\": [\n        50,\n        70,\n        80\n    ],\n    \"opacity\": 95,\n    \"grain\": 35,\n    \"streak\": 10\n}\n```",
+      "identified": true,
+      "changed_px": 95076,
+      "outside_px": 0
+    }
+  ]
+}

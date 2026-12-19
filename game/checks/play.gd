@@ -19,8 +19,10 @@ func click(code: String) -> void:
 		root.push_input(event,true)
 
 func capture(stage: String) -> void:
-	await RenderingServer.frame_post_draw
+	await process_frame
 	if DisplayServer.get_name()!="headless":
+		# Background windows may stop presenting frames on macOS.
+		RenderingServer.force_draw(false)
 		var target := OS.get_environment("STATION_PREVIEW_DIR")
 		if not target.is_empty():
 			assert(root.get_texture().get_image().save_png(target.path_join(stage+".png"))==OK)

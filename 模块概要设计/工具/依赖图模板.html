@@ -223,7 +223,7 @@ const opts=keys.map(k=>'<option value="'+k+'">'+esc(title(k)+' · '+plan.phases[
 
 const P=plan.phases, done='已完成', part='有样例', todo='待开发';
 const count=state=>keys.filter(k=>M[k].state===state).length;
-const ready=count(done), nextPhase=P.findIndex(p=>[...p.main,...p.support].some(k=>M[k].state!==done));
+const ready=count(done), nextPhase=P.findIndex(p=>p.main.some(k=>M[k].state!==done));
 const tone=s=>s===done?'done':s===part?'part':'todo';
 const link=ref=>ref?'<a href="'+esc(ref.url)+'" target="_blank" rel="noopener">'+esc(ref.title)+' ↗</a>':'';
 const statusMark=(s,withText=true)=>{
@@ -267,13 +267,13 @@ function roadmap(focus){
     $('stages').innerHTML=P.map((p,i)=>{
       const core=p.main.filter(match), support=p.support.filter(match);
       if(!core.length && !support.length)return '';
-      const finished=[...p.main,...p.support].every(k=>M[k].state===done);
+      const finished=p.main.every(k=>M[k].state===done);
       const css=finished?'past':i===nextPhase?'next':'';
-      const badge=finished?'<em>已完成</em>':i===nextPhase?'<em>下一期</em>':'';
+      const badge=finished?'<em>主线完成</em>':i===nextPhase?'<em>下一期</em>':'';
       const cells=(rows,name,cl)=>'<div class="'+cl+'">'+(rows.length?'<span class="stage-caption">'+name+'</span><div class="stage-items">'+rows.map(planItem).join('')+'</div>':'')+'</div>';
       return '<section id="stage-'+i+'" class="stage '+css+'"><div class="stage-grid">'+
       '<button class="phase-button" data-index="'+i+'" aria-expanded="'+opened.has(i)+'" aria-controls="case-'+i+'"><span class="phase-name"><span class="phase-num">'+esc(p.label)+'</span>'+esc(p.name)+badge+'</span><span class="goal">'+esc(p.goal)+'</span></button>'+
-      cells(core,'主线模块','primary')+(p.support.length?cells(support,'配套模块','support'):'<div class="proof">'+link(plan.record)+'</div>')+
+      cells(core,'主线模块','primary')+(p.support.length?cells(support,'配套模块','support'):'<div class="proof">'+link(p.record)+'</div>')+
       '</div><div class="case-note" id="case-'+i+'" '+(opened.has(i)?'':'hidden')+'><strong>验收场景</strong><p>'+esc(p.case)+'</p><a href="#all-'+(i+1)+'">在全景中定位本期 ↗</a></div></section>'
     }).join('');
     for(const b of root.querySelectorAll('.phase-button'))b.onclick=()=>{
@@ -287,7 +287,7 @@ function roadmap(focus){
 function progressInfo(k){
   const m=M[k], p=P[m.phase];
   return '<div class="phase-info"><a href="#phase-'+(m.phase+1)+'">← '+esc(p.label+' · '+p.name)+'</a><span class="muted">'+(m.role==='main'?'主线模块':'配套模块')+'</span><a href="#all">模块全景</a></div>'+
-    '<div class="progress-note '+tone(m.state)+'">'+statusMark(m.state)+'<p>'+esc(m.note)+'</p>'+link(m.ref)+(m.state===done?link(plan.record):'')+'</div>'
+    '<div class="progress-note '+tone(m.state)+'">'+statusMark(m.state)+'<p>'+esc(m.note)+'</p>'+link(m.ref)+(m.state===done?link(p.record):'')+'</div>'
 }
 function all(focus){
   const phases='<select id="phaseFilter" aria-label="按期次筛选"><option value="-1">所有期次</option>'+P.map((p,i)=>'<option value="'+i+'">'+esc(p.label+' · '+p.name)+'</option>').join('')+'</select>';

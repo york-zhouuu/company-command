@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[0, 0, -1, 0]{ "down": [3, 4], "hurt": [1, 2], "crossed": [true, false], "held": false }
+R9 { "moving": true } personal 0
+[0, 0, 0, 5]{ "down": [2, 7], "hurt": [3, 0], "crossed": [false, false], "held": true }
+[0, 0, 1, 5]{ "down": [3, 4], "hurt": [1, 2], "crossed": [true, false], "held": false }
+[0, 0, 0, 11]{ "down": [5, 5], "hurt": [1, 1], "crossed": [true, false], "held": false }
+[1, 0, 0, 5]{ "down": [4, 3], "hurt": [0, 0], "crossed": [true, false], "held": false }
+[1, 1, 1, 5]{ "down": [2, 7], "hurt": [2, 0], "crossed": [false, false], "held": true }
+R1 0 same true
+R3 0hpapplied
+R3 0absentapplied
+R1 1 same true
+R3 1hpapplied
+R3 1absentapplied
+R2 [{ "queued": 5600000, "data": { "version": 5600000 }, &"start": 5600000, &"waited": 0, &"compute": 1000000, &"due": 6600000, &"answer": "first", "key": "a" }]
+R4 [2, 7] recorded deaths 5
+R5 { "id": "敌北1/1", "seen": 600000, "kind": "视觉", "field": "林川", "value": "林川 · 活动 · 100.0,46.0", "precision": "本人确认", &"position": (100.0, 46.0), &"status": "active", &"processed": 600000, &"origin": "敌北1/1" }
+R6 { "text": "", "complete": true } still current true
+R7 [{ "at": 600000, "text": "目击 · 敌北1 · 活动 · 314.2,46.0", "sent": true, "reason": "", "basis": ["林川/1"], "unsupported": true }]
+R8 [{ "who": "林川", "seen": 3600000, "ref": "林川/65", "text": "北桥 · 发现敌北4", "tone": "enemy", &"at": 4400000 }]
+R10 { "id": "林川", "seen": 5, "down": 1, "sound": "北桥方向有枪声", "last": { "at": 5800000, "field": "敌北5", "value": "敌北5 · 活动 · 313.6,56.0", "mode": "clear", "basis": ["林川/150"], "seen": 5800000, "kind": "视觉" } }
+R8 [{ "who": "方原", "seen": 3600000, "ref": "方原/59", "text": "北桥 · 发现敌北4", "tone": "enemy", &"at": 4400000 }]
+R10 { "id": "林川", "seen": 5, "down": 1, "sound": "北桥方向有枪声", "last": { "at": 6000000, "field": "敌北1", "value": "敌北1 · 倒地", "mode": "clear", "basis": ["林川/130"], "seen": 5300000, "kind": "视觉" } }
+R10 recall only: { "id": "林川", "seen": 5, "down": 1, "sound": "北桥方向有枪声", "last": { "at": 6000000, "field": "敌北1", "value": "敌北1 · 倒地", "mode": "clear", "basis": ["林川/130"], "seen": 5300000, "kind": "视觉" } } same packets true same world true
+R11 { "p": (314.2001, 46.0), "hp": 2, "lane": 0, "seen": 600000 }
+6100000 0
+6150000 2
+6200000 0
+R12 same providers true true

@@ -1,0 +1,26 @@
+{
+  "rifle": {
+    "seed": 912,
+    "prompt": "macro flat surface texture scan of pitted red brick, many small chipped craters, powdery pale chipped plaster, broken terracotta, high detail masonry aggregate, grunge albedo",
+    "ms": 350.1404579728842,
+    "altered": 59158,
+    "outside": 0,
+    "raw_sha256": "65ba307ff46e4b652816ad50c0585e477fb9a3a52269cc1f656b60168aefca03"
+  },
+  "tank": {
+    "seed": 912,
+    "prompt": "orthographic texture scan, shattered chunks of dark red brick and crumbling pale gray mortar, black soot stains, fine charcoal dust, rugged exposed masonry detail, flat material texture",
+    "ms": 102.81958431005478,
+    "altered": 426888,
+    "outside": 0,
+    "raw_sha256": "51aa5dd0433f6a34a46c9dd59600bdfc156da23753ef65ff963ed7e8fc53487b"
+  },
+  "bomb": {
+    "seed": 912,
+    "prompt": "flat rough material texture of shattered scorched building masonry, ash covered cracked brick, smoke damaged red concrete, blackened fire stains, high frequency granulated rubble, scanned plaster texture",
+    "ms": 86.53537509962916,
+    "altered": 801322,
+    "outside": 0,
+    "raw_sha256": "d0e739545c5d96bdb8f6ae71ed5053e1ef93ab7dd5dd2dfcb914b2cfacd532bf"
+  }
+}

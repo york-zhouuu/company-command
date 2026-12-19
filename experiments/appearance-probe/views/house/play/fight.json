@@ -1,0 +1,2636 @@
+{
+  "base": [
+    {
+      "central_sight": false,
+      "deaths": [
+        2,
+        3
+      ],
+      "events": [
+        {
+          "order": "预备队警戒墙后",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 54,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 54,
+          "to": "周"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 57,
+          "to": "敌乙"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 66,
+          "to": "周"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 71,
+          "to": "敌丙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 81,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 83,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 100,
+          "to": "陈"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 102,
+          "to": "敌丙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 119,
+          "to": "陈"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 121,
+          "to": "敌丙"
+        }
+      ],
+      "result": "突击组全灭，守住防线",
+      "ticks": 121
+    },
+    {
+      "central_sight": false,
+      "deaths": [
+        1,
+        3
+      ],
+      "events": [
+        {
+          "order": "预备队增援左翼",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 17,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 29,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 41,
+          "to": "敌乙"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 3,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 53,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 54,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 56,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 65,
+          "to": "敌丙"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 73,
+          "to": "敌丙"
+        }
+      ],
+      "result": "突击组全灭，守住防线",
+      "ticks": 73
+    }
+  ],
+  "empty": [
+    {
+      "central_sight": false,
+      "deaths": [
+        2,
+        3
+      ],
+      "events": [
+        {
+          "order": "预备队警戒墙后",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 54,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 54,
+          "to": "周"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 57,
+          "to": "敌乙"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 66,
+          "to": "周"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 71,
+          "to": "敌丙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 81,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 83,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 100,
+          "to": "陈"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 102,
+          "to": "敌丙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 119,
+          "to": "陈"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 121,
+          "to": "敌丙"
+        }
+      ],
+      "result": "突击组全灭，守住防线",
+      "ticks": 121
+    },
+    {
+      "central_sight": false,
+      "deaths": [
+        1,
+        3
+      ],
+      "events": [
+        {
+          "order": "预备队增援左翼",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 17,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 29,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 41,
+          "to": "敌乙"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 3,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 53,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 54,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 56,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 65,
+          "to": "敌丙"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 73,
+          "to": "敌丙"
+        }
+      ],
+      "result": "突击组全灭，守住防线",
+      "ticks": 73
+    }
+  ],
+  "home": [
+    {
+      "central_sight": false,
+      "deaths": [
+        2,
+        3
+      ],
+      "events": [
+        {
+          "order": "预备队警戒墙后",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 54,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 54,
+          "to": "周"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 57,
+          "to": "敌乙"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 66,
+          "to": "周"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 71,
+          "to": "敌丙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 81,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 83,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 100,
+          "to": "陈"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 102,
+          "to": "敌丙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 119,
+          "to": "陈"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 121,
+          "to": "敌丙"
+        }
+      ],
+      "result": "突击组全灭，守住防线",
+      "ticks": 121
+    },
+    {
+      "central_sight": false,
+      "deaths": [
+        1,
+        3
+      ],
+      "events": [
+        {
+          "order": "预备队增援左翼",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 17,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 29,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 41,
+          "to": "敌乙"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 3,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 53,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 54,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 56,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 65,
+          "to": "敌丙"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 73,
+          "to": "敌丙"
+        }
+      ],
+      "result": "突击组全灭，守住防线",
+      "ticks": 73
+    }
+  ],
+  "short_empty": [
+    {
+      "central_sight": false,
+      "deaths": [
+        2,
+        3
+      ],
+      "events": [
+        {
+          "order": "预备队警戒墙后",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 54,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 54,
+          "to": "周"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 57,
+          "to": "敌乙"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 66,
+          "to": "周"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 71,
+          "to": "敌丙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 81,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 83,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 100,
+          "to": "陈"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 102,
+          "to": "敌丙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 119,
+          "to": "陈"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 121,
+          "to": "敌丙"
+        }
+      ],
+      "result": "突击组全灭，守住防线",
+      "ticks": 121
+    },
+    {
+      "central_sight": false,
+      "deaths": [
+        1,
+        3
+      ],
+      "events": [
+        {
+          "order": "预备队增援左翼",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 17,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 29,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 41,
+          "to": "敌乙"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 3,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 53,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 54,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 56,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 65,
+          "to": "敌丙"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 73,
+          "to": "敌丙"
+        }
+      ],
+      "result": "突击组全灭，守住防线",
+      "ticks": 73
+    }
+  ],
+  "short_home": [
+    {
+      "central_sight": false,
+      "deaths": [
+        2,
+        3
+      ],
+      "events": [
+        {
+          "order": "预备队警戒墙后",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 54,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 54,
+          "to": "周"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 57,
+          "to": "敌乙"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 66,
+          "to": "周"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 71,
+          "to": "敌丙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 81,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 83,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 100,
+          "to": "陈"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 102,
+          "to": "敌丙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 119,
+          "to": "陈"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 121,
+          "to": "敌丙"
+        }
+      ],
+      "result": "突击组全灭，守住防线",
+      "ticks": 121
+    },
+    {
+      "central_sight": false,
+      "deaths": [
+        1,
+        3
+      ],
+      "events": [
+        {
+          "order": "预备队增援左翼",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 17,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 29,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 41,
+          "to": "敌乙"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 3,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 53,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 54,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 56,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 65,
+          "to": "敌丙"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 73,
+          "to": "敌丙"
+        }
+      ],
+      "result": "突击组全灭，守住防线",
+      "ticks": 73
+    }
+  ],
+  "white": [
+    {
+      "central_sight": false,
+      "deaths": [
+        2,
+        3
+      ],
+      "events": [
+        {
+          "order": "预备队警戒墙后",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 54,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 54,
+          "to": "周"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 57,
+          "to": "敌乙"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 66,
+          "to": "周"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 71,
+          "to": "敌丙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 81,
+          "to": "陈"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 83,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 100,
+          "to": "陈"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 102,
+          "to": "敌丙"
+        },
+        {
+          "before": 2,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 119,
+          "to": "陈"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 121,
+          "to": "敌丙"
+        }
+      ],
+      "result": "突击组全灭，守住防线",
+      "ticks": 121
+    },
+    {
+      "central_sight": false,
+      "deaths": [
+        1,
+        3
+      ],
+      "events": [
+        {
+          "order": "预备队增援左翼",
+          "t": 0
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 6,
+          "to": "敌甲"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌甲",
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 1,
+          "t": 15,
+          "to": "林"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 17,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "林",
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 18,
+          "to": "敌甲"
+        },
+        {
+          "before": 1,
+          "blue": true,
+          "by": [
+            "敌乙",
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "停火，退出防守",
+          "hp": 0,
+          "t": 27,
+          "to": "林"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 29,
+          "to": "敌乙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 30,
+          "to": "敌乙"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 41,
+          "to": "敌乙"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 42,
+          "to": "敌乙"
+        },
+        {
+          "before": 4,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 3,
+          "t": 42,
+          "to": "周"
+        },
+        {
+          "before": 4,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 3,
+          "t": 53,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 2,
+          "t": 54,
+          "to": "敌丙"
+        },
+        {
+          "before": 3,
+          "blue": true,
+          "by": [
+            "敌丙"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速降低",
+          "hp": 2,
+          "t": 56,
+          "to": "周"
+        },
+        {
+          "before": 2,
+          "blue": false,
+          "by": [
+            "陈"
+          ],
+          "cause": "步枪命中",
+          "effect": "射速与移动减慢",
+          "hp": 1,
+          "t": 65,
+          "to": "敌丙"
+        },
+        {
+          "before": 1,
+          "blue": false,
+          "by": [
+            "周"
+          ],
+          "cause": "步枪命中",
+          "effect": "停止突进",
+          "hp": 0,
+          "t": 73,
+          "to": "敌丙"
+        }
+      ],
+      "result": "突击组全灭，守住防线",
+      "ticks": 73
+    }
+  ]
+}

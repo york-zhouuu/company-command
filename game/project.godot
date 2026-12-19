@@ -1,7 +1,7 @@
 config_version=5
 [application]
 config/name="车站 · 连队指挥"
-run/main_scene="res://station.tscn"
+run/main_scene="res://bridges.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 [display]
 window/size/viewport_width=1280

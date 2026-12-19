@@ -1,0 +1,1417 @@
+{
+  "stock/00-hold": {
+    "frames": 120,
+    "sources": {
+      "视觉": 356,
+      "听觉": 9
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 2,
+      "2": 4,
+      "3": 4
+    },
+    "added": 5,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 1600000,
+      "p95": 5400000,
+      "max": 5400000
+    },
+    "shots": 17
+  },
+  "stock/00-north5": {
+    "frames": 121,
+    "sources": {
+      "视觉": 352,
+      "听觉": 11
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 2,
+      "2": 5,
+      "3": 4
+    },
+    "added": 5,
+    "removed": 3,
+    "span_us": {
+      "min": 0,
+      "p50": 2300000,
+      "p95": 6100000,
+      "max": 6100000
+    },
+    "shots": 21
+  },
+  "stock/00-south5": {
+    "frames": 120,
+    "sources": {
+      "视觉": 356,
+      "听觉": 9
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 2,
+      "2": 4,
+      "3": 4
+    },
+    "added": 5,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 1600000,
+      "p95": 5400000,
+      "max": 5400000
+    },
+    "shots": 17
+  },
+  "stock/00-north11": {
+    "frames": 120,
+    "sources": {
+      "视觉": 356,
+      "听觉": 9
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 2,
+      "2": 4,
+      "3": 4
+    },
+    "added": 5,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 1600000,
+      "p95": 5400000,
+      "max": 5400000
+    },
+    "shots": 22
+  },
+  "stock/00-south11": {
+    "frames": 120,
+    "sources": {
+      "视觉": 356,
+      "听觉": 9
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 2,
+      "2": 4,
+      "3": 4
+    },
+    "added": 5,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 1600000,
+      "p95": 5400000,
+      "max": 5400000
+    },
+    "shots": 17
+  },
+  "stock/00-north8": {
+    "frames": 120,
+    "sources": {
+      "视觉": 356,
+      "听觉": 9
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 2,
+      "2": 4,
+      "3": 4
+    },
+    "added": 5,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 1600000,
+      "p95": 5400000,
+      "max": 5400000
+    },
+    "shots": 23
+  },
+  "stock/00-south8": {
+    "frames": 120,
+    "sources": {
+      "视觉": 356,
+      "听觉": 9
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 2,
+      "2": 4,
+      "3": 4
+    },
+    "added": 5,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 1600000,
+      "p95": 5400000,
+      "max": 5400000
+    },
+    "shots": 17
+  },
+  "stock/01-hold": {
+    "frames": 20,
+    "sources": {
+      "视觉": 98,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "3": 2,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 100000,
+      "p95": 1600000,
+      "max": 1600000
+    },
+    "shots": 10
+  },
+  "stock/01-north5": {
+    "frames": 20,
+    "sources": {
+      "视觉": 98,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "3": 2,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 100000,
+      "p95": 1600000,
+      "max": 1600000
+    },
+    "shots": 14
+  },
+  "stock/01-south5": {
+    "frames": 20,
+    "sources": {
+      "视觉": 98,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "3": 2,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 100000,
+      "p95": 1600000,
+      "max": 1600000
+    },
+    "shots": 10
+  },
+  "stock/01-north11": {
+    "frames": 20,
+    "sources": {
+      "视觉": 98,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "3": 2,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 100000,
+      "p95": 1600000,
+      "max": 1600000
+    },
+    "shots": 14
+  },
+  "stock/01-south11": {
+    "frames": 20,
+    "sources": {
+      "视觉": 98,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "3": 2,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 100000,
+      "p95": 1600000,
+      "max": 1600000
+    },
+    "shots": 10
+  },
+  "stock/01-north8": {
+    "frames": 20,
+    "sources": {
+      "视觉": 98,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "3": 2,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 100000,
+      "p95": 1600000,
+      "max": 1600000
+    },
+    "shots": 14
+  },
+  "stock/01-south8": {
+    "frames": 20,
+    "sources": {
+      "视觉": 98,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "3": 2,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 100000,
+      "p95": 1600000,
+      "max": 1600000
+    },
+    "shots": 10
+  },
+  "stock/10-hold": {
+    "frames": 300,
+    "sources": {
+      "视觉": 113,
+      "听觉": 7
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 3,
+      "2": 2,
+      "0": 1
+    },
+    "added": 2,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "shots": 10
+  },
+  "stock/10-north5": {
+    "frames": 300,
+    "sources": {
+      "视觉": 113,
+      "听觉": 7
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 3,
+      "2": 2,
+      "0": 1
+    },
+    "added": 2,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "shots": 10
+  },
+  "stock/10-south5": {
+    "frames": 300,
+    "sources": {
+      "视觉": 113,
+      "听觉": 9
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 3,
+      "2": 2,
+      "0": 1
+    },
+    "added": 2,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "shots": 14
+  },
+  "stock/10-north11": {
+    "frames": 300,
+    "sources": {
+      "视觉": 113,
+      "听觉": 7
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 3,
+      "2": 2,
+      "0": 1
+    },
+    "added": 2,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "shots": 10
+  },
+  "stock/10-south11": {
+    "frames": 300,
+    "sources": {
+      "视觉": 113,
+      "听觉": 11
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 3,
+      "2": 2,
+      "0": 1
+    },
+    "added": 2,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "shots": 14
+  },
+  "stock/10-north8": {
+    "frames": 300,
+    "sources": {
+      "视觉": 113,
+      "听觉": 7
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 3,
+      "2": 2,
+      "0": 1
+    },
+    "added": 2,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "shots": 10
+  },
+  "stock/10-south8": {
+    "frames": 300,
+    "sources": {
+      "视觉": 113,
+      "听觉": 10
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 3,
+      "2": 2,
+      "0": 1
+    },
+    "added": 2,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "shots": 14
+  },
+  "stock/11-hold": {
+    "frames": 20,
+    "sources": {
+      "视觉": 40,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "2": 2,
+      "1": 1
+    },
+    "added": 2,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 700000,
+      "max": 700000
+    },
+    "shots": 17
+  },
+  "stock/11-north5": {
+    "frames": 20,
+    "sources": {
+      "视觉": 40,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "2": 2,
+      "1": 1
+    },
+    "added": 2,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 700000,
+      "max": 700000
+    },
+    "shots": 17
+  },
+  "stock/11-south5": {
+    "frames": 20,
+    "sources": {
+      "视觉": 40,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "2": 2,
+      "1": 1
+    },
+    "added": 2,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 700000,
+      "max": 700000
+    },
+    "shots": 20
+  },
+  "stock/11-north11": {
+    "frames": 20,
+    "sources": {
+      "视觉": 40,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "2": 2,
+      "1": 1
+    },
+    "added": 2,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 700000,
+      "max": 700000
+    },
+    "shots": 17
+  },
+  "stock/11-south11": {
+    "frames": 20,
+    "sources": {
+      "视觉": 40,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "2": 2,
+      "1": 1
+    },
+    "added": 2,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 700000,
+      "max": 700000
+    },
+    "shots": 22
+  },
+  "stock/11-north8": {
+    "frames": 20,
+    "sources": {
+      "视觉": 40,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "2": 2,
+      "1": 1
+    },
+    "added": 2,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 700000,
+      "max": 700000
+    },
+    "shots": 17
+  },
+  "stock/11-south8": {
+    "frames": 20,
+    "sources": {
+      "视觉": 40,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "2": 2,
+      "1": 1
+    },
+    "added": 2,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 700000,
+      "max": 700000
+    },
+    "shots": 24
+  },
+  "pair/00-hold": {
+    "frames": 120,
+    "sources": {
+      "视觉": 356,
+      "听觉": 9
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 2,
+      "2": 4,
+      "3": 4
+    },
+    "added": 5,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 1600000,
+      "p95": 5400000,
+      "max": 5400000
+    },
+    "shots": 17
+  },
+  "pair/00-north5": {
+    "frames": 121,
+    "sources": {
+      "视觉": 352,
+      "听觉": 11
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 2,
+      "2": 5,
+      "3": 4
+    },
+    "added": 5,
+    "removed": 3,
+    "span_us": {
+      "min": 0,
+      "p50": 2300000,
+      "p95": 6100000,
+      "max": 6100000
+    },
+    "shots": 21
+  },
+  "pair/01-hold": {
+    "frames": 20,
+    "sources": {
+      "视觉": 98,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "3": 2,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 100000,
+      "p95": 1600000,
+      "max": 1600000
+    },
+    "shots": 10
+  },
+  "pair/01-north5": {
+    "frames": 20,
+    "sources": {
+      "视觉": 98,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "3": 2,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 100000,
+      "p95": 1600000,
+      "max": 1600000
+    },
+    "shots": 14
+  },
+  "pair/10-hold": {
+    "frames": 300,
+    "sources": {
+      "视觉": 113,
+      "听觉": 7
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 3,
+      "2": 2,
+      "0": 1
+    },
+    "added": 2,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "shots": 10
+  },
+  "pair/11-hold": {
+    "frames": 20,
+    "sources": {
+      "视觉": 40,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "2": 2,
+      "1": 1
+    },
+    "added": 2,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 700000,
+      "max": 700000
+    },
+    "shots": 17
+  },
+  "reverse/00-hold": {
+    "frames": 120,
+    "sources": {
+      "视觉": 356,
+      "听觉": 9
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 2,
+      "2": 4,
+      "3": 4
+    },
+    "added": 5,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 1600000,
+      "p95": 5400000,
+      "max": 5400000
+    },
+    "shots": 17
+  },
+  "reverse/00-north5": {
+    "frames": 121,
+    "sources": {
+      "视觉": 352,
+      "听觉": 11
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 2,
+      "2": 5,
+      "3": 4
+    },
+    "added": 5,
+    "removed": 3,
+    "span_us": {
+      "min": 0,
+      "p50": 2300000,
+      "p95": 6100000,
+      "max": 6100000
+    },
+    "shots": 21
+  },
+  "reverse/01-hold": {
+    "frames": 20,
+    "sources": {
+      "视觉": 98,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "3": 2,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 100000,
+      "p95": 1600000,
+      "max": 1600000
+    },
+    "shots": 10
+  },
+  "reverse/01-north5": {
+    "frames": 20,
+    "sources": {
+      "视觉": 98,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "3": 2,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 1,
+    "span_us": {
+      "min": 0,
+      "p50": 100000,
+      "p95": 1600000,
+      "max": 1600000
+    },
+    "shots": 14
+  },
+  "close/00-hold": {
+    "frames": 73,
+    "sources": {
+      "视觉": 327,
+      "听觉": 4
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "3": 1,
+      "4": 1,
+      "5": 2
+    },
+    "added": 5,
+    "removed": 0,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "shots": 15
+  },
+  "close/00-north5": {
+    "frames": 73,
+    "sources": {
+      "视觉": 327,
+      "听觉": 4
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "3": 1,
+      "4": 1,
+      "5": 2
+    },
+    "added": 5,
+    "removed": 0,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "shots": 19
+  },
+  "close/01-hold": {
+    "frames": 12,
+    "sources": {
+      "视觉": 60,
+      "听觉": 3
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "5": 1
+    },
+    "added": 5,
+    "removed": 0,
+    "span_us": {
+      "min": 700000,
+      "p50": 700000,
+      "p95": 700000,
+      "max": 700000
+    },
+    "shots": 10
+  },
+  "close/01-north5": {
+    "frames": 12,
+    "sources": {
+      "视觉": 60,
+      "听觉": 3
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "5": 1
+    },
+    "added": 5,
+    "removed": 0,
+    "span_us": {
+      "min": 700000,
+      "p50": 700000,
+      "p95": 700000,
+      "max": 700000
+    },
+    "shots": 14
+  },
+  "close-mix/00-hold": {
+    "frames": 73,
+    "sources": {
+      "视觉": 327,
+      "听觉": 4
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "3": 1,
+      "4": 1,
+      "5": 2
+    },
+    "added": 5,
+    "removed": 0,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "shots": 15
+  },
+  "close-mix/00-north5": {
+    "frames": 73,
+    "sources": {
+      "视觉": 327,
+      "听觉": 4
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "3": 1,
+      "4": 1,
+      "5": 2
+    },
+    "added": 5,
+    "removed": 0,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "shots": 19
+  },
+  "close-mix/01-hold": {
+    "frames": 12,
+    "sources": {
+      "视觉": 60,
+      "听觉": 3
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "5": 1
+    },
+    "added": 5,
+    "removed": 0,
+    "span_us": {
+      "min": 700000,
+      "p50": 700000,
+      "p95": 700000,
+      "max": 700000
+    },
+    "shots": 10
+  },
+  "close-mix/01-north5": {
+    "frames": 12,
+    "sources": {
+      "视觉": 60,
+      "听觉": 3
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "5": 1
+    },
+    "added": 5,
+    "removed": 0,
+    "span_us": {
+      "min": 700000,
+      "p50": 700000,
+      "p95": 700000,
+      "max": 700000
+    },
+    "shots": 14
+  },
+  "cross0/hold": {
+    "frames": 89,
+    "sources": {
+      "视觉": 305,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "2": 3,
+      "3": 1,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 1600000,
+      "max": 1600000
+    },
+    "shots": 15
+  },
+  "cross0/north5": {
+    "frames": 89,
+    "sources": {
+      "视觉": 305,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "2": 3,
+      "3": 1,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 1600000,
+      "max": 1600000
+    },
+    "shots": 20
+  },
+  "cross1/hold": {
+    "frames": 89,
+    "sources": {
+      "视觉": 305,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "2": 3,
+      "3": 1,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 1600000,
+      "max": 1600000
+    },
+    "shots": 15
+  },
+  "cross1/north5": {
+    "frames": 89,
+    "sources": {
+      "视觉": 305,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "2": 3,
+      "3": 1,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 1600000,
+      "max": 1600000
+    },
+    "shots": 20
+  },
+  "cross2/hold": {
+    "frames": 89,
+    "sources": {
+      "视觉": 304,
+      "听觉": 6
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "2": 3,
+      "3": 2,
+      "4": 1
+    },
+    "added": 4,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 1400000,
+      "max": 1400000
+    },
+    "shots": 15
+  },
+  "cross2/north5": {
+    "frames": 89,
+    "sources": {
+      "视觉": 304,
+      "听觉": 6
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "2": 3,
+      "3": 2,
+      "4": 1
+    },
+    "added": 4,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 1400000,
+      "max": 1400000
+    },
+    "shots": 20
+  },
+  "cross3/hold": {
+    "frames": 89,
+    "sources": {
+      "视觉": 304,
+      "听觉": 6
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "2": 3,
+      "3": 2,
+      "4": 1
+    },
+    "added": 4,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 1400000,
+      "max": 1400000
+    },
+    "shots": 15
+  },
+  "cross3/north5": {
+    "frames": 89,
+    "sources": {
+      "视觉": 304,
+      "听觉": 6
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "2": 3,
+      "3": 2,
+      "4": 1
+    },
+    "added": 4,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 1400000,
+      "max": 1400000
+    },
+    "shots": 20
+  },
+  "cross4/hold": {
+    "frames": 89,
+    "sources": {
+      "视觉": 305,
+      "听觉": 6
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "2": 3,
+      "3": 1,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 900000,
+      "max": 900000
+    },
+    "shots": 15
+  },
+  "cross4/north5": {
+    "frames": 89,
+    "sources": {
+      "视觉": 305,
+      "听觉": 6
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "2": 3,
+      "3": 1,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 900000,
+      "max": 900000
+    },
+    "shots": 20
+  },
+  "cross5/hold": {
+    "frames": 89,
+    "sources": {
+      "视觉": 305,
+      "听觉": 6
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "2": 3,
+      "3": 1,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 900000,
+      "max": 900000
+    },
+    "shots": 15
+  },
+  "cross5/north5": {
+    "frames": 89,
+    "sources": {
+      "视觉": 305,
+      "听觉": 6
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "2": 3,
+      "3": 1,
+      "4": 2
+    },
+    "added": 4,
+    "removed": 2,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 900000,
+      "max": 900000
+    },
+    "shots": 20
+  },
+  "cross6/hold": {
+    "frames": 89,
+    "sources": {
+      "视觉": 295,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "2": 1,
+      "3": 2,
+      "4": 1
+    },
+    "added": 4,
+    "removed": 0,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 500000,
+      "max": 500000
+    },
+    "shots": 14
+  },
+  "cross6/north5": {
+    "frames": 89,
+    "sources": {
+      "视觉": 295,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "2": 1,
+      "3": 2,
+      "4": 1
+    },
+    "added": 4,
+    "removed": 0,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 500000,
+      "max": 500000
+    },
+    "shots": 19
+  },
+  "cross7/hold": {
+    "frames": 89,
+    "sources": {
+      "视觉": 295,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "2": 1,
+      "3": 2,
+      "4": 1
+    },
+    "added": 4,
+    "removed": 0,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 500000,
+      "max": 500000
+    },
+    "shots": 14
+  },
+  "cross7/north5": {
+    "frames": 89,
+    "sources": {
+      "视觉": 295,
+      "听觉": 5
+    },
+    "delayed": 0,
+    "sound_only": 0,
+    "choices": {
+      "1": 1,
+      "2": 1,
+      "3": 2,
+      "4": 1
+    },
+    "added": 4,
+    "removed": 0,
+    "span_us": {
+      "min": 0,
+      "p50": 0,
+      "p95": 500000,
+      "max": 500000
+    },
+    "shots": 19
+  }
+}

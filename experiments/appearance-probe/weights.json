@@ -1,0 +1,58 @@
+{
+  "id": "IDKiro/sdxs-512-dreamshaper",
+  "sha": "76f720262bb051da75666b22c902a78c8e16c763",
+  "files": {
+    "README.md": {
+      "size": 2224,
+      "git_blob": "f3e74a4ca7aedd5ac9eda55b8a134851fca3a131"
+    },
+    "model_index.json": {
+      "size": 523,
+      "git_blob": "b72ddb6de23374c84bc36eb574fc347dc70b0ec3"
+    },
+    "scheduler/scheduler_config.json": {
+      "size": 480,
+      "git_blob": "7a311bc7598bcb840f57022b47948238afeb4f46"
+    },
+    "text_encoder/config.json": {
+      "size": 724,
+      "git_blob": "8500de75f41891f1ebdf7c9e55aca67f39f6ddfe"
+    },
+    "text_encoder/model.safetensors": {
+      "size": 492265168,
+      "sha256": "5cd76eb3ed326974cfd66795384e890742dfdb5a80f5f4e4cb1547d51ec75d86"
+    },
+    "tokenizer/merges.txt": {
+      "size": 524619,
+      "git_blob": "76e821f1b6f0a9709293c3b6b51ed90980b3166b"
+    },
+    "tokenizer/special_tokens_map.json": {
+      "size": 472,
+      "git_blob": "2c2130b544c0c5a72d5d00da071ba130a9800fb2"
+    },
+    "tokenizer/tokenizer_config.json": {
+      "size": 737,
+      "git_blob": "2e8612a429492973fe60635b3f44a28b065cfac0"
+    },
+    "tokenizer/vocab.json": {
+      "size": 1059962,
+      "git_blob": "469be27c5c010538f845f518c4f5e8574c78f7c8"
+    },
+    "unet/config.json": {
+      "size": 1725,
+      "git_blob": "0c04f7c3c07424ce02630f123984474cf25f268a"
+    },
+    "unet/diffusion_pytorch_model.safetensors": {
+      "size": 1263018648,
+      "sha256": "a9cb7932239b22d318f20d80c0062be5f06c9e96b620d3719db49b31f23927cf"
+    },
+    "vae/config.json": {
+      "size": 635,
+      "git_blob": "f305d3653e6bbed9dbb18e7a0ae04cb9e58e3158"
+    },
+    "vae/diffusion_pytorch_model.safetensors": {
+      "size": 9793292,
+      "sha256": "d7956d561b1efbd861ad9b03fd8f01510f9e87eddc07bdfd20837009433f6ee5"
+    }
+  }
+}

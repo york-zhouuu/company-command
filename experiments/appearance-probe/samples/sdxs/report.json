@@ -1,0 +1,125 @@
+{
+  "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+  "seed": 2026,
+  "guide": 0.12,
+  "os": "macOS-26.4-arm64-arm-64bit",
+  "items": [
+    {
+      "kind": "brick",
+      "event": "burn",
+      "prompt": "macro photograph, flat seamless black carbon soot, charring, deep charcoal gray ash texture, irregular flaky black powdered dust, scattered burnt flakes, highly detailed, texture scan, flat even lighting, full frame, PBR albedo map",
+      "seed": 2026,
+      "hit": false,
+      "lookup_or_draw_ms": 532.73,
+      "blend_ms": 13.42,
+      "cache_read_ms": 4.14,
+      "changed": 78527,
+      "outside": 0
+    },
+    {
+      "kind": "brick",
+      "event": "rain",
+      "prompt": "seamless texture of parallel long dark rain stains flowing vertically downward, washed soot, thin black drips, gray streaks, a grunge texture, monochrome, texture scan, flat even lighting, full frame, PBR albedo map",
+      "seed": 2027,
+      "hit": false,
+      "lookup_or_draw_ms": 87.15,
+      "blend_ms": 10.78,
+      "cache_read_ms": 3.51,
+      "changed": 67982,
+      "outside": 0
+    },
+    {
+      "kind": "brick",
+      "event": "repair",
+      "prompt": "seamless texture, freshly trowelled pale grey cement plaster, coarse skim coat, visible short strokes and cement grains, flat concrete stucco, texture scan, flat even lighting, full frame, PBR albedo map",
+      "seed": 2028,
+      "hit": false,
+      "lookup_or_draw_ms": 80.5,
+      "blend_ms": 10.95,
+      "cache_read_ms": 4.12,
+      "changed": 95387,
+      "outside": 0
+    },
+    {
+      "kind": "metal",
+      "event": "burn",
+      "prompt": "macro photograph, flat seamless black carbon soot, charring, deep charcoal gray ash texture, irregular flaky black powdered dust, scattered burnt flakes, highly detailed, texture scan, flat even lighting, full frame, PBR albedo map",
+      "seed": 2026,
+      "hit": false,
+      "lookup_or_draw_ms": 79.39,
+      "blend_ms": 17.2,
+      "cache_read_ms": 4.19,
+      "changed": 73443,
+      "outside": 0
+    },
+    {
+      "kind": "metal",
+      "event": "rain",
+      "prompt": "seamless texture of parallel long dark rain stains flowing vertically downward, washed soot, thin black drips, gray streaks, a grunge texture, monochrome, texture scan, flat even lighting, full frame, PBR albedo map",
+      "seed": 2027,
+      "hit": false,
+      "lookup_or_draw_ms": 79.78,
+      "blend_ms": 15.09,
+      "cache_read_ms": 3.85,
+      "changed": 59334,
+      "outside": 0
+    },
+    {
+      "kind": "metal",
+      "event": "repair",
+      "prompt": "seamless texture, fresh matt blue gray primer, blue steel paint brushed across a flat panel, broad wavy brush strokes, subtle uneven coating, texture scan, flat even lighting, full frame, PBR albedo map",
+      "seed": 2028,
+      "hit": false,
+      "lookup_or_draw_ms": 96.85,
+      "blend_ms": 15.93,
+      "cache_read_ms": 4.34,
+      "changed": 90313,
+      "outside": 0
+    }
+  ],
+  "import_ms": 1526.81,
+  "load_ms": 456.72,
+  "torch": "2.8.0",
+  "params": {
+    "net": 315746244,
+    "text": 123060480,
+    "vae": 2445063
+  },
+  "first_ms": 6989.71,
+  "hot": {
+    "n": 20,
+    "median_ms": 67.77,
+    "p95_ms": 73.82,
+    "max_ms": 100.47
+  },
+  "draw_ms": [
+    6989.71,
+    100.47,
+    68.56,
+    68.77,
+    69.12,
+    70.99,
+    66.9,
+    67.1,
+    68.25,
+    67.41,
+    68.05,
+    67.27,
+    67.23,
+    67.31,
+    67.49,
+    66.79,
+    67.11,
+    67.33,
+    70.24,
+    73.4,
+    73.82
+  ],
+  "max_driver_bytes_after_draw": 1266909184,
+  "mean_abs_delta_255": {
+    "repeat": 0.0,
+    "material": 21.902,
+    "text": 27.976
+  },
+  "cache_bytes": 2839510
+}

@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>战斗员连续决策 · 八组复盘</title>
+<style>
+:root{--ink:#192f32;--sub:#526a6c;--mut:#d7e0dc;--accent:#086959;--soft:#e4f5ed;--paper:#f2f5f2;--bad:#9a402a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}
+main,header>div{max-width:1460px;margin:auto;padding:0 3vw}header{background:#143337;color:white;padding:25px 0 24px}
+header>div,.line,.bar,.between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:1px}h2{font-size:23px}h3{font-size:17px}
+.small,.cap,small{font-size:13px;color:var(--sub)}.cap{font-weight:600;letter-spacing:1px}header .cap{color:#98e0c8;font-size:12px}header .small{color:#c7ded9}
+button,select{font:inherit;font-size:14px;color:inherit;background:#fff;border:1px solid var(--mut);border-radius:7px;padding:7px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--accent);color:var(--accent)}button.on{color:white;background:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.42;cursor:default}button:focus-visible,summary:focus-visible{outline:3px solid #e9b753}
+#nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:19px 0}#nav button{text-align:left;white-space:nowrap}
+#nav b{display:inline-block;width:30px;letter-spacing:.6px;font:600 13px ui-monospace,monospace}
+#brief{padding:16px 20px;background:white;border:1px solid var(--mut);border-radius:12px}
+#note{margin-top:9px}#goals{color:var(--sub);font-size:14px}
+.bar{margin:15px 0 10px}.bar>div,#steps{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#steps button{min-width:36px;padding:5px 10px}.columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+article{border:1px solid var(--mut);background:white;border-radius:12px;overflow:hidden;min-width:0}
+article>div{padding:15px 17px}article>div+div{border-top:1px solid #e3eae7}article .top{background:#fbfcfa}
+.status{font-size:12px;padding:2px 8px;color:var(--bad);background:#fff0e8;border-radius:5px;font-weight:600}
+.ok{color:var(--accent);background:var(--soft)}.trail{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.trail button{font-size:12px;padding:3px 7px;line-height:1.6}
+pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:7px 0 12px}
+ul{padding:0;margin:7px 0 0;list-style:none}li{display:flex;gap:10px;align-items:baseline;padding:7px 9px;font-size:14px;justify-content:space-between}
+li small{font:12px ui-monospace,monospace;flex-shrink:0}li.pick{background:var(--soft);border-radius:6px;color:#045547;font-weight:600}
+.pick span::before{content:'实选　';font-size:12px;color:var(--accent)}.effect{background:#f4f9f7}
+.effect p,.top p{margin-top:6px}.top .summary{font-size:14px;font-weight:600}
+details{font-size:14px}summary{cursor:pointer;color:var(--accent);font-weight:600}details p{margin-top:6px}
+.log{background:#fffaf4}.log .cap{color:#825732}.trace{padding:9px 0;border-top:1px solid var(--mut)}
+.trace:first-of-type{margin-top:10px}.trace p{margin:4px 0}.onrow{color:var(--accent)}
+#context{font-size:13px;color:var(--sub);margin:4px 0 12px}footer{padding:18px 0 36px;color:var(--sub);font-size:13px}
+footer summary{font-size:14px}strong{font-weight:600}.focus{font-size:13px;color:#795126}
+@media(max-width:1050px){#nav{grid-template-columns:repeat(3,1fr)}.columns{gap:7px}article>div{padding:12px}}
+@media(max-width:825px){.columns{grid-template-columns:minmax(0,1fr)}#nav{grid-template-columns:repeat(2,minmax(0,1fr))}#nav button{font-size:13px;padding:7px 6px}#nav b{width:24px}h1{font-size:22px}h2{font-size:20px}header{padding:17px 0}#brief{padding:12px}#steps button{min-width:30px;padding:5px 7px}.bar{gap:8px}}
+@media(max-width:390px){#nav button{font-size:12px;white-space:normal}}
+</style></head><body>
+<header><div><section><div class="cap">连队指挥　 /　战斗员 SYSTEM 1　 /　独立演练</div>
+<h1>连续决策复盘</h1></section><div class="small">8 组场景　·　10 个开局　·　3 款本地模型<br>主跑 136 次选择　／　每轮依实际行动推进</div></div></header>
+<main>
+<nav id="nav" aria-label="开局"></nav>
+<section id="brief"><div class="between"><h2 id="name"></h2><div id="goals"></div></div><p id="note"></p></section>
+<div class="bar"><div><label class="cap" for="mode">查看</label><select id="mode"></select></div>
+<div><button id="prev" aria-label="前一轮">←</button><div id="steps"></div><button id="next" aria-label="后一轮">→</button></div></div>
+<p id="context"></p><section id="models" class="columns"></section>
+<footer><details><summary>怎样读这份复盘</summary>
+<p>上方路线使用行动简称，点击可跳到对应轮次。绿色选项是模型实选，右侧是该轮候选得分。不同模型的分数不能直接比较。个人反馈来自当轮结算，后续输入只包含本人获知的情况与可用行动。全局命中、终局和同伴后续行动只在复盘中展示。</p>
+<p>沿用原八组第一轮。G 和 H 各保留两种外部条件。倒序复跑从头开始，首次分叉之后模型可能看到不同处境。计数对照只给连续原地观察至少两次的本人增加一句次数记忆。规则对照沿用相同行动菜单，两局都用规则选择。</p>
+<p>演练接入工程的 Godot 双桥交火规则，移动、观察、命令、通信、队友和敌人行为均由局部模拟实现。段内先交火再移动。F 只让模型选短报。E 的开局倒地由前序交火产生。每局有独立时限，个体死亡后停止询问。守住任务可能由幸存队友完成。</p>
+</details></footer></main>
+<script>
+const data=__RUNS__;
+const el=id=>document.getElementById(id),modes={main:'主跑 · 原序',reverse:'全局倒序复跑',memory:'观察次数对照 · 原序',memrev:'观察次数对照 · 倒序',controls:'规则对照 · 两条走法'};
+const h=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let key='HW',mode='main',turn=4;
+function short(d){
+let s=d.pick,t=key[0];
+if(s.startsWith('fire.'))return '瞄'+({'A':'中央 左侧 右侧 后左 后右','B':'中央 左侧 右侧','C':'中央 左侧 桥边','D':'路口 左侧 路边','E':'中央 左侧 桥头','G':'中央 左门 右门','H':'中央 左侧 对街'}[t].split(' ')[['m','l','r','u','v'].indexOf(s.slice(5))]);
+return ({track:'盯前方',scan:'远看',hold:'观察',watch:t==='G'?'看同伴':'留守',leave:'随队撤',mouth:'退巷口',check:'看同伴',advance:'过桥',north:'往北',south:'往南',skip:'暂不报','send.l':'报左侧','send.m':'报中央','send.down':'报倒地','send.down.m':'合报','send.l.m':'合报',auto:'自动推进'})[s]||s
+}
+function stepText(r,s){
+let out=[];
+for(let e of s.events)for(let x of e.losses)out.push(x.by.map(id=>r.names[id]).join('、')+'击中'+r.names[x.id]+'，'+(x.hp?'受伤':'阵亡')+'。');
+if(!out.length)out.push('这一段没有人开枪。');
+if(key==='F'){
+for(let p of s.radio){
+if(p.sent===s.turn)out.push('短报进入传递。');
+if(p.due===s.turn&&p.delivered)out.push('第 '+p.sent+' 轮的短报送到，'+(p.current?'内容仍然有效。':'内容已经过时。'));
+}}
+if(key[0]==='H'&&s.turn===r.first_pass)out.push('电台员通过街口。');
+if(s.breach?.length)out.push('防线被突破。');
+if(s.turn===r.log.at(-1).turn)out.push(r.end+'。');
+return out.map(v=>'<p>'+h(v)+'</p>').join('');
+}
+function pane(r){
+let d=r.decisions.find(v=>v.turn===turn),s=r.log.find(v=>v.turn===turn);
+let trail=r.log.filter(x=>x.turn).map(x=>'<button data-t="'+x.turn+'" class="'+(turn===x.turn?'on':'')+'">'+x.turn+' '+short({pick:x.order})+'</button>').join('');
+let intro='<div class="top"><div class="between"><h3>'+h(r.model)+'</h3><span class="status '+(r.success?'ok':'')+'">'+(r.success?'任务完成':'未完成')+'</span></div><p class="summary">'+h(r.end)+'</p><p class="small">本人'+(r.survived?'存活':'阵亡')+'　·　己方阵亡 '+r.deaths[0]+'　·　敌方阵亡 '+r.deaths[1]+'</p><div class="trail">'+trail+'</div>';
+if(mode==='reverse')intro+='<p class="focus">'+(r.diff?'与原序首次分叉在第 '+r.diff+' 轮。':'全程与原序选择一致。')+'</p>';
+intro+='</div>';
+let mid='';
+if(d){
+let q=d.req.questions.contact;
+let options=Object.keys(q.criteria).map((v,i)=>'<li class="'+(v===d.action?'pick':'')+'"><span>'+h(v)+'</span><small>'+(d.probs?(d.probs[i]*100).toFixed(1)+'%':'')+'</small></li>').join('');
+mid='<div><div class="between"><span class="cap">第 '+turn+' 轮 · 本人输入</span><small>'+(d.tokens?d.tokens+' tokens':'规则选择')+'</small></div><pre>'+h(d.req.state)+'</pre><strong>'+h(q.instructions)+'</strong><ul>'+options+'</ul></div>';
+if(d.tie)mid+='<div class="focus">独立 CPU 复核出现并列。此处保留 MLX 实选，不能认定为稳定偏好。</div>';
+let feedback=d.feedback||(s.after.me.hp?'没有新的个人反馈。':'本人阵亡，停止决策。');
+mid+='<div class="effect"><div class="cap">行动后 · 本人反馈</div><p>'+h(feedback)+'</p></div>';
+}else mid='<div><p>'+(s?'本段没有新的模型选择，交火继续。':'这局已经结束。')+'</p></div>';
+let log='<div class="log"><div class="cap">全局结算 · 仅复盘可见</div>';
+if(s){
+if(turn===1&&r.log[0].turn===0)log+='<details><summary>开局前的交火</summary>'+stepText(r,r.log[0])+'</details>';
+log+=stepText(r,s);
+}
+log+='</div><div><details><summary>展开整局行动与命中记录</summary>'+r.log.map(x=>'<div class="trace"><strong class="'+(turn===x.turn?'onrow':'')+'">'+(!x.turn?'开局前':'第 '+x.turn+' 轮　'+h(r.decisions.find(d=>d.turn===x.turn)?.action||'自动推进'))+'</strong>'+stepText(r,x)+'</div>').join('')+'</details></div>';
+return '<article>'+intro+mid+log+'</article>';
+}
+function render(){
+let g=data[key],rows=g[mode];if(!rows.length){mode='main';rows=g.main}
+let n=Math.max(...rows.map(r=>r.log.at(-1).turn));turn=Math.max(1,Math.min(n,turn));
+el('nav').innerHTML=Object.entries(data).map(([k,v])=>'<button data-k="'+k+'" class="'+(k===key?'on':'')+'"><b>'+k+'</b>'+v.title+'</button>').join('');
+el('name').textContent=key+'　'+g.title;el('goals').textContent='己方 · '+g.goals[0]+'　 /　 敌方 · '+g.goals[1];
+el('note').textContent='主跑观察　'+g.hint;
+el('mode').innerHTML=Object.keys(modes).filter(m=>g[m].length).map(m=>'<option value="'+m+'">'+modes[m]+'</option>').join('');
+el('mode').value=mode;
+el('steps').innerHTML=Array.from({length:n},(_,i)=>'<button data-t="'+(i+1)+'" class="'+(i+1===turn?'on':'')+'">'+(i+1)+'</button>').join('');
+el('prev').disabled=turn===1;el('next').disabled=turn===n;
+el('models').style.gridTemplateColumns=rows.length===2?'repeat(auto-fit,minmax(min(100%,360px),1fr))':'';
+el('models').innerHTML=rows.map(pane).join('');
+el('context').textContent=mode==='controls'?'同一开局在第 '+g.controlDiff+' 轮改变一次选择，后续由相同规则继续。甲局可追溯双方阵亡。':mode==='reverse'?'每轮将可用选项倒序，从头重新推理。首次改选后，后续处境可能已经不同。':mode==='main'?'点击行动路线或使用左右键切换轮次。绿色标出实选，分数仅在当轮候选间比较。':'补充实验只增加连续原地观察次数，保留原菜单、时限及其余规则。';
+}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;
+if(b.dataset.k){key=b.dataset.k;turn=1}else if(b.dataset.t)turn=+b.dataset.t;else turn+=b.id==='prev'?-1:1;render()});
+el('mode').onchange=e=>{mode=e.target.value;render()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(['ArrowLeft','ArrowRight'].includes(e.key)){turn+=e.key==='ArrowLeft'?-1:1;render()}});
+render();
+</script></body></html>

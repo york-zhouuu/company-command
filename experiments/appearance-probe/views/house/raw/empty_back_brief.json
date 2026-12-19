@@ -1,0 +1,35 @@
+{
+  "ms": 12064.61,
+  "seed": 18126,
+  "model": "Runpod/FLUX.2-klein-4B-mflux-4bit",
+  "rev": "7ee1b3aa8178a1240050490072196a57da2bf2a9",
+  "prompt": "Turn the first reference into a high resolution color PHOTOGRAPH of the exact same building. Replace every flat surface with real world photographic materials. This rural family house in Normandy, France, in 1939 has stood empty and neglected for twenty years. Identical orthographic three-quarter camera, framing, roofline and scale. Keep eight windows without a door on the long rear facade and four windows on the end wall. Preserve every opening at its precise pixel location. Soft overcast daylight, authentic fine texture, matte light grey studio background, building only. No ground, people, sky, vehicles or text. Auxiliary views when present are geometric guides only: white clay, grayscale depth (near is white), part labels. Never copy label colors.",
+  "steps": 4,
+  "device": "Apple M5 Pro",
+  "bits": 4,
+  "load_ms": 1322.82,
+  "peak": 7706543154,
+  "files": [
+    {
+      "name": "back_color.png",
+      "hash": "9aaba8bff60f35afd0da4039943f9b8393b90fb78e135a5e550d6f8389ad6ad4"
+    },
+    {
+      "name": "back_white.png",
+      "hash": "edd13510a8eb22739cfe4447220dd11d619b5f037bc8f74d511dcd6cc649c464"
+    },
+    {
+      "name": "back_depth.png",
+      "hash": "2c1af8657e7af3776308ff0a523e64ec1c388d939de8daf0c2daf92aa9deccf7"
+    },
+    {
+      "name": "back_parts.png",
+      "hash": "6c8fc08a1013f039e8ebbe31a7a5cc04ce553280e480d8b74be5a2ba9e84406f"
+    }
+  ],
+  "output": "39096dde914f8a9bd21945b673c340087a2ab4563f28ec1eb901dac17e73f62e",
+  "resolution": [
+    768,
+    640
+  ]
+}

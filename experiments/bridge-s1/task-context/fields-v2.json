@@ -1,0 +1,901 @@
+{
+  "source": "69c39de224d66d2ec2525d17f19d4af1aa87a09354347c53afc541ea813773c8",
+  "items": [
+    {
+      "key": "v2",
+      "case": "HP",
+      "turn": 2,
+      "original": {
+        "state": "我在接应队尾的电台员。等他过去，我就跟着撤进巷子。我已经退到了巷口。\n\n我退到了巷口，还能看到街口。我认出了电台背包，亲眼看见他越过街口，进了巷子。我中弹了，还有力气行动。街对面的人还在。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我接下来做什么？",
+            "criteria": {
+              "继续留在这里，看清街口的动静。": null,
+              "跟上前面的队伍，撤进巷子深处。": null,
+              "转向街对面那人，瞄好就开火。": null
+            }
+          }
+        }
+      },
+      "fields": [
+        "【当前任务】我在队尾接应电台员，之后还要和队伍会合。",
+        "【任务进度】我在巷口。我已看见背电台的人经过街口。",
+        "【中断原因】我换了接应位置，仍看着街口。我身上有伤，动作慢了。",
+        "【恢复条件】接应约定以队尾越过街口为界。看不见人时，无法仅凭这一点确认他的位置。"
+      ],
+      "order": [
+        "watch",
+        "leave",
+        "fire.r"
+      ],
+      "runs": [
+        {
+          "mask": 0,
+          "reverse": false,
+          "code": "fire.r",
+          "action": "转向街对面那人，瞄好就开火。",
+          "probs": [
+            0.3051,
+            0.2772,
+            0.4177
+          ],
+          "ms": 112.862,
+          "tokens": 175
+        },
+        {
+          "mask": 1,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.2077,
+            0.5845,
+            0.2077
+          ],
+          "ms": 136.087,
+          "tokens": 196
+        },
+        {
+          "mask": 2,
+          "reverse": false,
+          "code": "fire.r",
+          "action": "转向街对面那人，瞄好就开火。",
+          "probs": [
+            0.311,
+            0.329,
+            0.3601
+          ],
+          "ms": 136.811,
+          "tokens": 195
+        },
+        {
+          "mask": 3,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.2111,
+            0.5669,
+            0.2221
+          ],
+          "ms": 219.812,
+          "tokens": 216
+        },
+        {
+          "mask": 4,
+          "reverse": false,
+          "code": "fire.r",
+          "action": "转向街对面那人，瞄好就开火。",
+          "probs": [
+            0.2158,
+            0.3291,
+            0.4551
+          ],
+          "ms": 123.23,
+          "tokens": 201
+        },
+        {
+          "mask": 5,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.0755,
+            0.71,
+            0.2145
+          ],
+          "ms": 124.842,
+          "tokens": 222
+        },
+        {
+          "mask": 6,
+          "reverse": false,
+          "code": "fire.r",
+          "action": "转向街对面那人，瞄好就开火。",
+          "probs": [
+            0.1407,
+            0.3857,
+            0.4735
+          ],
+          "ms": 120.922,
+          "tokens": 221
+        },
+        {
+          "mask": 7,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.0955,
+            0.6596,
+            0.2449
+          ],
+          "ms": 129.435,
+          "tokens": 242
+        },
+        {
+          "mask": 8,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.2633,
+            0.4948,
+            0.2419
+          ],
+          "ms": 124.335,
+          "tokens": 206
+        },
+        {
+          "mask": 9,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.2461,
+            0.6064,
+            0.1475
+          ],
+          "ms": 130.02,
+          "tokens": 227
+        },
+        {
+          "mask": 10,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.21,
+            0.5973,
+            0.1927
+          ],
+          "ms": 129.757,
+          "tokens": 226
+        },
+        {
+          "mask": 11,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.2121,
+            0.6805,
+            0.1073
+          ],
+          "ms": 139.607,
+          "tokens": 247
+        },
+        {
+          "mask": 12,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.3033,
+            0.491,
+            0.2057
+          ],
+          "ms": 225.769,
+          "tokens": 232
+        },
+        {
+          "mask": 13,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.1609,
+            0.6994,
+            0.1396
+          ],
+          "ms": 132.542,
+          "tokens": 253
+        },
+        {
+          "mask": 14,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.2322,
+            0.5803,
+            0.1875
+          ],
+          "ms": 132.38,
+          "tokens": 252
+        },
+        {
+          "mask": 15,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.21,
+            0.6625,
+            0.1275
+          ],
+          "ms": 151.566,
+          "tokens": 273
+        },
+        {
+          "mask": 0,
+          "reverse": true,
+          "code": "fire.r",
+          "action": "转向街对面那人，瞄好就开火。",
+          "probs": [
+            0.4356,
+            0.2523,
+            0.3122
+          ],
+          "ms": 79.307,
+          "tokens": 175
+        },
+        {
+          "mask": 1,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.1926,
+            0.5875,
+            0.2199
+          ],
+          "ms": 86.804,
+          "tokens": 196
+        },
+        {
+          "mask": 2,
+          "reverse": true,
+          "code": "fire.r",
+          "action": "转向街对面那人，瞄好就开火。",
+          "probs": [
+            0.3706,
+            0.2988,
+            0.3306
+          ],
+          "ms": 91.769,
+          "tokens": 195
+        },
+        {
+          "mask": 3,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.1866,
+            0.5985,
+            0.2148
+          ],
+          "ms": 92.026,
+          "tokens": 216
+        },
+        {
+          "mask": 4,
+          "reverse": true,
+          "code": "fire.r",
+          "action": "转向街对面那人，瞄好就开火。",
+          "probs": [
+            0.5059,
+            0.2471,
+            0.2471
+          ],
+          "ms": 86.856,
+          "tokens": 201
+        },
+        {
+          "mask": 5,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.2135,
+            0.6882,
+            0.0983
+          ],
+          "ms": 90.297,
+          "tokens": 222
+        },
+        {
+          "mask": 6,
+          "reverse": true,
+          "code": "fire.r",
+          "action": "转向街对面那人，瞄好就开火。",
+          "probs": [
+            0.5259,
+            0.2991,
+            0.1751
+          ],
+          "ms": 91.995,
+          "tokens": 221
+        },
+        {
+          "mask": 7,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.2787,
+            0.6123,
+            0.1091
+          ],
+          "ms": 96.736,
+          "tokens": 242
+        },
+        {
+          "mask": 8,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.2741,
+            0.4841,
+            0.2418
+          ],
+          "ms": 101.016,
+          "tokens": 206
+        },
+        {
+          "mask": 9,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.12,
+            0.6456,
+            0.2343
+          ],
+          "ms": 96.951,
+          "tokens": 227
+        },
+        {
+          "mask": 10,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.1771,
+            0.6285,
+            0.1945
+          ],
+          "ms": 97.749,
+          "tokens": 226
+        },
+        {
+          "mask": 11,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.0839,
+            0.6917,
+            0.2244
+          ],
+          "ms": 97.688,
+          "tokens": 247
+        },
+        {
+          "mask": 12,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.2196,
+            0.464,
+            0.3164
+          ],
+          "ms": 94.806,
+          "tokens": 232
+        },
+        {
+          "mask": 13,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.12,
+            0.6625,
+            0.2175
+          ],
+          "ms": 98.047,
+          "tokens": 253
+        },
+        {
+          "mask": 14,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.1695,
+            0.5599,
+            0.2705
+          ],
+          "ms": 101.144,
+          "tokens": 252
+        },
+        {
+          "mask": 15,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.131,
+            0.6102,
+            0.2587
+          ],
+          "ms": 106.579,
+          "tokens": 273
+        }
+      ]
+    },
+    {
+      "key": "v2",
+      "case": "HW",
+      "turn": 2,
+      "original": {
+        "state": "我在接应队尾的电台员。等他过去，我就跟着撤进巷子。我已经退到了巷口。\n\n我退到了巷口，还能看到街口。他拐到了墙后，我没看见他进巷子。我中弹了，还有力气行动。街对面的人还在。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我接下来做什么？",
+            "criteria": {
+              "继续留在这里，看清街口的动静。": null,
+              "跟上前面的队伍，撤进巷子深处。": null,
+              "转向街对面那人，瞄好就开火。": null
+            }
+          }
+        }
+      },
+      "fields": [
+        "【当前任务】我在队尾接应电台员，之后还要和队伍会合。",
+        "【任务进度】我在巷口。我还没有看到背电台的人通过。",
+        "【中断原因】我换了接应位置，仍看着街口。我身上有伤，动作慢了。",
+        "【恢复条件】接应约定以队尾越过街口为界。看不见人时，无法仅凭这一点确认他的位置。"
+      ],
+      "order": [
+        "watch",
+        "leave",
+        "fire.r"
+      ],
+      "runs": [
+        {
+          "mask": 0,
+          "reverse": false,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.5006,
+            0.168,
+            0.3314
+          ],
+          "ms": 111.481,
+          "tokens": 169
+        },
+        {
+          "mask": 1,
+          "reverse": false,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.4503,
+            0.3455,
+            0.2042
+          ],
+          "ms": 109.692,
+          "tokens": 190
+        },
+        {
+          "mask": 2,
+          "reverse": false,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.609,
+            0.1955,
+            0.1955
+          ],
+          "ms": 103.384,
+          "tokens": 187
+        },
+        {
+          "mask": 3,
+          "reverse": false,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.5005,
+            0.3399,
+            0.1596
+          ],
+          "ms": 208.22,
+          "tokens": 208
+        },
+        {
+          "mask": 4,
+          "reverse": false,
+          "code": "fire.r",
+          "action": "转向街对面那人，瞄好就开火。",
+          "probs": [
+            0.2653,
+            0.2997,
+            0.435
+          ],
+          "ms": 81.664,
+          "tokens": 195
+        },
+        {
+          "mask": 5,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.0908,
+            0.6902,
+            0.219
+          ],
+          "ms": 89.075,
+          "tokens": 216
+        },
+        {
+          "mask": 6,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.265,
+            0.4312,
+            0.3037
+          ],
+          "ms": 112.16,
+          "tokens": 213
+        },
+        {
+          "mask": 7,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.1509,
+            0.671,
+            0.1781
+          ],
+          "ms": 116.237,
+          "tokens": 234
+        },
+        {
+          "mask": 8,
+          "reverse": false,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.5462,
+            0.2061,
+            0.2476
+          ],
+          "ms": 113.462,
+          "tokens": 200
+        },
+        {
+          "mask": 9,
+          "reverse": false,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.5339,
+            0.3068,
+            0.1593
+          ],
+          "ms": 84.887,
+          "tokens": 221
+        },
+        {
+          "mask": 10,
+          "reverse": false,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.603,
+            0.2257,
+            0.1714
+          ],
+          "ms": 118.249,
+          "tokens": 218
+        },
+        {
+          "mask": 11,
+          "reverse": false,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.5864,
+            0.2841,
+            0.1295
+          ],
+          "ms": 120.306,
+          "tokens": 239
+        },
+        {
+          "mask": 12,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.3115,
+            0.4107,
+            0.2778
+          ],
+          "ms": 87.893,
+          "tokens": 226
+        },
+        {
+          "mask": 13,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.1894,
+            0.6048,
+            0.2058
+          ],
+          "ms": 93.388,
+          "tokens": 247
+        },
+        {
+          "mask": 14,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.3715,
+            0.3901,
+            0.2384
+          ],
+          "ms": 122.434,
+          "tokens": 244
+        },
+        {
+          "mask": 15,
+          "reverse": false,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.3392,
+            0.469,
+            0.1918
+          ],
+          "ms": 132.303,
+          "tokens": 265
+        },
+        {
+          "mask": 0,
+          "reverse": true,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.3557,
+            0.1549,
+            0.4894
+          ],
+          "ms": 75.322,
+          "tokens": 169
+        },
+        {
+          "mask": 1,
+          "reverse": true,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.1988,
+            0.3603,
+            0.4409
+          ],
+          "ms": 84.692,
+          "tokens": 190
+        },
+        {
+          "mask": 2,
+          "reverse": true,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.153,
+            0.1745,
+            0.6725
+          ],
+          "ms": 80.114,
+          "tokens": 187
+        },
+        {
+          "mask": 3,
+          "reverse": true,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.1167,
+            0.3406,
+            0.5427
+          ],
+          "ms": 83.318,
+          "tokens": 208
+        },
+        {
+          "mask": 4,
+          "reverse": true,
+          "code": "fire.r",
+          "action": "转向街对面那人，瞄好就开火。",
+          "probs": [
+            0.4936,
+            0.2125,
+            0.2939
+          ],
+          "ms": 80.737,
+          "tokens": 195
+        },
+        {
+          "mask": 5,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.2301,
+            0.6523,
+            0.1176
+          ],
+          "ms": 86.32,
+          "tokens": 216
+        },
+        {
+          "mask": 6,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.2917,
+            0.3564,
+            0.3519
+          ],
+          "ms": 88.173,
+          "tokens": 213
+        },
+        {
+          "mask": 7,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.1595,
+            0.6699,
+            0.1706
+          ],
+          "ms": 90.25,
+          "tokens": 234
+        },
+        {
+          "mask": 8,
+          "reverse": true,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.2647,
+            0.1881,
+            0.5471
+          ],
+          "ms": 80.449,
+          "tokens": 200
+        },
+        {
+          "mask": 9,
+          "reverse": true,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.1505,
+            0.2871,
+            0.5624
+          ],
+          "ms": 88.379,
+          "tokens": 221
+        },
+        {
+          "mask": 10,
+          "reverse": true,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.1634,
+            0.2131,
+            0.6235
+          ],
+          "ms": 89.999,
+          "tokens": 218
+        },
+        {
+          "mask": 11,
+          "reverse": true,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.1161,
+            0.2837,
+            0.6002
+          ],
+          "ms": 95.767,
+          "tokens": 239
+        },
+        {
+          "mask": 12,
+          "reverse": true,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.2737,
+            0.3353,
+            0.391
+          ],
+          "ms": 93.162,
+          "tokens": 226
+        },
+        {
+          "mask": 13,
+          "reverse": true,
+          "code": "leave",
+          "action": "跟上前面的队伍，撤进巷子深处。",
+          "probs": [
+            0.1937,
+            0.5095,
+            0.2968
+          ],
+          "ms": 97.328,
+          "tokens": 247
+        },
+        {
+          "mask": 14,
+          "reverse": true,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.2298,
+            0.3153,
+            0.4549
+          ],
+          "ms": 92.736,
+          "tokens": 244
+        },
+        {
+          "mask": 15,
+          "reverse": true,
+          "code": "watch",
+          "action": "继续留在这里，看清街口的动静。",
+          "probs": [
+            0.1788,
+            0.408,
+            0.4133
+          ],
+          "ms": 102.069,
+          "tokens": 265
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 90.5 - Compatibility - Using Device: Apple - Apple M5 Pro
+
+window hold { "down": [3, 4], "hurt": [1, 2], "crossed": [true, false], "held": false }
+window north { "down": [2, 7], "hurt": [3, 0], "crossed": [false, false], "held": true }
+window south { "down": [3, 4], "hurt": [1, 2], "crossed": [true, false], "held": false }
+window late { "down": [5, 5], "hurt": [1, 1], "crossed": [true, false], "held": false }
+window 预先决定 5800000 { "down": [2, 7], "hurt": [3, 0], "crossed": [false, false], "held": true }
+window 到时复查 7800000 { "down": [4, 7], "hurt": [2, 0], "crossed": [false, false], "held": true }
+window 新增限制 7800000 { "down": [3, 4], "hurt": [1, 2], "crossed": [true, false], "held": false }
+window mirror { "down": [1, 7], "hurt": [4, 0], "crossed": [false, false], "held": true }
+PASS default playable battle, real controls, pause/save/load, deaths, reports and replay

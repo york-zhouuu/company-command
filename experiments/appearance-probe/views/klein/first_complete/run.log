@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 90.5 - Compatibility - Using Device: Apple - Apple M5 Pro
+
+START bridge_base
+bridge_base elapsed 5010910 µs, frames 301
+bridge_base elapsed 10010596 µs, frames 601
+bridge_base elapsed 15010233 µs, frames 901
+bridge_base elapsed 20010375 µs, frames 1201
+bridge_base elapsed 25010074 µs, frames 1501
+bridge_base elapsed 30000000 µs, frames 1801
+Finished clock, total frames 1801
+bridge_base { "down": [3, 4], "hurt": [1, 2], "crossed": [true, false], "held": false } 1801 frames 0 generations
+tank 4452.41ms
+START bridge_active
+bridge_active elapsed 5014597 µs, frames 301
+tank 4380.7ms
+rifle 4264.02ms
+bridge_active elapsed 10014151 µs, frames 601
+bomb 4217.33ms
+bridge_active elapsed 15014017 µs, frames 901
+tank 4370.12ms
+bridge_active elapsed 20013806 µs, frames 1201
+rifle 4244.23ms
+bridge_active elapsed 25013517 µs, frames 1501
+bomb 4241.37ms
+bridge_active elapsed 30000000 µs, frames 1801
+Finished clock, total frames 1801
+bridge_active { "down": [3, 4], "hurt": [1, 2], "crossed": [true, false], "held": false } 1801 frames 6 generations
+START bridge_order
+bridge_order elapsed 5014191 µs, frames 301
+tank 4414.94ms
+rifle 4357.31ms
+bridge_order elapsed 10014270 µs, frames 601
+bomb 4439.79ms
+bridge_order elapsed 15013948 µs, frames 901
+tank 4713.66ms
+bridge_order elapsed 20013588 µs, frames 1201
+rifle 4591.2ms
+bridge_order elapsed 25013398 µs, frames 1501
+bomb 4554.85ms
+bridge_order elapsed 30000000 µs, frames 1801
+Finished clock, total frames 1801
+bridge_order { "down": [2, 7], "hurt": [3, 0], "crossed": [false, false], "held": true } 1801 frames 6 generations
+PASS real-time game and local texture workload, matching combat trace and alternative order

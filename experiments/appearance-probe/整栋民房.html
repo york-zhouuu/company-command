@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>整栋民房 · 本地生成与游戏实景</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#eff1eb;--grey:#a8b4b2;--faint:#2f3b3f;--amber:#efc88c;--green:#9bdbc2}
+body{margin:0;background:#101718;color:var(--paper);font:16px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1760px;margin:auto;padding:28px 3.2vw 62px}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(23px,2.45vw,41px);font-weight:620;line-height:1.34;letter-spacing:.025em}
+h2{font-size:24px;font-weight:550;margin:0 0 8px}h3{font-weight:500;font-size:18px}p{color:var(--grey);max-width:82em}
+header,.toolbar,.line,figcaption,.group,nav{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+header,.toolbar,.line,figcaption{justify-content:space-between}header{padding-bottom:16px;border-bottom:1px solid var(--faint)}
+small,.mono,em{font:13px/1.55 ui-monospace,Menlo,monospace;letter-spacing:.015em;color:var(--grey)}
+em{color:var(--green);font-style:normal}.line{margin:19px 0 8px}.line h3{color:var(--amber)}.toolbar{margin:19px 0 10px}
+button,summary,a{cursor:pointer}button{font:inherit;color:var(--paper);font-size:15px;border:1px solid #405054;border-radius:6px;background:#1a2629;padding:6px 13px}
+button[aria-pressed=true]{background:#e2ebdf;color:#142223;border-color:#e2ebdf}button:hover,button:focus-visible{border-color:var(--green)}
+section{padding:26px 0;border-top:1px solid var(--faint)}.grid{display:grid;gap:12px;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+figure{overflow:hidden;background:#1b2629;border-radius:7px;min-width:0}figcaption{padding:8px 12px;line-height:1.3;min-height:41px}figcaption a{color:var(--grey);font-size:13px}
+img{display:block;width:100%;height:auto;cursor:zoom-in}a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}
+details{margin:16px 0}summary{padding:12px 0;color:var(--green)}.note{padding:10px 0 20px;color:var(--grey);font-size:15px}.kicker{font-size:13px;margin-bottom:4px;color:var(--green);letter-spacing:.08em}
+#takeaway{margin:14px 0 20px;font-size:16px;color:#dae6da}
+strong{font-weight:550;color:var(--amber)}nav{gap:18px;margin-top:12px}.stats{overflow:auto}table{margin:14px 0;width:100%;white-space:nowrap;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:10px 14px;border-bottom:1px solid var(--faint)}th{color:var(--grey);font-weight:400}td:first-child,th:first-child{text-align:left}
+dialog{width:min(1450px,98vw);max-width:98vw;max-height:96vh;border:1px solid #465659;padding:10px;background:#101718;border-radius:10px}dialog::backdrop{background:#040809e8}
+dialog img{max-height:calc(94vh - 90px);object-fit:contain;cursor:zoom-out}dialog .toolbar{margin:0 0 9px}dialog .group{gap:6px}
+.proof main{padding:20px 25px 25px}.proof header{padding:0 0 12px}.proof #control,.proof #takeaway,.proof #more,.proof #intro,.proof figcaption a{display:none}.proof .line{margin:11px 0 6px}.proof figcaption{font-size:18px;padding:6px 12px;min-height:36px}.proof small{font-size:15px}.proof h1{font-size:30px}.proof h3{font-size:19px}.proof .kicker{display:none}
+@media(max-width:840px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar,.group{gap:6px}figcaption{font-size:14px}button{font-size:14px;padding:6px 9px}main{padding:18px 14px 30px}header{gap:12px}small{font-size:12px}}
+@media(max-width:540px){.grid{grid-template-columns:1fr}h2{font-size:21px}body{font-size:15px}.line{gap:2px}.line small{display:block;width:100%}dialog .toolbar{align-items:start}}
+</style>
+<main>
+<div id="overview">
+<header><div><div class="kicker">建筑外观试验　 /　诺曼底 · 1939</div><h1>同一栋白模，两种居住状态</h1></div><small>FLUX.2 Klein 4B　·　4 bit　·　种子 18126　·　Apple M5 Pro</small></header>
+<div id="control">
+<div class="toolbar"><div class="group" id="writing"></div><div class="group" id="cam"></div></div>
+<p id="intro"></p></div>
+<div class="line"><h3 id="rawLabel">01　白模与模型原图</h3><small>模型输出 768 × 640　 /　正交机位，四张参考图</small></div>
+<div class="grid" id="output"></div>
+<div class="line"><h3 id="playLabel">02　Godot 实景</h3><small id="sceneLabel"></small></div>
+<div class="grid" id="game"></div>
+</div>
+<div id="takeaway"></div>
+<div id="more">
+<section><h2>模型看到了什么</h2><p>画面中的目标楼只有七种平涂色。屋顶、烟囱、门窗和墙脚都有几何体。下列四张图按顺序送进模型，模型没有读取网格、街景或现成建筑照片。</p>
+<div class="line"><h3>正面输入</h3><small>点击任意图片放大，用左右键在同组切换</small></div>
+<div class="grid" id="inputs"></div>
+<details><summary>背面输入和实际采用的生成原图</summary><div class="grid" id="backInputs"></div><div class="line"><h3>背面原图</h3></div><div class="grid" id="backRaw"></div></details>
+<div class="line"><h3>同样的描述，改变参考图</h3><small>长描述初版，去掉文字中的分类颜色说明</small></div>
+<div class="grid" id="ablation"></div>
+<p class="note">只看白模时侧墙少了两扇窗。只用基础色也能画出四扇窗，但山墙上多了一个小孔。这次不能单独证明深度和分类图各自贡献了多少。</p>
+<details><summary>看错误样本　·　颜色图例、凭空多出的窗、背面多出的门</summary><div class="grid" id="leaks"></div>
+<p class="note">输出里的青色墙脚也出现在只看白模的试验中。删掉文字中的颜色图例，保留彩色分类图，青色随之消失。上方试用版另改了屋面描述和藤蔓范围。空置版背面仍把一扇窗画成了门，山墙上也多了小孔。</p></details>
+<details><summary>看上一轮小模型 SDXS 的三次尝试</summary><div class="grid" id="small"></div>
+<p class="note">SDXS 沿用局部纹理试验的单步噪声混合，输入为 512 方图。混合系数 0.18 时构图变成了门口近景，0.55 和 0.85 时严重过曝。模型、分辨率和控制方式都不同，这组只能评价当前接法。</p></details></section>
+<section><h2>同一机位，外观变化有多大</h2>
+<p>把同一个像素的两次颜色相减，任一 RGB 通道相差至少 16 级就计入。只数目标楼在屏幕上实际可见的区域。观测到的变化面积不能代表真实感或美术质量。</p>
+<div class="stats" id="diff"></div><p>两张图的游戏视野宽度、三维形状、街景、遮挡、光照都相同。电线和前景仍由 Godot 绘制。巡看斜侧面能检查屋脊和墙角的接缝。</p></section>
+<section><h2>本机负载</h2><p id="runtime"></p><div class="stats" id="performance"></div><p>每种条件测一局，60 帧上限。用 Metal 离屏绘制同一场守楼战，预载相同外观。并行组在开战时另行启动两张图的推理，模型已加载。计时不含显示器呈现，没有把新图在交火中换上去，也没有同时加载指挥模型。</p>
+<nav><a href="views/house/play/cache.csv">缓存组逐帧记录</a><a href="views/house/play/concurrent.csv">并行组逐帧记录</a><a href="views/house/play/trial.json">输入和计时明细</a></nav></section>
+<section><h2>战斗中能信哪些信息</h2><p>六种画面共享完整墙体，命中、伤亡、越线判定完全一致。外观里的破玻璃、木板和额外小孔没有通视或通行能力。按 B，先选原位警戒，再重新部署并增援左翼。</p>
+<div class="line"><h3>我方守住黄线，敌方从左巷突进</h3></div><div class="grid" id="fight"></div>
+<nav><a href="views/house/play/fight.json">六组交火记录</a><a href="整栋民房说明.md">实验说明</a><a href="临街民房.html">上一轮临街民房</a></nav></section>
+</div>
+</main>
+<dialog id="zoom"><div class="toolbar"><div class="group" id="picks"></div><div class="group"><a id="original" target="_blank" rel="noopener">打开原图 ↗</a><button id="close">关闭</button></div></div><img id="big" alt=""></dialog>
+<script src="views/house/results.js"></script>
+<script>
+const $=id=>document.getElementById(id),R=window.results,folder='views/house/';
+const names=['白模','基础色','有人居住','空置二十年','有人居住 · 简述','空置二十年 · 简述'];
+const viewKeys=['street','near','rear','cross'],views=['临街 34 米','近看 21 米','背面 22 米','左侧 23 米'];
+let brief=false,cam=0,selected=0,album=[];
+if(location.search.includes('proof'))document.documentElement.className='proof';
+function choices(id,labels,active,fn){
+ const host=$(id);host.replaceChildren();
+ labels.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed',String(i===active));b.onclick=()=>fn(i);host.append(b)})
+}
+function show(list,index){
+ album=list;selected=(index+list.length)%list.length;
+ const [caption,source]=list[selected];$('big').src=folder+source+'.png';$('big').alt=caption;
+ $('original').href=$('big').src;
+ choices('picks',list.map(row=>row[0]),selected,i=>show(list,i));
+ if(!$('zoom').open)$('zoom').showModal()
+}
+$('close').onclick=$('big').onclick=()=>$('zoom').close();
+window.addEventListener('keydown',e=>{
+ if(!$('zoom').open)return;
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();show(album,selected+(e.key==='ArrowLeft'?-1:1))}
+})
+function grid(id,list,n=list.length,all=list){
+ let panel=$(id);panel.style.setProperty('--cols',n);panel.replaceChildren();
+ for(let [caption,source] of list){
+    let fig=document.createElement('figure'),name=document.createElement('figcaption'),im=document.createElement('img');
+    im.src=folder+source+'.png';im.alt=caption;im.tabIndex=0;im.setAttribute('role','button');im.title='放大并切换同组图片';
+    im.onclick=()=>show(all,all.findIndex(x=>x[1]===source));im.onkeydown=e=>{if(e.key==='Enter')im.click()};
+    name.textContent=caption;
+    if(source.startsWith('raw/')){
+      let a=document.createElement('a');a.href=folder+source+'.json';a.target='_blank';a.rel='noopener';
+      let t=R.jobs[source.slice(4)].ms;
+      a.textContent=(t<1000?Math.round(t)+' ms':(t/1000).toFixed(2)+' s')+' ↗';name.append(a);
+    }
+    fig.append(im,name);panel.append(fig)
+ }
+}
+function render(){
+ const view=viewKeys[cam],side=cam===2?'back':'front',suffix=side==='back'?'背面':'正面';
+ choices('writing',['指定可见外观','只说使用历史','基础色对照'],brief===null?2:Number(brief),i=>{brief=[false,true,null][i];render()});
+ choices('cam',views,cam,i=>{cam=i;render()});
+ const short=brief===true,ref=brief===null;
+ if(location.search.includes('proof'))document.querySelector('h1').textContent=short?'同一栋白模　/　只说使用历史':'同一栋白模　/　明确指定可见外观';
+ $('intro').textContent=ref?'只给墙面、屋顶和门窗等七类构件上色，不提供砖纹、瓦片或花草贴图。':short?'只改变使用历史。1939 年的诺曼底乡间，一栋由家人精心维护，另一栋已空置二十年。没有指定颜色、材料或植物。':'在居住历史外，明确要求黄灰泥墙、红瓦、绿百叶窗和花盆，或裸石、灰瓦、藤蔓和封窗。两次生成共用相同的输入图和随机种子。';
+ $('rawLabel').textContent='01　白模与模型原图　·　'+suffix;
+ $('playLabel').textContent='02　Godot 实景　·　'+views[cam];
+ $('sceneLabel').textContent='1280 × 820　 /　同一网格、光照和街景';
+ const raw=[['白模','input/'+(side==='front'?'white_large':'back_white')],['七种基础色','input/'+side+'_color'],['有人居住','raw/home_'+side+'_strict'],['空置二十年','raw/empty_'+side+'_slate'],['有人居住 · 简述','raw/home_'+side+'_brief'],['空置二十年 · 简述','raw/empty_'+side+'_brief']];
+ const game=['white','base','home','empty','short_home','short_empty'].map((k,i)=>[names[i],'play/'+view+'_'+k]);
+ const ix=ref?[0,1,2]:short?[0,4,5]:[0,2,3];
+ grid('output',ix.map(i=>raw[i]),3,raw);grid('game',ix.map(i=>game[i]),3,game);
+ const m=R.images[view][ref?'material':short?'brief':'detailed'];
+ $('takeaway').innerHTML=(ref?'基础色与有人居住相比':'这两种居住状态相比')+'，当前机位下，有 <strong>'+m.house+'%</strong> 的可见楼体像素发生明显变化，占整屏 <strong>'+m.frame+'%</strong>。点击任意一张图，可在同一位置切换全部六组。';
+}
+render();
+function inputs(d){return [['基础色','color'],['白模','white'],['深度 · 近亮远暗','depth'],['构件分类','parts']].map(([name,s])=>[name,'input/'+d+'_'+s])}
+grid('inputs',inputs('front'));grid('backInputs',inputs('back'));
+grid('backRaw',[['白模','input/back_white'],['有人居住','raw/home_back_strict'],['空置二十年','raw/empty_back_slate']]);
+grid('ablation',[['白模','input/white_large'],['只给白模','raw/home_front_white'],['只给基础色','raw/home_front_base'],['四图一起输入','raw/home_front_clean']]);
+grid('leaks',[['白模','input/white_large'],['白模与文字图例','raw/home_front_clay'],['四图与文字图例','raw/empty_front_all'],['四图删去文字图例','raw/empty_front_clean'],['背面白模','input/back_white'],['多出的后门','raw/home_back_clean'],['修正后门描述','raw/home_back_strict'],['外观版空置背面','raw/empty_back_slate']],4);
+grid('small',[['白模','input/square_white'],['基础色输入','input/square_color'],['混合 0.18','raw/sdxs18'],['混合 0.55','raw/sdxs55'],['混合 0.85','raw/sdxs85']]);
+grid('fight',[['白模','play/street_white'],['原位警戒','play/hold'],['增援左翼','play/reinforce']]);
+function table(id,labels,rows){$(id).innerHTML='<table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+table('diff',['机位','楼体占屏','只说历史 · 楼体变化','指定外观 · 楼体变化','指定外观 · 占整屏'],viewKeys.map((k,i)=>{let d=R.images[k];return [views[i],d.area+'%',d.brief.house+'%',d.detailed.house+'%',d.detailed.frame+'%']}));
+table('performance',['绘制条件','每秒帧数','帧间隔 P95','最长间隔','超过 33.3 ms'],['cache','concurrent'].map((k,i)=>{const s=R.speed[k];return [i?'缓存 + 后台 4B':'只读缓存',s.fps,s.p95+' ms',s.longest+' ms',s.over33+' 次']}));
+$('runtime').textContent='本机重新生成居住版，正面和背面分别用时 '+R.concurrent_ms.map(t=>(t/1000).toFixed(2)).join('、')+' 秒，MLX 峰值约 '+(R.peak/1e9).toFixed(2)+' GB。时间包含参考图编码和模型推理，另计模型加载与写盘。';
+</script>
+</html>

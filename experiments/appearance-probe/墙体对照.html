@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 号墙 · 写实日光</title>
+<style>
+*{box-sizing:border-box}body{background:#0f171e;color:#ecece5;margin:0;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main{max-width:1150px;margin:auto;padding:30px 36px 65px}
+small{font:600 12px/1.2 ui-monospace,monospace;letter-spacing:.12em;color:#e0b176}header,.bar,nav,.options,.handle,.rule{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding-bottom:20px;border-bottom:1px solid #35434d}h1{font-size:30px;letter-spacing:.02em;margin:6px 0 0;line-height:1.25;font-weight:600}h2{font-size:23px;margin:0 0 5px}p{color:#b0bcc4;margin:4px 0}nav{gap:5px;padding:5px;background:#1a252d;border-radius:9px}button{border:1px solid transparent;color:#ccd3d7;font:inherit;padding:7px 14px;background:none;border-radius:5px;cursor:pointer;white-space:nowrap}button:disabled{opacity:.36;cursor:default}button:hover:enabled{background:#35434e}nav [aria-pressed=true]{background:#eebc7c;color:#151a1e;font-weight:650}.bar{margin:16px 0;gap:4px} .bar button{border-color:#3a4852;padding:6px 12px;font-size:14px}.options [aria-pressed=true]{color:#ffcf90;border-color:#d4a465;background:#312c25}
+#view{--cut:44%;position:relative;aspect-ratio:1139/730;background:#354451;overflow:hidden;isolation:isolate;border-radius:9px}#view img,#view input{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0}#view input{opacity:0;cursor:ew-resize;z-index:5}#view:focus-within{outline:2px solid #eebc7c}#view img{object-fit:cover;transform-origin:55% 49%}#view.big img{transform:scale(2.3)}#a{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}.tag{position:absolute;top:15px;left:17px;font-size:13px;background:#0f171ed9;border:1px solid #8795a24f;padding:.27em .82em;border-radius:5px}#right{left:auto;right:17px;color:#f1c082}#divide{position:absolute;left:var(--cut);height:100%;top:0;border-left:2px solid #ffda9c;filter:drop-shadow(0 1px 3px #0004)}.handle{white-space:nowrap;position:absolute;left:0;top:50%;transform:translate(-50%,-50%);background:#ffda9c;color:#19242c;padding:4px 10px;border-radius:20px;font-size:16px}.rule{margin:14px 0 30px;align-items:baseline}strong{font-weight:550;color:#f2c389}article{padding-top:25px;border-top:1px solid #35434d}.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:22px 0}figure{margin:0}figure img{width:100%;display:block;border-radius:6px}figcaption{margin-top:9px}figcaption p{font-size:14px}a{color:#e9bb80;text-decoration:none}footer{border-top:1px solid #35434d;margin-top:30px;padding-top:15px;font-size:13px;color:#9fadb6} [hidden]{display:none!important}
+@media(max-width:720px){main{padding:22px 13px}h1{font-size:25px}button, .bar button{font-size:13px;padding:6px 7px}.options{gap:4px}.gallery{grid-template-columns:1fr}.tag{top:6px;left:7px;font-size:11px}#right{right:7px}.rule{gap:0}nav{gap:2px}}
+</style>
+<main>
+<header><div><small>连队指挥　/　墙体材质试验</small><h1>07 号墙 · 写实日光</h1></div><nav id="scene" aria-label="损伤状态"><button>完好</button><button>步兵射击</button><button>坦克炮击</button><button>航弹爆炸</button></nav></header>
+<div class="bar"><div class="options" id="modes" aria-label="对照组合"><button>原版 / 写实</button><button>白模 / 写实</button><button>完好 / 受损</button><button>基础 / 原版</button></div><button id="zoom">放大破损处　＋</button></div>
+<div id="view">
+<img id="after" alt="右侧对照图"><div id="a"><img id="before" alt="左侧对照图"></div>
+<div id="divide"><span class="handle">‹　›</span></div>
+<div id="left" class="tag">原版</div><div id="right" class="tag">写实日光</div>
+<input id="cut" type="range" min="0" max="100" value="44" aria-label="拖动比较左右图">
+</div>
+<div class="rule"><p id="desc"></p><p>拖动分割线，或用方向键微调</p></div>
+<article>
+<small>GODOT　/　日光下的材质</small>
+<h2>从破口看进去</h2>
+<p>白模和写实版共用墙体网格。写实版用砖墙、砾石和混凝土的实拍材质表现表面起伏和粗糙度，沿用本机 SDXS 的烟灰细纹。墙脚碎砖只影响外观。</p>
+<div class="gallery">
+<figure><a href="views/perspective.jpg" target="_blank"><img alt="斜看炮洞" src="views/perspective.jpg"></a><figcaption>透视镜头<p>在三维实验中按 V 切换，拖动观察墙的厚度。</p></figcaption></figure>
+<figure><a href="views/breach_close.jpg" target="_blank"><img alt="断面特写" src="views/breach_close.jpg"></a><figcaption>砂浆和碎边<p>同一处损坏，靠近后能看见剥落和焦痕。</p></figcaption></figure>
+<figure><a href="views/exchange.jpg" target="_blank"><img alt="中线交火" src="views/exchange.jpg"></a><figcaption>实际交火<p>按 B 进入守墙演练，比较原位警戒与增援左翼。<a class="record" href="views/defense.json">查看记录 ↗</a></p></figcaption></figure>
+</div></article>
+<article id="explain">
+<small>原版 SDXS-512　/　同一输入 · 两种提示词</small>
+<h2>模型实际画出了什么</h2>
+<p>模型只处理墙面中央的一块区域。下图可点开查看原图。选择上方「基础 / 原版」，放大后拖动，就能看到最终保留了多少模型细节。</p>
+<div class="gallery">
+<figure><a target="_blank"><img alt="输入图"></a><figcaption>01　给模型的墙面图<p>程序预先确定了表面剥落或缺失的范围。</p></figcaption></figure>
+<figure><a target="_blank"><img alt="第一次生成的完整结果"></a><figcaption>02　直接描述损伤的结果<p id="bad"></p></figcaption></figure>
+<figure><a target="_blank"><img alt="细节纹理生成结果"></a><figcaption>03　改为描述材料颗粒<p>仅提取局部明暗和细纹，限制在预设损伤区域。孔洞、裂缝和碎砖均由程序确定。</p></figcaption></figure>
+</div></article>
+<footer>Godot 4.7.2　·　Apple M5 Pro　·　SDXS-512 DreamShaper　　此页对比离线实测截图。三维观察请双击同目录的「启动墙体实验.command」。损伤形状为演示预设，未经物理校准。实拍材质来自 <a href="https://polyhaven.com/license">Poly Haven · CC0</a>。</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), keys=['clean','rifle','tank','bomb'];
+const facts=['同一堵砖墙，左侧编号和底部色带可作位置参照。','15 处局部凹坑，墙体仍然连续。','墙面中部形成贯穿孔，孔缘剥落，墙脚堆积碎砖。','上缘大面积断裂，中部塌落至地面，保留两段残墙。'];
+const flaws=['','生成了大块砖和铺地纹理，原有的弹坑排列消失。','凭空出现门窗和台阶，破口位置没有保留。','生成了带窗的建筑，原有的断墙形状丢失。'];
+let state=2,mode=0;
+function show(){
+ const k=keys[state],orig=state===0;
+ for(const [id,i] of [['scene',state],['modes',mode]]) [...el(id).children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ const [l,r,a,b]=[
+   [k+'_2',k+'_3','原版','写实日光'],
+   [k+'_0',k+'_3','白模','写实日光'],
+   ['clean_3',k+'_3','完好时',el('scene').children[state].textContent],
+   [k+'_1',k+'_2','基础贴图','原版 SDXS']
+ ][mode];
+ const disabled=el('modes').children;
+ disabled[2].disabled=disabled[3].disabled=orig;
+ for(const [target,path,caption] of [['before',l,a],['after',r,b]]){
+   el(target).src='views/'+path+'.jpg';el(target).alt=caption;
+ }
+ el('left').textContent=a; el('right').textContent=b;
+ el('desc').textContent=facts[state];el('explain').hidden=orig;el('bad').textContent=flaws[state];
+ if(!orig) document.querySelectorAll('#explain .gallery a').forEach((a,i)=>{
+ const path='wall/data/'+(i===1?'direct/':'')+k+(i?'_raw':'_input')+'.png';a.href=path;a.children[0].src=path;});
+}
+[...el('scene').children].forEach((b,j)=>b.onclick=()=>{state=j;if(j===0 && mode>1)mode=0;show()});
+[...el('modes').children].forEach((b,j)=>b.onclick=()=>{mode=j;show()});
+el('cut').oninput=()=>el('view').style.setProperty('--cut',el('cut').value+'%');
+el('zoom').onclick=()=>{el('zoom').textContent=el('view').classList.toggle('big')?'恢复全景　−':'放大破损处　＋'};
+el('cut').oninput();
+show();
+</script>
+</html>

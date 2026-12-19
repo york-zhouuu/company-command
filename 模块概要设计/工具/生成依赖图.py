@@ -36,12 +36,13 @@ def evidence(value):
 def read_plan(doc, cards):
     plan = doc.split('## 开发分期\n', 1)[1].split('\n## A ·', 1)[0]
     stamp = re.search(r'^\*\*进度快照\*\*　(.+)$', plan, re.M)[1]
-    record = evidence(re.search(r'^\*\*验收记录\*\*　(.+)$', plan, re.M)[1])
+    records = {name:evidence(link) for name,link in
+               re.findall(r'^\*\*(第.+?期)验收记录\*\*　(.+)$',plan,re.M)}
     phases, assigned, reported = [], set(), set()
     for line in re.findall(r'^\| 第.+期 \| .+\|$', plan, re.M):
         label, name, main, support, goal, case = fields(line, 6)
         require(label not in [p['label'] for p in phases], '期次重复 '+label)
-        phase = dict(label=label, name=name, main=main.split(), goal=goal, case=case,
+        phase = dict(label=label, name=name, main=main.split(), goal=goal, case=case, record=records.get(label),
                      support=[] if support=='—' else support.split())
         for role in ['main', 'support']:
             for code in phase[role]:
@@ -59,7 +60,7 @@ def read_plan(doc, cards):
         reported.add(code)
     require(assigned==cards.keys(), '缺少期次 '+str(cards.keys()-assigned))
     require(reported==cards.keys(), '缺少进度 '+str(cards.keys()-reported))
-    return dict(phases=phases, stamp=stamp, record=record)
+    return dict(phases=phases, stamp=stamp)
 
 
 def parse(doc):
@@ -145,7 +146,7 @@ def main():
     # 在原图中单独生成进度视图的数据，保持旧版图 02 的编号与历史布局。
     phases = data['plan']['phases']
     snapshot = dict(stamp=data['plan']['stamp'],
-                    phases=[[p['label'],p['name']] for p in phases],
+                    phases=[[p['label'],p['name'],p['main']] for p in phases],
                     cards={k:[m['name'],m['phase'],m['state'],m['note']] for k,m in data['cards'].items()})
     atlas = ATLAS.read_text()
     edges = {(a,b) for a,b,*_ in data['flows']}

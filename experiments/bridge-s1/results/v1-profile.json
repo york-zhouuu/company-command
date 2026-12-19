@@ -1,0 +1,1493 @@
+{
+  "stats": {
+    "model": "v1",
+    "GiB": {
+      "active": 3.505,
+      "cache": 1.003,
+      "peak": 3.869,
+      "rss": 4.412
+    },
+    "matched": 138,
+    "n": 138,
+    "max_score_delta": 0.0,
+    "ms": {
+      "min": 40.746,
+      "p50": 59.407,
+      "p95": 62.682,
+      "max": 63.539
+    },
+    "text": {
+      "state": {
+        "min": 119,
+        "p50": 197,
+        "p95": 211,
+        "max": 211
+      },
+      "instruction": {
+        "min": 66,
+        "p50": 66,
+        "p95": 66,
+        "max": 66
+      },
+      "option_names": {
+        "min": 6,
+        "p50": 9,
+        "p95": 15,
+        "max": 15
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "B052",
+      "order": "reverse",
+      "pick": "敌北5",
+      "ms": 61.35,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B052",
+      "order": "original",
+      "pick": "敌北5",
+      "ms": 59.031,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B016",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 43.768,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B024",
+      "order": "original",
+      "pick": "敌北4",
+      "ms": 56.687,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B040",
+      "order": "reverse",
+      "pick": "敌北3",
+      "ms": 57.702,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B002",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 58.182,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P07",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 57.877,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B025",
+      "order": "reverse",
+      "pick": "敌北4",
+      "ms": 60.229,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B005",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 62.655,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B014",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 42.949,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B005",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 60.808,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B019",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 56.131,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P11",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 60.744,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P08",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 57.3,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P11",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 59.799,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B017",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 41.247,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B003",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 58.694,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B007",
+      "order": "original",
+      "pick": "敌北3",
+      "ms": 56.535,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P04",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 56.051,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P04",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 57.134,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B028",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 61.036,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B020",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 56.482,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B044",
+      "order": "reverse",
+      "pick": "敌北5",
+      "ms": 60.836,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B029",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 61.332,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B053",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 59.775,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B010",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 62.508,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B045",
+      "order": "reverse",
+      "pick": "敌北5",
+      "ms": 63.242,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B040",
+      "order": "original",
+      "pick": "敌北3",
+      "ms": 56.768,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B039",
+      "order": "reverse",
+      "pick": "敌北4",
+      "ms": 60.718,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B026",
+      "order": "original",
+      "pick": "敌北4",
+      "ms": 57.31,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B011",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 61.223,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P12",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 61.553,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B054",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 61.068,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P09",
+      "order": "reverse",
+      "pick": "敌北3",
+      "ms": 60.968,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B049",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 62.885,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B025",
+      "order": "original",
+      "pick": "敌北4",
+      "ms": 58.282,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B043",
+      "order": "original",
+      "pick": "敌北3",
+      "ms": 57.812,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B051",
+      "order": "reverse",
+      "pick": "敌北5",
+      "ms": 61.07,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B021",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 61.023,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B050",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 61.481,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B037",
+      "order": "original",
+      "pick": "敌北4",
+      "ms": 59.601,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B006",
+      "order": "reverse",
+      "pick": "敌北3",
+      "ms": 57.272,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B044",
+      "order": "original",
+      "pick": "敌北5",
+      "ms": 61.465,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B004",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 61.445,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B022",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 60.332,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B048",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 59.916,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B042",
+      "order": "reverse",
+      "pick": "敌北3",
+      "ms": 59.903,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P02",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 58.226,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B046",
+      "order": "reverse",
+      "pick": "敌北5",
+      "ms": 63.362,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B033",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 44.588,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B014",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 44.042,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B013",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 62.682,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P12",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 63.061,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B030",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 63.539,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B042",
+      "order": "original",
+      "pick": "敌北3",
+      "ms": 59.991,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B023",
+      "order": "reverse",
+      "pick": "敌北3",
+      "ms": 59.407,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B038",
+      "order": "original",
+      "pick": "敌北4",
+      "ms": 62.811,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P02",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 58.359,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P01",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 57.803,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P06",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 57.764,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B028",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 61.0,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B006",
+      "order": "original",
+      "pick": "敌北3",
+      "ms": 57.607,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B015",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 42.194,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B018",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 56.579,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B029",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 60.903,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B043",
+      "order": "reverse",
+      "pick": "敌北3",
+      "ms": 56.264,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B037",
+      "order": "reverse",
+      "pick": "敌北4",
+      "ms": 57.636,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B031",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 42.017,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B035",
+      "order": "reverse",
+      "pick": "敌北5",
+      "ms": 56.265,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B017",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 44.508,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B033",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 43.584,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B031",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 43.077,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B055",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 61.505,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B034",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 43.475,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B057",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 62.304,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B032",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 41.833,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B054",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 59.979,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B047",
+      "order": "original",
+      "pick": "敌北3",
+      "ms": 59.978,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B036",
+      "order": "original",
+      "pick": "敌北5",
+      "ms": 55.583,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B011",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 59.71,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B021",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 59.338,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B047",
+      "order": "reverse",
+      "pick": "敌北3",
+      "ms": 60.254,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B050",
+      "order": "reverse",
+      "pick": "敌北5",
+      "ms": 60.483,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B019",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 55.795,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B001",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 55.4,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B003",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 56.865,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B023",
+      "order": "original",
+      "pick": "敌北3",
+      "ms": 55.472,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B055",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 60.838,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B008",
+      "order": "reverse",
+      "pick": "敌北3",
+      "ms": 57.013,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B009",
+      "order": "original",
+      "pick": "敌北3",
+      "ms": 55.79,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P06",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 58.095,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B056",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 60.478,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B024",
+      "order": "reverse",
+      "pick": "敌北4",
+      "ms": 58.063,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P07",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 57.127,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B038",
+      "order": "reverse",
+      "pick": "敌北4",
+      "ms": 61.566,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P05",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 57.56,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P05",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 56.14,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B048",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 58.742,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B013",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 60.124,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B012",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 60.165,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B018",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 55.923,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B022",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 61.231,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B001",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 56.12,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P03",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 55.946,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P09",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 60.457,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B010",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 60.281,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B041",
+      "order": "reverse",
+      "pick": "敌北3",
+      "ms": 57.383,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B012",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 61.221,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P03",
+      "order": "original",
+      "pick": "敌北2",
+      "ms": 56.089,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B027",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 61.563,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B045",
+      "order": "original",
+      "pick": "敌北5",
+      "ms": 60.868,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B049",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 60.566,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B041",
+      "order": "original",
+      "pick": "敌北3",
+      "ms": 57.846,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B051",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 61.566,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P01",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 57.447,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B020",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 59.307,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B016",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 44.258,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B008",
+      "order": "original",
+      "pick": "敌北3",
+      "ms": 58.951,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B056",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 60.733,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B026",
+      "order": "reverse",
+      "pick": "敌北4",
+      "ms": 56.595,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P10",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 60.545,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B053",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 60.682,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B039",
+      "order": "original",
+      "pick": "敌北4",
+      "ms": 59.664,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B057",
+      "order": "reverse",
+      "pick": "敌北5",
+      "ms": 61.18,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P10",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 60.499,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B002",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 56.755,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B007",
+      "order": "reverse",
+      "pick": "敌北3",
+      "ms": 56.574,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B004",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 59.534,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B032",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 40.746,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "P08",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 55.597,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B036",
+      "order": "reverse",
+      "pick": "敌北5",
+      "ms": 55.713,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B027",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 60.801,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B009",
+      "order": "reverse",
+      "pick": "敌北3",
+      "ms": 56.434,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B034",
+      "order": "reverse",
+      "pick": "敌北2",
+      "ms": 43.329,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B035",
+      "order": "original",
+      "pick": "敌北5",
+      "ms": 57.503,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B015",
+      "order": "reverse",
+      "pick": "敌北1",
+      "ms": 42.362,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B046",
+      "order": "original",
+      "pick": "敌北5",
+      "ms": 61.488,
+      "match": true,
+      "delta": 0.0
+    },
+    {
+      "id": "B030",
+      "order": "original",
+      "pick": "敌北1",
+      "ms": 60.728,
+      "match": true,
+      "delta": 0.0
+    }
+  ],
+  "segments": {
+    "B001": {
+      "state": 171,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B002": {
+      "state": 171,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B003": {
+      "state": 199,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B004": {
+      "state": 199,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B005": {
+      "state": 199,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B006": {
+      "state": 187,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B007": {
+      "state": 187,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B008": {
+      "state": 192,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B009": {
+      "state": 180,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B010": {
+      "state": 209,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B011": {
+      "state": 211,
+      "instruction": 66,
+      "option_names": 12
+    },
+    "B012": {
+      "state": 211,
+      "instruction": 66,
+      "option_names": 12
+    },
+    "B013": {
+      "state": 199,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B014": {
+      "state": 119,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B015": {
+      "state": 119,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B016": {
+      "state": 131,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B017": {
+      "state": 133,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B018": {
+      "state": 171,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B019": {
+      "state": 171,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B020": {
+      "state": 199,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B021": {
+      "state": 199,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B022": {
+      "state": 199,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B023": {
+      "state": 187,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B024": {
+      "state": 187,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B025": {
+      "state": 192,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B026": {
+      "state": 180,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B027": {
+      "state": 209,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B028": {
+      "state": 211,
+      "instruction": 66,
+      "option_names": 12
+    },
+    "B029": {
+      "state": 211,
+      "instruction": 66,
+      "option_names": 12
+    },
+    "B030": {
+      "state": 199,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B031": {
+      "state": 119,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B032": {
+      "state": 119,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B033": {
+      "state": 131,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B034": {
+      "state": 133,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B035": {
+      "state": 171,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B036": {
+      "state": 171,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B037": {
+      "state": 199,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B038": {
+      "state": 199,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B039": {
+      "state": 199,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B040": {
+      "state": 187,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B041": {
+      "state": 187,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B042": {
+      "state": 192,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B043": {
+      "state": 180,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "B044": {
+      "state": 209,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B045": {
+      "state": 211,
+      "instruction": 66,
+      "option_names": 12
+    },
+    "B046": {
+      "state": 211,
+      "instruction": 66,
+      "option_names": 12
+    },
+    "B047": {
+      "state": 199,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B048": {
+      "state": 197,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B049": {
+      "state": 197,
+      "instruction": 66,
+      "option_names": 12
+    },
+    "B050": {
+      "state": 197,
+      "instruction": 66,
+      "option_names": 15
+    },
+    "B051": {
+      "state": 197,
+      "instruction": 66,
+      "option_names": 15
+    },
+    "B052": {
+      "state": 209,
+      "instruction": 66,
+      "option_names": 15
+    },
+    "B053": {
+      "state": 197,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "B054": {
+      "state": 197,
+      "instruction": 66,
+      "option_names": 12
+    },
+    "B055": {
+      "state": 197,
+      "instruction": 66,
+      "option_names": 15
+    },
+    "B056": {
+      "state": 197,
+      "instruction": 66,
+      "option_names": 15
+    },
+    "B057": {
+      "state": 209,
+      "instruction": 66,
+      "option_names": 15
+    },
+    "P01": {
+      "state": 171,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "P02": {
+      "state": 185,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "P03": {
+      "state": 171,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "P04": {
+      "state": 185,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "P05": {
+      "state": 185,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "P06": {
+      "state": 185,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "P07": {
+      "state": 185,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "P08": {
+      "state": 185,
+      "instruction": 66,
+      "option_names": 6
+    },
+    "P09": {
+      "state": 197,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "P10": {
+      "state": 211,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "P11": {
+      "state": 197,
+      "instruction": 66,
+      "option_names": 9
+    },
+    "P12": {
+      "state": 211,
+      "instruction": 66,
+      "option_names": 9
+    }
+  }
+}

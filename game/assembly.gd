@@ -6,9 +6,18 @@ const Elapsed = preload("res://core/elapsed.gd")
 const Intervals = preload("res://core/intervals.gd")
 const Table = preload("res://core/table.gd")
 const Streams = preload("res://core/streams.gd")
+const Perception = preload("res://cognition/perception.gd")
+const Memory = preload("res://cognition/memory.gd")
 
+var strategy = preload("res://bridges/policy.gd")
+var on_choice: Callable
+var exercise := {}
 var time_source = Elapsed
 var storage = Table
+var perception_provider = Perception
+var memory_provider = Memory
+var local_sight := true
+var indexed_memory := true
 
 static func from_launch_options():
 	var parts = new()
@@ -17,7 +26,19 @@ static func from_launch_options():
 		parts.time_source = Intervals
 	if "--history-world" in options:
 		parts.storage = Streams
+	parts.local_sight = "--full-sight" not in options
+	parts.indexed_memory = "--scan-memory" not in options
 	return parts
+
+func perception(run: String, ids: Array):
+	var observer = perception_provider.new(run,ids)
+	observer.local = local_sight
+	return observer
+
+func memory(ids: Array):
+	var ledger = memory_provider.new(ids)
+	ledger.indexed = indexed_memory
+	return ledger
 
 func clock(run: String):
 	return Clock.new(run, time_source.new())

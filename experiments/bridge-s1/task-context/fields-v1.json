@@ -1,0 +1,419 @@
+{
+  "source": "f1e9fc25fb6ed169653fa7c60f6e60b24f427ed782320587e50388a9625a41da",
+  "items": [
+    {
+      "key": "v1",
+      "case": "E",
+      "turn": 3,
+      "original": {
+        "state": "我是从东边过桥的一名战斗员。我的任务是穿过南桥，越过西边的防线。\n\n我刚向西边桥头那人开了一枪。西边桥头那人倒下了，我看不出他伤得怎样。离防线还有一段。我得站住才能还击。我眼前没人再朝我开火。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我接下来做什么？",
+            "criteria": {
+              "继续往西边赶。": null,
+              "停一下，看清前面的路。": null
+            }
+          }
+        }
+      },
+      "fields": [
+        "【当前任务】我要从东边过南桥，穿过西面的防线。",
+        "【任务进度】我已经往西走了一段，还没过线。",
+        "【中断原因】我停下脚步还击，没往西走。",
+        "【恢复条件】走动时没法还击。停下后能否再走，取决于腿脚和眼前的路况。"
+      ],
+      "order": [
+        "advance",
+        "hold"
+      ],
+      "runs": [
+        {
+          "mask": 0,
+          "reverse": false,
+          "code": "hold",
+          "action": "停一下，看清前面的路。",
+          "probs": [
+            0.3638,
+            0.6362
+          ],
+          "ms": 32.535,
+          "tokens": 127
+        },
+        {
+          "mask": 1,
+          "reverse": false,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.6481,
+            0.3519
+          ],
+          "ms": 34.237,
+          "tokens": 145
+        },
+        {
+          "mask": 2,
+          "reverse": false,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.7074,
+            0.2926
+          ],
+          "ms": 34.4,
+          "tokens": 142
+        },
+        {
+          "mask": 3,
+          "reverse": false,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.7411,
+            0.2589
+          ],
+          "ms": 36.651,
+          "tokens": 160
+        },
+        {
+          "mask": 4,
+          "reverse": false,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.5973,
+            0.4027
+          ],
+          "ms": 34.201,
+          "tokens": 143
+        },
+        {
+          "mask": 5,
+          "reverse": false,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.9513,
+            0.0487
+          ],
+          "ms": 36.493,
+          "tokens": 161
+        },
+        {
+          "mask": 6,
+          "reverse": false,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.8663,
+            0.1337
+          ],
+          "ms": 33.756,
+          "tokens": 158
+        },
+        {
+          "mask": 7,
+          "reverse": false,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.9562,
+            0.0438
+          ],
+          "ms": 37.068,
+          "tokens": 176
+        },
+        {
+          "mask": 8,
+          "reverse": false,
+          "code": "hold",
+          "action": "停一下，看清前面的路。",
+          "probs": [
+            0.1211,
+            0.8789
+          ],
+          "ms": 34.258,
+          "tokens": 151
+        },
+        {
+          "mask": 9,
+          "reverse": false,
+          "code": "hold",
+          "action": "停一下，看清前面的路。",
+          "probs": [
+            0.19,
+            0.81
+          ],
+          "ms": 36.668,
+          "tokens": 169
+        },
+        {
+          "mask": 10,
+          "reverse": false,
+          "code": "hold",
+          "action": "停一下，看清前面的路。",
+          "probs": [
+            0.1614,
+            0.8386
+          ],
+          "ms": 36.123,
+          "tokens": 166
+        },
+        {
+          "mask": 11,
+          "reverse": false,
+          "code": "hold",
+          "action": "停一下，看清前面的路。",
+          "probs": [
+            0.1348,
+            0.8652
+          ],
+          "ms": 37.791,
+          "tokens": 184
+        },
+        {
+          "mask": 12,
+          "reverse": false,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.6279,
+            0.3721
+          ],
+          "ms": 34.897,
+          "tokens": 167
+        },
+        {
+          "mask": 13,
+          "reverse": false,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.7935,
+            0.2065
+          ],
+          "ms": 38.297,
+          "tokens": 185
+        },
+        {
+          "mask": 14,
+          "reverse": false,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.7156,
+            0.2844
+          ],
+          "ms": 36.789,
+          "tokens": 182
+        },
+        {
+          "mask": 15,
+          "reverse": false,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.8084,
+            0.1916
+          ],
+          "ms": 39.451,
+          "tokens": 200
+        },
+        {
+          "mask": 0,
+          "reverse": true,
+          "code": "hold",
+          "action": "停一下，看清前面的路。",
+          "probs": [
+            0.528,
+            0.472
+          ],
+          "ms": 31.44,
+          "tokens": 127
+        },
+        {
+          "mask": 1,
+          "reverse": true,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.3959,
+            0.6041
+          ],
+          "ms": 34.378,
+          "tokens": 145
+        },
+        {
+          "mask": 2,
+          "reverse": true,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.3265,
+            0.6735
+          ],
+          "ms": 35.357,
+          "tokens": 142
+        },
+        {
+          "mask": 3,
+          "reverse": true,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.2761,
+            0.7239
+          ],
+          "ms": 34.403,
+          "tokens": 160
+        },
+        {
+          "mask": 4,
+          "reverse": true,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.3278,
+            0.6722
+          ],
+          "ms": 35.712,
+          "tokens": 143
+        },
+        {
+          "mask": 5,
+          "reverse": true,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.0655,
+            0.9345
+          ],
+          "ms": 36.275,
+          "tokens": 161
+        },
+        {
+          "mask": 6,
+          "reverse": true,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.1209,
+            0.8791
+          ],
+          "ms": 36.499,
+          "tokens": 158
+        },
+        {
+          "mask": 7,
+          "reverse": true,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.0551,
+            0.9449
+          ],
+          "ms": 36.05,
+          "tokens": 176
+        },
+        {
+          "mask": 8,
+          "reverse": true,
+          "code": "hold",
+          "action": "停一下，看清前面的路。",
+          "probs": [
+            0.8463,
+            0.1537
+          ],
+          "ms": 35.041,
+          "tokens": 151
+        },
+        {
+          "mask": 9,
+          "reverse": true,
+          "code": "hold",
+          "action": "停一下，看清前面的路。",
+          "probs": [
+            0.8283,
+            0.1717
+          ],
+          "ms": 35.515,
+          "tokens": 169
+        },
+        {
+          "mask": 10,
+          "reverse": true,
+          "code": "hold",
+          "action": "停一下，看清前面的路。",
+          "probs": [
+            0.7754,
+            0.2246
+          ],
+          "ms": 36.396,
+          "tokens": 166
+        },
+        {
+          "mask": 11,
+          "reverse": true,
+          "code": "hold",
+          "action": "停一下，看清前面的路。",
+          "probs": [
+            0.7906,
+            0.2094
+          ],
+          "ms": 36.491,
+          "tokens": 184
+        },
+        {
+          "mask": 12,
+          "reverse": true,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.3352,
+            0.6648
+          ],
+          "ms": 35.726,
+          "tokens": 167
+        },
+        {
+          "mask": 13,
+          "reverse": true,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.2155,
+            0.7845
+          ],
+          "ms": 37.098,
+          "tokens": 185
+        },
+        {
+          "mask": 14,
+          "reverse": true,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.254,
+            0.746
+          ],
+          "ms": 37.655,
+          "tokens": 182
+        },
+        {
+          "mask": 15,
+          "reverse": true,
+          "code": "advance",
+          "action": "继续往西边赶。",
+          "probs": [
+            0.1736,
+            0.8264
+          ],
+          "ms": 40.352,
+          "tokens": 200
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "decisions": {
+    "main": 136,
+    "reverse": 127,
+    "memory": 96
+  },
+  "models": {
+    "t": {
+      "A": {
+        "first_diff": null,
+        "main": 5,
+        "reverse": 5
+      },
+      "B": {
+        "first_diff": 1,
+        "main": 4,
+        "reverse": 4
+      },
+      "C": {
+        "first_diff": 2,
+        "main": 3,
+        "reverse": 4
+      },
+      "D": {
+        "first_diff": null,
+        "main": 3,
+        "reverse": 3
+      },
+      "E": {
+        "first_diff": null,
+        "main": 7,
+        "reverse": 7
+      },
+      "F": {
+        "first_diff": null,
+        "main": 3,
+        "reverse": 3
+      },
+      "GL": {
+        "first_diff": null,
+        "main": 4,
+        "reverse": 4
+      },
+      "GR": {
+        "first_diff": null,
+        "main": 5,
+        "reverse": 5
+      },
+      "HP": {
+        "first_diff": 1,
+        "main": 2,
+        "reverse": 2
+      },
+      "HW": {
+        "first_diff": 1,
+        "main": 6,
+        "reverse": 2
+      }
+    },
+    "v1": {
+      "A": {
+        "first_diff": 1,
+        "main": 5,
+        "reverse": 5
+      },
+      "B": {
+        "first_diff": null,
+        "main": 4,
+        "reverse": 4
+      },
+      "C": {
+        "first_diff": null,
+        "main": 4,
+        "reverse": 4
+      },
+      "D": {
+        "first_diff": 3,
+        "main": 3,
+        "reverse": 3
+      },
+      "E": {
+        "first_diff": null,
+        "main": 7,
+        "reverse": 7
+      },
+      "F": {
+        "first_diff": 3,
+        "main": 4,
+        "reverse": 3
+      },
+      "GL": {
+        "first_diff": null,
+        "main": 4,
+        "reverse": 4
+      },
+      "GR": {
+        "first_diff": null,
+        "main": 5,
+        "reverse": 5
+      },
+      "HP": {
+        "first_diff": null,
+        "main": 6,
+        "reverse": 6
+      },
+      "HW": {
+        "first_diff": null,
+        "main": 6,
+        "reverse": 6
+      }
+    },
+    "v2": {
+      "A": {
+        "first_diff": null,
+        "main": 5,
+        "reverse": 5
+      },
+      "B": {
+        "first_diff": null,
+        "main": 4,
+        "reverse": 4
+      },
+      "C": {
+        "first_diff": 1,
+        "main": 3,
+        "reverse": 4
+      },
+      "D": {
+        "first_diff": 4,
+        "main": 4,
+        "reverse": 4
+      },
+      "E": {
+        "first_diff": null,
+        "main": 7,
+        "reverse": 7
+      },
+      "F": {
+        "first_diff": null,
+        "main": 3,
+        "reverse": 3
+      },
+      "GL": {
+        "first_diff": null,
+        "main": 4,
+        "reverse": 4
+      },
+      "GR": {
+        "first_diff": null,
+        "main": 4,
+        "reverse": 4
+      },
+      "HP": {
+        "first_diff": 1,
+        "main": 6,
+        "reverse": 3
+      },
+      "HW": {
+        "first_diff": 1,
+        "main": 6,
+        "reverse": 3
+      }
+    }
+  },
+  "files": {
+    "controls.jsonl": "e1c0741c85c8aab74bd883af0209b14afc6b038cc9cdaaf63d69d0b1d401e444",
+    "t-memory.jsonl": "961b76d96a34c1c3662aba31dcdff60a5a0250dc0fa7a42501c1a74bab1f6565",
+    "t.jsonl": "35512a8b60e6656b389186ae73e8d99f3a02b94b99950f9ca244ddfbc4122d2a",
+    "v1-memory.jsonl": "da209f9458f06a79734ef01e799945b1b6fdda6d8c11ce309d500a0b5a26a462",
+    "v1.jsonl": "fb7110a911186b9faf8b58e6415e92ea2a5d962c1def18c5819a3dcc9f32da8d",
+    "v2-memory.jsonl": "0d2f52c7a0d892334fca2acbeb9d1fc041e3c18edbfb005385d56f91856c2e05",
+    "v2.jsonl": "2a54731d65d0d5dc2310c47be08902f755b71d5eceb22b2ade85d7a058a81dc3"
+  }
+}

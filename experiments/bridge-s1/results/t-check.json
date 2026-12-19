@@ -1,0 +1,17 @@
+{
+  "check": [
+    {
+      "reference": "billing",
+      "pick": "billing",
+      "max_delta": 0.000983616138020671
+    },
+    {
+      "reference": "delivery",
+      "pick": "delivery",
+      "max_delta": 0.001544328795129002
+    }
+  ],
+  "backend": "T-Decision official New256 adapter + MLX BF16 bidirectional full attention",
+  "revision": "be5003f1bc3fe8506fc42b32371e80d4579b5350",
+  "bench": "6d8580ae3c05d44ad1abcd97804f01a9af14ebb58dd68289f5274048db43fdf1"
+}

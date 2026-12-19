@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+saved at 8050000 keys ["format", "battle", "main", "watch", "clock", "world", "intel", "orders", "events", "packets", "last"]
+PASS preserved v1 rejected without change

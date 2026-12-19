@@ -1,0 +1,10 @@
+{
+  "check": {
+    "example": "billing",
+    "confidence": 0.6571,
+    "reference_top": "billing"
+  },
+  "backend": "strands-decider MLX BF16 + fp32 pointer",
+  "revision": "fa05717457bea910391a7cac8fafb54879f9cb05",
+  "bench": "6d8580ae3c05d44ad1abcd97804f01a9af14ebb58dd68289f5274048db43fdf1"
+}

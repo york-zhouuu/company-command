@@ -23,13 +23,13 @@ func exercise() -> void:
 	consumers = [mail, job, action]
 	s.begin(0)
 	mail.schedule("report",0,3*S,{"text":"到站"})
-	job.request("judgment",0,{"owner":"leader"})
-	assert(job.start_work("judgment",0))
+	job.request("judgment",0,{"owner":"leader"},1)
+	assert(job.start_work("judgment",0,1))
 	action.schedule("walk",0,6*S,{})
 	s.advance(s.run, S, accept_span)
 	s.pause(s.run)
 	# External result fixture, delivered by the event loop, not an AI decision.
-	job.returned.call_deferred(s.run, "judgment", s.clock.now, 4*S, "answer")
+	job.returned.call_deferred(s.run, "judgment", s.clock.now, 4*S, "answer",1)
 	await process_frame
 	s.advance(s.run, 31*S, accept_span)
 	assert(deliveries.is_empty())
@@ -50,10 +50,10 @@ func exercise() -> void:
 	resumed.advance(resumed.run, 815*S, accept_span)
 	assert(deliveries.size() == 3 and deliveries[1].due == 4*S and deliveries[2].due == 6*S)
 	var queued = Progress.new(resumed.run)
-	queued.request("other",0,{})
-	assert(queued.start_work("other",2*S))
-	assert(not queued.returned(s.run,"other",3*S,S,0))
-	assert(queued.returned(resumed.run,"other",3*S,S,0))
+	queued.request("other",0,{},1)
+	assert(queued.start_work("other",2*S,1))
+	assert(not queued.returned(s.run,"other",3*S,S,0,1))
+	assert(queued.returned(resumed.run,"other",3*S,S,0,1))
 	assert(queued.take_through(3*S-1).is_empty())
 	var reply = queued.take_through(3*S)[0]
 	assert(reply.waited == 2*S and reply.compute == S and reply.due == 3*S)

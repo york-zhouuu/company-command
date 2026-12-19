@@ -1,0 +1,15 @@
+{
+  "hashes": {
+    "trace.jsonl.gz": "f76f2f4e3ba8ba1ecee774ee56a85d12cfbbe1dce92ebe6875f863c22371b547",
+    "requests.jsonl": "5127a8e7cd532d9b794a69a63db1f5c2a1c268a0e44fc82c7b857d38acb152cb",
+    "key.jsonl": "db51910a9285e3d815a86b67ef9cb0dc20c63e252a5c308e5b0a868cd468be24"
+  },
+  "sources": {
+    "paired.py": "862ab85554d841a3f2be2dd1b23998a655cc7e440a2447c0ba8b468a7a202532",
+    "freeze.py": "b3c57d603c6eaaeb018f62c26b684011a985a2e27fead7b76c2c4aeb7ffbf7dc",
+    "capture.py": "a3dccd869f55475e24d10717357de2a3039680ae6657f38607b39f008439bb32",
+    "record.gd": "b76a5785a4a9562c28804941d2e557edb068deab0df9f60589b7fac5d122a70e",
+    "criteria.md": "5d41e10aa578d20c67c1e750529c11214424cbeb10a3a811ef2f8a27e65c1aa8"
+  },
+  "n": 12
+}

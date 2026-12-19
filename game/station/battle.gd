@@ -7,7 +7,11 @@ const Site = preload("res://station/site.gd")
 const Motion = preload("res://station/motion.gd")
 const Gates = preload("res://station/gates.gd")
 const Reports = preload("res://station/reports.gd")
-const ORDERS = {"dispatch":"一班前往接应点", "close":"关闭防护门", "open":"开启防护门", "move":"通信车移至北侧"}
+const Watch = preload("res://observation/watch.gd")
+const Deployment = preload("res://observation/deployment.gd")
+const ORDERS = {"dispatch":"一班前往接应点", "close":"关闭防护门", "open":"开启防护门", "move":"通信车移至北侧",
+	"ask":"你确定吗？","verify":"请核实当前门况并回复。"}
+var watch
 var session
 var reports
 var _actions
@@ -17,33 +21,44 @@ var _orders: Array = []
 var _walking := false
 var _driving := false
 
-func _init(parts, initial: Dictionary = Site.initial(), original: String = "") -> void:
+func _init(parts, initial: Dictionary = Site.initial(), original: String = "", plan: Dictionary = {}) -> void:
 	session = Session.new(parts, initial, original)
-	reports = Reports.new(session.run)
+	if not plan.is_empty():
+		watch = Watch.new(parts,session.run,plan)
+	reports = Reports.new(session.run,watch == null)
 	_actions = Progress.new(session.run)
 	_external = Progress.new(session.run)
+
+static func observation(parts, plan: Dictionary):
+	return new(parts,Deployment.initial(plan),"",plan)
 
 func start(device: int) -> void:
 	if session.begin(device):
 		order("dispatch")
-		_external.request("estimate",0,{"from":"参谋","input":reports.route()})
-		_external.start_work("estimate",0)
+		_external.request("estimate",0,{"from":"参谋","input":reports.route()},1)
+		_external.start_work("estimate",0,1)
 
 func cache_estimate(instance: String, duration: int) -> bool:
 	# Explicit latency probe, no AI or hidden-world query.
 	var distance: int = Site.EXIT_X - Site.START.x
 	return _external.returned(instance,"estimate",session.clock.now,duration,
-		"按简报路线，畅通时约 %.1f 秒抵达。" % (distance / 60.0))
+		"按简报路线，畅通时约 %.1f 秒抵达。" % (distance / 60.0),1)
 
 func needs_estimate() -> bool:
-	var work: Dictionary = _external.save().get("estimate",{})
-	return work.has("start") and not work.has("due")
+	return _external.computing("estimate")
 
 func order(code: String) -> bool:
 	if session.phase != "running" or not ORDERS.has(code):
 		return false
 	var id := "order/%d" % _orders.size()
 	var now: int = session.clock.now
+	if code in ["ask","verify"]:
+		if watch == null:
+			return false
+		reports.ask(id,now,{"to":"platform","issued":now,"key":id,
+			"text":ORDERS[code],"required":code=="verify"})
+		_orders.append({"at":now,"code":code})
+		return true
 	_orders.append({"at":now,"code":code})
 	_actions.schedule(id,now,250000,{"code":code})
 	return true
@@ -69,6 +84,8 @@ func _consume(start_at: int, end_at: int) -> void:
 	for t in range(first,end_at+1,Site.STEP):
 		w.advance(session.run,t)
 		Gates.update(w,"door")
+		if watch != null:
+			Deployment.restore_power(w)
 		for action in _actions.take_through(t):
 			_act(action)
 		if _driving:
@@ -76,8 +93,13 @@ func _consume(start_at: int, end_at: int) -> void:
 		Motion.flight(w)
 		if _walking:
 			Motion.passage(w,["walk"])
-		reports.check_in(w,_walking)
-		reports.deliver(w)
+		if watch == null:
+			reports.check_in(w,_walking)
+			reports.deliver(w)
+		else:
+			var cues := Deployment.signal_light(w) if watch.config.get("lamp",false) else []
+			watch.step(w,reports,_walking,cues)
+			watch.accept(reports.deliver(w))
 		for reply in _external.take_through(t):
 			_log.append({"at":t,"from":"估时样例","text":reply.answer})
 
@@ -90,14 +112,20 @@ func commander(at: int = -1) -> Dictionary:
 	messages.sort_custom(func(a,b): return a.at < b.at)
 	var known := {"team":Site.START, "truck":Vector2i(600,162), "seen":0}
 	for e in messages:
-		if e.has("x"):
+		if e.has("x") and e.seen >= known.seen:
 			known.team = Vector2i(e.x,e.y)
 			known.seen = e.seen
+		var field: String = e.get("field","")
+		if field in ["door","list"] and e.seen >= known.get(field,{}).get("seen",-1):
+			known[field] = {"seen":e.seen,"text":e.text}
 	var sent := []
 	for item in _orders:
 		if item.at <= time:
 			sent.append(item.duplicate(true))
-	return {"at":time, "reports":messages, "known":known, "orders":sent}
+	var view := {"at":time, "reports":messages, "known":known, "orders":sent}
+	if watch != null:
+		view.plan = watch.config.duplicate(true)
+	return view
 
 # Historical record only. Never advance a clock, call inference or re-judge.
 func review(at: int) -> Dictionary:
@@ -117,27 +145,40 @@ func review(at: int) -> Dictionary:
 		if entry.at <= t and entry.detail.has("text"):
 			events.append({"at":entry.at,"text":entry.detail.text,"source":entry.source})
 	data.events = events
+	if watch != null:
+		data.audit = watch.review(t)
 	return data
 
 func save() -> Dictionary:
 	if session.phase not in ["running","paused"] or session.world.now != session.clock.now:
 		return {}
-	return {"format":1, "battle":session.battle, "clock":session.clock.save(),
+	var snapshot := {"format":1, "battle":session.battle, "clock":session.clock.save(),
 		"world":session.world.save(), "reports":reports.save(), "actions":_actions.save(),
 		"external":_external.save(), "log":_log.duplicate(true), "orders":_orders.duplicate(true),
 		"walking":_walking,"driving":_driving}
+	if watch != null:
+		snapshot.format = 2
+		snapshot.watch = watch.save()
+	return snapshot
 
 static func load_game(parts, data: Dictionary, device: int):
-	if data.get("format") != 1 or not data.has_all(["battle","clock","world","reports",
+	if data.get("format") not in [1,2] or not data.has_all(["battle","clock","world","reports",
 			"actions","external","log","orders","walking","driving"]):
 		return null
 	if not data.world.has("initial") or not data.clock.has("now") or data.world.get("now") != data.clock.now:
 		return null
-	var next = new(parts,data.world.initial,data.battle)
+	var plan: Dictionary = data.get("watch",{}).get("config",{})
+	if data.format==2 and not plan.has_all(Deployment.options().keys()):
+		return null
+	if (data.format==2) != data.world.initial.has("platform") or (data.format==1 and not plan.is_empty()):
+		return null
+	var next = new(parts,data.world.initial,data.battle,plan)
 	if not next.session.world.recover(data.world) or not next.reports.restore(data.reports):
 		return null
+	if next.watch != null and not next.watch.restore(data.watch,data.clock.now):
+		return null
 	next._actions.restore(data.actions)
-	next._external.restore(data.external)
+	next._external.restore(data.external,data.clock.now)
 	next._log = data.log.duplicate(true)
 	next._orders = data.orders.duplicate(true)
 	next._walking = data.walking
@@ -149,4 +190,4 @@ static func load_game(parts, data: Dictionary, device: int):
 	return next
 
 func resume_work() -> void:
-	_external.start_work("estimate",session.clock.now)
+	_external.start_work("estimate",session.clock.now,1)

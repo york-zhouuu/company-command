@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>战斗员决策对比 · 四项任务信息</title>
+<style>
+:root{--ink:#1a303a;--mut:#536671;--line:#d9e1e3;--accent:#14685c;--light:#e2f3ed;--warn:#934126}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f4f6f7;font:15px/1.55 -apple-system,"PingFang SC","Microsoft Yahei",sans-serif}
+main,header>div{width:min(1300px,94vw);margin:auto}header{background:#172f3b;color:#fff;padding:21px 0}h1,h2,p,h3{margin:0}h1{font-size:25px}h2{font-size:18px}h3{font-size:16px}
+.cap,small,.desc{font-size:13px;color:var(--mut)}.cap{font-weight:600;letter-spacing:1px}
+header .cap{color:#98daca}header .desc{color:#dbe9ed}header>div,.line,.between,.rail{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header>div,.between{justify-content:space-between}
+.box,article{background:white;border:1px solid var(--line);border-radius:11px;margin-top:14px;min-width:0}.box{padding:15px 18px}
+button,select{cursor:pointer;background:white;border:1px solid #cdd7da;border-radius:6px;font:inherit;font-size:14px;color:var(--ink);padding:6px 10px}
+button:hover,select:hover{border-color:var(--accent)}button.on{color:white;background:var(--accent);border-color:var(--accent)}
+button:focus-visible{outline:3px solid #e2b661}button:disabled{cursor:auto;opacity:.5}
+#matrix{display:grid;grid-template-columns:minmax(158px,1.6fr) repeat(10,minmax(55px,1fr)) 80px;align-items:stretch;gap:4px;margin:9px 0;min-width:900px}
+.scroll{overflow:auto}#matrix>*{padding:3px 2px;font-size:13px;text-align:center;border:1px solid transparent;border-radius:5px}
+#matrix .row{font-size:14px;text-align:left;padding-left:7px;font-weight:600}#matrix button:hover{border-color:#3b8177}#matrix .chosen{border-color:#176d60;box-shadow:inset 0 0 0 1px #176d60}
+.up{color:#025648;background:#c5efdf}.down{color:#973b21;background:#fbe0d6}.yes{color:#2a6557;background:#eaf4ee}.no{color:#626f77;background:#f0f2f4}
+.tag{padding:3px 8px;border-radius:5px;font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+article{overflow:hidden;margin-top:10px}article>section{padding:15px 18px;border-top:1px solid #e8ecee}article>section:first-child{border-top:0;background:#fcfdfd}
+.focus{font-weight:600;font-size:14px;margin-top:4px}.rail{gap:4px;margin-top:10px}.rail button{font-size:13px;padding:3px 7px}
+pre{font:inherit;white-space:pre-wrap;word-break:break-word;margin:6px 0}.memory{padding:9px 12px;background:#eaf2fa;color:#173f60;border-radius:6px;font-size:14px}
+#text{margin-top:6px}ul{list-style:none;padding:0;margin:7px 0 0}li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 9px;font-size:14px}
+li.pick{background:var(--light);color:#075849;font-weight:600;border-radius:6px}.pick span:before{content:'实选　';font-size:12px}
+li small{font:13px ui-monospace,monospace}.notes{font-size:14px;background:#f4faf8}.log{font-size:14px;background:#fffbf5}summary{cursor:pointer;font-weight:600}
+#steps{display:flex;gap:4px;flex-wrap:wrap}#steps button{min-width:34px;padding:5px 7px}
+#tips{margin-top:8px}footer{color:var(--mut);font-size:13px;margin:14px 0 35px}details p{margin-top:7px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.box,article>section{padding:12px}h1{font-size:21px}header{padding:15px 0}#matrix .row{position:sticky;left:0;background:white}#matrix .row.on{background:var(--accent)}}
+</style></head><body>
+<header><div><div><div class="cap">连队指挥　 /　 战斗员 SYSTEM 1</div><h1>多给四项任务信息，选择变了吗？</h1></div>
+<div class="desc">6 款模型　·　8 组场景　·　10 个开局<br>主测 240 局　/　两项补测 120 局</div></div></header>
+<main><section class="box"><div class="between"><div class="line"><h2>任务结果</h2><select id="size" aria-label="输入版本"><option value="four">原输入 → 加四项</option><option value="two">原输入 → 只加任务与进度 · 补测</option></select></div>
+<div class="line"><button id="mainBtn">原序</button><button id="revBtn">全程倒序</button></div></div>
+<div class="scroll"><div id="matrix"></div></div>
+<div class="line desc"><span class="tag up">转为完成</span><span class="tag down">转为失败</span><span>点击任一格，定位到该局第一次改选。两种仓库和街口开局分别计数。</span></div></section>
+<section class="box"><div class="between"><div class="line"><select id="who" aria-label="模型"></select><select id="where" aria-label="开局"></select></div>
+<div class="line"><button id="prev">←</button><div id="steps"></div><button id="next">→</button></div></div>
+<div id="text" class="between"><div class="desc" id="goals"></div><select id="view" aria-label="对比方式"><option value="free">两局各自推进</option><option value="same">在原局同一处境复问</option></select></div>
+<div id="tips"></div></section>
+<div class="grid" id="panes"></div>
+<footer><details><summary>如何阅读和复核</summary>
+<p>蓝色区是新增的全部内容。两边输入的原始问题与候选在相同处境下完全一致，选项分数只供当次比较。模型只读个人材料，不读全局结算和对方轨迹。部分模型的接口会将候选加上字母，这是读出方式的一部分。</p>
+<p>四项主测原序下可以选“在原局同一处境复问”。右侧读取左侧这一轮的原始处境和候选，加上四项任务信息重新选择。这个答案不执行。切回“两局各自推进”看真实后续。</p>
+<p>阵亡后不再询问本人。幸存同伴仍可能完成任务。开局 E 的倒地通过前序交火产生，F 只评短报。Godot 结算交火，局部模拟提供视野、动作、行军和通信。模型运行时模拟暂停。此处任务数仅描述这批开局。</p>
+</details></footer></main>
+<script>
+const book=__DATA__,el=s=>document.getElementById(s);
+const cases=Object.keys(book.titles),names=Object.keys(book.names);
+let key='v1',scene='E',rev=false,same=false,n=3,two=false;
+const labels=['北桥','南桥','受伤','改令','过桥','短报','守左','守右','直行','绕墙'];
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function title(d){
+let k=d.code;if(k.startsWith('fire.')){
+let id=k.split('.')[1],target={m:'中央',l:'左侧',r:'右侧',u:'后左',v:'后右'}[id];
+if(scene==='D')target=id==='r'?'路边':'路口';
+else if(scene==='E')target='桥头';
+else if(scene==='C'&&id==='r')target='桥边';
+else if(scene.startsWith('H'))target='对街';
+return '瞄'+target
+}
+return ({advance:'前进',hold:'观察',check:'看同伴',track:'盯前方',scan:'察看',watch:scene[0]==='H'?'留守':'看同伴',leave:'随队撤',mouth:'退巷口',north:'向北',south:'向南',skip:'暂不报','send.l':'报左侧','send.m':'报中央','send.down':'报倒地','send.down.m':'合报','send.l.m':'合报'})[k]||k;
+}
+function opt(obj){return Object.entries(obj).map(([k,v])=>'<option value="'+k+'">'+k+'　'+v+'</option>').join('')}
+el('who').innerHTML=Object.entries(book.names).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+el('where').innerHTML=opt(book.titles);
+function matrix(a,b){
+let text='<div>模型</div>'+cases.map((c,i)=>'<div>'+c+' '+labels[i]+'</div>').join('')+'<div>完成局数</div>';
+for(let k of names){
+let m=book.models[k];text+='<button class="row '+(key===k?'on':'')+'" data-k="'+k+'">'+book.names[k]+'</button>';
+for(let c of cases){
+ let t=m.cases[c],x=t[a].ok,y=t[b].ok,style=x?(y?'yes':'down'):(y?'up':'no');
+ text+='<button title="'+book.names[k]+' · '+book.titles[c]+'" data-k="'+k+'" data-c="'+c+'" class="'+style+(k===key&&scene===c?' chosen':'')+'">'+(x?'成':'败')+' → '+(y?'成':'败')+'</button>'
+}
+text+='<div><b>'+m.stats[a].ok+' → '+m.stats[b].ok+'</b></div>'
+}
+el('matrix').innerHTML=text;
+}
+function pane(game,right){
+let d=game.steps.find(d=>d.n===n),ghost=same&&right;
+let status=ghost?'<span class="tag">仅复问，不执行</span>':'<span class="tag '+(game.ok?'yes':'no')+'">'+(game.ok?'任务完成':'未完成')+' · 本人'+(game.alive?'存活':'阵亡')+'</span>';
+let s='<article><section><div class="between"><h3>'+(right?(two?'只加任务和进度':'加四项任务信息'):'原输入')+'</h3>'+status+'</div>';
+s+='<p class="focus">'+(ghost?'沿用原局这一轮的个人见闻和选项':game.end+'　<span class="desc">己方阵亡 '+game.deaths[0]+'　敌方阵亡 '+game.deaths[1]+'</span>')+'</p>';
+s+='<div class="rail">'+game.steps.map(t=>'<button data-n="'+t.n+'" class="'+(n===t.n?'on':'')+'">'+t.n+' '+title(t)+'</button>').join('')+'</div></section>';
+if(d){
+let parts=d.state.split('\n\n【当前任务】');
+s+='<section><div class="between"><span class="cap">第 '+d.n+' 轮 · 本人输入</span><small>'+d.tokens+' tokens</small></div><pre class="original">'+escapeText(parts[0])+'</pre>';
+if(right)s+='<pre class="memory">【当前任务】'+escapeText(parts[1])+'</pre>';
+s+='<strong>'+escapeText(d.q)+'</strong><ul>'+d.options.map((v,i)=>'<li class="'+(v===d.action?'pick':'')+'"><span>'+escapeText(v)+'</span><small>'+(d.probs[i]*100).toFixed(1)+'%</small></li>').join('')+'</ul></section>';
+if(d.probs.filter(x=>x===Math.max(...d.probs)).length>1)s+='<section class="down">最高分并列，本轮取显示顺序中靠前的一项。</section>';
+if(!ghost)s+='<section class="notes"><div class="cap">执行后本人获知</div>'+(escapeText(d.feedback)||(game.alive||n<game.steps.at(-1).n?'没有新反馈。':'本人阵亡，停止决策。'))+'</section>';
+}else s+='<section>'+(game.log[n]?'这一段没有模型选择，交火继续。':'此局已经结束。')+'</section>';
+if(!ghost)s+='<section class="log"><div class="cap">全局结算 · 仅供复盘</div>'+(game.log[n]||'')+'<details><summary>查看全局每轮的命中与后果</summary>'+Object.entries(game.log).map(([t,msg])=>'<p>'+(t==='0'?'开局前':'第 '+t+' 轮')+'　'+msg+'</p>').join('')+'</details></section>';
+return s+'</article>'
+}
+function render(reset=false){
+let a=rev?'base_rev':'base',b=rev?'task_rev':'task',r=book.models[key].cases[scene],diff=rev?r.rev:r.first;
+if(two){b=rev?'two_rev':'two';diff=rev?r.twoRev:r.twoFirst}
+if(rev||two)same=false;
+let old=r[a],fresh=same?{steps:r.same}:r[b],max=same?old.steps.at(-1).n:Math.max(...Object.keys(old.log),...Object.keys(fresh.log));
+n=Math.min(max,Math.max(1,reset?(diff||1):n));matrix(a,b);
+el('mainBtn').className=rev?'':'on';el('revBtn').className=rev?'on':'';
+el('who').value=key;el('where').value=scene;el('view').value=same?'same':'free';el('view').disabled=rev||two;el('size').value=two?'two':'four';
+el('steps').innerHTML=Array.from({length:max},(_,i)=>'<button data-n="'+(i+1)+'" class="'+(i+1===n?'on':'')+'">'+(i+1)+'</button>').join('');
+el('prev').disabled=n===1;el('next').disabled=n===max;let goals=book.goals[scene[0]];
+el('goals').textContent='己方 · '+goals[0]+'　/　敌方 · '+goals[1];
+let tip=same?'同题复问。右侧只改输入，选完不改变原局。':diff?'第 '+diff+' 轮首次改选。'+(n>diff?'当前两边各自在处理自己先前行动的后果。':'当前两边的原始处境和菜单相同。'):'两局从头到尾选择相同。';
+el('tips').textContent=tip;el('panes').innerHTML=pane(old,false)+pane(fresh,true)
+}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.k){key=b.dataset.k;scene=b.dataset.c||scene;render(true)}
+ else if(b.dataset.n){n=+b.dataset.n;render()}
+ else if(b.id==='mainBtn'||b.id==='revBtn'){rev=b.id==='revBtn';render(true)}
+ else if(['prev','next'].includes(b.id)){n+=b.id==='prev'?-1:1;render()}
+});
+el('size').onchange=e=>{two=e.target.value==='two';render(true)};
+el('who').onchange=e=>{key=e.target.value;render(true)};el('where').onchange=e=>{scene=e.target.value;render(true)};
+el('view').onchange=e=>{same=e.target.value==='same';render()};
+document.addEventListener('keydown',e=>{if(e.target.tagName!=='SELECT'&&['ArrowRight','ArrowLeft'].includes(e.key)){n+=e.key==='ArrowRight'?1:-1;render()}});
+render();
+</script></body></html>

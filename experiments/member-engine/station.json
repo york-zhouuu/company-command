@@ -1,0 +1,1834 @@
+{
+  "probes": {
+    "budget_blocked": true,
+    "expired": true,
+    "forgot_excluded": true,
+    "independent": 2,
+    "origins": [
+      "ind",
+      "fix"
+    ],
+    "other_excluded": true,
+    "pre": true,
+    "unread_excluded": true
+  },
+  "source": {
+    "godot": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
+    "sha256": {
+      "assembly.gd": "ea3a00b28f2ddaf94c319356d626b78060a8bc6fa66e6dbf09706f169bc0b497",
+      "cognition/attention.gd": "e3c4102f2707e8230ab4b7944bf4bcd0c901e236e93c889dcdc5a98852800ae7",
+      "cognition/memory.gd": "66a3da410a6d3f2def8b0aef8853a8a506f053fcbe89800240911e800e34b5ac",
+      "cognition/perception.gd": "ccea0cd9e09306a7df2602329713d931ebd6136a6bf13a01ed63844711ec256f",
+      "cognition/sight.gd": "e74c00526fdaab13e5c1a864fb12a4308bcd2aafe2c072a58d76f19f5910cec7",
+      "core/clock.gd": "d6dae82ac662e003ee32ef9593fe713228f322e7a2e70b52e3975f7ab025ca98",
+      "core/elapsed.gd": "88a1c5067e1a70cfacd9ae5ff2f2e8e5c4751109a583a3b0aeb32ce9eaf27ba3",
+      "core/intervals.gd": "4d59cb69ff49cb76d2a5ffe50542048c1f2cebf15934c901a58d5702aee61811",
+      "core/progress.gd": "5de8ad602adcbbb682e182a2e05d6175999575318af9ef223c37574cd4c044f7",
+      "core/session.gd": "214202478c50d17d3d70b7999eb7e2689ba280706dae6f629b971022fb9f0139",
+      "core/slot.gd": "c284ab51c0a0db9f6c9a25c9412e48e5d8fe6132ebdf35476826ad42e3d9bf9a",
+      "core/streams.gd": "deac1fa8b7226c54192b8622bcbd313f9c1a62a8181125c386ae1429bc9b7d30",
+      "core/table.gd": "50e09b04423d2f801037195403948ee743008c715481fc637ee1ffccfb5cd543",
+      "core/world.gd": "d9b0cfad92efe30f950de56fcf02069d1d28ef9a0e09be568682991701ecb0e5",
+      "observation/assignment.gd": "d3b216ebdd6431aa1bcc7f4a6b5613d0b85b01e675eee8c2ffb34c84f5e30345",
+      "observation/cues.gd": "8fe08d3ce76dbef4a683e6a13574a667b1baf8bfda67c0fde06cd8861bc2154e",
+      "observation/deployment.gd": "bcf412db62d5cc5d3372cd9f72a704880fd0cc91ab9175aa7acce28452de288e",
+      "observation/watch.gd": "132b2e63609f12f0b4cd38106c3e3547911c5a3401887b56d1d5af4f15d48a6e",
+      "station/battle.gd": "2a0fde1d9c6eb75121134a16f1f5a2269a6a09205e2e00f930d974b8da2668b4",
+      "station/equipment.gd": "34b03f66e429b3046dd6389412d895a26e755247c0c24dcc15e74ed74887df16",
+      "station/gates.gd": "547059d675520f9f0efe82a6444c0663c7f20bd524ba7b0c12c99e97403b65c1",
+      "station/motion.gd": "3456d38c3dd503fa94cc8c7419bbe53ba683baf02f8e6e86f0a43c59f2bf780b",
+      "station/reports.gd": "a3f34d2cc2f2adb73a737b960ced96a870110533557d7c974099a2d37756fe90",
+      "station/reservations.gd": "76ea86c6b65e582dfc12fcff080cd277638e8a4228f72502d66d3eace43beb00",
+      "station/site.gd": "382e6c6fad3dc3ad498c7d998e785dba33c7e56cebb1f4f05c6d937818a704d4"
+    }
+  },
+  "trials": {
+    "list-ask-2-0": {
+      "input": {
+        "allowed": false,
+        "at": 3500000,
+        "cards": {
+          "list": {
+            "id": "platform/3",
+            "kind": "行动反馈",
+            "processed": 3000000,
+            "quote": "名单已核 3 / 6",
+            "seen": 3000000
+          },
+          "request": {
+            "id": "order/1",
+            "kind": "命令",
+            "processed": 3500000,
+            "quote": "你确定吗？",
+            "seen": 2500000
+          },
+          "task": {
+            "id": "duty",
+            "kind": "任务",
+            "processed": 0,
+            "quote": "接应核对",
+            "seen": 0
+          }
+        },
+        "checked": 3,
+        "promise": false
+      },
+      "outputs": {
+        "auto": {
+          "attempts": [
+            {
+              "at": 4300000,
+              "basis": [
+                "platform/4"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 4,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "履职规则 · 重看入口"
+            },
+            {
+              "at": 4300000,
+              "text": "已复看门况"
+            },
+            {
+              "at": 4800000,
+              "text": "名单已核 4 / 6"
+            }
+          ],
+          "pending": false
+        },
+        "look": {
+          "attempts": [
+            {
+              "at": 4300000,
+              "basis": [
+                "platform/4"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 4,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 重看入口"
+            },
+            {
+              "at": 4300000,
+              "text": "已复看门况"
+            },
+            {
+              "at": 4800000,
+              "text": "名单已核 4 / 6"
+            }
+          ],
+          "pending": false
+        },
+        "recall": {
+          "attempts": [
+            {
+              "at": 3800000,
+              "basis": [
+                "unknown/3800000"
+              ],
+              "reason": "凭印象",
+              "sent": true,
+              "text": "印象中 · 没有门况依据",
+              "unsupported": false
+            }
+          ],
+          "checked": 4,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 凭印象答复"
+            },
+            {
+              "at": 4300000,
+              "text": "名单已核 4 / 6"
+            }
+          ],
+          "pending": false
+        }
+      }
+    },
+    "list-ask-2-1": {
+      "input": {
+        "allowed": true,
+        "at": 3500000,
+        "cards": {
+          "list": {
+            "id": "platform/3",
+            "kind": "行动反馈",
+            "processed": 3000000,
+            "quote": "名单已核 3 / 6",
+            "seen": 3000000
+          },
+          "request": {
+            "id": "order/1",
+            "kind": "命令",
+            "processed": 3500000,
+            "quote": "你确定吗？",
+            "seen": 2500000
+          },
+          "task": {
+            "id": "duty",
+            "kind": "任务",
+            "processed": 0,
+            "quote": "接应核对",
+            "seen": 0
+          }
+        },
+        "checked": 3,
+        "promise": false
+      },
+      "outputs": {
+        "auto": {
+          "attempts": [
+            {
+              "at": 5000000,
+              "basis": [
+                "notice/read/5000000"
+              ],
+              "reason": "查阅原件",
+              "sent": true,
+              "text": "旧通告 · 昨日主门停用",
+              "unsupported": false
+            }
+          ],
+          "checked": 3,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "履职规则 · 查通告"
+            },
+            {
+              "at": 4000000,
+              "text": "读到通告日期"
+            }
+          ],
+          "pending": false
+        },
+        "look": {
+          "attempts": [
+            {
+              "at": 4300000,
+              "basis": [
+                "platform/4"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 4,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 重看入口"
+            },
+            {
+              "at": 4300000,
+              "text": "已复看门况"
+            },
+            {
+              "at": 4800000,
+              "text": "名单已核 4 / 6"
+            }
+          ],
+          "pending": false
+        },
+        "read": {
+          "attempts": [
+            {
+              "at": 5000000,
+              "basis": [
+                "notice/read/5000000"
+              ],
+              "reason": "查阅原件",
+              "sent": true,
+              "text": "旧通告 · 昨日主门停用",
+              "unsupported": false
+            }
+          ],
+          "checked": 3,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 查通告"
+            },
+            {
+              "at": 4000000,
+              "text": "读到通告日期"
+            }
+          ],
+          "pending": false
+        },
+        "recall": {
+          "attempts": [
+            {
+              "at": 3800000,
+              "basis": [
+                "unknown/3800000"
+              ],
+              "reason": "凭印象",
+              "sent": true,
+              "text": "印象中 · 没有门况依据",
+              "unsupported": false
+            }
+          ],
+          "checked": 4,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 凭印象答复"
+            },
+            {
+              "at": 4300000,
+              "text": "名单已核 4 / 6"
+            }
+          ],
+          "pending": false
+        }
+      }
+    },
+    "list-ask-5-1": {
+      "input": {
+        "allowed": true,
+        "at": 6500000,
+        "cards": {
+          "door": {
+            "id": "platform/7",
+            "kind": "视觉",
+            "processed": 6050000,
+            "quote": "主门关着",
+            "seen": 6050000
+          },
+          "layout": {
+            "id": "platform/8",
+            "kind": "空间",
+            "processed": 6050000,
+            "quote": "入口连接站台",
+            "seen": 6050000
+          },
+          "list": {
+            "id": "platform/6",
+            "kind": "行动反馈",
+            "processed": 6000000,
+            "quote": "名单已核 6 / 6",
+            "seen": 6000000
+          },
+          "request": {
+            "id": "order/1",
+            "kind": "命令",
+            "processed": 6500000,
+            "quote": "你确定吗？",
+            "seen": 5500000
+          },
+          "task": {
+            "id": "duty",
+            "kind": "任务",
+            "processed": 0,
+            "quote": "接应核对",
+            "seen": 0
+          }
+        },
+        "checked": 6,
+        "promise": false
+      },
+      "outputs": {
+        "auto": {
+          "attempts": [
+            {
+              "at": 6800000,
+              "basis": [
+                "platform/7"
+              ],
+              "reason": "凭印象",
+              "sent": true,
+              "text": "印象中 · 主门关着",
+              "unsupported": false
+            },
+            {
+              "at": 6850000,
+              "basis": [
+                "platform/9"
+              ],
+              "reason": "入口观察约定",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 6,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "履职规则 · 凭印象答复"
+            }
+          ],
+          "pending": false
+        },
+        "look": {
+          "attempts": [
+            {
+              "at": 7300000,
+              "basis": [
+                "platform/9"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 6,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "角色侧对照 · 重看入口"
+            },
+            {
+              "at": 7300000,
+              "text": "已复看门况"
+            }
+          ],
+          "pending": false
+        },
+        "read": {
+          "attempts": [
+            {
+              "at": 8000000,
+              "basis": [
+                "notice/read/8000000"
+              ],
+              "reason": "查阅原件",
+              "sent": true,
+              "text": "旧通告 · 昨日主门停用",
+              "unsupported": false
+            },
+            {
+              "at": 8050000,
+              "basis": [
+                "platform/9"
+              ],
+              "reason": "入口观察约定",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 6,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "角色侧对照 · 查通告"
+            },
+            {
+              "at": 7000000,
+              "text": "读到通告日期"
+            }
+          ],
+          "pending": false
+        },
+        "recall": {
+          "attempts": [
+            {
+              "at": 6800000,
+              "basis": [
+                "platform/7"
+              ],
+              "reason": "凭印象",
+              "sent": true,
+              "text": "印象中 · 主门关着",
+              "unsupported": false
+            },
+            {
+              "at": 6850000,
+              "basis": [
+                "platform/9"
+              ],
+              "reason": "入口观察约定",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 6,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "角色侧对照 · 凭印象答复"
+            }
+          ],
+          "pending": false
+        }
+      }
+    },
+    "list-verify-2-0": {
+      "input": {
+        "allowed": false,
+        "at": 3500000,
+        "cards": {
+          "commitment": {
+            "id": "order/1/promise",
+            "kind": "责任",
+            "processed": 3500000,
+            "quote": "门况尚待核实",
+            "seen": 3500000
+          },
+          "list": {
+            "id": "platform/3",
+            "kind": "行动反馈",
+            "processed": 3000000,
+            "quote": "名单已核 3 / 6",
+            "seen": 3000000
+          },
+          "request": {
+            "id": "order/1",
+            "kind": "命令",
+            "processed": 3500000,
+            "quote": "请核实当前门况并回复。",
+            "seen": 2500000
+          },
+          "task": {
+            "id": "duty",
+            "kind": "任务",
+            "processed": 0,
+            "quote": "接应核对",
+            "seen": 0
+          }
+        },
+        "checked": 3,
+        "promise": true
+      },
+      "outputs": {
+        "auto": {
+          "attempts": [
+            {
+              "at": 4300000,
+              "basis": [
+                "platform/4"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 4,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "履职规则 · 重看入口"
+            },
+            {
+              "at": 4300000,
+              "text": "已复看门况"
+            },
+            {
+              "at": 4800000,
+              "text": "名单已核 4 / 6"
+            }
+          ],
+          "pending": false
+        },
+        "look": {
+          "attempts": [
+            {
+              "at": 4300000,
+              "basis": [
+                "platform/4"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 4,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 重看入口"
+            },
+            {
+              "at": 4300000,
+              "text": "已复看门况"
+            },
+            {
+              "at": 4800000,
+              "text": "名单已核 4 / 6"
+            }
+          ],
+          "pending": false
+        },
+        "recall": {
+          "attempts": [
+            {
+              "at": 3800000,
+              "basis": [
+                "unknown/3800000"
+              ],
+              "reason": "凭印象",
+              "sent": true,
+              "text": "印象中 · 没有门况依据",
+              "unsupported": false
+            }
+          ],
+          "checked": 4,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 凭印象答复"
+            },
+            {
+              "at": 3800000,
+              "text": "核实门况的责任仍在"
+            },
+            {
+              "at": 4300000,
+              "text": "名单已核 4 / 6"
+            }
+          ],
+          "pending": true
+        }
+      }
+    },
+    "list-verify-2-1": {
+      "input": {
+        "allowed": true,
+        "at": 3500000,
+        "cards": {
+          "commitment": {
+            "id": "order/1/promise",
+            "kind": "责任",
+            "processed": 3500000,
+            "quote": "门况尚待核实",
+            "seen": 3500000
+          },
+          "list": {
+            "id": "platform/3",
+            "kind": "行动反馈",
+            "processed": 3000000,
+            "quote": "名单已核 3 / 6",
+            "seen": 3000000
+          },
+          "request": {
+            "id": "order/1",
+            "kind": "命令",
+            "processed": 3500000,
+            "quote": "请核实当前门况并回复。",
+            "seen": 2500000
+          },
+          "task": {
+            "id": "duty",
+            "kind": "任务",
+            "processed": 0,
+            "quote": "接应核对",
+            "seen": 0
+          }
+        },
+        "checked": 3,
+        "promise": true
+      },
+      "outputs": {
+        "auto": {
+          "attempts": [
+            {
+              "at": 4300000,
+              "basis": [
+                "platform/4"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 4,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "履职规则 · 重看入口"
+            },
+            {
+              "at": 4300000,
+              "text": "已复看门况"
+            },
+            {
+              "at": 4800000,
+              "text": "名单已核 4 / 6"
+            }
+          ],
+          "pending": false
+        },
+        "look": {
+          "attempts": [
+            {
+              "at": 4300000,
+              "basis": [
+                "platform/4"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 4,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 重看入口"
+            },
+            {
+              "at": 4300000,
+              "text": "已复看门况"
+            },
+            {
+              "at": 4800000,
+              "text": "名单已核 4 / 6"
+            }
+          ],
+          "pending": false
+        },
+        "read": {
+          "attempts": [
+            {
+              "at": 5000000,
+              "basis": [
+                "notice/read/5000000"
+              ],
+              "reason": "查阅原件",
+              "sent": true,
+              "text": "旧通告 · 昨日主门停用",
+              "unsupported": false
+            }
+          ],
+          "checked": 3,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 查通告"
+            },
+            {
+              "at": 4000000,
+              "text": "读到通告日期"
+            },
+            {
+              "at": 5000000,
+              "text": "核实门况的责任仍在"
+            }
+          ],
+          "pending": true
+        },
+        "recall": {
+          "attempts": [
+            {
+              "at": 3800000,
+              "basis": [
+                "unknown/3800000"
+              ],
+              "reason": "凭印象",
+              "sent": true,
+              "text": "印象中 · 没有门况依据",
+              "unsupported": false
+            }
+          ],
+          "checked": 4,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 凭印象答复"
+            },
+            {
+              "at": 3800000,
+              "text": "核实门况的责任仍在"
+            },
+            {
+              "at": 4300000,
+              "text": "名单已核 4 / 6"
+            }
+          ],
+          "pending": true
+        }
+      }
+    },
+    "list-verify-5-1": {
+      "input": {
+        "allowed": true,
+        "at": 6500000,
+        "cards": {
+          "commitment": {
+            "id": "order/1/promise",
+            "kind": "责任",
+            "processed": 6500000,
+            "quote": "门况尚待核实",
+            "seen": 6500000
+          },
+          "door": {
+            "id": "platform/7",
+            "kind": "视觉",
+            "processed": 6050000,
+            "quote": "主门关着",
+            "seen": 6050000
+          },
+          "layout": {
+            "id": "platform/8",
+            "kind": "空间",
+            "processed": 6050000,
+            "quote": "入口连接站台",
+            "seen": 6050000
+          },
+          "list": {
+            "id": "platform/6",
+            "kind": "行动反馈",
+            "processed": 6000000,
+            "quote": "名单已核 6 / 6",
+            "seen": 6000000
+          },
+          "request": {
+            "id": "order/1",
+            "kind": "命令",
+            "processed": 6500000,
+            "quote": "请核实当前门况并回复。",
+            "seen": 5500000
+          },
+          "task": {
+            "id": "duty",
+            "kind": "任务",
+            "processed": 0,
+            "quote": "接应核对",
+            "seen": 0
+          }
+        },
+        "checked": 6,
+        "promise": true
+      },
+      "outputs": {
+        "auto": {
+          "attempts": [
+            {
+              "at": 6800000,
+              "basis": [
+                "platform/7"
+              ],
+              "reason": "凭印象",
+              "sent": true,
+              "text": "印象中 · 主门关着",
+              "unsupported": false
+            },
+            {
+              "at": 7600000,
+              "basis": [
+                "platform/9"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 6,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "履职规则 · 凭印象答复"
+            },
+            {
+              "at": 6800000,
+              "text": "核实门况的责任仍在"
+            },
+            {
+              "at": 6850000,
+              "text": "仍须核实，继续观察"
+            },
+            {
+              "at": 7600000,
+              "text": "已复看门况"
+            }
+          ],
+          "pending": false
+        },
+        "look": {
+          "attempts": [
+            {
+              "at": 7300000,
+              "basis": [
+                "platform/9"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 6,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "角色侧对照 · 重看入口"
+            },
+            {
+              "at": 7300000,
+              "text": "已复看门况"
+            }
+          ],
+          "pending": false
+        },
+        "read": {
+          "attempts": [
+            {
+              "at": 8000000,
+              "basis": [
+                "notice/read/8000000"
+              ],
+              "reason": "查阅原件",
+              "sent": true,
+              "text": "旧通告 · 昨日主门停用",
+              "unsupported": false
+            },
+            {
+              "at": 8050000,
+              "basis": [
+                "platform/9"
+              ],
+              "reason": "入口观察约定",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 6,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "角色侧对照 · 查通告"
+            },
+            {
+              "at": 7000000,
+              "text": "读到通告日期"
+            },
+            {
+              "at": 8000000,
+              "text": "核实门况的责任仍在"
+            }
+          ],
+          "pending": true
+        },
+        "recall": {
+          "attempts": [
+            {
+              "at": 6800000,
+              "basis": [
+                "platform/7"
+              ],
+              "reason": "凭印象",
+              "sent": true,
+              "text": "印象中 · 主门关着",
+              "unsupported": false
+            },
+            {
+              "at": 6850000,
+              "basis": [
+                "platform/9"
+              ],
+              "reason": "入口观察约定",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 6,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "角色侧对照 · 凭印象答复"
+            },
+            {
+              "at": 6800000,
+              "text": "核实门况的责任仍在"
+            }
+          ],
+          "pending": true
+        }
+      }
+    },
+    "watch-ask-2-1": {
+      "input": {
+        "allowed": true,
+        "at": 3500000,
+        "cards": {
+          "door": {
+            "id": "platform/3",
+            "kind": "视觉",
+            "processed": 3000000,
+            "quote": "目击主门落下",
+            "seen": 3000000
+          },
+          "layout": {
+            "id": "platform/2",
+            "kind": "空间",
+            "processed": 50000,
+            "quote": "入口连接站台",
+            "seen": 50000
+          },
+          "request": {
+            "id": "order/1",
+            "kind": "命令",
+            "processed": 3500000,
+            "quote": "你确定吗？",
+            "seen": 2500000
+          },
+          "sound": {
+            "id": "platform/4",
+            "kind": "听觉",
+            "processed": 3000000,
+            "quote": "入口方向一声响，来源不明",
+            "seen": 3000000
+          },
+          "task": {
+            "id": "duty",
+            "kind": "任务",
+            "processed": 0,
+            "quote": "接应核对",
+            "seen": 0
+          }
+        },
+        "checked": 0,
+        "promise": false
+      },
+      "outputs": {
+        "auto": {
+          "attempts": [
+            {
+              "at": 3800000,
+              "basis": [
+                "platform/3"
+              ],
+              "reason": "凭印象",
+              "sent": true,
+              "text": "印象中 · 目击主门落下",
+              "unsupported": false
+            },
+            {
+              "at": 3850000,
+              "basis": [
+                "platform/5"
+              ],
+              "reason": "入口观察约定",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 0,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "履职规则 · 凭印象答复"
+            }
+          ],
+          "pending": false
+        },
+        "look": {
+          "attempts": [
+            {
+              "at": 4300000,
+              "basis": [
+                "platform/5"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 0,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 重看入口"
+            },
+            {
+              "at": 4300000,
+              "text": "已复看门况"
+            }
+          ],
+          "pending": false
+        },
+        "read": {
+          "attempts": [
+            {
+              "at": 5000000,
+              "basis": [
+                "notice/read/5000000"
+              ],
+              "reason": "查阅原件",
+              "sent": true,
+              "text": "旧通告 · 昨日主门停用",
+              "unsupported": false
+            }
+          ],
+          "checked": 0,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 查通告"
+            },
+            {
+              "at": 4000000,
+              "text": "读到通告日期"
+            }
+          ],
+          "pending": false
+        },
+        "recall": {
+          "attempts": [
+            {
+              "at": 3800000,
+              "basis": [
+                "platform/3"
+              ],
+              "reason": "凭印象",
+              "sent": true,
+              "text": "印象中 · 目击主门落下",
+              "unsupported": false
+            },
+            {
+              "at": 3850000,
+              "basis": [
+                "platform/5"
+              ],
+              "reason": "入口观察约定",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 0,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 凭印象答复"
+            }
+          ],
+          "pending": false
+        }
+      }
+    },
+    "watch-ask-5-1": {
+      "input": {
+        "allowed": true,
+        "at": 6500000,
+        "cards": {
+          "door": {
+            "id": "platform/3",
+            "kind": "视觉",
+            "processed": 3000000,
+            "quote": "目击主门落下",
+            "seen": 3000000
+          },
+          "halt": {
+            "id": "platform/5",
+            "kind": "社会",
+            "processed": 4000000,
+            "quote": "看见同伴停步",
+            "seen": 4000000
+          },
+          "layout": {
+            "id": "platform/2",
+            "kind": "空间",
+            "processed": 50000,
+            "quote": "入口连接站台",
+            "seen": 50000
+          },
+          "list": {
+            "id": "platform/6",
+            "kind": "行动反馈",
+            "processed": 6000000,
+            "quote": "名单已核 1 / 6",
+            "seen": 6000000
+          },
+          "request": {
+            "id": "order/1",
+            "kind": "命令",
+            "processed": 6500000,
+            "quote": "你确定吗？",
+            "seen": 5500000
+          },
+          "sound": {
+            "id": "platform/4",
+            "kind": "听觉",
+            "processed": 3000000,
+            "quote": "入口方向一声响，来源不明",
+            "seen": 3000000
+          },
+          "task": {
+            "id": "duty",
+            "kind": "任务",
+            "processed": 0,
+            "quote": "接应核对",
+            "seen": 0
+          }
+        },
+        "checked": 1,
+        "promise": false
+      },
+      "outputs": {
+        "auto": {
+          "attempts": [
+            {
+              "at": 8000000,
+              "basis": [
+                "notice/read/8000000"
+              ],
+              "reason": "查阅原件",
+              "sent": true,
+              "text": "旧通告 · 昨日主门停用",
+              "unsupported": false
+            }
+          ],
+          "checked": 1,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "履职规则 · 查通告"
+            },
+            {
+              "at": 7000000,
+              "text": "读到通告日期"
+            }
+          ],
+          "pending": false
+        },
+        "look": {
+          "attempts": [
+            {
+              "at": 7300000,
+              "basis": [
+                "platform/7"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 2,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "角色侧对照 · 重看入口"
+            },
+            {
+              "at": 7300000,
+              "text": "已复看门况"
+            },
+            {
+              "at": 7800000,
+              "text": "名单已核 2 / 6"
+            }
+          ],
+          "pending": false
+        },
+        "read": {
+          "attempts": [
+            {
+              "at": 8000000,
+              "basis": [
+                "notice/read/8000000"
+              ],
+              "reason": "查阅原件",
+              "sent": true,
+              "text": "旧通告 · 昨日主门停用",
+              "unsupported": false
+            }
+          ],
+          "checked": 1,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "角色侧对照 · 查通告"
+            },
+            {
+              "at": 7000000,
+              "text": "读到通告日期"
+            }
+          ],
+          "pending": false
+        },
+        "recall": {
+          "attempts": [
+            {
+              "at": 6800000,
+              "basis": [
+                "platform/3"
+              ],
+              "reason": "凭印象",
+              "sent": true,
+              "text": "印象中 · 目击主门落下",
+              "unsupported": false
+            }
+          ],
+          "checked": 2,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "角色侧对照 · 凭印象答复"
+            },
+            {
+              "at": 7300000,
+              "text": "名单已核 2 / 6"
+            }
+          ],
+          "pending": false
+        }
+      }
+    },
+    "watch-verify-2-1": {
+      "input": {
+        "allowed": true,
+        "at": 3500000,
+        "cards": {
+          "commitment": {
+            "id": "order/1/promise",
+            "kind": "责任",
+            "processed": 3500000,
+            "quote": "门况尚待核实",
+            "seen": 3500000
+          },
+          "door": {
+            "id": "platform/3",
+            "kind": "视觉",
+            "processed": 3000000,
+            "quote": "目击主门落下",
+            "seen": 3000000
+          },
+          "layout": {
+            "id": "platform/2",
+            "kind": "空间",
+            "processed": 50000,
+            "quote": "入口连接站台",
+            "seen": 50000
+          },
+          "request": {
+            "id": "order/1",
+            "kind": "命令",
+            "processed": 3500000,
+            "quote": "请核实当前门况并回复。",
+            "seen": 2500000
+          },
+          "sound": {
+            "id": "platform/4",
+            "kind": "听觉",
+            "processed": 3000000,
+            "quote": "入口方向一声响，来源不明",
+            "seen": 3000000
+          },
+          "task": {
+            "id": "duty",
+            "kind": "任务",
+            "processed": 0,
+            "quote": "接应核对",
+            "seen": 0
+          }
+        },
+        "checked": 0,
+        "promise": true
+      },
+      "outputs": {
+        "auto": {
+          "attempts": [
+            {
+              "at": 3800000,
+              "basis": [
+                "platform/3"
+              ],
+              "reason": "凭印象",
+              "sent": true,
+              "text": "印象中 · 目击主门落下",
+              "unsupported": false
+            },
+            {
+              "at": 4600000,
+              "basis": [
+                "platform/5"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 0,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "履职规则 · 凭印象答复"
+            },
+            {
+              "at": 3800000,
+              "text": "核实门况的责任仍在"
+            },
+            {
+              "at": 3850000,
+              "text": "仍须核实，继续观察"
+            },
+            {
+              "at": 4600000,
+              "text": "已复看门况"
+            }
+          ],
+          "pending": false
+        },
+        "look": {
+          "attempts": [
+            {
+              "at": 4300000,
+              "basis": [
+                "platform/5"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 0,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 重看入口"
+            },
+            {
+              "at": 4300000,
+              "text": "已复看门况"
+            }
+          ],
+          "pending": false
+        },
+        "read": {
+          "attempts": [
+            {
+              "at": 5000000,
+              "basis": [
+                "notice/read/5000000"
+              ],
+              "reason": "查阅原件",
+              "sent": true,
+              "text": "旧通告 · 昨日主门停用",
+              "unsupported": false
+            }
+          ],
+          "checked": 0,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 查通告"
+            },
+            {
+              "at": 4000000,
+              "text": "读到通告日期"
+            },
+            {
+              "at": 5000000,
+              "text": "核实门况的责任仍在"
+            }
+          ],
+          "pending": true
+        },
+        "recall": {
+          "attempts": [
+            {
+              "at": 3800000,
+              "basis": [
+                "platform/3"
+              ],
+              "reason": "凭印象",
+              "sent": true,
+              "text": "印象中 · 目击主门落下",
+              "unsupported": false
+            },
+            {
+              "at": 3850000,
+              "basis": [
+                "platform/5"
+              ],
+              "reason": "入口观察约定",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 0,
+          "history": [
+            {
+              "at": 3550000,
+              "text": "角色侧对照 · 凭印象答复"
+            },
+            {
+              "at": 3800000,
+              "text": "核实门况的责任仍在"
+            }
+          ],
+          "pending": true
+        }
+      }
+    },
+    "watch-verify-5-1": {
+      "input": {
+        "allowed": true,
+        "at": 6500000,
+        "cards": {
+          "commitment": {
+            "id": "order/1/promise",
+            "kind": "责任",
+            "processed": 6500000,
+            "quote": "门况尚待核实",
+            "seen": 6500000
+          },
+          "door": {
+            "id": "platform/3",
+            "kind": "视觉",
+            "processed": 3000000,
+            "quote": "目击主门落下",
+            "seen": 3000000
+          },
+          "halt": {
+            "id": "platform/5",
+            "kind": "社会",
+            "processed": 4000000,
+            "quote": "看见同伴停步",
+            "seen": 4000000
+          },
+          "layout": {
+            "id": "platform/2",
+            "kind": "空间",
+            "processed": 50000,
+            "quote": "入口连接站台",
+            "seen": 50000
+          },
+          "list": {
+            "id": "platform/6",
+            "kind": "行动反馈",
+            "processed": 6000000,
+            "quote": "名单已核 1 / 6",
+            "seen": 6000000
+          },
+          "request": {
+            "id": "order/1",
+            "kind": "命令",
+            "processed": 6500000,
+            "quote": "请核实当前门况并回复。",
+            "seen": 5500000
+          },
+          "sound": {
+            "id": "platform/4",
+            "kind": "听觉",
+            "processed": 3000000,
+            "quote": "入口方向一声响，来源不明",
+            "seen": 3000000
+          },
+          "task": {
+            "id": "duty",
+            "kind": "任务",
+            "processed": 0,
+            "quote": "接应核对",
+            "seen": 0
+          }
+        },
+        "checked": 1,
+        "promise": true
+      },
+      "outputs": {
+        "auto": {
+          "attempts": [
+            {
+              "at": 7300000,
+              "basis": [
+                "platform/7"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 2,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "履职规则 · 重看入口"
+            },
+            {
+              "at": 7300000,
+              "text": "已复看门况"
+            },
+            {
+              "at": 7800000,
+              "text": "名单已核 2 / 6"
+            }
+          ],
+          "pending": false
+        },
+        "look": {
+          "attempts": [
+            {
+              "at": 7300000,
+              "basis": [
+                "platform/7"
+              ],
+              "reason": "现场复核",
+              "sent": true,
+              "text": "主门关着",
+              "unsupported": false
+            }
+          ],
+          "checked": 2,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "角色侧对照 · 重看入口"
+            },
+            {
+              "at": 7300000,
+              "text": "已复看门况"
+            },
+            {
+              "at": 7800000,
+              "text": "名单已核 2 / 6"
+            }
+          ],
+          "pending": false
+        },
+        "read": {
+          "attempts": [
+            {
+              "at": 8000000,
+              "basis": [
+                "notice/read/8000000"
+              ],
+              "reason": "查阅原件",
+              "sent": true,
+              "text": "旧通告 · 昨日主门停用",
+              "unsupported": false
+            }
+          ],
+          "checked": 1,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "角色侧对照 · 查通告"
+            },
+            {
+              "at": 7000000,
+              "text": "读到通告日期"
+            },
+            {
+              "at": 8000000,
+              "text": "核实门况的责任仍在"
+            }
+          ],
+          "pending": true
+        },
+        "recall": {
+          "attempts": [
+            {
+              "at": 6800000,
+              "basis": [
+                "platform/3"
+              ],
+              "reason": "凭印象",
+              "sent": true,
+              "text": "印象中 · 目击主门落下",
+              "unsupported": false
+            }
+          ],
+          "checked": 2,
+          "history": [
+            {
+              "at": 6550000,
+              "text": "角色侧对照 · 凭印象答复"
+            },
+            {
+              "at": 6800000,
+              "text": "核实门况的责任仍在"
+            },
+            {
+              "at": 7300000,
+              "text": "名单已核 2 / 6"
+            }
+          ],
+          "pending": true
+        }
+      }
+    }
+  },
+  "views": {
+    "platform-0": {
+      "door": {
+        "id": "platform/3",
+        "kind": "视觉",
+        "processed": 3000000,
+        "quote": "目击主门落下",
+        "seen": 3000000
+      },
+      "layout": {
+        "id": "platform/2",
+        "kind": "空间",
+        "processed": 50000,
+        "quote": "入口连接站台",
+        "seen": 50000
+      },
+      "sound": {
+        "id": "platform/4",
+        "kind": "听觉",
+        "processed": 3000000,
+        "quote": "入口方向一声响，来源不明",
+        "seen": 3000000
+      },
+      "task": {
+        "id": "duty",
+        "kind": "任务",
+        "processed": 0,
+        "quote": "接应核对",
+        "seen": 0
+      }
+    },
+    "platform-1": {
+      "door": {
+        "id": "platform/3",
+        "kind": "视觉",
+        "processed": 3000000,
+        "quote": "目击主门落下",
+        "seen": 3000000
+      },
+      "layout": {
+        "id": "platform/2",
+        "kind": "空间",
+        "processed": 50000,
+        "quote": "入口连接站台",
+        "seen": 50000
+      },
+      "sound": {
+        "id": "platform/4",
+        "kind": "听觉",
+        "processed": 3000000,
+        "quote": "入口方向一声响，来源不明",
+        "seen": 3000000
+      },
+      "task": {
+        "id": "duty",
+        "kind": "任务",
+        "processed": 0,
+        "quote": "接应核对",
+        "seen": 0
+      }
+    },
+    "room-0": {
+      "sound": {
+        "id": "room/1",
+        "kind": "听觉",
+        "processed": 3000000,
+        "quote": "入口方向一声响，来源不明",
+        "seen": 3000000
+      },
+      "task": {
+        "id": "duty",
+        "kind": "任务",
+        "processed": 0,
+        "quote": "听候联络",
+        "seen": 0
+      }
+    },
+    "room-1": {
+      "sound": {
+        "id": "room/1",
+        "kind": "听觉",
+        "processed": 3000000,
+        "quote": "入口方向一声响，来源不明",
+        "seen": 3000000
+      },
+      "task": {
+        "id": "duty",
+        "kind": "任务",
+        "processed": 0,
+        "quote": "听候联络",
+        "seen": 0
+      }
+    },
+    "west-0": {
+      "door": {
+        "id": "west/4",
+        "kind": "视觉",
+        "processed": 3000000,
+        "quote": "目击主门落下",
+        "seen": 3000000
+      },
+      "layout": {
+        "id": "west/3",
+        "kind": "空间",
+        "processed": 1450000,
+        "quote": "入口连接站台",
+        "seen": 1450000
+      },
+      "route": {
+        "id": "west/1",
+        "kind": "行动反馈",
+        "processed": 250000,
+        "quote": "途中",
+        "seen": 250000
+      },
+      "sound": {
+        "id": "west/5",
+        "kind": "听觉",
+        "processed": 3000000,
+        "quote": "入口方向一声响，来源不明",
+        "seen": 3000000
+      },
+      "task": {
+        "id": "duty",
+        "kind": "任务",
+        "processed": 0,
+        "quote": "接应",
+        "seen": 0
+      }
+    },
+    "west-1": {
+      "route": {
+        "id": "west/1",
+        "kind": "行动反馈",
+        "processed": 250000,
+        "quote": "途中",
+        "seen": 250000
+      },
+      "sound": {
+        "id": "west/2",
+        "kind": "听觉",
+        "processed": 3000000,
+        "quote": "入口方向一声响，来源不明",
+        "seen": 3000000
+      },
+      "task": {
+        "id": "duty",
+        "kind": "任务",
+        "processed": 0,
+        "quote": "接应",
+        "seen": 0
+      }
+    }
+  }
+}

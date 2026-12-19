@@ -1,0 +1,35 @@
+{
+  "ms": 12826.16,
+  "seed": 18126,
+  "model": "Runpod/FLUX.2-klein-4B-mflux-4bit",
+  "rev": "7ee1b3aa8178a1240050490072196a57da2bf2a9",
+  "prompt": "Turn the first reference into a high resolution color PHOTOGRAPH of the exact same building. Replace every flat surface with real world photographic materials. The same rural French house in Normandy, vacant and reclaimed by nature for twenty years. Neglected, extensive darkened grey crumbling lime render revealing large patches of brown rubble stone and old brick underneath, a continuous dark grey tiled roof in long straight rows across its entire width, patches of thick green ivy climbing up along the stonework below the eaves only, soot stained brick chimney, weathered splintered shutters and dusty dark windows, rough boards across several lower windows. Roof intact, windows stay in their frames. Identical orthographic three-quarter camera, framing, roofline and scale. Keep two rows of four matching identical windows on the long wall with a continuous knee-high stone base and four windows on the end wall. Preserve every opening at its precise pixel location. The roof is one uninterrupted expanse of flat tiles, from ridge to eaves. One brick chimney. Solid closed gables above upper windows. Soft overcast daylight, authentic fine texture, matte light grey studio background, building only. No ground, people, sky, vehicles or text. Auxiliary views when present are geometric guides only: white clay, grayscale depth (near is white), part labels. Never copy label colors.",
+  "steps": 4,
+  "device": "Apple M5 Pro",
+  "bits": 4,
+  "load_ms": 1322.82,
+  "peak": 7706543226,
+  "files": [
+    {
+      "name": "back_color.png",
+      "hash": "9aaba8bff60f35afd0da4039943f9b8393b90fb78e135a5e550d6f8389ad6ad4"
+    },
+    {
+      "name": "back_white.png",
+      "hash": "edd13510a8eb22739cfe4447220dd11d619b5f037bc8f74d511dcd6cc649c464"
+    },
+    {
+      "name": "back_depth.png",
+      "hash": "2c1af8657e7af3776308ff0a523e64ec1c388d939de8daf0c2daf92aa9deccf7"
+    },
+    {
+      "name": "back_parts.png",
+      "hash": "6c8fc08a1013f039e8ebbe31a7a5cc04ce553280e480d8b74be5a2ba9e84406f"
+    }
+  ],
+  "output": "497a141abd6539a478747c9565f5027683e42e49e599a58c3e5f12170043fda1",
+  "resolution": [
+    768,
+    640
+  ]
+}

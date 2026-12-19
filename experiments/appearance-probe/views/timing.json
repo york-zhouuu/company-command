@@ -1,0 +1,33 @@
+{
+  "device": "Apple M5 Pro (Apple9)",
+  "samples": [
+    {
+      "count": 240,
+      "median": 10.293,
+      "p95": 15.547,
+      "style": 2
+    },
+    {
+      "count": 240,
+      "median": 11.953,
+      "p95": 15.891,
+      "style": 3
+    },
+    {
+      "count": 240,
+      "median": 12.877,
+      "p95": 15.421,
+      "style": 3
+    },
+    {
+      "count": 240,
+      "median": 13.104,
+      "p95": 17.353,
+      "style": 2
+    }
+  ],
+  "unit": "ms",
+  "viewport": "(1139, 730)",
+  "vsync": 0,
+  "window": "(1200, 730)"
+}

@@ -1,0 +1,1533 @@
+{
+  "cap": 60,
+  "cold_ms": 1871.469,
+  "engine": "4.7.2-stable (official)",
+  "hardware": "Apple M5 Pro",
+  "model": {
+    "device": "MPS",
+    "model": "IDKiro/sdxs-512-dreamshaper",
+    "params": {
+      "net": 315746244.0,
+      "text": 123060480.0,
+      "vae": 2445063.0
+    },
+    "revision": "76f720262bb051da75666b22c902a78c8e16c763"
+  },
+  "renderer": "forward_plus",
+  "resolution": "(1280, 820)",
+  "runs": [
+    {
+      "changes": {
+        "1": 4086566,
+        "2": 6586237,
+        "3": 10385714
+      },
+      "fight": {
+        "central_sight": true,
+        "deaths": [
+          3,
+          2
+        ],
+        "events": [
+          {
+            "order": "预备队警戒墙后",
+            "t": 0
+          },
+          {
+            "before": 4,
+            "blue": false,
+            "by": [
+              "林",
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 2,
+            "t": 6,
+            "to": "敌甲"
+          },
+          {
+            "before": 4,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 3,
+            "t": 12,
+            "to": "敌丁"
+          },
+          {
+            "before": 4,
+            "blue": true,
+            "by": [
+              "敌甲",
+              "敌乙",
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 1,
+            "t": 15,
+            "to": "林"
+          },
+          {
+            "before": 2,
+            "blue": false,
+            "by": [
+              "林",
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "停止突进",
+            "hp": 0,
+            "t": 18,
+            "to": "敌甲"
+          },
+          {
+            "before": 4,
+            "blue": true,
+            "by": [
+              "敌丁"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 3,
+            "t": 21,
+            "to": "陈"
+          },
+          {
+            "before": 3,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 2,
+            "t": 24,
+            "to": "敌丁"
+          },
+          {
+            "before": 1,
+            "blue": true,
+            "by": [
+              "敌乙",
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "停火，退出防守",
+            "hp": 0,
+            "t": 27,
+            "to": "林"
+          },
+          {
+            "before": 4,
+            "blue": false,
+            "by": [
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 3,
+            "t": 30,
+            "to": "敌乙"
+          },
+          {
+            "before": 3,
+            "blue": true,
+            "by": [
+              "敌丁"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 2,
+            "t": 40,
+            "to": "陈"
+          },
+          {
+            "before": 3,
+            "blue": false,
+            "by": [
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 2,
+            "t": 42,
+            "to": "敌乙"
+          },
+          {
+            "before": 4,
+            "blue": true,
+            "by": [
+              "敌乙",
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 2,
+            "t": 42,
+            "to": "周"
+          },
+          {
+            "before": 2,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 1,
+            "t": 43,
+            "to": "敌丁"
+          },
+          {
+            "before": 2,
+            "blue": false,
+            "by": [
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 1,
+            "t": 54,
+            "to": "敌乙"
+          },
+          {
+            "before": 2,
+            "blue": true,
+            "by": [
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 1,
+            "t": 54,
+            "to": "周"
+          },
+          {
+            "before": 2,
+            "blue": true,
+            "by": [
+              "敌丁"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 1,
+            "t": 59,
+            "to": "陈"
+          },
+          {
+            "before": 1,
+            "blue": true,
+            "by": [
+              "敌乙"
+            ],
+            "cause": "步枪命中",
+            "effect": "停火，退出防守",
+            "hp": 0,
+            "t": 61,
+            "to": "周"
+          },
+          {
+            "before": 1,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "停止掩护",
+            "hp": 0,
+            "t": 62,
+            "to": "敌丁"
+          },
+          {
+            "before": 1,
+            "blue": true,
+            "by": [
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "停火，退出防守",
+            "hp": 0,
+            "t": 79,
+            "to": "陈"
+          }
+        ],
+        "result": "敌丙 越线，失守",
+        "ticks": 114
+      },
+      "file": "r0_m0",
+      "first_frame": {
+        "1": 4090221,
+        "2": 6590409,
+        "3": 10389681
+      },
+      "frames": 686,
+      "jobs": {},
+      "mode": 0,
+      "round": 0,
+      "start": 3370310
+    },
+    {
+      "changes": {
+        "1": 15669523,
+        "2": 18169269,
+        "3": 21969486
+      },
+      "fight": {
+        "central_sight": true,
+        "deaths": [
+          3,
+          2
+        ],
+        "events": [
+          {
+            "order": "预备队警戒墙后",
+            "t": 0
+          },
+          {
+            "before": 4,
+            "blue": false,
+            "by": [
+              "林",
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 2,
+            "t": 6,
+            "to": "敌甲"
+          },
+          {
+            "before": 4,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 3,
+            "t": 12,
+            "to": "敌丁"
+          },
+          {
+            "before": 4,
+            "blue": true,
+            "by": [
+              "敌甲",
+              "敌乙",
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 1,
+            "t": 15,
+            "to": "林"
+          },
+          {
+            "before": 2,
+            "blue": false,
+            "by": [
+              "林",
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "停止突进",
+            "hp": 0,
+            "t": 18,
+            "to": "敌甲"
+          },
+          {
+            "before": 4,
+            "blue": true,
+            "by": [
+              "敌丁"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 3,
+            "t": 21,
+            "to": "陈"
+          },
+          {
+            "before": 3,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 2,
+            "t": 24,
+            "to": "敌丁"
+          },
+          {
+            "before": 1,
+            "blue": true,
+            "by": [
+              "敌乙",
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "停火，退出防守",
+            "hp": 0,
+            "t": 27,
+            "to": "林"
+          },
+          {
+            "before": 4,
+            "blue": false,
+            "by": [
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 3,
+            "t": 30,
+            "to": "敌乙"
+          },
+          {
+            "before": 3,
+            "blue": true,
+            "by": [
+              "敌丁"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 2,
+            "t": 40,
+            "to": "陈"
+          },
+          {
+            "before": 3,
+            "blue": false,
+            "by": [
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 2,
+            "t": 42,
+            "to": "敌乙"
+          },
+          {
+            "before": 4,
+            "blue": true,
+            "by": [
+              "敌乙",
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 2,
+            "t": 42,
+            "to": "周"
+          },
+          {
+            "before": 2,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 1,
+            "t": 43,
+            "to": "敌丁"
+          },
+          {
+            "before": 2,
+            "blue": false,
+            "by": [
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 1,
+            "t": 54,
+            "to": "敌乙"
+          },
+          {
+            "before": 2,
+            "blue": true,
+            "by": [
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 1,
+            "t": 54,
+            "to": "周"
+          },
+          {
+            "before": 2,
+            "blue": true,
+            "by": [
+              "敌丁"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 1,
+            "t": 59,
+            "to": "陈"
+          },
+          {
+            "before": 1,
+            "blue": true,
+            "by": [
+              "敌乙"
+            ],
+            "cause": "步枪命中",
+            "effect": "停火，退出防守",
+            "hp": 0,
+            "t": 61,
+            "to": "周"
+          },
+          {
+            "before": 1,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "停止掩护",
+            "hp": 0,
+            "t": 62,
+            "to": "敌丁"
+          },
+          {
+            "before": 1,
+            "blue": true,
+            "by": [
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "停火，退出防守",
+            "hp": 0,
+            "t": 79,
+            "to": "陈"
+          }
+        ],
+        "result": "敌丙 越线，失守",
+        "ticks": 114
+      },
+      "file": "r0_m1",
+      "first_frame": {
+        "1": 15670856,
+        "2": 18172886,
+        "3": 21973432
+      },
+      "frames": 686,
+      "jobs": {},
+      "mode": 1,
+      "round": 0,
+      "start": 14954084
+    },
+    {
+      "changes": {
+        "1": 27251602,
+        "2": 29752219,
+        "3": 33552313
+      },
+      "fight": {
+        "central_sight": true,
+        "deaths": [
+          3,
+          2
+        ],
+        "events": [
+          {
+            "order": "预备队警戒墙后",
+            "t": 0
+          },
+          {
+            "before": 4,
+            "blue": false,
+            "by": [
+              "林",
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 2,
+            "t": 6,
+            "to": "敌甲"
+          },
+          {
+            "before": 4,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 3,
+            "t": 12,
+            "to": "敌丁"
+          },
+          {
+            "before": 4,
+            "blue": true,
+            "by": [
+              "敌甲",
+              "敌乙",
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 1,
+            "t": 15,
+            "to": "林"
+          },
+          {
+            "before": 2,
+            "blue": false,
+            "by": [
+              "林",
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "停止突进",
+            "hp": 0,
+            "t": 18,
+            "to": "敌甲"
+          },
+          {
+            "before": 4,
+            "blue": true,
+            "by": [
+              "敌丁"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 3,
+            "t": 21,
+            "to": "陈"
+          },
+          {
+            "before": 3,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 2,
+            "t": 24,
+            "to": "敌丁"
+          },
+          {
+            "before": 1,
+            "blue": true,
+            "by": [
+              "敌乙",
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "停火，退出防守",
+            "hp": 0,
+            "t": 27,
+            "to": "林"
+          },
+          {
+            "before": 4,
+            "blue": false,
+            "by": [
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 3,
+            "t": 30,
+            "to": "敌乙"
+          },
+          {
+            "before": 3,
+            "blue": true,
+            "by": [
+              "敌丁"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 2,
+            "t": 40,
+            "to": "陈"
+          },
+          {
+            "before": 3,
+            "blue": false,
+            "by": [
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 2,
+            "t": 42,
+            "to": "敌乙"
+          },
+          {
+            "before": 4,
+            "blue": true,
+            "by": [
+              "敌乙",
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 2,
+            "t": 42,
+            "to": "周"
+          },
+          {
+            "before": 2,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 1,
+            "t": 43,
+            "to": "敌丁"
+          },
+          {
+            "before": 2,
+            "blue": false,
+            "by": [
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 1,
+            "t": 54,
+            "to": "敌乙"
+          },
+          {
+            "before": 2,
+            "blue": true,
+            "by": [
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 1,
+            "t": 54,
+            "to": "周"
+          },
+          {
+            "before": 2,
+            "blue": true,
+            "by": [
+              "敌丁"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 1,
+            "t": 59,
+            "to": "陈"
+          },
+          {
+            "before": 1,
+            "blue": true,
+            "by": [
+              "敌乙"
+            ],
+            "cause": "步枪命中",
+            "effect": "停火，退出防守",
+            "hp": 0,
+            "t": 61,
+            "to": "周"
+          },
+          {
+            "before": 1,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "停止掩护",
+            "hp": 0,
+            "t": 62,
+            "to": "敌丁"
+          },
+          {
+            "before": 1,
+            "blue": true,
+            "by": [
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "停火，退出防守",
+            "hp": 0,
+            "t": 79,
+            "to": "陈"
+          }
+        ],
+        "result": "敌丙 越线，失守",
+        "ticks": 114
+      },
+      "file": "r0_m2",
+      "first_frame": {
+        "1": 27255944,
+        "2": 29757218,
+        "3": 33556582
+      },
+      "frames": 686,
+      "jobs": {
+        "1": {
+          "arrival_us": 718938,
+          "draw": 27255944,
+          "id": 1,
+          "info": {
+            "driver_MB": 1266.909184,
+            "guide": 0.18,
+            "id": 1.0,
+            "inference": 88.558,
+            "input": "f6035a99e133e74fdb5d63304a99e080bf03947fdff48f8a60854ced063ad693",
+            "mode": 2.0,
+            "patch": "0a42df1e6db0ab4ecba9e2ce73be88b2a461a22a714243ba836e2e7423f91cc0",
+            "pixels": 55937.0,
+            "prompt": "seamless photogrammetry texture of vintage ochre stucco wall, peeling layers of cracked ivory plaster and orange paint on small red bricks, mottled damaged limewash, fine aggregate, flat elevation, architectural material scan",
+            "raw": "8eeb1f6e545b124eed3b6a21fa27ad9b598ab10351ea78c5092ff79d58a8cd52",
+            "seed": 95213.0,
+            "stage": 1.0,
+            "worker": 105.88
+          },
+          "ready": 26969732,
+          "request_ms": 117.145,
+          "start": 26852587,
+          "to_draw_ms": 403.357,
+          "wait_ms": 0.0,
+          "when_us": 315581
+        },
+        "2": {
+          "arrival_us": 3220212,
+          "draw": 29887226,
+          "id": 2,
+          "info": {
+            "driver_MB": 1266.909184,
+            "guide": 0.18,
+            "id": 2.0,
+            "inference": 102.933,
+            "input": "a43e2db8455f2edca6d7e5d12904471a32416777a8841043fc8cc0e354c1e3fc",
+            "mode": 2.0,
+            "patch": "1dab09f93b1b4088f062246d08ce5442f912941a1078f5755ca1a2933c39056b",
+            "pixels": 104240.0,
+            "prompt": "seamless grunge texture, scorched black carbon, charcoal soot streaks on burned rough plaster, ash stains, rust ochre ochre flaked paint texture, vertical streaks of smoke, detailed surface texture scan, evenly lit",
+            "raw": "7a32e358948fd040473bf641802a7214e9feac91527c6cbaa64a4be1dc26477b",
+            "seed": 47284.0,
+            "stage": 2.0,
+            "worker": 114.723
+          },
+          "ready": 29885906,
+          "request_ms": 133.677,
+          "start": 29752229,
+          "to_draw_ms": 134.997,
+          "wait_ms": 130.008,
+          "when_us": 3215223
+        },
+        "3": {
+          "arrival_us": 7019576,
+          "draw": 33670584,
+          "id": 3,
+          "info": {
+            "driver_MB": 1266.909184,
+            "guide": 0.18,
+            "id": 3.0,
+            "inference": 88.732,
+            "input": "6928a39ed6ddc022505ef4979c0e38fb7f26de3260af527f8f2435453b1ec128",
+            "mode": 2.0,
+            "patch": "d2b606b7633aed18e8c2207bf76f6be650cc999a1ae3eafb5bdf90a06e9122cc",
+            "pixels": 67781.0,
+            "prompt": "seamless grunge texture, long vertical black and gray streaks rainwater dripping down wet gray white plaster, weeping mineral deposits, bleached vertical water stains, mossy damp patches, high detail realistic texture scan",
+            "raw": "988387805b93a732a43a63da7df5599180ec3b0a4d5c05f747eaf07c9ad76005",
+            "seed": 38275.0,
+            "stage": 3.0,
+            "worker": 100.433
+          },
+          "ready": 33669321,
+          "request_ms": 116.999,
+          "start": 33552322,
+          "to_draw_ms": 118.262,
+          "wait_ms": 114.002,
+          "when_us": 7015316
+        }
+      },
+      "mode": 2,
+      "round": 0,
+      "start": 26537006
+    },
+    {
+      "changes": {
+        "1": 38835446,
+        "2": 41334564,
+        "3": 45135198
+      },
+      "fight": {
+        "central_sight": true,
+        "deaths": [
+          3,
+          2
+        ],
+        "events": [
+          {
+            "order": "预备队警戒墙后",
+            "t": 0
+          },
+          {
+            "before": 4,
+            "blue": false,
+            "by": [
+              "林",
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 2,
+            "t": 6,
+            "to": "敌甲"
+          },
+          {
+            "before": 4,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 3,
+            "t": 12,
+            "to": "敌丁"
+          },
+          {
+            "before": 4,
+            "blue": true,
+            "by": [
+              "敌甲",
+              "敌乙",
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 1,
+            "t": 15,
+            "to": "林"
+          },
+          {
+            "before": 2,
+            "blue": false,
+            "by": [
+              "林",
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "停止突进",
+            "hp": 0,
+            "t": 18,
+            "to": "敌甲"
+          },
+          {
+            "before": 4,
+            "blue": true,
+            "by": [
+              "敌丁"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 3,
+            "t": 21,
+            "to": "陈"
+          },
+          {
+            "before": 3,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 2,
+            "t": 24,
+            "to": "敌丁"
+          },
+          {
+            "before": 1,
+            "blue": true,
+            "by": [
+              "敌乙",
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "停火，退出防守",
+            "hp": 0,
+            "t": 27,
+            "to": "林"
+          },
+          {
+            "before": 4,
+            "blue": false,
+            "by": [
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 3,
+            "t": 30,
+            "to": "敌乙"
+          },
+          {
+            "before": 3,
+            "blue": true,
+            "by": [
+              "敌丁"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 2,
+            "t": 40,
+            "to": "陈"
+          },
+          {
+            "before": 3,
+            "blue": false,
+            "by": [
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 2,
+            "t": 42,
+            "to": "敌乙"
+          },
+          {
+            "before": 4,
+            "blue": true,
+            "by": [
+              "敌乙",
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 2,
+            "t": 42,
+            "to": "周"
+          },
+          {
+            "before": 2,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 1,
+            "t": 43,
+            "to": "敌丁"
+          },
+          {
+            "before": 2,
+            "blue": false,
+            "by": [
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 1,
+            "t": 54,
+            "to": "敌乙"
+          },
+          {
+            "before": 2,
+            "blue": true,
+            "by": [
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 1,
+            "t": 54,
+            "to": "周"
+          },
+          {
+            "before": 2,
+            "blue": true,
+            "by": [
+              "敌丁"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 1,
+            "t": 59,
+            "to": "陈"
+          },
+          {
+            "before": 1,
+            "blue": true,
+            "by": [
+              "敌乙"
+            ],
+            "cause": "步枪命中",
+            "effect": "停火，退出防守",
+            "hp": 0,
+            "t": 61,
+            "to": "周"
+          },
+          {
+            "before": 1,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "停止掩护",
+            "hp": 0,
+            "t": 62,
+            "to": "敌丁"
+          },
+          {
+            "before": 1,
+            "blue": true,
+            "by": [
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "停火，退出防守",
+            "hp": 0,
+            "t": 79,
+            "to": "陈"
+          }
+        ],
+        "result": "敌丙 越线，失守",
+        "ticks": 114
+      },
+      "file": "r0_m3",
+      "first_frame": {
+        "1": 38839233,
+        "2": 41338729,
+        "3": 45138833
+      },
+      "frames": 686,
+      "jobs": {
+        "1": {
+          "arrival_us": 719265,
+          "draw": 38839233,
+          "id": 4,
+          "info": {
+            "driver_MB": 1266.909184,
+            "guide": 0.18,
+            "id": 4.0,
+            "inference": 111.704,
+            "input": "f6035a99e133e74fdb5d63304a99e080bf03947fdff48f8a60854ced063ad693",
+            "mode": 3.0,
+            "patch": "1bd0ad5c235e6abf569dd2ab051fd94d30ac5319247ed401b409cd3a9c60361e",
+            "pixels": 113203.0,
+            "prompt": "seamless photogrammetry texture of vintage ochre stucco wall, peeling layers of cracked ivory plaster and orange paint on small red bricks, mottled damaged limewash, fine aggregate, flat elevation, architectural material scan",
+            "raw": "8eeb1f6e545b124eed3b6a21fa27ad9b598ab10351ea78c5092ff79d58a8cd52",
+            "seed": 95213.0,
+            "stage": 1.0,
+            "worker": 128.981
+          },
+          "ready": 38569077,
+          "request_ms": 133.632,
+          "start": 38435445,
+          "to_draw_ms": 403.788,
+          "wait_ms": 0.0,
+          "when_us": 315477
+        },
+        "2": {
+          "arrival_us": 3218761,
+          "draw": 41453111,
+          "id": 5,
+          "info": {
+            "driver_MB": 1266.909184,
+            "guide": 0.18,
+            "id": 5.0,
+            "inference": 100.745,
+            "input": "a43e2db8455f2edca6d7e5d12904471a32416777a8841043fc8cc0e354c1e3fc",
+            "mode": 3.0,
+            "patch": "9ddbbc4ad3a5f97bece9494867f0883756dc749dc7e7b1b8fa82ec6e6ca2b6a3",
+            "pixels": 131698.0,
+            "prompt": "seamless grunge texture, scorched black carbon, charcoal soot streaks on burned rough plaster, ash stains, rust ochre ochre flaked paint texture, vertical streaks of smoke, detailed surface texture scan, evenly lit",
+            "raw": "7a32e358948fd040473bf641802a7214e9feac91527c6cbaa64a4be1dc26477b",
+            "seed": 47284.0,
+            "stage": 2.0,
+            "worker": 111.595
+          },
+          "ready": 41451790,
+          "request_ms": 117.219,
+          "start": 41334571,
+          "to_draw_ms": 118.54,
+          "wait_ms": 114.382,
+          "when_us": 3214603
+        },
+        "3": {
+          "arrival_us": 7018865,
+          "draw": 45253486,
+          "id": 6,
+          "info": {
+            "driver_MB": 1266.909184,
+            "guide": 0.18,
+            "id": 6.0,
+            "inference": 100.816,
+            "input": "6928a39ed6ddc022505ef4979c0e38fb7f26de3260af527f8f2435453b1ec128",
+            "mode": 3.0,
+            "patch": "6249f7a65c760f1a4b5da6da43ed70b920f4b11190b05126daa7630b79ab5fec",
+            "pixels": 145711.0,
+            "prompt": "seamless grunge texture, long vertical black and gray streaks rainwater dripping down wet gray white plaster, weeping mineral deposits, bleached vertical water stains, mossy damp patches, high detail realistic texture scan",
+            "raw": "988387805b93a732a43a63da7df5599180ec3b0a4d5c05f747eaf07c9ad76005",
+            "seed": 38275.0,
+            "stage": 3.0,
+            "worker": 111.0
+          },
+          "ready": 45252157,
+          "request_ms": 116.951,
+          "start": 45135206,
+          "to_draw_ms": 118.28,
+          "wait_ms": 114.653,
+          "when_us": 7015238
+        }
+      },
+      "mode": 3,
+      "round": 0,
+      "start": 38119968
+    },
+    {
+      "changes": {
+        "1": 50656656,
+        "2": 53156701,
+        "3": 56958698
+      },
+      "fight": {
+        "central_sight": true,
+        "deaths": [
+          3,
+          2
+        ],
+        "events": [
+          {
+            "order": "预备队警戒墙后",
+            "t": 0
+          },
+          {
+            "before": 4,
+            "blue": false,
+            "by": [
+              "林",
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 2,
+            "t": 6,
+            "to": "敌甲"
+          },
+          {
+            "before": 4,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 3,
+            "t": 12,
+            "to": "敌丁"
+          },
+          {
+            "before": 4,
+            "blue": true,
+            "by": [
+              "敌甲",
+              "敌乙",
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 1,
+            "t": 15,
+            "to": "林"
+          },
+          {
+            "before": 2,
+            "blue": false,
+            "by": [
+              "林",
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "停止突进",
+            "hp": 0,
+            "t": 18,
+            "to": "敌甲"
+          },
+          {
+            "before": 4,
+            "blue": true,
+            "by": [
+              "敌丁"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 3,
+            "t": 21,
+            "to": "陈"
+          },
+          {
+            "before": 3,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 2,
+            "t": 24,
+            "to": "敌丁"
+          },
+          {
+            "before": 1,
+            "blue": true,
+            "by": [
+              "敌乙",
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "停火，退出防守",
+            "hp": 0,
+            "t": 27,
+            "to": "林"
+          },
+          {
+            "before": 4,
+            "blue": false,
+            "by": [
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 3,
+            "t": 30,
+            "to": "敌乙"
+          },
+          {
+            "before": 3,
+            "blue": true,
+            "by": [
+              "敌丁"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 2,
+            "t": 40,
+            "to": "陈"
+          },
+          {
+            "before": 3,
+            "blue": false,
+            "by": [
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 2,
+            "t": 42,
+            "to": "敌乙"
+          },
+          {
+            "before": 4,
+            "blue": true,
+            "by": [
+              "敌乙",
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 2,
+            "t": 42,
+            "to": "周"
+          },
+          {
+            "before": 2,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 1,
+            "t": 43,
+            "to": "敌丁"
+          },
+          {
+            "before": 2,
+            "blue": false,
+            "by": [
+              "周"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 1,
+            "t": 54,
+            "to": "敌乙"
+          },
+          {
+            "before": 2,
+            "blue": true,
+            "by": [
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速降低",
+            "hp": 1,
+            "t": 54,
+            "to": "周"
+          },
+          {
+            "before": 2,
+            "blue": true,
+            "by": [
+              "敌丁"
+            ],
+            "cause": "步枪命中",
+            "effect": "射速与移动减慢",
+            "hp": 1,
+            "t": 59,
+            "to": "陈"
+          },
+          {
+            "before": 1,
+            "blue": true,
+            "by": [
+              "敌乙"
+            ],
+            "cause": "步枪命中",
+            "effect": "停火，退出防守",
+            "hp": 0,
+            "t": 61,
+            "to": "周"
+          },
+          {
+            "before": 1,
+            "blue": false,
+            "by": [
+              "陈"
+            ],
+            "cause": "步枪命中",
+            "effect": "停止掩护",
+            "hp": 0,
+            "t": 62,
+            "to": "敌丁"
+          },
+          {
+            "before": 1,
+            "blue": true,
+            "by": [
+              "敌丙"
+            ],
+            "cause": "步枪命中",
+            "effect": "停火，退出防守",
+            "hp": 0,
+            "t": 79,
+            "to": "陈"
+          }
+        ],
+        "result": "敌丙 越线，失守",
+        "ticks": 114
+      },
+      "file": "r1_m3",
+      "first_frame": {
+        "1": 50658600,
+        "2": 53161995,
+        "3": 56960518
+      },
+      "frames": 642,
+      "jobs": {
+        "1": {
+          "arrival_us": 718219,
+          "draw": 50658600,
+          "id": 7,
+          "info": {
+            "driver_MB": 1266.909184,
+            "guide": 0.18,
+            "id": 7.0,
+            "inference": 92.368,
+            "input": "f6035a99e133e74fdb5d63304a99e080bf03947fdff48f8a60854ced063ad693",
+            "mode": 3.0,
+            "patch": "1bd0ad5c235e6abf569dd2ab051fd94d30ac5319247ed401b409cd3a9c60361e",
+            "pixels": 113203.0,
+            "prompt": "seamless photogrammetry texture of vintage ochre stucco wall, peeling layers of cracked ivory plaster and orange paint on small red bricks, mottled damaged limewash, fine aggregate, flat elevation, architectural material scan",
+            "raw": "8eeb1f6e545b124eed3b6a21fa27ad9b598ab10351ea78c5092ff79d58a8cd52",
+            "seed": 95213.0,
+            "stage": 1.0,
+            "worker": 103.591
+          },
+          "ready": 50373810,
+          "request_ms": 116.959,
+          "start": 50256851,
+          "to_draw_ms": 401.749,
+          "wait_ms": 0.0,
+          "when_us": 316470
+        },
+        "2": {
+          "arrival_us": 3221614,
+          "draw": 53275069,
+          "id": 8,
+          "info": {
+            "driver_MB": 1266.909184,
+            "guide": 0.18,
+            "id": 8.0,
+            "inference": 94.568,
+            "input": "a43e2db8455f2edca6d7e5d12904471a32416777a8841043fc8cc0e354c1e3fc",
+            "mode": 3.0,
+            "patch": "9ddbbc4ad3a5f97bece9494867f0883756dc749dc7e7b1b8fa82ec6e6ca2b6a3",
+            "pixels": 131698.0,
+            "prompt": "seamless grunge texture, scorched black carbon, charcoal soot streaks on burned rough plaster, ash stains, rust ochre ochre flaked paint texture, vertical streaks of smoke, detailed surface texture scan, evenly lit",
+            "raw": "7a32e358948fd040473bf641802a7214e9feac91527c6cbaa64a4be1dc26477b",
+            "seed": 47284.0,
+            "stage": 2.0,
+            "worker": 105.415
+          },
+          "ready": 53273755,
+          "request_ms": 117.043,
+          "start": 53156712,
+          "to_draw_ms": 118.357,
+          "wait_ms": 113.074,
+          "when_us": 3216331
+        },
+        "3": {
+          "arrival_us": 7020137,
+          "draw": 57057909,
+          "id": 9,
+          "info": {
+            "driver_MB": 1266.909184,
+            "guide": 0.18,
+            "id": 9.0,
+            "inference": 79.811,
+            "input": "6928a39ed6ddc022505ef4979c0e38fb7f26de3260af527f8f2435453b1ec128",
+            "mode": 3.0,
+            "patch": "6249f7a65c760f1a4b5da6da43ed70b920f4b11190b05126daa7630b79ab5fec",
+            "pixels": 145711.0,
+            "prompt": "seamless grunge texture, long vertical black and gray streaks rainwater dripping down wet gray white plaster, weeping mineral deposits, bleached vertical water stains, mossy damp patches, high detail realistic texture scan",
+            "raw": "988387805b93a732a43a63da7df5599180ec3b0a4d5c05f747eaf07c9ad76005",
+            "seed": 38275.0,
+            "stage": 3.0,
+            "worker": 85.866
+          },
+          "ready": 57056823,
+          "request_ms": 98.122,
+          "start": 56958701,
+          "to_draw_ms": 99.208,
+          "wait_ms": 97.391,
+          "when_us": 7018320
+        }
+      },
+      "mode": 3,
+      "round": 1,
+      "start": 49940381
+    }
+  ],
+  "vsync": 0
+}
