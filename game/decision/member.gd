@@ -8,5 +8,7 @@ static func interpret(w:Dictionary) -> Dictionary:
 		"requested":input.at,"choice":raw.choice if valid else "wait","basis":input.material.fields,
 		"status":"selected" if valid else raw.get("error","invalid"),"waited":w.get("waited",w.due-w.queued),
 		"compute":w.get("compute",0),"prior":w.spent,"source":w.get("source","local")}
+	if valid and input.kind=="command" and raw.get("review_after") is int:
+		entry.review_after=raw.review_after
 	var extra=raw.get("also",[])
 	return {"input":input,"decision":entry,"valid":valid,"also":extra if valid and extra is Array else []}

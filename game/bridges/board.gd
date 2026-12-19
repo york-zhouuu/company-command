@@ -17,6 +17,7 @@ var notice := ""
 var page := "facts"
 var previous := ""
 var mode := 0
+var brief:=""
 var selected:=""
 var recipient:=""
 var orders_only:=true
@@ -106,7 +107,7 @@ func _draw() -> void:
 	if not notice.is_empty():
 		label(30,775,notice,17,GOLD)
 	else:
-		label(30,775,"复盘按当时的记录还原，拖动不会再次开火或发报。" if phase=="finished" else "空格  开始 / 暂停        1  增援北桥        2  增援南桥        S  存档        L  读档",15,DIM)
+		label(30,775,"B  切换演练        J  联合演练        空格  开战        1 / 2  直接增援        3  委派一班" if phase=="preparing" else "复盘按当时的记录还原，拖动不会再次开火或发报。" if phase=="finished" else "空格  开始 / 暂停        1  增援北桥        2  增援南桥        S  存档        L  读档",15,DIM)
 	label(1026,775,"青石河    /    步兵攻防演练",15,DIM)
 	for mark in view.get("deaths",[]):
 		var x: float = 40.0+1196.0*mark.at/Field.END
@@ -155,7 +156,7 @@ func _paths() -> void:
 	var states:={"flight":"在途","held":"暂存","failed":"未送达","expired":"过期","interrupted":"中断","unavailable":"未发出"}
 	var items:Array=view.paths
 	if orders_only:
-		items=items.filter(func(e):return e.kind in ["feedback","order","ask","delegate"])
+		items=items.filter(func(e):return e.kind in ["feedback","order","ask","delegate","mission","assignment","appointment","acknowledge"])
 	if items.is_empty(): label(890,198,"此时尚无记录",16,DIM)
 	for i in mini(7,items.size()):
 		var e:Dictionary=items[-1-i]
@@ -192,7 +193,9 @@ func _people() -> void:
 
 func _status() -> void:
 	if phase=="preparing":
-		label(30,606,"当前重点警戒%s。根据两班的目击报告，决定预备队增援哪一座桥。"%Field.NAME[view.watch],18)
+		if not brief.is_empty():
+			label(30,606,"3    委派一班    /    "+brief+"。   1、2 仍可直接派预备队。",18,MINT)
+		else: label(30,606,"当前重点警戒%s。根据两班的目击报告，决定预备队增援哪一座桥。"%Field.NAME[view.watch],18)
 		label(30,639,previous if not previous.is_empty() else "守住 30 秒即达成目标。阵亡人数会记录在复盘中。",16,DIM)
 		return
 	var mark:Dictionary=view.markers.get(selected,{})
@@ -238,7 +241,7 @@ func _tracking() -> void:
 
 func _timeline() -> void:
 	label(892,137,"行动记录    /    截至 "+stamp(view.at)+" 秒",19)
-	var verbs:={"requested":"申请判断","computing":"开始判断","answered":"答复可用","superseded":"已被替代","expired":"超过期限","unavailable":"判断未返回","recompute":"恢复后重算","advance":"开始增援","blocked":"接近段受阻","search":"踏查中","surveyed":"查明便道","queue":"申请通行","cross":"进入便道","finish":"离开窄口","arrived":"抵达阵地","hold":"停止前进","cancel":"收到撤令","replaced":"改令中断","down":"阵亡中断"}
+	var verbs:={"rejected":"迟答未执行","invalid":"无效答复","assigned":"接下守桥责任","release":"解除委派","dispatch":"派出","request":"向连部请示","plan":"完成判断","vacant":"岗位空缺","succeed":"接任一班长","requested":"申请判断","computing":"开始判断","answered":"答复可用","superseded":"已被替代","expired":"超过期限","unavailable":"判断未返回","recompute":"恢复后重算","advance":"开始增援","blocked":"接近段受阻","search":"踏查中","surveyed":"查明便道","queue":"申请通行","cross":"进入便道","finish":"离开窄口","arrived":"抵达阵地","hold":"停止前进","cancel":"收到撤令","replaced":"改令中断","down":"阵亡中断"}
 	var items:Array=view.timeline
 	if items.is_empty(): label(894,193,"此刻还没有行动记录",16,DIM)
 	for i in mini(11,items.size()):
@@ -246,4 +249,4 @@ func _timeline() -> void:
 		var y:=177+i*35
 		label(894,y,stamp(e.at),16,DIM)
 		label(952,y,e.who,16,BLUE,90)
-		label(1048,y,verbs.get(e.phase,e.phase),16,GOLD if e.phase in ["blocked","down"] else LIGHT,185)
+		label(1048,y,verbs.get(e.phase,e.phase)+e.get("to",""),16,GOLD if e.phase in ["blocked","down"] else LIGHT,185)

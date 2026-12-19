@@ -1,0 +1,12 @@
+bridges PASS six playable engagements, personal sight, actual wounds, both sides killed, reinforcement and focus contrasts
+bridge_cases PASS V1 and V3–V8
+bridge_history PASS clock, attempts, effect basis
+communications PASS T01–T12  combat runs=56
+phase4 PASS personal methods, permits, execution and passage
+phase5 PASS compute, wait, stale, reissue, paused callback and timeout
+phase6 PASS delegated authority, actual casualties, succession, missed feedback and replay
+bridges_play PASS default playable battle, real controls, pause/save/load, deaths, reports and replay
+communication_play PASS real controls T01 T02 T06 T07 T09 T11 13 battles
+phase4_play PASS passage playable controls
+phase5_play PASS scheduling playable controls
+phase6_play PASS succession playable controls

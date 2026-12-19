@@ -1,0 +1,45 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+authorized held=false down=[4, 5] events=8
+issued [[5800000, "方原", ["贺宁"]]] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"]]
+request held=false down=[3, 4] events=5
+issued [] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"]]
+player takes responsibility held=true down=[4, 7] events=9
+issued [] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"]]
+succession held=false down=[4, 4] events=8
+issued [[13800000, "陈越", ["贺宁"]]] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"]]
+vacant held=false down=[3, 4] events=3
+issued [] terms [[0, "方原"], [13000000, ""]]
+review held=true down=[5, 6] events=13
+issued [[5800000, "方原", ["贺宁"]], [8800000, "方原", ["陈越"]]] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"], [20400000, ""]]
+restore during vacancy held=false down=[4, 4] events=8
+issued [[13800000, "陈越", ["贺宁"]]] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"]]
+restore child in flight held=false down=[4, 5] events=8
+issued [[5800000, "方原", ["贺宁"]]] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"]]
+revoke held=false down=[3, 4] events=5
+issued [] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"]]
+invalid target held=false down=[3, 4] events=3
+issued [] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"]]
+officer sets review held=false down=[4, 5] events=9
+issued [[7000000, "方原", ["贺宁"]]] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"]]
+old term in transit held=false down=[3, 4] events=8
+issued [[5800000, "方原", ["贺宁"]], [8800000, "方原", ["陈越"]]] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"]]
+appointment lost held=false down=[3, 4] events=3
+issued [] terms [[0, "方原"], [13000000, ""]]
+combined 1700000 held=true down=[4, 7] events=38
+issued [[2500000, "方原", ["贺宁"]], [4900000, "方原", ["陈越"]]] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"], [16900000, ""]]
+combined 2000000 held=false down=[5, 6] events=38
+issued [[2800000, "方原", ["贺宁"]], [5200000, "方原", ["陈越"]]] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"], [16900000, ""]]
+direct 2000000 held=true down=[4, 7] events=24
+issued [] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"]]
+combined 2500000 held=true down=[5, 5] events=38
+issued [[3300000, "方原", ["贺宁"]], [5700000, "方原", ["陈越"]]] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"], [19200000, ""]]
+combined 3000000 held=false down=[5, 6] events=38
+issued [[3800000, "方原", ["贺宁"]], [6200000, "方原", ["陈越"]]] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"], [18000000, ""]]
+combined 5000000 held=false down=[5, 4] events=38
+issued [[5800000, "方原", ["贺宁"]], [8200000, "方原", ["陈越"]]] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"], [17700000, ""]]
+direct 5000000 held=false down=[5, 5] events=25
+issued [] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"], [19200000, ""]]
+combined reload held=false down=[5, 4] events=38
+issued [[5800000, "方原", ["贺宁"]], [8200000, "方原", ["陈越"]]] terms [[0, "方原"], [13000000, ""], [13800000, "陈越"], [17700000, ""]]
+PASS delegated authority, actual casualties, succession, missed feedback and replay

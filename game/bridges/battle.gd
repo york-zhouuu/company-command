@@ -6,7 +6,7 @@ const Contact = preload("res://bridges/contact.gd")
 const Radio=preload("res://bridges/radio.gd")
 const Roles=preload("res://bridges/roles.gd")
 const DELAY = Radio.DELAY
-const FORMAT = "bridges/5"
+const FORMAT = "bridges/6"
 const Drills=preload("res://bridges/drills.gd")
 const Channels=preload("res://bridges/channels.gd")
 const Orders=preload("res://bridges/orders.gd")
@@ -61,6 +61,9 @@ func pump(instance: String, wall: int) -> void:
 func dispatch(lane:int,limit:="",request:="",original:="") -> bool:
 	return session.phase=="running" and book.issue(session.clock.now,lane,limit,request,original)
 
+func entrust(request:String="") -> bool:
+	return session.phase=="running" and book.entrust(session.clock.now,request)
+
 func contact(action:String,who:String,version:int,request:="",via:="") -> bool:
 	return session.phase=="running" and book.contact(session.clock.now,action,who,version,request,via)
 
@@ -93,6 +96,7 @@ func _tick(at: int, before: Dictionary) -> void:
 	var rows := Field.rows(w,ids)
 	roles.motion.committed(rows,at)
 	roles.check_posts(rows,at)
+	roles.reconsider(at)
 	intel.scan(rows,at,_last,roles.consume_checks())
 	for who in ids:
 		if rows[who].hp>0 and rows[who].lane>=0:
@@ -109,6 +113,7 @@ func _tick(at: int, before: Dictionary) -> void:
 		intel.injury(loss,at)
 		if loss.hp==0:
 			radio.interrupt(loss.id,at)
+			radio.vacancy(loss.id,at)
 			roles.motion.stop(loss.id,at,"down")
 	var crossed := []
 	for id in changes:
@@ -149,9 +154,22 @@ func review(at: int) -> Dictionary:
 			view.losses.append(entry)
 	view.result = Field.verdict(view.markers)
 	view.timeline=roles.motion.history.filter(func(e):return e.at<=at).duplicate(true)
-	view.timeline.append_array(roles.decisions.trace(at))
+	var replies:Array=roles.decisions.trace(at)
+	var invalid:Dictionary={}
+	for e in roles.decisions.log:
+		if e.at<=at and e.get("status") in ["incapacitated","reconsider","stale","unauthorized","invalid"]:
+			invalid.get_or_add(e.who,{})[e.attempt]="invalid" if e.status=="invalid" else "rejected"
+	for row in replies:
+		if row.phase=="answered":
+			row.phase=invalid.get(row.who,{}).get(row.attempt,row.phase)
+	view.timeline.append_array(replies)
+	for records in [roles.planner.history,book.duties.history]:
+		view.timeline.append_array(records.filter(func(e):return e.at<=at).duplicate(true))
+	for term in radio.roster.terms:
+		if term.at>0 and term.at<=at:
+			view.timeline.append({"at":term.at,"who":term.get("former",term.who),"phase":"vacant" if term.who=="" else "succeed"})
 	# Preserve chronology across simultaneous request, answer and movement.
-	var priority:={"requested":0,"computing":1,"answered":2}
+	var priority:={"succeed":-1,"requested":0,"computing":1,"answered":2,"plan":3,"dispatch":4}
 	view.timeline.sort_custom(func(a,b):return a.at<b.at or (a.at==b.at and priority.get(a.phase,3)<priority.get(b.phase,3)))
 	return view
 
@@ -234,7 +252,7 @@ static func load_game(parts, data: Dictionary, wall: int):
 	if at!=s.world.now or at>=Field.END or not game._recover_exchange() or not game.intel.restore(data.intel,at):
 		return null
 	if not game.knowledge.restore(data.knowledge,at) or not game.book.restore(data.book,data.orders,at): return null
-	if not game.radio.restore(data.radio,at,game.orders): return null
+	if not game.radio.restore(data.radio,at,game.orders,game.book.duties.children): return null
 	if not data.roles.get("tickets") is Dictionary: return null
 	for key in data.roles.tickets:
 		var ticket:int=data.roles.tickets[key]

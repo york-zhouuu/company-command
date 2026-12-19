@@ -39,8 +39,10 @@ func _launch(envelope:Dictionary) -> Dictionary:
 		return port.call(envelope)
 	return _strategies[input.who].choose(input)
 
-func answer(run:String,key:String,attempt:int,at:int,elapsed:int,choice:String,also:Array=[]) -> bool:
-	return _jobs.returned(run,key,attempt,at,elapsed,{"choice":choice,"also":also})
+func answer(run:String,key:String,attempt:int,at:int,elapsed:int,choice:String,also:Array=[],review_after:int=-1) -> bool:
+	var result:={"choice":choice,"also":also}
+	if review_after>=0: result.review_after=review_after
+	return _jobs.returned(run,key,attempt,at,elapsed,result)
 
 func fail(run:String,key:String,attempt:int,at:int) -> bool:
 	return _jobs.returned(run,key,attempt,at,0,{"error":"unavailable"})

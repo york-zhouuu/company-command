@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 90.5 - Compatibility - Using Device: Apple - Apple M5 Pro
+
+drill 7 result { "down": [4, 5], "hurt": [1, 1], "crossed": [true, false], "held": false }
+drill 8 result { "down": [3, 4], "hurt": [1, 2], "crossed": [true, false], "held": false }
+drill 9 result { "down": [4, 4], "hurt": [1, 2], "crossed": [true, false], "held": false }
+drill 10 result { "down": [3, 4], "hurt": [1, 2], "crossed": [true, false], "held": false }
+drill 11 result { "down": [5, 6], "hurt": [1, 1], "crossed": [false, false], "held": true }
+drill 12 result { "down": [4, 7], "hurt": [2, 0], "crossed": [false, false], "held": true }
+drill 12 result { "down": [5, 4], "hurt": [1, 2], "crossed": [true, false], "held": false }
+PASS succession playable controls

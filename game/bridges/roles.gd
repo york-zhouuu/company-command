@@ -5,6 +5,8 @@ const Decisions=preload("res://bridges/decisions.gd")
 const Methods=preload("res://action/options.gd")
 const Motion=preload("res://action/execution.gd")
 var motion
+const Planner=preload("res://command/planning.gd")
+var planner:=Planner.new()
 var decisions
 var _intel
 var _radio
@@ -63,8 +65,11 @@ func _handle(input:Dictionary,at:int) -> void:
 	var key:String=input.mail
 	var body:Dictionary=_radio.open(who,_tickets[key],at)
 	if body.is_empty(): return
+	if body.kind in ["mission","appointment","acknowledge","assignment"]:
+		_staff_mail(who,body,input,at)
+		return
 	if body.kind=="order":
-		if _book.apply(who,body.order):
+		if _book.apply(who,body.order,at):
 			receive({"who":who,"order":body.order,"arrived":input.at},at)
 			if _cfg.get("replies",false):
 				_ask(who,"reply",_intel.memory.material(who,at,"主动答复",["order"]),[{"id":"reply"}],{"mail":key},key+"/reply")
@@ -105,6 +110,73 @@ func _handle(input:Dictionary,at:int) -> void:
 	var doc:Dictionary=_intel.memory.material(who,at,"处理来信",fields)
 	_ask(who,kind,doc,options,{"mail":key},key+"/act")
 
+func _staff_mail(who:String,body:Dictionary,input:Dictionary,at:int) -> void:
+	var post:Dictionary=_radio.roster.incumbent()
+	match body.kind:
+		"assignment":
+			if _book.apply(who,body.order,at):
+				receive({"who":who,"order":body.order,"arrived":input.at},at)
+				_radio.acknowledge(body.order,who,at)
+			return
+		"acknowledge":
+			if post.who==who:
+				_book.duties.acknowledge(body.version,input.sender,at)
+			return
+		"appointment":
+			if not _book.Authority.appoint(post,body.appointment,who): return
+			_radio.roster.accept(who,body.appointment,at)
+			_status_report(who,at,"接任"+post.post,"term/"+str(post.number))
+		"mission":
+			if not _book.accept_duty(who,body.order,at): return
+	var transfer:Dictionary=_book.duties.brief()
+	if transfer.is_empty(): return
+	var task:Dictionary=transfer.mission
+	_intel.memory.remember(who,{"field":"duty","id":"duty/%d"%task.version,"seen":task.at,
+		"arrived":at,"kind":"岗位责任","value":task.original},at)
+	_command(who,transfer,at,false)
+
+func _status_report(who:String,at:int,text:String,key:String) -> void:
+	_radio.report(who,{"field":"duty","id":key,"seen":at,"kind":"工作","value":text},at,"report")
+
+func _command(who:String,brief:Dictionary,at:int,again:bool) -> void:
+	var task:Dictionary=brief.mission
+	if at>=task.deadline: return
+	var scope:Dictionary=_radio.roster.incumbent()
+	if scope.who!=who: return
+	var fields:=["duty","body"]
+	fields.append_array(_intel.senses.observed_fields(who,"视觉"))
+	var doc:Dictionary=_intel.memory.material(who,at,"分工复查" if again else "守桥委派",fields)
+	var extra:={"stamp":scope.number,"mission":task,"assigned":brief.assigned,"review":again}
+	_ask(who,"command",doc,planner.methods(who,brief),extra,who+"/command")
+
+func _publish_plan(input:Dictionary,entry:Dictionary,at:int) -> void:
+	var who:String=input.who
+	var v:int=input.mission.version
+	var office:Dictionary=_radio.roster.incumbent()
+	if office.who!=who or office.number!=input.stamp or _book.duties.post_version!=v or at>=input.mission.deadline:
+		entry.status="stale"
+		return
+	var delay:int=0
+	if entry.choice.begins_with("assign/"):
+		var recipient:String=entry.choice.trim_prefix("assign/")
+		if not _book.propose(who,input.stamp,recipient,at):
+			entry.status="unauthorized"
+			return
+		entry.status="published"
+		_status_report(who,at,"已派"+recipient+"增援","sent/%d/%s"%[v,recipient])
+		if not input.review: delay=_cfg.command.review
+	elif entry.choice=="request":
+		_status_report(who,at,"申请连部增援","request/"+str(v))
+	delay=entry.get("review_after",delay)
+	if at+delay>=input.mission.deadline: delay=0
+	planner.decided(who,v,at,entry.choice,delay)
+
+func reconsider(at:int) -> void:
+	for r in planner.due(at):
+		if _radio.roster.incumbent().who!=r.actor or _book.duties.post_version!=r.version: continue
+		if _book.duties.confirmed.any(func(e):return e.version==r.version): continue
+		_command(r.actor,_book.duties.brief(),at,true)
+
 func obstacle(who:String,at:int,observation:Dictionary,here:Vector2) -> void:
 	var order:Dictionary=_received[who]
 	var brief:String=Field.NAME[order.lane]+(" · 发现便道" if observation.has("width") else " · 入口受阻")
@@ -142,7 +214,7 @@ func receive(item: Dictionary, at: int) -> void:
 	_planned.erase(who)
 
 func _submit(who: String, order: Dictionary, entry: Dictionary) -> void:
-	if who not in Field.RESERVE or _received.get(who,{}).get("version")!=order.version or not order.limit.is_empty():
+	if not _book.can_move(who,order):
 		entry.status="not_authorized"
 		return
 	entry.status="approved"
@@ -211,6 +283,7 @@ func _apply(answers:Array,rows:Dictionary,at:int) -> void:
 				_ask(who,"order",doc,input.options.slice(0,-1),{"order":input.order,"arrived":input.arrived},who+"/order")
 			continue
 		match input.kind:
+			"command": _publish_plan(input,entry,at)
 			"route":
 				if not _intel.memory.current(who,input.material,at) or not motion.choose(who,input.version,entry.choice,at):
 					entry.status="stale"
@@ -279,6 +352,7 @@ func check_posts(rows:Dictionary,at:int) -> void:
 		var order:Dictionary=_received[who]
 		if rows[who].p==Field.position(who,order.lane) and _arrived.get(who)!=order.version:
 			_arrived[who]=order.version
+			_book.duties.arrived(who,order.version,at)
 			_radio.arrival(who,order,at)
 
 func consume_checks() -> Dictionary:
@@ -287,12 +361,12 @@ func consume_checks() -> Dictionary:
 	return checks
 
 func save() -> Dictionary:
-	return {"motion":motion.save(),"tickets":_tickets,"counts":_mail_counts,"checks":_checks,"arrived":_arrived,"planned":_planned,"received":_received,"offered":_offered,"aim":_aim,
+	return {"planner":planner.save(),"motion":motion.save(),"tickets":_tickets,"counts":_mail_counts,"checks":_checks,"arrived":_arrived,"planned":_planned,"received":_received,"offered":_offered,"aim":_aim,
 		"destinations":destinations,"decisions":decisions.save()}.duplicate(true)
 
 func restore(data: Dictionary, at: int) -> bool:
 	if not data.has_all(["tickets","counts","checks","arrived","planned","received","offered","aim","destinations","decisions"]): return false
-	if not decisions.restore(data.decisions,at): return false
+	if not decisions.restore(data.decisions,at) or not planner.restore(data.get("planner",{}),at): return false
 	# An order or a plan alone cannot prove a person's prior choice.
 	var prepared := {}
 	var approved := {}
@@ -311,6 +385,8 @@ func restore(data: Dictionary, at: int) -> bool:
 	_checks=data.checks.duplicate()
 	_arrived=data.arrived.duplicate()
 	_planned=data.planned.duplicate(true)
+	for id in data.received:
+		if not _book.applies_to(id,data.received[id]): return false
 	_received=data.received.duplicate(true)
 	_offered=data.offered.duplicate()
 	_aim=data.aim.duplicate()

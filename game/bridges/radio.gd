@@ -5,6 +5,9 @@ const Channels=preload("res://bridges/channels.gd")
 const Sensors=preload("res://bridges/telemetry.gd")
 const HQ=Channels.HQ
 const DELAY=800000
+const Roster=preload("res://command/roster.gd")
+const Authority=preload("res://command/authority.gd")
+var roster
 var transport
 var sensors
 var sent:=[]
@@ -26,6 +29,7 @@ var _outcomes:=[]
 
 func _init(parts,cfg:Dictionary,world,knowledge):
 	_cfg=cfg
+	roster=Roster.new(cfg)
 	_world=world
 	_view=knowledge
 	transport=parts.delivery_provider.new()
@@ -35,10 +39,26 @@ func _link(who:String) -> Dictionary:
 	return _cfg.links.get(who,{})
 
 func _post(target:String,at:int) -> String:
-	var who:String=_cfg.leaders.get(target,target)
-	for change in _cfg.posts:
-		if change.post==target and change.at<=at: who=change.actor
-	return who
+	return roster.holder(target,at)
+
+func duty(order:Dictionary,post:String,at:int) -> void:
+	transport.send("mission/%d"%order.version,HQ,post,{"kind":"mission","order":order,"ttl":_cfg.deadline},at,DELAY,_cfg.deadline)
+
+func send_child(child:Dictionary,at:int) -> void:
+	var actor:String=child.issuer
+	var target:String=child.targets.front()
+	var key:="child/%d/%d/%s"%[child.version,child.term,target]
+	_operate(actor,target,{"kind":"assignment","order":child,"post":child.post_id},at,key)
+
+func acknowledge(child:Dictionary,who:String,at:int) -> void:
+	if not _link(who).get("return",true): return
+	var key:="accepted/%d/%s"%[child.version,who]
+	_operate(who,child.post_id,{"kind":"acknowledge","version":child.version},at,key)
+
+func vacancy(who:String,at:int) -> void:
+	var empty:Dictionary=roster.casualty(who,at,_world)
+	if not empty.has("candidate") or not _cfg.command.get("succession_link",true): return
+	transport.send("appoint/%d"%empty.number,HQ,empty.candidate,{"kind":"appointment","appointment":empty},at,DELAY,_cfg.deadline)
 
 func _qualify(target:String,source:String,body:Dictionary,at:int) -> Dictionary:
 	if target==HQ:
@@ -46,6 +66,8 @@ func _qualify(target:String,source:String,body:Dictionary,at:int) -> Dictionary:
 		return {"recipient":target}
 	var who:=_post(target,at)
 	if who=="":
+		if _cfg.has("command") and target==_cfg.command.post:
+			return {"retry":at+100000} if body.has("ttl") else {}
 		for change in _cfg.posts:
 			if change.post==target and change.at>at: return {"retry":change.at}
 		return {"retry":at+body.ttl} if body.get("ttl",0)>0 else {}
@@ -53,6 +75,10 @@ func _qualify(target:String,source:String,body:Dictionary,at:int) -> Dictionary:
 	if not rule.get("receive",true): return {}
 	if at<rule.get("offline_until",0):
 		return {"retry":rule.offline_until} if rule.get("hold",false) else {}
+	if body.kind=="assignment":
+		var child:Dictionary=body.order
+		var term:Dictionary=roster.incumbent()
+		if who not in child.targets or term.who!=source or term.number!=child.term or at>=child.deadline: return {}
 	if body.kind=="order" and who not in body.order.targets: return {}
 	return {"recipient":who}
 
@@ -137,7 +163,7 @@ func _finish(op:Dictionary,at:int) -> void:
 		sent.append(body.report.duplicate(true))
 	if body.kind=="feedback" and not rule.get("return",true): return
 	var wait:int=rule.get("report_delay",DELAY) if body.kind=="report" else rule.get("return_delay",DELAY)
-	if body.kind=="order": wait=rule.get("relay_delay",DELAY)
+	if body.kind in ["order","assignment"]: wait=rule.get("relay_delay",DELAY)
 	for window in rule.get("delays",[]):
 		if window.start<=at and at<window.end: wait=window.delay
 	transport.send(op.key,op.who,op.target,body,at,wait,body.get("ttl",-1))
@@ -176,7 +202,7 @@ func advance(at:int) -> Array:
 		if _seen.has(ref): continue
 		_seen[ref]=at
 		if _world.read(who,["hp"]).get("hp",0)<=0: continue
-		var title:String={"order":"新命令","report":"情况报告","delegate":"转达请求","ask":"询问","verify":"核实请求","confirmation":"核实回复"}.get(b.kind,"来信")
+		var title:String={"mission":"岗位命令","assignment":"班长命令","appointment":"岗位交接","acknowledge":"分工回音","order":"新命令","report":"情况报告","delegate":"转达请求","ask":"询问","verify":"核实请求","confirmation":"核实回复"}.get(b.kind,"来信")
 		var note:={"who":who,"arrived":at,"title":title,"from":leg.source,"ticket":leg.id}
 		_originals[leg.id]={"notice":note,"body":b,"target":leg.target,"key":leg.key}
 		notices.append(note.duplicate())
@@ -268,6 +294,8 @@ func history(at:int) -> Array:
 		var row:={"sender":leg.source,"to":leg.target,"begin":leg.sent,"kind":leg.body.kind,
 			"state":"held" if held.has(leg.id) else "flight","ref":leg.body.get("report",{}).get("ref","")}
 		if row.kind=="feedback": row.label={"terminal":"终端回执","reply":"本人答复","accepted":"验收"}.get(leg.body.stage,"回音")
+		if row.kind in ["mission","assignment","appointment","acknowledge"]:
+			row.label={"mission":"连长委派","assignment":"班长派工","appointment":"接任通知","acknowledge":"分工回音"}[row.kind]
 		if row.kind=="order": row.label="命令 · 第%d版"%leg.body.order.version
 		if leg.get("at",at+1)<=at:
 			row.state=leg.state
@@ -283,17 +311,20 @@ func history(at:int) -> Array:
 
 func save() -> Dictionary:
 	var data:Dictionary=transport.save()
-	data.merge({"updates":_updates,"busy":_busy,"sent":sent,"failed":failed,"deliveries":deliveries,"ops":_ops,"seen":_seen,
+	data.merge({"terms":roster.terms,"updates":_updates,"busy":_busy,"sent":sent,"failed":failed,"deliveries":deliveries,"ops":_ops,"seen":_seen,
 		"originals":_originals,"used":_used,"receipts":_receipts,"completed":_completed})
 	return data.duplicate(true)
 
-func restore(data:Dictionary,at:int,orders:Array) -> bool:
+func restore(data:Dictionary,at:int,orders:Array,children:Array) -> bool:
+	if not roster.restore(data.get("terms",[]),at): return false
 	if not data.has_all(["busy","updates","sent","failed","deliveries","ops","seen","originals","used","receipts","completed"]): return false
 	if not transport.restore(data,at): return false
 	var expected:={}
 	for leg in data.legs:
 		if leg.body.kind=="feedback" and leg.body.stage=="terminal":
 			if not data.deliveries.any(func(d):return d.key==leg.body.attempt and d.who==leg.body.who): return false
+		if leg.body.kind=="assignment" and leg.body.order not in children: return false
+		if leg.body.kind=="mission" and leg.body.order not in orders: return false
 		if leg.body.kind=="order":
 			var v:int=leg.body.order.version
 			if v<1 or v>orders.size() or leg.body.order!=orders[v-1]: return false

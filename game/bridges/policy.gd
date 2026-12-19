@@ -10,8 +10,16 @@ func choose(input: Dictionary) -> Dictionary:
 	var choice := "wait"
 	var delay: int = rule.get(input.kind+"_delay",0)
 	match input.kind:
+		"command":
+			choice="request"
+			for option in input.options:
+				if option.has("member"):
+					choice=option.id
+					break
+			choice=rule.get("command",choice)
 		"route":
-			choice=rule.get("route",input.options.front().id)
+			var methods:Array=input.options.map(func(item):return item.id)
+			choice=rule.get("route","detour" if "detour" in methods else ("search" if "search" in methods else "report"))
 		"notice": choice=rule.get("notice","read")
 		"forward": choice=rule.get("forward","forward")
 		"confirmed": choice=rule.get("confirmed","forward")
