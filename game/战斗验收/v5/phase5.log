@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+parallel held=false down=[5, 6] events=10
+serial held=false down=[5, 4] events=10
+timeout held=false down=[4, 4] events=8
+queue saved held=false down=[5, 4] events=10
+paused backend held=false down=[5, 6] events=10
+unavailable, next proceeds held=false down=[4, 6] events=10
+cancel in flight held=false down=[3, 4] events=6
+no callback held=false down=[3, 4] events=5
+PASS compute, wait, stale, reissue, paused callback and timeout

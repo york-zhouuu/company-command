@@ -1,7 +1,7 @@
 extends RefCounted
 ## Each setup is separate from the information delivered to participants.
 const Field=preload("res://bridges/field.gd")
-const LABELS=["常规","桥面受损","受阻待命","便道封闭"]
+const LABELS=["常规","桥面受损","受阻待命","便道封闭","并行判断","顺序判断","答复超时"]
 
 static func configure(cfg:Dictionary,index:int) -> Dictionary:
 	cfg.drill=index
@@ -11,6 +11,10 @@ static func configure(cfg:Dictionary,index:int) -> Dictionary:
 		if index==2:
 			for actor in Field.RESERVE:
 				cfg.get_or_add("rules",{}).get_or_add(actor,{}).route="report"
+	if index in [4,5,6]:
+		cfg.pools={"limits":{"reason":2 if index==4 else 1},"order":{"pool":"reason","timeout":5000000 if index==6 else 12000000}}
+		for actor in Field.RESERVE:
+			cfg.get_or_add("rules",{}).get_or_add(actor,{}).order_delay=4000000
 	return cfg
 
 static func damage(world,run:String,site:Dictionary,shots:Array,at:int) -> void:

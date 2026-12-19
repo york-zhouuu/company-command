@@ -17,7 +17,7 @@ var _channel:=0
 var _drill:=0
 const Drills=preload("res://bridges/drills.gd")
 var device_time: Callable = Time.get_ticks_usec
-var slot = Slot.new("user://twin-bridges-v4.save")
+var slot = Slot.new("user://twin-bridges-v5.save")
 var board = Board.new()
 var controls := {}
 var scrub := HSlider.new()
@@ -175,7 +175,7 @@ func handle(code: String) -> void:
 		"load":
 			var restored = Battle.load_game(parts,slot.load_data(),t)
 			if restored==null:
-				var old := FileAccess.file_exists("user://twin-bridges-v3.save") or FileAccess.file_exists("user://twin-bridges-v1.save") or FileAccess.file_exists("user://twin-bridges-v2.save")
+				var old := FileAccess.file_exists("user://twin-bridges-v4.save") or FileAccess.file_exists("user://twin-bridges-v3.save") or FileAccess.file_exists("user://twin-bridges-v1.save") or FileAccess.file_exists("user://twin-bridges-v2.save")
 				_notify("旧版存档缺少当前演练记录，已保留原档与当前对局。" if old else "没有可用的双桥存档，当前对局已保留。")
 			else:
 				_clear_selection()

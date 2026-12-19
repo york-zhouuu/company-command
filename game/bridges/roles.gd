@@ -32,7 +32,7 @@ func _init(parts, run: String, intel, radio, book, config: Dictionary, ids: Arra
 		var link:Dictionary=config.links.get(id,{})
 		if link.has("attention"):
 			config.get_or_add("rules",{}).get_or_add(id,{}).notice_delay=link.attention
-	decisions=Decisions.new(parts,run,config.get("rules",{}),ids)
+	decisions=Decisions.new(parts,run,config.get("rules",{}),ids,config.get("pools",{}))
 	_brief=config.get("plan",{})
 
 func _ask(who: String, kind: String, material: Dictionary, options: Array, extra: Dictionary, key: String) -> void:
@@ -198,6 +198,7 @@ func _apply(answers:Array,rows:Dictionary,at:int) -> void:
 		var input: Dictionary=answer.input
 		var entry: Dictionary=answer.decision
 		var who: String=input.who
+		if not answer.valid: continue
 		if rows[who].hp<=0:
 			entry.status="incapacitated"
 			continue

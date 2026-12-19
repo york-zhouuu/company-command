@@ -6,7 +6,7 @@ const Contact = preload("res://bridges/contact.gd")
 const Radio=preload("res://bridges/radio.gd")
 const Roles=preload("res://bridges/roles.gd")
 const DELAY = Radio.DELAY
-const FORMAT = "bridges/4"
+const FORMAT = "bridges/5"
 const Drills=preload("res://bridges/drills.gd")
 const Channels=preload("res://bridges/channels.gd")
 const Orders=preload("res://bridges/orders.gd")
@@ -68,7 +68,7 @@ func inspect(ticket:String) -> bool:
 	return session.phase=="running" and radio.inspect(ticket,session.clock.now)
 
 func _step(start: int, finish: int) -> void:
-	roles.decisions.resume_work(start)
+	roles.apply_ready(Field.rows(session.world,ids),start)
 	var cursor:=start
 	while cursor<finish:
 		var tick:=cursor-cursor%Field.STEP+Field.STEP
@@ -149,6 +149,10 @@ func review(at: int) -> Dictionary:
 			view.losses.append(entry)
 	view.result = Field.verdict(view.markers)
 	view.timeline=roles.motion.history.filter(func(e):return e.at<=at).duplicate(true)
+	view.timeline.append_array(roles.decisions.trace(at))
+	# Preserve chronology across simultaneous request, answer and movement.
+	var priority:={"requested":0,"computing":1,"answered":2}
+	view.timeline.sort_custom(func(a,b):return a.at<b.at or (a.at==b.at and priority.get(a.phase,3)<priority.get(b.phase,3)))
 	return view
 
 func communications(at:int) -> Array:

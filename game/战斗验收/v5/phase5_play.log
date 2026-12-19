@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 90.5 - Compatibility - Using Device: Apple - Apple M5 Pro
+
+drill 4 result { "down": [5, 6], "hurt": [1, 0], "crossed": [true, false], "held": false }
+drill 5 result { "down": [5, 4], "hurt": [1, 2], "crossed": [true, false], "held": false }
+drill 6 result { "down": [4, 4], "hurt": [1, 2], "crossed": [true, false], "held": false }
+PASS scheduling playable controls

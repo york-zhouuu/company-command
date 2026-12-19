@@ -238,7 +238,7 @@ func _tracking() -> void:
 
 func _timeline() -> void:
 	label(892,137,"行动记录    /    截至 "+stamp(view.at)+" 秒",19)
-	var verbs:={"advance":"开始增援","blocked":"接近段受阻","search":"踏查中","surveyed":"查明便道","queue":"申请通行","cross":"进入便道","finish":"离开窄口","arrived":"抵达阵地","hold":"停止前进","cancel":"收到撤令","replaced":"改令中断","down":"阵亡中断"}
+	var verbs:={"requested":"申请判断","computing":"开始判断","answered":"答复可用","superseded":"已被替代","expired":"超过期限","unavailable":"判断未返回","recompute":"恢复后重算","advance":"开始增援","blocked":"接近段受阻","search":"踏查中","surveyed":"查明便道","queue":"申请通行","cross":"进入便道","finish":"离开窄口","arrived":"抵达阵地","hold":"停止前进","cancel":"收到撤令","replaced":"改令中断","down":"阵亡中断"}
 	var items:Array=view.timeline
 	if items.is_empty(): label(894,193,"此刻还没有行动记录",16,DIM)
 	for i in mini(11,items.size()):

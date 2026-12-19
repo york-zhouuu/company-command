@@ -51,3 +51,6 @@ var delivery_provider = preload("res://communication/delivery.gd")
 var knowledge_provider = preload("res://communication/knowledge.gd")
 
 var passage_provider=preload("res://action/passage.gd")
+
+# Map decision purpose to a nonblocking adapter. Empty means local exercise.
+var decision_ports:Dictionary={}
