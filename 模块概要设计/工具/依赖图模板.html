@@ -87,26 +87,23 @@ summary{cursor:pointer}details{font-size:13px;color:var(--muted);margin:5px 0 0}
 @media(min-width:941px) and (max-width:1280px){:is(.gC,.gD,.gE) .mod{font-size:13px;padding:6px 4px}:is(.gC,.gD,.gE) .mod .num{padding:4px}}
 /* 进度状态独立于依赖方向，所有视图共用标记。 */
 [hidden]{display:none!important}
-.done{--tone:#08705a;--wash:#e2f6ee;--rim:#a7d9c6}
-.part{--tone:#93540c;--wash:#fff3dc;--rim:#f1d398}
-.todo{--tone:#586c7e;--wash:#f1f4f7;--rim:#d5dfe5}
+.done{--tone:#08604c;--wash:#e1f5ec;--rim:#91cdb7}
+.pending{--tone:#164f99;--wash:#e5efff;--rim:#94b7ea}
+.part{--tone:#81500a;--wash:#fff3cf;--rim:#e6c05d}
+.todo{--tone:#475969;--wash:#edf0f3;--rim:#c4cdd5}
 .status{display:inline-flex;align-items:center;gap:5px;color:var(--tone);font-size:12px;line-height:1.5;font-weight:600;white-space:nowrap}
 .status svg{width:15px;height:15px;flex:none}
 .progress-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:17px}
 .progress-title h1{display:flex;align-items:center;gap:12px}
 .plan-sub{font-weight:500;font-size:13px;letter-spacing:0;color:var(--muted);background:#e6eeef;border-radius:6px;padding:4px 8px}
 .progress-title .lead{font-size:15px}.lead strong{color:var(--ink)}
-.next-link{color:#1957aa;font-weight:650;text-decoration:underline;text-underline-offset:3px}
-.numbers{display:flex;gap:24px;align-items:center}
-.numbers span{display:grid;gap:1px;color:var(--muted);text-align:center;font-size:13px;min-width:54px}
-.numbers b{font:650 30px/1.15 ui-monospace,Menlo,monospace;letter-spacing:-1px;color:var(--ink)}
-.numbers .complete b{color:var(--g)}.numbers span+span{border-left:1px solid #cfdcdf;padding-left:24px}
 .scopebar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px;margin-bottom:12px}
 .scopebar button,.scopebar select{padding:6px 11px;line-height:1.5;min-height:35px;display:inline-flex;align-items:center;gap:6px}
 .scopebar .status{font-size:13px}
+.scopebar button[class]{background:var(--wash);border-color:var(--rim);color:var(--tone)}
 .scopebar b{font-variant-numeric:tabular-nums}
-.scopebar [aria-pressed=true]{background:#183c4b;color:white;border-color:#183c4b}
-.scopebar [aria-pressed=true] .status{color:white}
+.scopebar button[aria-pressed=true]{background:#183c4b;color:white;border-color:#183c4b}
+.scopebar [aria-pressed=true] .status{color:inherit}
 .scopebar button:hover{border-color:#44879b}
 .scopebar small{margin-left:auto}
 .plan-board{overflow:hidden;border:1px solid #cfdde1;background:white;border-radius:13px;box-shadow:0 3px 10px #0b334207}
@@ -115,27 +112,23 @@ summary{cursor:pointer}details{font-size:13px;color:var(--muted);margin:5px 0 0}
 .plan-head small{margin-left:9px;font-weight:450;font-size:12px}
 .stage{border-top:1px solid #dae5e8;position:relative;break-inside:avoid}
 .stage.past{background:#f4fcf8;box-shadow:inset 4px 0 #158069}
-.stage.next{background:#edf5ff;box-shadow:inset 4px 0 #2763bd}
+.stage.awaiting{box-shadow:inset 4px 0 #2763bd}
 .phase-button{display:block;padding:0 16px 0 0;position:relative;background:none;border:0;text-align:left;border-radius:5px;width:100%}
 .phase-button:after{content:"";position:absolute;right:2px;top:10px;border:solid #8094a0;border-width:0 1.5px 1.5px 0;width:7px;height:7px;transform:rotate(45deg)}
 .phase-button[aria-expanded=true]:after{transform:rotate(225deg);top:14px}
 .phase-button:hover .phase-name{color:#205cbc;text-decoration:underline;text-underline-offset:3px}
 .phase-name{display:flex;align-items:center;gap:9px;font-weight:670;font-size:16px}
 .phase-num{font-size:13px;font-weight:580;color:#536c79;white-space:nowrap}
-.phase-name em{font-size:12px;font-weight:600;line-height:1.7;font-style:normal;color:#fff;border-radius:5px;background:#1766bd;padding:0 7px}
-.next .phase-num,.next .phase-name{color:#154f97}.past .phase-num,.past .phase-name{color:#096653}
+.phase-name em{font-size:12px;font-weight:600;line-height:1.7;font-style:normal;color:#fff;border-radius:5px;background:#566a7a;padding:0 7px}
+.awaiting .phase-num,.awaiting .phase-name{color:#154f97}.past .phase-num,.past .phase-name{color:#096653}
 .past .phase-name em{background:#0c7761}
 .goal{display:block;margin-top:3px;color:#526875;font-size:13px;line-height:1.5;text-wrap:pretty}
 .stage-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}
-.plan-item{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.45;font-weight:560;color:#243f50;background:#fff;border:1px solid #d8e3e7;border-radius:7px;padding:6px 9px;min-height:36px;overflow-wrap:anywhere}
-.plan-item b{font:650 13px ui-monospace,Menlo,monospace;color:#52697a}
+.plan-item{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.45;font-weight:560;color:var(--tone);background:var(--wash);border:1px solid var(--rim);border-radius:7px;padding:6px 9px;min-height:36px;overflow-wrap:anywhere}
+.plan-item b{font:650 13px ui-monospace,Menlo,monospace}
 .plan-item .status{margin-left:auto}
-.plan-item.done{color:#095d4c;border-color:var(--rim);background:var(--wash)}
-.plan-item.done b{color:var(--tone)}
-.next .primary .plan-item{border-color:#8eb5eb;color:#154e99;font-weight:670}
-.next .primary .plan-item b{color:inherit}
-.plan-item:hover,.next .primary .plan-item:hover{border-color:#397bc7;box-shadow:0 1px 4px #2356851c;color:var(--blue)}
-.support .plan-item{background:#f7f9fa;border-color:#e3eaee;font-size:13px;font-weight:500}
+.plan-item:hover{border-color:var(--tone);box-shadow:0 1px 4px #2356851c;color:var(--tone)}
+.support .plan-item{font-size:13px;font-weight:500}
 .stage-caption{display:none}
 .proof{color:#0c735d;font-size:14px;font-weight:630}
 .case-note{margin:0 20px 13px;padding:11px 15px;background:#ffffffd9;border:1px solid #d7e4ea;border-radius:8px;font-size:14px}
@@ -147,14 +140,20 @@ summary{cursor:pointer}details{font-size:13px;color:var(--muted);margin:5px 0 0}
 .phase-info a{font-size:14px;color:#1b5a97;font-weight:600}
 .phase-info .status,.state-label{padding:3px 8px;border-radius:5px;background:var(--wash);color:var(--tone)}
 .progress-note{padding:12px 16px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--tone);font-size:14px;border-radius:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.progress-note p{flex:1 1 360px}
+.progress-note .status{font-size:14px}
+.progress-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:10px;flex:1 0 100%}
+.progress-split section{padding:11px 15px;border-radius:8px;background:var(--wash)}
+.progress-split h3{font-size:14px;color:var(--tone);margin-bottom:4px}
+.progress-split p{line-height:1.65}
+.atlas .mod:not(.hit,.in,.out,.both):not(:hover){background:var(--wash);border-color:var(--rim);color:var(--tone)}
+.atlas .mod .num{color:var(--tone);background:#ffffffb0}
 .atlas .mod{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px 10px}
 .atlas .mod:after{display:none}
 .tile-title,.tile-meta{display:flex;align-items:center;gap:7px}
 .tile-title{line-height:1.3}.tile-title .num{flex-shrink:0}
 .tile-meta{justify-content:space-between;flex-wrap:wrap;color:#4f6876;font-size:12px;font-weight:480;gap:3px}
 .mod.hit .tile-meta,.mod:hover .tile-meta,.mod.hit .status,.mod:hover .status{color:inherit}
-.mod .tile-meta .status{background:var(--wash);padding:1px 5px;border-radius:5px;color:var(--tone)}
+.mod .tile-meta .status{background:#ffffffba;padding:1px 5px;border-radius:5px;color:var(--tone)}
 .mod .tile-meta .status svg{width:13px;height:13px}
 #tile-count{font-variant-numeric:tabular-nums}
 @media(max-width:1230px){
@@ -169,14 +168,11 @@ summary{cursor:pointer}details{font-size:13px;color:var(--muted);margin:5px 0 0}
   .stage-caption{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-bottom:5px}
   .stage{align-items:start}.scopebar small{margin-left:0}.case-note{margin:0 14px 12px}
   .stage-grid{align-items:start}.progress-title .lead{font-size:14px}
-  .numbers{gap:14px}.numbers span+span{padding-left:14px}
 }
 @media(max-width:760px){
   .stage-grid{grid-template-columns:minmax(0,1fr);gap:10px}.stage-grid>div:empty{display:none}
   .scopebar{gap:5px}.scopebar button,.scopebar select{padding:5px 8px;font-size:12px}.scopebar .status{font-size:12px}
   .scopebar small{flex-basis:100%;font-size:12px}.progress-title{gap:14px}.progress-title .lead{line-height:1.8}
-  .numbers{justify-content:space-between;width:100%;gap:0;background:white;border:1px solid var(--line);padding:9px;border-radius:10px}
-  .numbers span{display:flex;justify-content:center;align-items:center;gap:7px;flex:1;font-size:12px}.numbers b{font-size:21px}.numbers span+span{padding-left:0}
   .phase-info{gap:7px}.phase-info a{font-size:13px}.progress-note{gap:6px 10px}.progress-note p{flex-basis:100%}
   .review{overflow-wrap:anywhere}.board .side,.board .mid,.toolbar .tools{min-width:0;max-width:100%}
 }
@@ -221,55 +217,56 @@ const flow=(k,dir)=>F.filter(f=>f[dir]===k);
 const ids=(k,dir)=>new Set(flow(k,dir).map(f=>f[1-dir]).filter(m=>M[m]));
 const opts=keys.map(k=>'<option value="'+k+'">'+esc(title(k)+' · '+plan.phases[M[k].phase].label+' · '+M[k].state)+'</option>').join('');
 
-const P=plan.phases, done='已完成', part='有样例', todo='待开发';
+const P=plan.phases, done='已完成', pending='主干已接通', part='部分实现', todo='待开发';
 const count=state=>keys.filter(k=>M[k].state===state).length;
-const ready=count(done), nextPhase=P.findIndex(p=>p.main.some(k=>M[k].state!==done));
-const tone=s=>s===done?'done':s===part?'part':'todo';
+const tones={[done]:'done',[pending]:'pending',[part]:'part',[todo]:'todo'};
+const tone=s=>tones[s];
+const summary=m=>[m.implemented,m.remaining].filter(Boolean).join(' ');
 const link=ref=>ref?'<a href="'+esc(ref.url)+'" target="_blank" rel="noopener">'+esc(ref.title)+' ↗</a>':'';
 const statusMark=(s,withText=true)=>{
   const icon=s===done?'<circle cx="8" cy="8" r="7.5" fill="currentColor"/><path d="m4.3 8 2.5 2.5 4.9-5" stroke="white" stroke-width="1.8" fill="none"/>':
+    s===pending?'<circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 4V8L11 10" stroke="currentColor" stroke-width="1.5" fill="none"/>':
     '<circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.45" fill="none"/>'+(s===part?'<path d="M8 2a6 6 0 0 0 0 12Z" fill="currentColor"/>':'');
   return '<span class="status '+tone(s)+'" title="'+s+'"><svg aria-hidden="true" viewBox="0 0 16 16">'+icon+'</svg>'+(withText?s:'')+'</span>'
 };
-const filters=['全部','未完成',done,part,todo];
+const filters=['全部',...Object.keys(tones)];
 function filterBar(extra){
-  return '<div class="scopebar" role="group" aria-label="筛选开发进度">'+filters.map((s,i)=>{
-    const n=i===0?keys.length:i===1?keys.length-ready:count(s);
-    return '<button data-state="'+s+'" aria-pressed="'+(!i)+'">'+(i<2?s:statusMark(s))+' <b>'+n+'</b></button>'
-  }).join('')+extra+'</div>'
+  return '<div class="scopebar" role="group" aria-label="筛选开发进度">'+filters.map((s,i)=>
+    '<button data-state="'+s+'" '+(i?'class="'+tone(s)+'"':'')+' aria-pressed="false">'+(i?statusMark(s):s)+' <b>'+(i?count(s):keys.length)+'</b></button>'
+  ).join('')+extra+'</div>'
 }
 function wireFilters(draw){
-  let selected='全部';
-  const refresh=()=>draw(k=>selected==='全部'||(selected==='未完成'?M[k].state!==done:M[k].state===selected));
   const buttons=root.querySelectorAll('[data-state]');
+  const refresh=()=>{
+    const selected=history.state?.progress || '全部';
+    for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.state===selected));
+    draw(k=>selected==='全部'||M[k].state===selected)
+  };
   for(const b of buttons)b.onclick=()=>{
-    selected=b.dataset.state;
-    for(const item of buttons)item.setAttribute('aria-pressed',String(b===item));
+    history.replaceState({progress:b.dataset.state},'');
     refresh()
   };
   refresh();return refresh
 }
 function planItem(k){
   const m=M[k];
-  return '<a class="plan-item '+tone(m.state)+'" href="#'+k+'" data-k="'+k+'" aria-label="'+esc(title(k)+'，'+m.state)+'" title="'+esc(m.state+' · '+m.note)+'"><b>'+k+'</b><span>'+esc(m.name)+'</span>'+statusMark(m.state,false)+'</a>'
+  return '<a class="plan-item '+tone(m.state)+'" href="#'+k+'" data-k="'+k+'" aria-label="'+esc(title(k)+'，'+m.state)+'" title="'+esc(m.state+' · '+summary(m))+'"><b>'+k+'</b><span>'+esc(m.name)+'</span>'+statusMark(m.state,false)+'</a>'
 }
 function roadmap(focus){
-  const next=P[nextPhase];
-  const priority=next?'下期优先做 '+next.main.map(k=>'<a class="next-link" href="#'+k+'">'+esc(title(k))+'</a>').join('、')+'。':'全部主线已验收。';
-  root.innerHTML='<div class="progress-title"><div><h1>开发进度与分期 <span class="plan-sub">'+P.length+' 期计划</span></h1>'+
-  '<p class="lead">'+priority+' 有样例的模块仍计入未完成。</p></div>'+
-  '<div class="numbers"><span><b>'+keys.length+'</b>全部模块</span><span class="complete"><b>'+ready+'</b>已完成</span><span><b>'+(keys.length-ready)+'</b>未完成</span></div></div>'+
-  filterBar('<small>点期次看验收场景，点模块看进度依据和依赖</small><a href="../游戏架构图谱.html#progress" class="btn prime">分层架构图 ↗</a>')+
+  root.innerHTML='<div class="progress-title"><div><h1>开发进度与分期 <span class="plan-sub">'+P.length+' 期 · '+keys.length+' 个模块</span></h1>'+
+  '<p class="lead"><strong>已完成 '+count(done)+' 项 · 未完成 '+(keys.length-count(done))+' 项</strong>　只有绿色代表整模块通过。点击模块查看已实现范围和缺口。</p></div>'+
+  '<a href="../游戏架构图谱.html#progress" class="btn prime">分层架构图 ↗</a></div>'+
+  filterBar('<small>点期次看验收场景，点模块看进度与依赖</small>')+
   '<div class="plan-board"><div class="stage-grid plan-head"><div>期次与目标</div><div>主线模块<small>本期优先开发</small></div><div>配套模块<small>随主线接入或复核</small></div></div><div id="stages"></div></div>'+
-  '<p class="howto">每个模块只列一次，期次表示重点验证的阶段。所需能力可以先接入，例如第二期就会用到角色身份和复盘记录。后续期次为建议安排。</p>';
+  '<p class="howto">期次表示重点验证顺序。完成数包含该期所有主线和配套模块。阶段记录仅证明当时验过的范围。<a href="../game/战斗验收/联合复核/README.md">双桥联合复核 ↗</a></p>';
   const opened=new Set(focus>=0?[focus]:[]);
   wireFilters(match=>{
     $('stages').innerHTML=P.map((p,i)=>{
       const core=p.main.filter(match), support=p.support.filter(match);
       if(!core.length && !support.length)return '';
-      const finished=p.main.every(k=>M[k].state===done);
-      const css=finished?'past':i===nextPhase?'next':'';
-      const badge=finished?'<em>主线完成</em>':i===nextPhase?'<em>下一期</em>':'';
+      const items=p.main.concat(p.support),n=items.filter(k=>M[k].state===done).length;
+      const css=n===items.length?'past':'';
+      const badge='<em>完成 '+n+' / '+items.length+'</em>';
       const cells=(rows,name,cl)=>'<div class="'+cl+'">'+(rows.length?'<span class="stage-caption">'+name+'</span><div class="stage-items">'+rows.map(planItem).join('')+'</div>':'')+'</div>';
       return '<section id="stage-'+i+'" class="stage '+css+'"><div class="stage-grid">'+
       '<button class="phase-button" data-index="'+i+'" aria-expanded="'+opened.has(i)+'" aria-controls="case-'+i+'"><span class="phase-name"><span class="phase-num">'+esc(p.label)+'</span>'+esc(p.name)+badge+'</span><span class="goal">'+esc(p.goal)+'</span></button>'+
@@ -286,8 +283,10 @@ function roadmap(focus){
 }
 function progressInfo(k){
   const m=M[k], p=P[m.phase];
-  return '<div class="phase-info"><a href="#phase-'+(m.phase+1)+'">← '+esc(p.label+' · '+p.name)+'</a><span class="muted">'+(m.role==='main'?'主线模块':'配套模块')+'</span><a href="#all">模块全景</a></div>'+
-    '<div class="progress-note '+tone(m.state)+'">'+statusMark(m.state)+'<p>'+esc(m.note)+'</p>'+link(m.ref)+(m.state===done?link(p.record):'')+'</div>'
+  const scope=(title,value,cls)=>value?'<section class="'+cls+'"><h3>'+title+'</h3><p>'+esc(value)+'</p></section>':'';
+  return '<div class="phase-info"><a href="#phase-'+(m.phase+1)+'">← '+esc(p.label+' · '+p.name)+'</a><span class="muted">'+(m.role==='main'?'主线模块':'配套模块')+(m.state===done?'':' · 未完成')+'</span><a href="#all">模块全景</a></div>'+
+    '<div class="progress-note '+tone(m.state)+'">'+statusMark(m.state)+link(m.ref)+(m.state===done && m.ref.url!==p.record?.url?link(p.record):'')+
+    '<div class="progress-split">'+scope('已实现',m.implemented,'done')+scope(m.state===todo?'待开发内容':'还需实现或验证',m.remaining,m.state===part?'part':'todo')+'</div></div>'
 }
 function all(focus){
   const phases='<select id="phaseFilter" aria-label="按期次筛选"><option value="-1">所有期次</option>'+P.map((p,i)=>'<option value="'+i+'">'+esc(p.label+' · '+p.name)+'</option>').join('')+'</select>';
@@ -305,13 +304,13 @@ function all(focus){
       if(!a.length)return '';
       return '<section class="lane g'+key+'"><div class="laneName"><i>'+key+'</i>'+esc(t)+'</div><div class="grid" style="--n:'+Math.max(a.length,3)+'">'+a.map(k=>{
         const m=M[k];
-        return '<a href="#'+k+'" class="mod" data-k="'+k+'" title="'+esc(m.note)+'"><span class="tile-title"><span class="num">'+k+'</span>'+esc(m.name)+'</span><span class="tile-meta">'+P[m.phase].label+statusMark(m.state)+'</span></a>'
+        return '<a href="#'+k+'" class="mod" data-k="'+k+'" title="'+esc(summary(m))+'"><span class="tile-title"><span class="num">'+k+'</span>'+esc(m.name)+'</span><span class="tile-meta">'+P[m.phase].label+statusMark(m.state)+'</span></a>'
       }).join('')+'</div></section>'
     }).join('')||'<p class="block">这一期没有符合所选进度的模块。可切换到「全部」或「所有期次」。</p>';
     const tiles=[...root.querySelectorAll('.mod')];
     function glow(key){
       let give=ids(key,1),get=ids(key,0);
-      for(let a of tiles){let k=a.dataset.k;a.className='mod '+(!key?'':k===key?'hit':give.has(k)?(get.has(k)?'both':'in'):get.has(k)?'out':'dim')}
+      for(let a of tiles){let k=a.dataset.k;a.className='mod '+tone(M[k].state)+' '+(!key?'':k===key?'hit':give.has(k)?(get.has(k)?'both':'in'):get.has(k)?'out':'dim')}
       $('hint').textContent=key?title(key)+'　全部上游 '+give.size+' 个　下游 '+get.size+' 个':'悬停或按 Tab 预览直接关系'
     }
     glow(null);
@@ -324,7 +323,7 @@ $('one').href='#'+k;
 let m=M[k], ins=flow(k,1), outs=flow(k,0), issues=list(k);
 let outsList=[...new Set(outs.map(f=>f[2]))];
 let idx=keys.indexOf(k);
-root.innerHTML='<div class="row top"><div><h1>'+esc(title(k))+'</h1><p class="lead">'+esc(m.purpose)+'</p></div><div class="tools"><a class="btn" href="#'+keys[(idx+keys.length-1)%keys.length]+'" aria-label="上一模块">←</a><select id="chooser" class="detailselect" aria-label="切换模块">'+opts+'</select><a class="btn" href="#'+keys[(idx+1)%keys.length]+'" aria-label="下一模块">→</a></div></div>'+
+root.innerHTML='<div class="row top"><div><h1>'+esc(title(k))+'</h1><p class="lead"><strong>设计职责　</strong>'+esc(m.purpose)+'</p></div><div class="tools"><a class="btn" href="#'+keys[(idx+keys.length-1)%keys.length]+'" aria-label="上一模块">←</a><select id="chooser" class="detailselect" aria-label="切换模块">'+opts+'</select><a class="btn" href="#'+keys[(idx+1)%keys.length]+'" aria-label="下一模块">→</a></div></div>'+
 progressInfo(k)+'<section class="panel check"><div class="row"><h3>改动示例　'+esc(m.change)+'</h3><small>选择路径中的模块可继续追踪</small></div><div class="route">'+m.path.map(v=>pill(v,k)).join(' → ')+'</div><p><b>要复查</b>'+esc(m.expect)+'</p><p><b>应保持</b>'+esc(m.stable)+'</p></section>'+
 '<div class="toolbar row"><div class="tools"><label for="scope">查看关系</label><select id="scope"><option value="">全部交付</option><option value="live">排除存档与恢复</option><option value="存取">仅存档与恢复</option></select><select id="what" aria-label="按产物筛选直接使用方"><option value="">全部产物的使用方</option>'+outsList.map((t,i)=>'<option value="'+(i+1)+'">'+esc(t)+'</option>').join('')+'</select></div><small>上游交给本模块 → 本模块交给下游</small></div>'+
 '<div id="trace" aria-live="polite"></div><div class="board"><div class="side" id="up"></div><section class="mid"><div class="sidehead">谁可以修改<span>'+k+'</span></div><div class="block"><h3>本模块负责确认</h3><p>'+esc(m.write)+'</p></div><div class="block warn"><h3>不能替别人改</h3><p>'+esc(m.deny)+'</p></div><div class="block"><h3>直接关系</h3><p>'+ids(k,1).size+' 个上游模块　'+ids(k,0).size+' 个下游模块</p><small>按编号去重，含存取，不计外部。选择一种产物可缩小右侧范围。修改后先核对使用方，若其输出也变，再沿对应产物继续追查。</small></div>'+

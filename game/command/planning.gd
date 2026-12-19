@@ -11,10 +11,16 @@ func methods(actor:String,brief:Dictionary) -> Array:
 	choices.append({"id":"request"})
 	return choices
 
-func decided(actor:String,version:int,at:int,choice:String,delay:int) -> void:
+func decided(actor:String,version:int,at:int,choice:String,delay:int,awaiting:String) -> void:
 	history.append({"who":actor,"version":version,"at":at,"phase":"request" if choice=="request" else "plan","choice":choice})
 	if delay>0:
-		reviews[actor]={"actor":actor,"version":version,"at":at+delay}
+		reviews[actor]={"actor":actor,"version":version,"at":at+delay,"awaiting":awaiting}
+
+# An explicit reminder is independent of the default missing-reply trigger.
+# Older saves only had a version-wide missing-reply check.
+func applicable(trigger:Dictionary,brief:Dictionary) -> bool:
+	if not trigger.has("awaiting"): return brief.confirmed.is_empty()
+	return trigger.awaiting=="" or trigger.awaiting not in brief.confirmed
 
 func due(at:int) -> Array:
 	var ready:=[]

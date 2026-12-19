@@ -133,12 +133,13 @@ func _staff_mail(who:String,body:Dictionary,input:Dictionary,at:int) -> void:
 	var task:Dictionary=transfer.mission
 	_intel.memory.remember(who,{"field":"duty","id":"duty/%d"%task.version,"seen":task.at,
 		"arrived":at,"kind":"岗位责任","value":task.original},at)
-	_command(who,transfer,at,false)
+	_command(who,transfer,at)
 
 func _status_report(who:String,at:int,text:String,key:String) -> void:
 	_radio.report(who,{"field":"duty","id":key,"seen":at,"kind":"工作","value":text},at,"report")
 
-func _command(who:String,brief:Dictionary,at:int,again:bool) -> void:
+func _command(who:String,brief:Dictionary,at:int,trigger:Dictionary={}) -> void:
+	var again:=not trigger.is_empty()
 	var task:Dictionary=brief.mission
 	if at>=task.deadline: return
 	var scope:Dictionary=_radio.roster.incumbent()
@@ -146,7 +147,9 @@ func _command(who:String,brief:Dictionary,at:int,again:bool) -> void:
 	var fields:=["duty","body"]
 	fields.append_array(_intel.senses.observed_fields(who,"视觉"))
 	var doc:Dictionary=_intel.memory.material(who,at,"分工复查" if again else "守桥委派",fields)
-	var extra:={"stamp":scope.number,"mission":task,"assigned":brief.assigned,"review":again}
+	var extra:={"stamp":scope.number,"mission":task,"assigned":brief.assigned,
+		"confirmed":brief.confirmed,"review":again}
+	if trigger.has("awaiting"): extra.awaiting=trigger.awaiting
 	_ask(who,"command",doc,planner.methods(who,brief),extra,who+"/command")
 
 func _publish_plan(input:Dictionary,entry:Dictionary,at:int) -> void:
@@ -156,7 +159,13 @@ func _publish_plan(input:Dictionary,entry:Dictionary,at:int) -> void:
 	if office.who!=who or office.number!=input.stamp or _book.duties.post_version!=v or at>=input.mission.deadline:
 		entry.status="stale"
 		return
+	# A reply may have been read while this review was queued or running.
+	# Recheck only the trigger that justified this decision, not the world.
+	if input.review and not planner.applicable(input,_book.duties.brief()):
+		entry.status="stale"
+		return
 	var delay:int=0
+	var awaiting:=""
 	if entry.choice.begins_with("assign/"):
 		var recipient:String=entry.choice.trim_prefix("assign/")
 		if not _book.propose(who,input.stamp,recipient,at):
@@ -164,18 +173,21 @@ func _publish_plan(input:Dictionary,entry:Dictionary,at:int) -> void:
 			return
 		entry.status="published"
 		_status_report(who,at,"已派"+recipient+"增援","sent/%d/%s"%[v,recipient])
-		if not input.review: delay=_cfg.command.review
+		if not input.review and not entry.has("review_after"):
+			delay=_cfg.command.review
+			awaiting=recipient
 	elif entry.choice=="request":
 		_status_report(who,at,"申请连部增援","request/"+str(v))
 	delay=entry.get("review_after",delay)
 	if at+delay>=input.mission.deadline: delay=0
-	planner.decided(who,v,at,entry.choice,delay)
+	planner.decided(who,v,at,entry.choice,delay,awaiting)
 
 func reconsider(at:int) -> void:
 	for r in planner.due(at):
 		if _radio.roster.incumbent().who!=r.actor or _book.duties.post_version!=r.version: continue
-		if _book.duties.confirmed.any(func(e):return e.version==r.version): continue
-		_command(r.actor,_book.duties.brief(),at,true)
+		var brief:Dictionary=_book.duties.brief()
+		if brief.is_empty() or not planner.applicable(r,brief): continue
+		_command(r.actor,brief,at,r)
 
 func obstacle(who:String,at:int,observation:Dictionary,here:Vector2) -> void:
 	var order:Dictionary=_received[who]

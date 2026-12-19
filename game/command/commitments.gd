@@ -20,7 +20,12 @@ func brief() -> Dictionary:
 	var assigned:=[]
 	for c in children:
 		if c.version==duty.version: assigned.append(c.targets.front())
-	return {"mission":duty.duplicate(true),"assigned":assigned}
+	# Only receipts actually opened at the post. Arrival on the ground
+	# and transport state are deliberately absent from this brief.
+	var replies:=[]
+	for e in confirmed:
+		if e.version==duty.version: replies.append(e.who)
+	return {"mission":duty.duplicate(true),"assigned":assigned,"confirmed":replies}
 
 func assign(officer:Dictionary,member:String,at:int) -> Dictionary:
 	if member in brief().assigned: return {}

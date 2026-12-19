@@ -51,12 +51,15 @@ def read_plan(doc, cards):
                 assigned.add(code)
         phases.append(phase)
     for line in re.findall(r'^\| [A-Z]\d+ \| .+\|$', plan, re.M):
-        code, state, note, ref = fields(line, 4)
+        code, state, implemented, remaining, ref = fields(line, 5)
         require(code in cards and code not in reported, '重复或未知模块进度 '+code)
-        require(state in {'已完成', '有样例', '待开发'}, '未知进度 '+line)
+        require(state in {'已完成', '主干已接通', '部分实现', '待开发'}, '未知进度 '+line)
+        require((implemented == '—') == (state == '待开发'), '已实现范围与状态不符 '+code)
+        require((remaining == '—') == (state == '已完成'), '未完成必须列出缺口，存在缺口不得标为已完成 '+code)
         link = evidence(ref)
         require(link or state=='待开发', '缺少依据 '+code)
-        cards[code].update(state=state, note=note, ref=link)
+        cards[code].update(state=state, implemented='' if implemented=='—' else implemented,
+                           remaining='' if remaining=='—' else remaining, ref=link)
         reported.add(code)
     require(assigned==cards.keys(), '缺少期次 '+str(cards.keys()-assigned))
     require(reported==cards.keys(), '缺少进度 '+str(cards.keys()-reported))
@@ -146,8 +149,13 @@ def main():
     # 在原图中单独生成进度视图的数据，保持旧版图 02 的编号与历史布局。
     phases = data['plan']['phases']
     snapshot = dict(stamp=data['plan']['stamp'],
-                    phases=[[p['label'],p['name'],p['main']] for p in phases],
-                    cards={k:[m['name'],m['phase'],m['state'],m['note']] for k,m in data['cards'].items()})
+                    phases=[{key:p[key] for key in ('label','name','main','support')} for p in phases],
+                    cards={})
+    for k, m in data['cards'].items():
+        card = {key:m[key] for key in ('name','phase','role','purpose','state','implemented','remaining')}
+        if m['ref']:
+            card['ref'] = dict(title=m['ref']['title'], url=m['ref']['url'][3:])
+        snapshot['cards'][k] = card
     atlas = ATLAS.read_text()
     edges = {(a,b) for a,b,*_ in data['flows']}
     for a,b in re.findall(r"stageFlow\('([A-Z]\d+)','([A-Z]\d+)'",atlas):
