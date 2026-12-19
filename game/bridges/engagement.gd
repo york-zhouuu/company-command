@@ -3,7 +3,7 @@ extends RefCounted
 ## acquire targets from personal evidence. No sequence of scripted casualties.
 const Field = preload("res://bridges/field.gd")
 
-static func maneuver(rows: Dictionary, destinations: Dictionary) -> Dictionary:
+static func maneuver(rows: Dictionary, roles, at:int, world) -> Dictionary:
 	var changes := {}
 	for id in rows:
 		var u: Dictionary = rows[id]
@@ -15,12 +15,9 @@ static func maneuver(rows: Dictionary, destinations: Dictionary) -> Dictionary:
 			if not u.target.is_empty():
 				step *= 0.27
 			changes[id] = {"p":Vector2(maxf(Field.LINE,u.p.x-step),u.p.y)}
-		elif id in Field.RESERVE and destinations.has(id):
-			var order: int=destinations[id]
-			var post := Field.position(id,order)
-			if u.p!=post or u.lane!=order:
-				var next: Vector2 = u.p.move_toward(post,step)
-				changes[id] = {"p":next,"moving":next!=post,"lane":order}
+		elif id in Field.RESERVE:
+			var shift:Dictionary=roles.motion.advance(id,u,step,at,world,roles.obstacle.bind(u.p))
+			if not shift.is_empty(): changes[id]=shift
 	return changes
 
 # If two people fire together, both shots stand even when one shooter falls.

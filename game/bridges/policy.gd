@@ -10,6 +10,8 @@ func choose(input: Dictionary) -> Dictionary:
 	var choice := "wait"
 	var delay: int = rule.get(input.kind+"_delay",0)
 	match input.kind:
+		"route":
+			choice=rule.get("route",input.options.front().id)
 		"notice": choice=rule.get("notice","read")
 		"forward": choice=rule.get("forward","forward")
 		"confirmed": choice=rule.get("confirmed","forward")

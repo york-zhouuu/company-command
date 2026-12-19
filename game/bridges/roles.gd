@@ -2,6 +2,9 @@ extends RefCounted
 ## Dual-bridge exercise adapters for personal options, choices and approval.
 const Field=preload("res://bridges/field.gd")
 const Decisions=preload("res://bridges/decisions.gd")
+const Methods=preload("res://action/options.gd")
+const Motion=preload("res://action/execution.gd")
+var motion
 var decisions
 var _intel
 var _radio
@@ -10,6 +13,7 @@ var _cfg:Dictionary
 var _tickets:={}
 var _mail_counts:={}
 var _checks:={}
+var _own:={}
 var _arrived:={}
 var _planned := {}
 var _received := {}
@@ -19,6 +23,7 @@ var destinations := {}
 var _brief: Dictionary
 
 func _init(parts, run: String, intel, radio, book, config: Dictionary, ids: Array):
+	motion=Motion.new(parts.passage_provider,config.get("approach",{}))
 	_intel=intel
 	_radio=radio
 	_book=book
@@ -100,11 +105,25 @@ func _handle(input:Dictionary,at:int) -> void:
 	var doc:Dictionary=_intel.memory.material(who,at,"处理来信",fields)
 	_ask(who,kind,doc,options,{"mail":key},key+"/act")
 
+func obstacle(who:String,at:int,observation:Dictionary,here:Vector2) -> void:
+	var order:Dictionary=_received[who]
+	var brief:String=Field.NAME[order.lane]+(" · 发现便道" if observation.has("width") else " · 入口受阻")
+	var cue:={"kind":"通行","field":"passage","id":"passage/%s/%d"%[who,at],"seen":at,"value":brief}
+	cue.merge(observation)
+	_intel.memory.remember(who,cue,at)
+	var doc:Dictionary=_intel.memory.material(who,at,"通路",["order","passage","body"])
+	var methods:=Methods.options(motion.geometry,cue,_width(who),here,Field.position(who,order.lane))
+	_ask(who,"route",doc,methods,{"version":order.version},who+"/route")
+
+func _width(who:String) -> float:
+	return _cfg.get("widths",{}).get(who,1.0)
+
 func receive(item: Dictionary, at: int) -> void:
 	var who: String=item.who
 	var order: Dictionary=item.order
 	_received[who]=order
-	if not order.limit.is_empty() or order.lane<0: destinations.erase(who)
+	motion.stop(who,at,"cancel" if order.lane<0 else "replaced")
+	destinations.erase(who)
 	_intel.memory.remember(who,{"id":"order/"+str(order.version),"field":"order","kind":"命令",
 		"value":order.text,"seen":order.at,"arrived":item.arrived},at)
 	var doc: Dictionary=_intel.memory.material(who,at,"接令",["order","body"])
@@ -118,7 +137,7 @@ func receive(item: Dictionary, at: int) -> void:
 		decisions.log.append(entry)
 		_submit(who,order,entry)
 	else:
-		var options := [] if not order.limit.is_empty() else [{"id":"go","lane":order.lane}]
+		var options := Methods.advance(motion.geometry,_own[who],Field.position(who,order.lane),_width(who),order)
 		_ask(who,"order",doc,options,{"order":order,"arrived":item.arrived},who+"/order")
 	_planned.erase(who)
 
@@ -129,6 +148,7 @@ func _submit(who: String, order: Dictionary, entry: Dictionary) -> void:
 	entry.status="approved"
 	entry.lane=order.lane
 	destinations[who]=order.lane
+	motion.start(who,order,Field.position(who,order.lane),_width(who),entry.at)
 
 func _offer(who: String, fact: Dictionary, at: int) -> void:
 	var key: String=who+"/"+fact.field
@@ -167,6 +187,7 @@ func consider(who: String, own: Dictionary, at: int) -> void:
 	_ask(who,"aim",doc,options,{"moving":own.moving,"previous":_aim.get(who,"")},key)
 
 func apply_ready(rows: Dictionary, at: int) -> void:
+	for who in Field.RESERVE: _own[who]=rows[who].p
 	var answers:Array=decisions.ready(at)
 	while not answers.is_empty():
 		_apply(answers,rows,at)
@@ -189,6 +210,12 @@ func _apply(answers:Array,rows:Dictionary,at:int) -> void:
 				_ask(who,"order",doc,input.options.slice(0,-1),{"order":input.order,"arrived":input.arrived},who+"/order")
 			continue
 		match input.kind:
+			"route":
+				if not _intel.memory.current(who,input.material,at) or not motion.choose(who,input.version,entry.choice,at):
+					entry.status="stale"
+				elif entry.choice=="report":
+					for fact in input.material.facts:
+						if fact.field=="passage": _radio.report(who,fact,at,"report",entry.attempt)
 			"notice":
 				if entry.choice=="read": _handle(input,at)
 			"shared":
@@ -259,7 +286,7 @@ func consume_checks() -> Dictionary:
 	return checks
 
 func save() -> Dictionary:
-	return {"tickets":_tickets,"counts":_mail_counts,"checks":_checks,"arrived":_arrived,"planned":_planned,"received":_received,"offered":_offered,"aim":_aim,
+	return {"motion":motion.save(),"tickets":_tickets,"counts":_mail_counts,"checks":_checks,"arrived":_arrived,"planned":_planned,"received":_received,"offered":_offered,"aim":_aim,
 		"destinations":destinations,"decisions":decisions.save()}.duplicate(true)
 
 func restore(data: Dictionary, at: int) -> bool:
@@ -287,4 +314,5 @@ func restore(data: Dictionary, at: int) -> bool:
 	_offered=data.offered.duplicate()
 	_aim=data.aim.duplicate()
 	destinations=data.destinations.duplicate()
+	if not motion.restore(data.get("motion",{}),_received,at): return false
 	return true

@@ -14,8 +14,10 @@ var effects:Array=[]
 var epoch:=-1
 var version:=0
 var _channel:=0
+var _drill:=0
+const Drills=preload("res://bridges/drills.gd")
 var device_time: Callable = Time.get_ticks_usec
-var slot = Slot.new("user://twin-bridges-v3.save")
+var slot = Slot.new("user://twin-bridges-v4.save")
 var board = Board.new()
 var controls := {}
 var scrub := HSlider.new()
@@ -24,9 +26,9 @@ var _last := -1
 var _score := ""
 var _layout := ""
 var _rows := {
-	"setup":[["primary",160],["watch",194],["attack",158],["drill",181],["channel",245],["load",110]],
+	"setup":[["primary",160],["watch",194],["attack",158],["drill",181],["channel",215],["scenario",164],["load",110]],
 	"live":[["primary",152],["north",172],["south",172],["cancel",140],["save",102],["load",102],["reset",135]],
-	"review":[["primary",160],["ally",162],["enemy",162],["facts",144],["radio",144],["people",144],["paths",145]]}
+	"review":[["primary",160],["ally",162],["enemy",162],["facts",144],["radio",144],["people",144],["paths",133],["timeline",120]]}
 
 func _ready() -> void:
 	parts.exercise=Channels.setup(0)
@@ -34,7 +36,7 @@ func _ready() -> void:
 	get_window().title = "双桥阻击战 · 连队指挥"
 	add_child(board)
 	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var names := {"paths":"传递记录","channel":"","cancel":"撤销增援","recipient":"","ask":"追问","repeat":"重发","via":"请人转达","version":"","follow":"跟随","read":"查原件","primary":"开始战斗","watch":"","attack":"","drill":"","north":"1    增援北桥","south":"2    增援南桥",
+	var names := {"scenario":"","timeline":"行动记录","paths":"传递记录","channel":"","cancel":"撤销增援","recipient":"","ask":"追问","repeat":"重发","via":"请人转达","version":"","follow":"跟随","read":"查原件","primary":"开始战斗","watch":"","attack":"","drill":"","north":"1    增援北桥","south":"2    增援南桥",
 		"save":"存档","load":"读档","reset":"重新部署","facts":"伤亡记录","radio":"连长收件",
 		"people":"个人记忆","ally":"我方首次阵亡","enemy":"敌方首次阵亡"}
 	for key in names:
@@ -89,7 +91,7 @@ func _input(event: InputEvent) -> void:
 				_redraw()
 				return
 	if event is InputEventKey and event.pressed and not event.echo:
-		var keys := {KEY_SPACE:"primary",KEY_1:"north",KEY_2:"south",KEY_S:"save",KEY_L:"load",KEY_R:"reset",KEY_Q:"ask",KEY_T:"via",KEY_D:"repeat",KEY_TAB:"recipient",KEY_M:"channel"}
+		var keys := {KEY_B:"scenario",KEY_SPACE:"primary",KEY_1:"north",KEY_2:"south",KEY_S:"save",KEY_L:"load",KEY_R:"reset",KEY_Q:"ask",KEY_T:"via",KEY_D:"repeat",KEY_TAB:"recipient",KEY_M:"channel"}
 		if keys.has(event.keycode):
 			handle(keys[event.keycode])
 			get_viewport().set_input_as_handled()
@@ -135,11 +137,12 @@ func handle(code: String) -> void:
 				"paused": s.resume(s.run,t)
 				"finished": _setup(game.intel.watch,game.main)
 		"drill":
-			parts.exercise=Channels.setup(_channel,(game.config.get("mode",0)+1)%Field.MODES.size())
+			parts.exercise=Drills.configure(Channels.setup(_channel,(game.config.get("mode",0)+1)%Field.MODES.size()),_drill)
 			_setup(game.intel.watch,game.main)
-		"channel":
-			_channel=(_channel+1)%Channels.MODES.size()
-			parts.exercise=Channels.setup(_channel,game.config.get("mode",0))
+		"channel","scenario":
+			if code=="channel": _channel=(_channel+1)%Channels.MODES.size()
+			else: _drill=(_drill+1)%Drills.LABELS.size()
+			parts.exercise=Drills.configure(Channels.setup(_channel,game.config.get("mode",0)),_drill)
 			_setup(game.intel.watch,game.main)
 		"recipient":
 			recipient=view.can_contact[(view.can_contact.find(recipient)+1)%view.can_contact.size()]
@@ -172,13 +175,14 @@ func handle(code: String) -> void:
 		"load":
 			var restored = Battle.load_game(parts,slot.load_data(),t)
 			if restored==null:
-				var old := FileAccess.file_exists("user://twin-bridges-v1.save") or FileAccess.file_exists("user://twin-bridges-v2.save")
-				_notify("旧版存档缺少逐段通信依据，已保留原档与当前对局。" if old else "没有可用的双桥存档，当前对局已保留。")
+				var old := FileAccess.file_exists("user://twin-bridges-v3.save") or FileAccess.file_exists("user://twin-bridges-v1.save") or FileAccess.file_exists("user://twin-bridges-v2.save")
+				_notify("旧版存档缺少当前演练记录，已保留原档与当前对局。" if old else "没有可用的双桥存档，当前对局已保留。")
 			else:
 				_clear_selection()
 				game = restored
 				parts.exercise=game.config.duplicate(true)
 				_channel=game.config.get("channel",0)
+				_drill=game.config.get("drill",0)
 				if game.session.phase=="running":
 					game.session.pause(game.session.run)
 					game.session.resume(game.session.run,device_time.call())
@@ -186,7 +190,7 @@ func handle(code: String) -> void:
 		"paths":
 			board.orders_only=not board.orders_only if board.page=="paths" else true
 			board.page = code
-		"radio","people","facts": board.page = code
+		"radio","people","facts","timeline": board.page = code
 		"ally","enemy":
 			var losses: Array = game.review(Field.END).losses
 			for e in losses:
@@ -234,6 +238,7 @@ func _redraw() -> void:
 					board.view.get_or_add("deaths",[]).append({"at":e.at,"ours":ours})
 	controls.primary.text = {"preparing":"开始战斗","running":"暂停","paused":"继续战斗","finished":"重新部署"}[phase]
 	board.mode=game.config.get("mode",0)
+	controls.scenario.text="演练 / "+Drills.LABELS[_drill]+"  ⇄"
 	controls.channel.text="通信   /   "+Channels.MODES[_channel]+"  ⇄"
 	controls.drill.text="接令    /    "+Field.MODES[board.mode]+"   ⇄"
 	controls.watch.text = "重点警戒    /    "+Field.NAME[game.intel.watch]+"   ⇄"

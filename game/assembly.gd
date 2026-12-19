@@ -49,3 +49,5 @@ func world(run: String, initial: Dictionary):
 # The battle keeps its consumers when either provider changes.
 var delivery_provider = preload("res://communication/delivery.gd")
 var knowledge_provider = preload("res://communication/knowledge.gd")
+
+var passage_provider=preload("res://action/passage.gd")

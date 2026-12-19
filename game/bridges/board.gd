@@ -86,6 +86,8 @@ func _draw() -> void:
 	box(869,99,383,470,PANEL)
 	if phase=="preparing":
 		_briefing()
+	elif page=="timeline" and actual:
+		_timeline()
 	elif page=="paths" and phase=="finished":
 		_paths()
 	elif page=="people" and phase=="finished":
@@ -233,3 +235,15 @@ func _tracking() -> void:
 		if absf(p.x-focus.x)<113 and absf(p.y-focus.y)<31:
 			draw_circle(p,5,MINT if id==selected else (BLUE if id in Field.BLUE else RED))
 	draw_arc(focus,11,0,TAU,24,LIGHT,1.3,true)
+
+func _timeline() -> void:
+	label(892,137,"行动记录    /    截至 "+stamp(view.at)+" 秒",19)
+	var verbs:={"advance":"开始增援","blocked":"接近段受阻","search":"踏查中","surveyed":"查明便道","queue":"申请通行","cross":"进入便道","finish":"离开窄口","arrived":"抵达阵地","hold":"停止前进","cancel":"收到撤令","replaced":"改令中断","down":"阵亡中断"}
+	var items:Array=view.timeline
+	if items.is_empty(): label(894,193,"此刻还没有行动记录",16,DIM)
+	for i in mini(11,items.size()):
+		var e:Dictionary=items[-i-1]
+		var y:=177+i*35
+		label(894,y,stamp(e.at),16,DIM)
+		label(952,y,e.who,16,BLUE,90)
+		label(1048,y,verbs.get(e.phase,e.phase),16,GOLD if e.phase in ["blocked","down"] else LIGHT,185)

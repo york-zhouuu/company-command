@@ -6,7 +6,8 @@ const Contact = preload("res://bridges/contact.gd")
 const Radio=preload("res://bridges/radio.gd")
 const Roles=preload("res://bridges/roles.gd")
 const DELAY = Radio.DELAY
-const FORMAT = "bridges/3"
+const FORMAT = "bridges/4"
+const Drills=preload("res://bridges/drills.gd")
 const Channels=preload("res://bridges/channels.gd")
 const Orders=preload("res://bridges/orders.gd")
 var book
@@ -36,6 +37,9 @@ func _init(parts, focus := 0, attack := 0, battle := "", saved_options: Variant=
 	for who in config.get("positions",{}):
 		initial[who].p=config.positions[who]
 	ids = initial.keys()
+	if config.has("approach"):
+		var site:Dictionary=config.approach
+		initial[site.id]={"width":site.width,"side":site.side}
 	session = Session.new(parts,initial,battle)
 	intel = Contact.new(parts,session,ids,focus,config.get("walls",Field.WALLS))
 	intel.patrol=config.get("patrol",{})
@@ -82,11 +86,12 @@ func _step(start: int, finish: int) -> void:
 
 func _tick(at: int, before: Dictionary) -> void:
 	var w=session.world
-	var changes := Engagement.maneuver(before,roles.destinations)
+	var changes := Engagement.maneuver(before,roles,at,w)
 	if not changes.is_empty():
 		if w.commit(session.run,at,"advance/%d"%at,"move",changes)!="applied":
 			changes = {}
 	var rows := Field.rows(w,ids)
+	roles.motion.committed(rows,at)
 	roles.check_posts(rows,at)
 	intel.scan(rows,at,_last,roles.consume_checks())
 	for who in ids:
@@ -99,9 +104,12 @@ func _tick(at: int, before: Dictionary) -> void:
 		if w.commit(session.run,at,"combat/%d"%at,"exchange",result.write,{},detail)!="applied":
 			result = {"shots":[],"losses":[]}
 	_last = result.shots
+	Drills.damage(w,session.run,config.get("approach",{}),_last,at)
 	for loss in result.losses:
 		intel.injury(loss,at)
-		if loss.hp==0: radio.interrupt(loss.id,at)
+		if loss.hp==0:
+			radio.interrupt(loss.id,at)
+			roles.motion.stop(loss.id,at,"down")
 	var crossed := []
 	for id in changes:
 		if id not in Field.BLUE and rows[id].p.x<=Field.LINE:
@@ -140,6 +148,7 @@ func review(at: int) -> Dictionary:
 			entry.at = e.at
 			view.losses.append(entry)
 	view.result = Field.verdict(view.markers)
+	view.timeline=roles.motion.history.filter(func(e):return e.at<=at).duplicate(true)
 	return view
 
 func communications(at:int) -> Array:

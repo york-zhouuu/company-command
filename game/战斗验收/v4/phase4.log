@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+intact held=true down=[2, 7] events=4
+damage held=true down=[3, 7] events=16
+too narrow held=true down=[3, 7] events=10
+report held=true down=[3, 7] events=6
+cancel held=true down=[3, 7] events=8
+restore 8000000 held=true down=[3, 7] events=16
+restore 9200000 held=true down=[3, 7] events=16
+PASS personal methods, permits, execution and passage
