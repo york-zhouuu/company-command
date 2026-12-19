@@ -5,6 +5,12 @@ const Decisions=preload("res://bridges/decisions.gd")
 var decisions
 var _intel
 var _radio
+var _book
+var _cfg:Dictionary
+var _tickets:={}
+var _mail_counts:={}
+var _checks:={}
+var _arrived:={}
 var _planned := {}
 var _received := {}
 var _offered := {}
@@ -12,9 +18,15 @@ var _aim := {}
 var destinations := {}
 var _brief: Dictionary
 
-func _init(parts, run: String, intel, radio, config: Dictionary, ids: Array):
+func _init(parts, run: String, intel, radio, book, config: Dictionary, ids: Array):
 	_intel=intel
 	_radio=radio
+	_book=book
+	_cfg=config
+	for id in ids:
+		var link:Dictionary=config.links.get(id,{})
+		if link.has("attention"):
+			config.get_or_add("rules",{}).get_or_add(id,{}).notice_delay=link.attention
 	decisions=Decisions.new(parts,run,config.get("rules",{}),ids)
 	_brief=config.get("plan",{})
 
@@ -32,14 +44,73 @@ func brief() -> void:
 		var doc: Dictionary=_intel.memory.material(who,0,"预案",["plan","body"])
 		_ask(who,"plan",doc,[{"id":"prepare"},{"id":"reconsider"}],{"plan":_brief},who+"/plan")
 
+func notice(note:Dictionary,at:int) -> void:
+	var who:String=note.who
+	_mail_counts[who]=_mail_counts.get(who,0)+1
+	var key:="%s/inbox/%d"%[who,_mail_counts[who]]
+	_tickets[key]=note.ticket
+	_intel.memory.deliver(who,key,note.title,at)
+	var doc:Dictionary=_intel.memory.material(who,at,"收件提示",["body"])
+	_ask(who,"notice",doc,[{"id":"read"}],{"mail":key,"title":note.title,"sender":note.from},key)
+
+func _handle(input:Dictionary,at:int) -> void:
+	var who:String=input.who
+	var key:String=input.mail
+	var body:Dictionary=_radio.open(who,_tickets[key],at)
+	if body.is_empty(): return
+	if body.kind=="order":
+		if _book.apply(who,body.order):
+			receive({"who":who,"order":body.order,"arrived":input.at},at)
+			if _cfg.get("replies",false):
+				_ask(who,"reply",_intel.memory.material(who,at,"主动答复",["order"]),[{"id":"reply"}],{"mail":key},key+"/reply")
+		return
+	var entry:={"id":key,"field":key,"kind":"来信","seen":input.at,"arrived":input.at,"value":input.title,"sender":input.sender}
+	var kind:String=body.kind
+	var options:=[]
+	var fields:=[key,"body"]
+	match kind:
+		"report","confirmation":
+			var r:Dictionary=body.report
+			entry.value=r.text
+			entry.seen=r.seen
+			entry.origin=r.ref
+			entry.account=r.duplicate(true)
+			entry.account.erase("attempt")
+			if who in Field.BLUE:
+				kind="confirmed" if kind=="confirmation" else "forward"
+				options=[{"id":"forward"},{"id":"summarize"},{"id":"comment"}]
+				if kind=="forward": options.append({"id":"verify"})
+				fields.append_array(_intel.senses.observed_fields(who,"视觉"))
+			else:
+				kind="shared"
+				options=[{"id":"check"}]
+		"delegate":
+			entry.value="请转达给"+body.to+" · "+body.order.original
+			options=[{"id":"relay"}]
+		"verify":
+			entry.value="请核实"+body.field
+			fields.append(body.field)
+			options=[{"id":"confirm"}]
+		"ask":
+			entry.value="是否收到第%d版命令？"%body.version
+			kind="reply"
+			fields.append("order")
+			options=[{"id":"reply"}]
+	_intel.memory.remember(who,entry,at)
+	var doc:Dictionary=_intel.memory.material(who,at,"处理来信",fields)
+	_ask(who,kind,doc,options,{"mail":key},key+"/act")
+
 func receive(item: Dictionary, at: int) -> void:
 	var who: String=item.who
 	var order: Dictionary=item.order
 	_received[who]=order
-	if not order.limit.is_empty(): destinations.erase(who)
+	if not order.limit.is_empty() or order.lane<0: destinations.erase(who)
 	_intel.memory.remember(who,{"id":"order/"+str(order.version),"field":"order","kind":"命令",
 		"value":order.text,"seen":order.at,"arrived":item.arrived},at)
 	var doc: Dictionary=_intel.memory.material(who,at,"接令",["order","body"])
+	if order.lane<0:
+		_planned.erase(who)
+		return
 	var plan: Dictionary=_planned.get(who,{})
 	if not plan.is_empty() and plan.version==order.plan and plan.lane==order.lane and order.limit.is_empty() and _intel.memory.current(who,plan.basis,at):
 		var entry := {"who":who,"at":at,"kind":"order","choice":"go","origin":plan.attempt,
@@ -64,7 +135,7 @@ func _offer(who: String, fact: Dictionary, at: int) -> void:
 	var status: String=fact.get("status","heard")
 	if _offered.get(key)==status: return
 	_offered[key]=status
-	_radio.report(who,fact,at,"device")
+	if who in Field.BLUE: _radio.report(who,fact,at,"device")
 	consider_report(who,fact.field,at)
 
 # A later request to confirm a contact must use what the speaker knows
@@ -72,14 +143,17 @@ func _offer(who: String, fact: Dictionary, at: int) -> void:
 func consider_report(who: String, field: String, at: int) -> void:
 	var doc: Dictionary=_intel.memory.material(who,at,"直报",[field])
 	if doc.facts.is_empty(): return
-	_ask(who,"report",doc,[{"id":"send"},{"id":"recall"}],{},who+"/"+field+"/"+doc.facts.front().get("status","heard"))
+	var options:=[{"id":"send"},{"id":"recall"}]
+	if doc.facts.front().get("status","")=="down": options.append({"id":"correct"})
+	if _cfg.links.get(who,{}).get("urgent",false): options.append({"id":"urgent"})
+	_ask(who,"report",doc,options,{},who+"/"+field+"/"+doc.facts.front().get("status","heard"))
 
 func consider(who: String, own: Dictionary, at: int) -> void:
 	var doc: Dictionary=_intel.current_view(who,at)
 	var options := []
 	var reach: float=Field.POST_RANGE if who in Field.BLUE else Field.RANGE
 	for fact in doc.facts:
-		if who in Field.BLUE:
+		if who in Field.BLUE or _cfg.partners.has(who):
 			_offer(who,fact,at)
 		if fact.kind!="视觉" or fact.status!="active": continue
 		var distance: float=own.p.distance_to(fact.position)
@@ -93,7 +167,13 @@ func consider(who: String, own: Dictionary, at: int) -> void:
 	_ask(who,"aim",doc,options,{"moving":own.moving,"previous":_aim.get(who,"")},key)
 
 func apply_ready(rows: Dictionary, at: int) -> void:
-	for answer in decisions.ready(at):
+	var answers:Array=decisions.ready(at)
+	while not answers.is_empty():
+		_apply(answers,rows,at)
+		answers=decisions.ready(at)
+
+func _apply(answers:Array,rows:Dictionary,at:int) -> void:
+	for answer in answers:
 		var input: Dictionary=answer.input
 		var entry: Dictionary=answer.decision
 		var who: String=input.who
@@ -102,13 +182,27 @@ func apply_ready(rows: Dictionary, at: int) -> void:
 			continue
 		# A report quotes a dated direct observation, even if it is now old.
 		# An action on changing evidence needs a fresh judgment.
-		if input.kind!="report" and not _intel.memory.current(who,input.material,at):
+		if input.kind in ["aim","order","plan"] and not _intel.memory.current(who,input.material,at):
 			entry.status="reconsider"
 			if input.kind=="order" and _received[who].version==input.order.version:
 				var doc: Dictionary=_intel.memory.material(who,at,"接令",["order","body"])
 				_ask(who,"order",doc,input.options.slice(0,-1),{"order":input.order,"arrived":input.arrived},who+"/order")
 			continue
 		match input.kind:
+			"notice":
+				if entry.choice=="read": _handle(input,at)
+			"shared":
+				if entry.choice=="check": _checks[who]=at
+			"delegate","reply","forward","confirmed","verify":
+				if entry.choice=="wait": continue
+				var known:Dictionary={}
+				if input.kind=="verify":
+					for f in input.material.facts:
+						if f.kind in ["视觉","听觉"]: known=f
+				elif input.kind=="reply":
+					for f in input.material.facts:
+						if f.field=="order": known={"version":int(f.id.get_slice("/",1))}
+				_radio.respond(who,_tickets[input.mail],entry.choice,at,known)
 			"aim":
 				if entry.choice=="wait": _aim.erase(who)
 				else: _aim[who]=entry.choice
@@ -122,8 +216,8 @@ func apply_ready(rows: Dictionary, at: int) -> void:
 							_radio.report(who,fact,at,"report",entry.attempt)
 							break
 			"report":
-				if entry.choice=="send":
-					_radio.report(who,input.material.facts.front(),at,"report",entry.attempt)
+				if entry.choice in ["send","urgent","correct"]:
+					_radio.report(who,input.material.facts.front(),at,"report",entry.attempt,entry.choice=="urgent",entry.choice=="correct")
 				elif entry.choice=="recall":
 					var field: String=input.material.facts.front().field
 					var recalled: Dictionary=_intel.memory.recall(who,field,at)
@@ -152,12 +246,24 @@ func authorized(rows: Dictionary, at: int) -> Dictionary:
 			aim[who]=target
 	return aim
 
+func check_posts(rows:Dictionary,at:int) -> void:
+	for who in destinations:
+		var order:Dictionary=_received[who]
+		if rows[who].p==Field.position(who,order.lane) and _arrived.get(who)!=order.version:
+			_arrived[who]=order.version
+			_radio.arrival(who,order,at)
+
+func consume_checks() -> Dictionary:
+	var checks:=_checks
+	_checks={}
+	return checks
+
 func save() -> Dictionary:
-	return {"planned":_planned,"received":_received,"offered":_offered,"aim":_aim,
+	return {"tickets":_tickets,"counts":_mail_counts,"checks":_checks,"arrived":_arrived,"planned":_planned,"received":_received,"offered":_offered,"aim":_aim,
 		"destinations":destinations,"decisions":decisions.save()}.duplicate(true)
 
 func restore(data: Dictionary, at: int) -> bool:
-	if not data.has_all(["planned","received","offered","aim","destinations","decisions"]): return false
+	if not data.has_all(["tickets","counts","checks","arrived","planned","received","offered","aim","destinations","decisions"]): return false
 	if not decisions.restore(data.decisions,at): return false
 	# An order or a plan alone cannot prove a person's prior choice.
 	var prepared := {}
@@ -172,6 +278,10 @@ func restore(data: Dictionary, at: int) -> bool:
 		if prepared.get(who)!=data.planned[who].attempt: return false
 	for who in data.destinations:
 		if approved.get(who)!=data.destinations[who]: return false
+	_tickets=data.tickets.duplicate()
+	_mail_counts=data.counts.duplicate()
+	_checks=data.checks.duplicate()
+	_arrived=data.arrived.duplicate()
 	_planned=data.planned.duplicate(true)
 	_received=data.received.duplicate(true)
 	_offered=data.offered.duplicate()

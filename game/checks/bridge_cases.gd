@@ -292,7 +292,7 @@ func plans():
 	broken.roles.decisions.log=broken.roles.decisions.log.filter(func(e):return e.kind!="plan")
 	assert(Battle.load_game(parts,broken,6*S)==null)
 	var duplicate=Battle.load_game(parts,snap,6*S)
-	duplicate.radio.dispatch(duplicate.orders.front().merged({"at":6*S},true))
+	assert(duplicate.contact("repeat",RESERVE,1))
 	finish("V6 duplicate on restore",duplicate)
 	assert(duplicate.roles.decisions.log==g.roles.decisions.log and duplicate.session.world.history()==g.session.world.history())
 	print("V6 plan ",actions," reconsider ",rethink.witnesses(END).back().orders.back())
@@ -315,9 +315,9 @@ func feed():
 	assert(two.situation(1400000).markers.size()==device.situation(1400000).markers.size())
 	var obscured=run_case("V7 position only",{"links":{"许晴":{"health":false}}})
 	assert(obscured.situation(END).markers["许晴"].hp==2 and obscured.review(END).markers["许晴"].hp==0)
-	var first=two.radio.packets.filter(func(p):return p.at==1400000 and p.reports.size()>0 and p.reports[0].channel=="report").front()
-	first.at=6150000
-	var field=first.markers.keys().front()
+	# Impair only the first transmission before it flies. History is read-only.
+	two=run_case("V7 delayed leg",{"links":{GUARD:{"contacts":true,"delays":[{"start":600000,"end":700000,"delay":5550000}]}}})
+	var field=GUARD+"/"+records[0].field
 	for t in [6100000,6150000,6200000]:
 		assert(two.situation(t).markers[field].status=="down")
 	assert(two.situation(6150000).reports.any(func(r):return r.at==6150000 and r.seen==600000))

@@ -36,6 +36,9 @@ func remember(who: String, source: Dictionary, processed: int) -> bool:
 	_add(who,item)
 	return true
 
+func has_notice(who:String,key:String,arrived:int) -> bool:
+	return _people.get(who,{}).get("mail",{}).get(key,{}).get("arrived",-1)==arrived
+
 func deliver(who: String, key: String, title: String, arrived: int) -> void:
 	_people[who].mail[key] = {"title":title,"arrived":arrived}
 

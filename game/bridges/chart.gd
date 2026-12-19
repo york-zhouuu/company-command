@@ -74,12 +74,13 @@ static func units(b) -> void:
 	for dead in [true,false]:
 		for id in v.markers:
 			var u: Dictionary = v.markers[id]
+			if not u.has("p"): continue
 			if (u.get("hp",1)==0 or u.get("status")=="down")!=dead:
 				continue
 			var p: Vector2 = u.p*SCALE
 			var ours: bool = id in Field.BLUE
 			var c: Color = (b.MINT if id in Field.RESERVE else b.BLUE) if ours else b.RED
-			var old: bool = not actual and not ours and not dead and v.at-u.seen>1800000
+			var old: bool = u.get("old",false)
 			if dead:
 				b.draw_circle(p,10,b.INK)
 				for i in [-1,1]:
@@ -90,7 +91,12 @@ static func units(b) -> void:
 			var r := 10.0
 			b.draw_circle(p,r+3,b.INK)
 			if ours:
-				b.draw_circle(p,r,c)
+				if id==b.selected:
+					b.draw_arc(p,20,0,TAU,32,b.MINT,1.7,true)
+				if old:
+					b.draw_arc(p,r,0,TAU,24,c,2,true)
+					continue
+				b.draw_circle(p,r,c if actual or u.get("health_current",false) else b.DIM)
 				b.draw_line(p+Vector2(-3,-4),p+Vector2(3,0),b.INK,2,true)
 				b.draw_line(p+Vector2(-3,4),p+Vector2(3,0),b.INK,2,true)
 			else:
@@ -103,7 +109,7 @@ static func units(b) -> void:
 					b.draw_line(p+Vector2(-4,0),p+Vector2(4,0),b.INK,2,true)
 			if id in v.fired:
 				b.draw_arc(p,18,0,TAU,30,b.GOLD,2,true)
-			if u.get("hp")==1:
+			if u.get("hp")==1 and (actual or u.get("health_current",false)):
 				b.draw_arc(p,14,0,TAU,24,b.GOLD,2.5,true)
 			if ours and id in Field.POST:
 				b.badge(p.x-58,p.y-12,40,id,c)

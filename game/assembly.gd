@@ -45,3 +45,7 @@ func clock(run: String):
 
 func world(run: String, initial: Dictionary):
 	return World.new(run, initial, storage)
+
+# The battle keeps its consumers when either provider changes.
+var delivery_provider = preload("res://communication/delivery.gd")
+var knowledge_provider = preload("res://communication/knowledge.gd")

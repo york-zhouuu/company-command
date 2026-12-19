@@ -17,6 +17,11 @@ var notice := ""
 var page := "facts"
 var previous := ""
 var mode := 0
+var selected:=""
+var recipient:=""
+var orders_only:=true
+var follow:=false
+var version:=0
 
 func _ready() -> void:
 	font.font_names = PackedStringArray(["PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Arial"])
@@ -64,7 +69,7 @@ func _draw() -> void:
 		label(1044,52,"战场实况    /    "+stamp(view.at)+" 秒",16,DIM)
 	else:
 		label(894,52,"防守目标",17,MINT)
-		label(989,53,"阻止敌军越过任一座桥的防线",17)
+		label(989,53,view.objective,17)
 	box(28,99,820,470,PANEL)
 	label(46,129,"战场实况" if actual else "连长态势图",18)
 	label(210,129,"我方 ●",15,BLUE)
@@ -76,10 +81,13 @@ func _draw() -> void:
 	draw_set_transform(Vector2(28,148))
 	Chart.terrain(self)
 	Chart.units(self)
+	if follow: _tracking()
 	draw_set_transform(Vector2.ZERO)
 	box(869,99,383,470,PANEL)
 	if phase=="preparing":
 		_briefing()
+	elif page=="paths" and phase=="finished":
+		_paths()
 	elif page=="people" and phase=="finished":
 		_people()
 	else:
@@ -111,7 +119,7 @@ func _briefing() -> void:
 		line(894,y-28,1226,y-28,LINE)
 		label(894,y,["01    选择重点警戒方向","02    预备队只有两人","03    伤亡会改变战斗"][i],17,[MINT,BLUE,GOLD][i])
 		label(894,y+29,["重点方向持续观察，另一侧每 3 秒","开战后根据目击报告调派。命令和","受伤后行动与射击变慢。阵亡后"][i],16,LIGHT)
-		label(894,y+53,["扫视一次，接敌后跟踪目标。","报告各需 0.8 秒，增援还要赶路。","无法再开火、观察或发出新报告。"][i],16,LIGHT)
+		label(894,y+53,["扫视一次，接敌后跟踪目标。","报告分段传递，转报需要时间。","无法再开火、观察或发出新报告。"][i],16,LIGHT)
 
 func _log(actual: bool) -> void:
 	label(894,134,"伤亡记录" if actual else "连长收件",20)
@@ -134,8 +142,30 @@ func _log(actual: bool) -> void:
 		label(891,y,stamp(e.at),15,DIM)
 		label(948,y,message,16,c,290)
 		line(894,y+15,1226,y+15,LINE)
-	if not actual and not log.is_empty():
+	if not actual and not view.conflicts.is_empty():
+		label(894,553,"同一接触有相互矛盾的报告，位置待核实",14,GOLD)
+	elif not actual and not log.is_empty():
 		label(894,553,"最近一条    "+stamp(log.back().seen)+" 秒观察   /   "+stamp(log.back().at)+" 秒送达",14,DIM)
+
+func _paths() -> void:
+	label(891,135,("指令传递" if orders_only else "全部传递")+"  /  截至 "+stamp(view.at)+" 秒",18)
+	var kinds:={"report":"报告","feedback":"回音","order":"命令","ask":"追问","delegate":"转达","verify":"核实","confirmation":"答复","operation":"操作"}
+	var states:={"flight":"在途","held":"暂存","failed":"未送达","expired":"过期","interrupted":"中断","unavailable":"未发出"}
+	var items:Array=view.paths
+	if orders_only:
+		items=items.filter(func(e):return e.kind in ["feedback","order","ask","delegate"])
+	if items.is_empty(): label(890,198,"此时尚无记录",16,DIM)
+	for i in mini(7,items.size()):
+		var e:Dictionary=items[-1-i]
+		var y:=176+54*i
+		var route:String=e.sender+" → "+e.to if e.to!="" else e.sender
+		label(890,y,stamp(e.begin)+"    "+route+"    "+e.get("label",kinds.get(e.kind,e.kind)),16,BLUE,342)
+		var note:String=states.get(e.state,"")
+		if e.state=="arrived":
+			note=stamp(e.at)+" 已达"
+			if e.has("read"): note+="    "+stamp(e.read)+" 本人处理"
+		label(944,y+24,note,14,DIM,280)
+	label(890,555,"再次点击下方按钮切换指令与全部传递",14,DIM)
 
 func _people() -> void:
 	label(894,133,"个人记忆    /    截至 "+stamp(view.at)+" 秒",19)
@@ -151,9 +181,9 @@ func _people() -> void:
 			var state: String="已获准" if entry.status=="approved" else "等待"
 			if entry.kind=="plan": state="已读预案"
 			recall=stamp(entry.at)+" 秒"+("沿用预案" if entry.has("origin") else state)
-		if row.receipts.size()>row.handled.size():
+		if row.unread_order:
 			recall="已送达，未处理"
-		elif row.handled.size()>row.orders.filter(func(e):return e.kind=="order").size():
+		elif row.pending_order:
 			recall="已处理，待判断"
 		label(894,y+23,sent+"  /  "+recall,14,DIM,330)
 	label(894,554,"发报时间与送达时间分开。接触按个人编号。",14,DIM)
@@ -163,21 +193,43 @@ func _status() -> void:
 		label(30,606,"当前重点警戒%s。根据两班的目击报告，决定预备队增援哪一座桥。"%Field.NAME[view.watch],18)
 		label(30,639,previous if not previous.is_empty() else "守住 30 秒即达成目标。阵亡人数会记录在复盘中。",16,DIM)
 		return
-	var dead := 0
-	var hurt := 0
-	var down := 0
+	var mark:Dictionary=view.markers.get(selected,{})
+	var pos:String="位置未知" if not mark.has("p") else "位置 "+stamp(mark.seen)+" 秒"+(" · 旧" if mark.old else "")
+	var hp:="伤情未知"
+	if mark.has("hp"):
+		hp=("已确认" if mark.health_current else "上次")+" "+["阵亡","负伤","正常"][mark.hp]+" "+stamp(mark.checked)+" 秒"
+	var tally:=[0,0,0]
+	for who in view.roster:
+		var u:Dictionary=view.markers.get(who,{})
+		if u.get("health_current",false): tally[u.hp]+=1
+	label(30,598,selected+"    "+pos+"    /    "+hp,16,BLUE)
+	label(493,598,"阵亡 %d    伤 %d    正常 %d    未明 %d"%[tally[0],tally[1],tally[2],view.roster.size()-tally[0]-tally[1]-tally[2]],16,DIM)
+	label(884,600,"预备队  /  "+(view.orders[version-1].text if version else "尚未发令"),17,MINT)
+	for i in view.can_contact.size():
+		var who:String=view.can_contact[i]
+		var records:Array=view.feedback.get(str(version)+"/"+who,[])
+		var summary:="待命"
+		if not records.is_empty():
+			var parts:=[]
+			for stage in ["terminal","reply","accepted"]:
+				var proof:=records.filter(func(r): return r.kind==stage)
+				if proof.is_empty(): continue
+				parts.append(proof.back().text.replace("本人回复 · ","答复"))
+			if parts.is_empty():
+				summary=records.back().text+(" · 逾时待查" if view.at-records.back().at>=view.remind else " · 尚无回音")
+			else: summary=" / ".join(parts)
+		label(884,627+i*26,who+"    "+summary,15,GOLD if who==recipient else DIM,360)
+
+func _tracking() -> void:
+	var center:Dictionary=view.markers.get(selected,{})
+	if not center.get("follow",false): return
+	box(560,4,254,106,Color(INK,0.96))
+	label(571,26,"跟随  /  "+selected+"    "+stamp(center.seen)+" 秒",14,MINT)
+	var focus:=Vector2(685,67)
 	for id in view.markers:
-		var u: Dictionary = view.markers[id]
-		if id in Field.BLUE:
-			dead += int(u.hp==0)
-			hurt += int(u.hp==1)
-		elif u.status=="down":
-			down += 1
-	label(30,608,"我方回传     阵亡 %d     负伤 %d"%[dead,hurt],18,BLUE)
-	label(342,608,"倒地线索 %d"%down,18,RED)
-	label(30,641,"接触编号只在本人视角有效。不同目击可能指向同一人。",16,DIM)
-	var last := "待命"
-	if not view.orders.is_empty():
-		var o: Dictionary = view.orders.back()
-		last = o.text+"    /    "+stamp(o.at)+" 秒"
-	label(887,611,"预备队    "+last,17,MINT)
+		var u:Dictionary=view.markers[id]
+		if not u.has("p") or u.get("old",true): continue
+		var p:Vector2=focus+(u.p-center.p)*3.0
+		if absf(p.x-focus.x)<113 and absf(p.y-focus.y)<31:
+			draw_circle(p,5,MINT if id==selected else (BLUE if id in Field.BLUE else RED))
+	draw_arc(focus,11,0,TAU,24,LIGHT,1.3,true)

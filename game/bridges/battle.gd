@@ -6,7 +6,11 @@ const Contact = preload("res://bridges/contact.gd")
 const Radio=preload("res://bridges/radio.gd")
 const Roles=preload("res://bridges/roles.gd")
 const DELAY = Radio.DELAY
-const FORMAT = "bridges/2"
+const FORMAT = "bridges/3"
+const Channels=preload("res://bridges/channels.gd")
+const Orders=preload("res://bridges/orders.gd")
+var book
+var knowledge
 var session
 var intel
 var main: int
@@ -29,32 +33,35 @@ func _init(parts, focus := 0, attack := 0, battle := "", saved_options: Variant=
 	main = attack
 	config = (parts.exercise if saved_options==null else saved_options).duplicate(true)
 	var initial := Field.setup(main,config.get("names",{}))
+	for who in config.get("positions",{}):
+		initial[who].p=config.positions[who]
 	ids = initial.keys()
 	session = Session.new(parts,initial,battle)
 	intel = Contact.new(parts,session,ids,focus,config.get("walls",Field.WALLS))
-	radio = Radio.new(config.get("links",{}))
-	roles = Roles.new(parts,session.run,intel,radio,config,ids)
+	intel.patrol=config.get("patrol",{})
+	var cfg:=Channels.deployment(config)
+	knowledge=parts.knowledge_provider.new(cfg.access,cfg.roster,cfg.get("life",1800000))
+	radio=Radio.new(parts,cfg,session.world,knowledge)
+	book=Orders.new(cfg,radio,knowledge)
+	orders=book.versions
+	roles = Roles.new(parts,session.run,intel,radio,book,cfg,ids)
 	if saved_options==null:
-		radio.telemetry(initial,0,[],[])
+		knowledge.accept(0,{"kind":"objective","text":"阻止敌军越过任一座桥的防线"})
+		radio.sensors.sample(initial,0,[],[])
 		roles.brief()
 		roles.apply_ready(initial,0)
 
 func pump(instance: String, wall: int) -> void:
 	session.advance(instance,wall,_step,Field.END)
 
-func dispatch(lane: int, limit := "") -> bool:
-	if session.phase!="running" or lane not in [0,1]:
-		return false
-	if not orders.is_empty() and orders.back().lane==lane and orders.back().limit==limit:
-		return false
-	var plan: Dictionary=config.get("plan",{})
-	var version: int=plan.version if plan.get("lane")==lane and orders.is_empty() else 0
-	var text: String=("启动预案 · " if version else "增援")+Field.NAME[lane]
-	var order := {"at":session.clock.now,"version":orders.size()+1,"lane":lane,"plan":version,
-		"limit":limit,"text":text if limit.is_empty() else text+" · "+limit}
-	orders.append(order)
-	radio.dispatch(order)
-	return true
+func dispatch(lane:int,limit:="",request:="",original:="") -> bool:
+	return session.phase=="running" and book.issue(session.clock.now,lane,limit,request,original)
+
+func contact(action:String,who:String,version:int,request:="",via:="") -> bool:
+	return session.phase=="running" and book.contact(session.clock.now,action,who,version,request,via)
+
+func inspect(ticket:String) -> bool:
+	return session.phase=="running" and radio.inspect(ticket,session.clock.now)
 
 func _step(start: int, finish: int) -> void:
 	roles.decisions.resume_work(start)
@@ -65,12 +72,12 @@ func _step(start: int, finish: int) -> void:
 		if at>finish: break
 		session.world.advance(session.run,at)
 		var rows := Field.rows(session.world,ids)
-		for item in radio.receive(at):
-			if rows[item.who].hp>0:
-				roles.receive(item,at)
+		for note in radio.advance(at): roles.notice(note,at)
 		roles.apply_ready(rows,at)
 		if at==tick:
 			_tick(at,rows)
+		for feedback in radio.take_feedback():
+			intel.memory.remember(feedback.who,{"kind":"本端反馈","field":"transmit","id":"local/"+feedback.key,"seen":at,"value":feedback.value},at)
 		cursor=at
 
 func _tick(at: int, before: Dictionary) -> void:
@@ -80,7 +87,8 @@ func _tick(at: int, before: Dictionary) -> void:
 		if w.commit(session.run,at,"advance/%d"%at,"move",changes)!="applied":
 			changes = {}
 	var rows := Field.rows(w,ids)
-	intel.scan(rows,at,_last)
+	roles.check_posts(rows,at)
+	intel.scan(rows,at,_last,roles.consume_checks())
 	for who in ids:
 		if rows[who].hp>0 and rows[who].lane>=0:
 			roles.consider(who,rows[who],at)
@@ -93,18 +101,25 @@ func _tick(at: int, before: Dictionary) -> void:
 	_last = result.shots
 	for loss in result.losses:
 		intel.injury(loss,at)
+		if loss.hp==0: radio.interrupt(loss.id,at)
 	var crossed := []
 	for id in changes:
 		if id not in Field.BLUE and rows[id].p.x<=Field.LINE:
 			crossed.append(rows[id].lane)
-	radio.telemetry(Field.rows(w,Field.BLUE),at,result.losses,crossed,result.shots)
+	radio.sensors.sample(Field.rows(w,Field.BLUE),at,result.losses,crossed,result.shots)
 
 func situation(at: int) -> Dictionary:
 	at=clampi(at,0,session.clock.now)
-	var view: Dictionary=radio.situation(at)
+	if session.phase!="finished" and knowledge.rights(at)!=knowledge.rights(session.clock.now):
+		at=session.clock.now
+	var view: Dictionary=knowledge.view(at)
 	view.watch=intel.watch
-	view.orders=orders.filter(func(o):return o.at<=at).duplicate(true)
+	view.remind=config.get("remind",3000000)
+	view.can_contact=Field.RESERVE.filter(func(id): return id in view.roster)
 	return view
+
+func allow_effect(request:Dictionary) -> bool:
+	return session.phase=="running" and knowledge.release(request,session.clock.now)
 
 func review(at: int) -> Dictionary:
 	if session.phase!="finished":
@@ -127,6 +142,10 @@ func review(at: int) -> Dictionary:
 	view.result = Field.verdict(view.markers)
 	return view
 
+func communications(at:int) -> Array:
+	if session.phase!="finished": return []
+	return radio.history(clampi(at,0,Field.END))
+
 func witnesses(at: int) -> Array:
 	if session.phase!="finished":
 		return []
@@ -144,7 +163,9 @@ func witnesses(at: int) -> Array:
 		var actions: Array=roles.decisions.log.filter(func(r):return r.who==id and r.kind in ["order","plan"] and r.at<=at)
 		var receipts: Array=radio.deliveries.filter(func(r):return r.who==id and r.at<=at)
 		var handled: Array=row.entries.filter(func(e):return e.kind=="命令")
-		entries.append({"id":id,"receipts":receipts.duplicate(true),"handled":handled,"seen":seen.size(),"down":seen.values().count("down"),
+		var unread:=receipts.any(func(r):return not handled.any(func(h):return h.id=="order/"+str(r.version)))
+		var pending:=handled.any(func(h):return not actions.any(func(a):return a.get("version",0)==int(h.id.get_slice("/",1))))
+		entries.append({"unread_order":unread,"pending_order":pending,"id":id,"receipts":receipts.duplicate(true),"handled":handled,"seen":seen.size(),"down":seen.values().count("down"),
 			"sound":heard,"last":reports.back().duplicate(true) if not reports.is_empty() else {},
 			"recall":row.recalls.back() if not row.recalls.is_empty() else {},"orders":actions.duplicate(true)})
 	return entries
@@ -156,7 +177,7 @@ func save() -> Dictionary:
 	return {"format":FORMAT,"battle":session.battle,"main":main,"watch":intel.watch,
 		"clock":session.clock.save(),"world":world,"commits":world.changes.size(),
 		"intel":intel.save(),"orders":orders.duplicate(true),"config":config.duplicate(true),
-		"radio":radio.save(),"roles":roles.save()}
+		"radio":radio.save(),"roles":roles.save(),"book":book.save(),"knowledge":knowledge.save()}
 
 # Check the historical evidence, never fire again during restoration.
 func _recover_exchange() -> bool:
@@ -186,7 +207,7 @@ func _recover_exchange() -> bool:
 static func load_game(parts, data: Dictionary, wall: int):
 	if not data.get("format") is String or data.format!=FORMAT or data.get("main") not in [0,1] or data.get("watch") not in [0,1]:
 		return null
-	if not data.has_all(["battle","clock","world","intel","orders","radio","roles","config","commits"]):
+	if not data.has_all(["battle","clock","world","intel","orders","radio","roles","config","commits","book","knowledge"]):
 		return null
 	if not data.world is Dictionary or not data.world.get("changes") is Array or data.world.changes.size()!=data.commits:
 		return null
@@ -199,10 +220,15 @@ static func load_game(parts, data: Dictionary, wall: int):
 	var at: int = s.clock.now
 	if at!=s.world.now or at>=Field.END or not game._recover_exchange() or not game.intel.restore(data.intel,at):
 		return null
-	for i in data.orders.size():
-		var o: Dictionary=data.orders[i]
-		if o.get("version")!=i+1 or o.get("at",at+1)>at: return null
-	game.orders = data.orders.duplicate(true)
-	if not game.radio.restore(data.radio,at,game.orders) or not game.roles.restore(data.roles,at):
+	if not game.knowledge.restore(data.knowledge,at) or not game.book.restore(data.book,data.orders,at): return null
+	if not game.radio.restore(data.radio,at,game.orders): return null
+	if not data.roles.get("tickets") is Dictionary: return null
+	for key in data.roles.tickets:
+		var ticket:int=data.roles.tickets[key]
+		if not data.radio.originals.has(ticket): return null
+		var receipt:Dictionary=data.radio.originals[ticket]
+		var who:String=receipt.notice.who
+		if not game.intel.memory.has_notice(who,key,receipt.notice.arrived): return null
+	if not game.roles.restore(data.roles,at):
 		return null
 	return game

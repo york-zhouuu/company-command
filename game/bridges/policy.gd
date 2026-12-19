@@ -10,6 +10,13 @@ func choose(input: Dictionary) -> Dictionary:
 	var choice := "wait"
 	var delay: int = rule.get(input.kind+"_delay",0)
 	match input.kind:
+		"notice": choice=rule.get("notice","read")
+		"forward": choice=rule.get("forward","forward")
+		"confirmed": choice=rule.get("confirmed","forward")
+		"verify": choice=rule.get("verify","confirm")
+		"delegate": choice=rule.get("delegate","relay")
+		"reply": choice=rule.get("reply","reply")
+		"shared": choice=rule.get("shared","check")
 		"aim":
 			if not input.moving:
 				var best := INF
@@ -23,6 +30,8 @@ func choose(input: Dictionary) -> Dictionary:
 			choice=rule.get("aim",choice)
 		"report":
 			choice=rule.get("report","send")
+			if rule.get("corrections",false) and input.options.any(func(o):return o.id=="correct"):
+				choice="correct"
 		"plan":
 			choice=rule.get("plan","prepare")
 		"order":

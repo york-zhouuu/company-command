@@ -4,6 +4,7 @@ const Field = preload("res://bridges/field.gd")
 var senses
 var memory
 var watch: int
+var patrol:Dictionary={}
 var walls: Array
 
 func _init(parts, session, ids: Array, focus: int, cover: Array=Field.WALLS) -> void:
@@ -12,7 +13,7 @@ func _init(parts, session, ids: Array, focus: int, cover: Array=Field.WALLS) -> 
 	memory = parts.memory(ids)
 	watch = focus
 
-func scan(rows: Dictionary, at: int, last_shots: Array) -> void:
+func scan(rows: Dictionary, at: int, last_shots: Array, checks:Dictionary={}) -> void:
 	var frame := {"at":at,"poses":{},"walls":walls}
 	var signals := [[],[]]
 	for id in rows:
@@ -33,9 +34,11 @@ func scan(rows: Dictionary, at: int, last_shots: Array) -> void:
 		if u.hp<=0 or u.lane<0:
 			continue
 		var side := int(who not in Field.BLUE)
-		var looking: bool = side==1 or u.lane==watch or not u.target.is_empty() or at%3000000==0
+		var looking: bool = checks.has(who) or side==1 or u.lane==watch or not u.target.is_empty() or at%3000000==0
+		if patrol.has(who) and not checks.has(who) and u.target.is_empty():
+			looking=at%patrol[who]==0
 		var work := {"look":looking,"focus":0.0 if looking else 0.55,"condition":1.0 if u.hp==2 else 0.8}
-		if u.moving:
+		if u.moving and not checks.has(who):
 			work.focus += 0.35
 			work.look = looking and at%200000==0
 		var cues: Array = signals[side].duplicate()

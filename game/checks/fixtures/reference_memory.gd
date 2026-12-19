@@ -7,6 +7,12 @@ func _init(ids):
 	for who in ids:
 		_book[who]={"entries":[],"recalls":[],"briefs":[],"mail":{},"attempts":[],"impressions":[]}
 
+func has_notice(who:String,key:String,arrived:int) -> bool:
+	return _book.get(who,{}).get("mail",{}).get(key,{}).get("arrived",-1)==arrived
+
+func deliver(who,key,title,arrived):
+	_book[who].mail[key]={"title":title,"arrived":arrived}
+
 func receive(who,e):
 	return remember(who,e,e.seen)
 

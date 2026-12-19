@@ -1,152 +1,322 @@
 extends RefCounted
-## Exercise direct mail. Reports, equipment packets and order deliveries
-## retain their own times and authorizations. No access to world history.
-const Field=preload("res://bridges/field.gd")
+## Battle communication adapter. The transport owns each leg. Character
+## handling lives in the personal inbox; the player sees only published grants.
+const Channels=preload("res://bridges/channels.gd")
+const Sensors=preload("res://bridges/telemetry.gd")
+const HQ=Channels.HQ
 const DELAY=800000
-var _links: Dictionary
-var packets := []
-var failed := []
-var sent := []
-var _mail := []
-var _processed := {}
-var deliveries := []
+var transport
+var sensors
+var sent:=[]
+var failed:=[]
+var deliveries:=[]
+var _cfg:Dictionary
+var _view
+var _world
+var _ops:=[]
+var _seen:={}
+var _originals:={}
+var _used:={}
+var _receipts:={}
+var _completed:={}
+var _busy:={}
+var _updates:={}
+var _outcomes:=[]
 
-func _init(links: Dictionary) -> void:
-	_links=links.duplicate(true)
 
-func dispatch(order: Dictionary) -> void:
-	for who in Field.RESERVE:
-		var arrival: int=order.at+_links.get(who,{}).get("delivery",DELAY)
-		_mail.append({"who":who,"order":order,"arrived":arrival,
-			"due":arrival+_links.get(who,{}).get("attention",0)})
+func _init(parts,cfg:Dictionary,world,knowledge):
+	_cfg=cfg
+	_world=world
+	_view=knowledge
+	transport=parts.delivery_provider.new()
+	sensors=Sensors.new(cfg,transport,knowledge)
 
-func next_due(end: int) -> int:
-	for item in _mail:
-		end=mini(end,item.due if item.has("delivered") else item.arrived)
-	return end
+func _link(who:String) -> Dictionary:
+	return _cfg.links.get(who,{})
 
-func receive(at: int) -> Array:
-	var result := []
-	for item in _mail.duplicate():
-		if item.arrived<=at and not item.has("delivered"):
-			item.delivered=at
-			deliveries.append({"who":item.who,"version":item.order.version,"at":at})
-		if item.due<=at:
-			_mail.erase(item)
-			if item.order.version>_processed.get(item.who,0):
-				_processed[item.who]=item.order.version
-				result.append(item)
-	return result
+func _post(target:String,at:int) -> String:
+	var who:String=_cfg.leaders.get(target,target)
+	for change in _cfg.posts:
+		if change.post==target and change.at<=at: who=change.actor
+	return who
 
-# Communicate only an observed fragment. A directional sound has no marker.
-func report(who: String, fact: Dictionary, at: int, channel: String, attempt:=0) -> void:
-	var link: Dictionary=_links.get(who,{})
-	if channel=="device" and not link.get("contacts",false):
+func _qualify(target:String,source:String,body:Dictionary,at:int) -> Dictionary:
+	if target==HQ:
+		if body.get("private",false) and body.term!=_view.rights(at).term: return {}
+		return {"recipient":target}
+	var who:=_post(target,at)
+	if who=="":
+		for change in _cfg.posts:
+			if change.post==target and change.at>at: return {"retry":change.at}
+		return {"retry":at+body.ttl} if body.get("ttl",0)>0 else {}
+	var rule:=_link(who)
+	if not rule.get("receive",true): return {}
+	if at<rule.get("offline_until",0):
+		return {"retry":rule.offline_until} if rule.get("hold",false) else {}
+	if body.kind=="order" and who not in body.order.targets: return {}
+	return {"recipient":who}
+
+func _feedback(at:int,who:String,v:int,stage:String,text:String,attempt:String) -> void:
+	_view.accept(at,{"kind":"feedback","who":who,"version":v,"stage":stage,"text":text,"attempt":attempt})
+
+func transmit(order:Dictionary,target:String,at:int,key:String) -> void:
+	var rule:=_link(target)
+	var delay:int=rule.get("delivery",DELAY)
+	if order.version>1: delay=rule.get("revision_delay",delay)
+	var body:={"kind":"order","order":order,"ttl":rule.get("ttl",-1),"attempt":key}
+	transport.send(key,HQ,target,body,at,delay,body.ttl)
+	_feedback(at,target,order.version,"sent","已发出",key)
+
+func enquire(who:String,v:int,at:int,key:String) -> void:
+	transport.send(key,HQ,who,{"kind":"ask","version":v},at,_link(who).get("query_delay",DELAY))
+	_feedback(at,who,v,"ask","已追问",key)
+
+func delegate(order:Dictionary,via:String,who:String,at:int,key:String) -> void:
+	transport.send(key,HQ,via,{"kind":"delegate","version":order.version,"order":order,"to":who},at,_link(via).get("delivery",DELAY))
+	_feedback(at,who,order.version,"via","请"+via+"转达",key)
+
+func _return(who:String,version:int,stage:String,text:String,at:int,attempt:String) -> void:
+	var rule:=_link(who)
+	if not rule.get("send",true) or not rule.get("return",true): return
+	transport.send(stage+"/"+attempt,who,HQ,{"kind":"feedback","who":who,"version":version,
+		"stage":stage,"text":text,"attempt":attempt},at,rule.get("return_delay",DELAY))
+
+func arrival(who:String,order:Dictionary,at:int) -> void:
+	if not _cfg.get("acceptance",false): return
+	var key:="objective/%s/%d"%[who,order.version]
+	if _completed.has(key): return
+	_completed[key]=at
+	_return(who,order.version,"accepted","已确认到位",at,key)
+
+func report(who:String,fact:Dictionary,at:int,channel:String,attempt:=0,direct:=false,correction:=false) -> void:
+	var grant:Dictionary=sensors.report(who,fact,channel,attempt)
+	if correction: grant.correction=true
+	var key:="%s/%s/%s/%d"%[who,channel,fact.id,attempt]
+	if channel=="device":
+		if _link(who).get("contacts",false):
+			grant.report.sent=at
+			transport.send(key,who,HQ,grant,at,_link(who).get("device_delay",DELAY))
 		return
-	var message := {"who":who,"seen":fact.seen,"sent":at,"ref":fact.id,
-		"field":fact.field,"attempt":attempt,"channel":channel,"text":fact.value,"tone":"sound" if fact.kind=="听觉" else "recall"}
-	var markers := {}
-	if fact.kind=="视觉":
-		var fallen: bool=fact.status=="down"
-		var lane:=int(fact.position.y>(Field.Y[0]+Field.Y[1])/2.0)
-		message.text=Field.NAME[lane]+(" · 倒地 " if fallen else " · 发现 ")+fact.field
-		message.tone="down" if fallen else "enemy"
-		# Contact labels are local. Never de-duplicate people via a secret id.
-		markers[who+"/"+fact.field]={"p":fact.position,"status":fact.status,
-			"seen":fact.seen,"lane":lane,"ref":fact.id,"channel":channel,"precision":fact.precision}
-	if channel=="report":
-		if not link.get("send",true):
-			failed.append(message)
-			return
-		sent.append(message)
-	var duration: int=link.get(channel+"_delay",DELAY)
-	_send(at+duration,markers,[message])
+	if _link(who).get("private",false):
+		grant.private=true
+		grant.term=_view.rights(at).term
+	var target:String=_cfg.routes.get(who,_cfg.partners.get(who,HQ))
+	if direct and _link(who).get("urgent",false): target=HQ
+	if target in _cfg.leaders: grant.ttl=_cfg.deadline
+	_operate(who,target,grant,at,key)
 
-func _send(at: int, marks: Dictionary, reports: Array) -> void:
-	packets.append({"at":at,"markers":marks,"reports":reports})
+func _operate(who:String,target:String,body:Dictionary,at:int,key:String) -> void:
+	if _used.has(key): return
+	_used[key]=true
+	var duration:int=_link(who).get("operation",_cfg.get("operation",0))
+	# Only an actual manual send occupies the sender's transmitter.
+	var start:int=maxi(at,_busy.get(who,at)) if duration>0 else at
+	_busy[who]=start+duration
+	var op:={"who":who,"target":target,"body":body,"key":key,"start":start,"due":start+duration}
+	if duration==0: _finish(op,at)
+	else: _ops.append(op)
 
-func telemetry(rows: Dictionary, at: int, losses: Array, crossed: Array, volleys: Array=[]) -> void:
-	# The exercise grants friendly firing indicators, never their targets.
-	var fired := []
-	for shot in volleys:
-		if shot.by in Field.BLUE and _links.get(shot.by,{}).get("fire",true):
-			fired.append(shot.by)
-	var alerts := []
-	for lane in crossed:
-		alerts.append({"who":"警戒线","seen":at,"tone":"lost","channel":"sensor",
-			"text":Field.NAME[lane]+" · 敌军突破防线"})
-	for loss in losses:
-		if loss.id in Field.BLUE and _links.get(loss.id,{}).get("health",true):
-			alerts.append({"who":"状态回传","seen":at,"tone":"lost" if loss.hp==0 else "hurt",
-				"channel":"status","text":Field.NAME[loss.lane]+" · "+loss.id+("阵亡" if loss.hp==0 else "负伤")})
-	if at%200000!=0 and alerts.is_empty() and fired.is_empty():
+func _finish(op:Dictionary,at:int) -> void:
+	var rule:=_link(op.who)
+	var alive:bool=_world.read(op.who,["hp"]).get("hp",0)>0
+	if not alive or not rule.get("send",true) or (op.body.has("post") and _post(op.body.post,at)!=op.who):
+		failed.append({"who":op.who,"at":at,"key":op.key,"reason":"interrupted" if not alive else "unavailable"})
+		if alive: _outcomes.append({"who":op.who,"at":at,"value":"本机未能发出","key":op.key})
 		return
-	var marks := {}
-	for who in Field.BLUE:
-		var u: Dictionary=rows[who]
-		var link: Dictionary=_links.get(who,{})
-		var mark := {"channel":"status"}
-		if at==0 or link.get("position",true):
-			mark.merge({"p":u.p,"seen":at,"lane":u.lane})
-		if at==0 or link.get("health",true):
-			mark.merge({"hp":u.hp,"checked":at})
-		marks[who]=mark
-	_send(0 if at==0 else at+DELAY,marks,alerts)
-	packets.back().fired=fired
+	if op.due>op.start:
+		var proof:={"actor":op.who,"began":op.start}
+		if _world.commit(_world.run,at,"radio/"+op.key,"transmit",{}, {},proof)!="applied": return
+	var body:Dictionary=op.body
+	if body.kind=="report":
+		body.report.sent=at
+		var field_key:String=op.who+"/"+body.report.field
+		if body.erase("correction") and _updates.has(field_key):
+			body.report.corrects=_updates[field_key]
+			if body.has("point"): body.point.corrects=body.report.corrects
+		_updates[field_key]=body.report.ref
+		sent.append(body.report.duplicate(true))
+	if body.kind=="feedback" and not rule.get("return",true): return
+	var wait:int=rule.get("report_delay",DELAY) if body.kind=="report" else rule.get("return_delay",DELAY)
+	if body.kind=="order": wait=rule.get("relay_delay",DELAY)
+	for window in rule.get("delays",[]):
+		if window.start<=at and at<window.end: wait=window.delay
+	transport.send(op.key,op.who,op.target,body,at,wait,body.get("ttl",-1))
 
-func situation(at: int) -> Dictionary:
-	var known := {}
-	var reports := []
-	var fired := []
-	for p in packets:
-		if p.at>at: continue
-		if at-p.at<550000:
-			fired.append_array(p.get("fired",[]))
-		for key in p.markers:
-			var mark: Dictionary=p.markers[key]
-			var old: Dictionary=known.get_or_add(key,{})
-			if key in Field.BLUE:
-				if mark.get("seen",-1)>old.get("seen",-1):
-					old.merge({"p":mark.p,"seen":mark.seen,"lane":mark.lane,"channel":"status"},true)
-				if mark.get("checked",-1)>old.get("checked",-1):
-					old.merge({"hp":mark.hp,"checked":mark.checked},true)
-			elif mark.seen>old.get("seen",-1):
-				known[key]=mark.duplicate()
-		for report in p.reports:
-			reports.append(report.merged({"at":p.at}))
-	reports.sort_custom(func(a,b):return a.at<b.at if a.at!=b.at else a.who<b.who)
-	return {"at":at,"markers":known,"reports":reports,"shots":[],"fired":fired}
+func next_due(end:int) -> int:
+	for op in _ops: end=mini(end,op.due)
+	return transport.next_due(end)
+
+func interrupt(who:String,at:int) -> void:
+	# Only unfinished manual work belongs to the operator. In-flight mail
+	# is owned by the transport and survives a casualty.
+	for op in _ops.duplicate():
+		if op.who==who:
+			_ops.erase(op)
+			failed.append({"who":who,"at":at,"key":op.key,"reason":"interrupted"})
+	_busy.erase(who)
+
+func advance(at:int) -> Array:
+	for op in _ops.duplicate():
+		if op.due<=at:
+			_ops.erase(op)
+			_finish(op,at)
+	var notices:=[]
+	for leg in transport.receive(at,_qualify):
+		var b:Dictionary=leg.body
+		var who:String=leg.recipient
+		if who==HQ:
+			_publish(leg,at)
+			continue
+		var ref:String=leg.key
+		if b.kind=="order":
+			deliveries.append({"who":who,"at":at,"version":b.order.version,"key":leg.key})
+			if _link(who).get("ack",_cfg.get("acks",true)):
+				_return(who,b.order.version,"terminal","终端已收",at,b.attempt)
+			ref="order/%s/%d"%[who,b.order.version]
+		if _seen.has(ref): continue
+		_seen[ref]=at
+		if _world.read(who,["hp"]).get("hp",0)<=0: continue
+		var title:String={"order":"新命令","report":"情况报告","delegate":"转达请求","ask":"询问","verify":"核实请求","confirmation":"核实回复"}.get(b.kind,"来信")
+		var note:={"who":who,"arrived":at,"title":title,"from":leg.source,"ticket":leg.id}
+		_originals[leg.id]={"notice":note,"body":b,"target":leg.target,"key":leg.key}
+		notices.append(note.duplicate())
+	return notices
+
+func _publish(leg:Dictionary,at:int) -> void:
+	var b:Dictionary=leg.body
+	if b.kind=="telemetry":
+		for item in b.items: _view.accept(at,item)
+	elif b.kind=="report":
+		if _cfg.get("attachments",false) and b.has("point"):
+			var ticket:String="附件%d"%(_receipts.size()+1)
+			_receipts[ticket]={"body":b,"term":_view.rights(at).term,"arrived":at}
+			_view.accept(at,{"kind":"notice","title":"待查原件","ticket":ticket,"private":true})
+			_view.accept(at,{"kind":"report","report":b.summary})
+		else: _view.accept(at,b)
+	elif b.kind=="feedback": _view.accept(at,b)
+
+func inspect(ticket:String,at:int) -> bool:
+	var record:Dictionary=_receipts.get(ticket,{})
+	var access:Dictionary=_view.rights(at)
+	if record.is_empty() or record.has("opened") or record.term!=access.term or not access.get("originals",true): return false
+	record.opened=at
+	_view.accept(at,record.body.merged({"private":true,"restricted":true}))
+	_view.accept(at,{"kind":"opened","ticket":ticket})
+	return true
+
+func open(who:String,ticket:int,at:int) -> Dictionary:
+	var item:Dictionary=_originals.get(ticket,{})
+	if item.is_empty() or item.notice.who!=who or _post(item.target,at)!=who: return {}
+	if not _link(who).get("read",true): return {}
+	item.read=at
+	return item.body.duplicate(true)
+
+func respond(who:String,ticket:int,choice:String,at:int,known:Dictionary) -> void:
+	var original:Dictionary=_originals[ticket]
+	if original.notice.who!=who or not original.has("read") or _post(original.target,at)!=who: return
+	var body:Dictionary=original.body
+	var key:String=original.key+"/"+choice
+	match choice:
+		"relay":
+			if body.kind!="delegate" or not _link(who).get("relay",true) or body.to not in body.order.targets: return
+			_operate(who,body.to,{"kind":"order","order":body.order,"attempt":key},at,key)
+		"reply":
+			var v:int=body.get("version",body.get("order",{}).get("version",0))
+			var text:="未见该令"
+			if not known.is_empty(): text="本人回复 · 收到第%d版"%known.version
+			_operate(who,HQ,{"kind":"feedback","who":who,"version":v,"text":text,"stage":"reply","attempt":original.key},at,key)
+		"verify":
+			if original.target not in _cfg.leaders: return
+			_operate(who,original.notice.from,{"kind":"verify","return_to":original.target,"ref":body.report.ref,"field":body.report.field},at,key)
+		"confirm":
+			if known.is_empty(): return
+			var grant:Dictionary=sensors.report(who,known,"report",0)
+			grant.kind="confirmation"
+			_operate(who,body.return_to,grant,at,key)
+		"forward","summarize","comment":
+			if original.target not in _cfg.leaders: return
+			var data:=body.duplicate(true)
+			data.kind="report"
+			data.post=original.target
+			var r:Dictionary=data.report
+			r.via=who
+			r.who=who
+			r.quoted=original.notice.from
+			r.text="转"+original.notice.from+" · "+r.text
+			if choice=="comment":
+				r.opinion="建议复核"
+				r.text+=" · "+r.opinion
+			if choice=="summarize" and data.has("summary"):
+				data.erase("point")
+				r.text=data.summary.text
+				r.tone="direction"
+			_operate(who,HQ,data,at,key)
+
+func take_feedback() -> Array:
+	# Return only feedback the operator could observe, never the remote failure.
+	var local:=_outcomes
+	_outcomes=[]
+	return local
+
+func history(at:int) -> Array:
+	var trace:=[]
+	var held:={}
+	for e in transport.trace(at):
+		if e.state=="held": held[e.id]=true
+	for leg in transport.legs:
+		if leg.sent>at or leg.body.kind=="telemetry": continue
+		var row:={"sender":leg.source,"to":leg.target,"begin":leg.sent,"kind":leg.body.kind,
+			"state":"held" if held.has(leg.id) else "flight","ref":leg.body.get("report",{}).get("ref","")}
+		if row.kind=="feedback": row.label={"terminal":"终端回执","reply":"本人答复","accepted":"验收"}.get(leg.body.stage,"回音")
+		if row.kind=="order": row.label="命令 · 第%d版"%leg.body.order.version
+		if leg.get("at",at+1)<=at:
+			row.state=leg.state
+			row.at=leg.at
+			row.to=leg.get("recipient",leg.target)
+			var opened:Dictionary=_originals.get(leg.id,{})
+			if opened.get("read",at+1)<=at: row.read=opened.read
+		trace.append(row)
+	for f in failed:
+		if f.at<=at: trace.append({"sender":f.who,"to":"","begin":f.at,"kind":"operation","state":f.reason})
+	trace.sort_custom(func(a,b):return a.begin<b.begin)
+	return trace
 
 func save() -> Dictionary:
-	return {"packets":packets,"failed":failed,"deliveries":deliveries,"mail":_mail,"processed":_processed}.duplicate(true)
+	var data:Dictionary=transport.save()
+	data.merge({"updates":_updates,"busy":_busy,"sent":sent,"failed":failed,"deliveries":deliveries,"ops":_ops,"seen":_seen,
+		"originals":_originals,"used":_used,"receipts":_receipts,"completed":_completed})
+	return data.duplicate(true)
 
-func restore(data: Dictionary, at: int, orders: Array) -> bool:
-	if not data.has_all(["packets","failed","deliveries","mail","processed"]) or data.packets.is_empty():
-		return false
-	# Each issued order has a recipient-specific delivery or is still in transit.
-	var covered := {}
-	for receipt in data.deliveries:
-		if receipt.at>at or receipt.version>orders.size(): return false
-		covered.get_or_add(receipt.who,{})[receipt.version]=true
-	for item in data.mail:
-		if item.order not in orders: return false
-		covered.get_or_add(item.who,{})[item.order.version]=true
-		if item.order.at>at or item.due<=at or item.due<item.arrived: return false
-	for who in Field.RESERVE:
-		if covered.get(who,{}).size()!=orders.size(): return false
-	for packet in data.packets:
-		for mark in packet.markers.values():
-			if mark.get("seen",0)>at or mark.get("checked",0)>at: return false
-		for msg in packet.reports:
-			if msg.seen>at or msg.seen>msg.get("sent",packet.at) or msg.get("sent",0)>packet.at:
-				return false
+func restore(data:Dictionary,at:int,orders:Array) -> bool:
+	if not data.has_all(["busy","updates","sent","failed","deliveries","ops","seen","originals","used","receipts","completed"]): return false
+	if not transport.restore(data,at): return false
+	var expected:={}
+	for leg in data.legs:
+		if leg.body.kind=="feedback" and leg.body.stage=="terminal":
+			if not data.deliveries.any(func(d):return d.key==leg.body.attempt and d.who==leg.body.who): return false
+		if leg.body.kind=="order":
+			var v:int=leg.body.order.version
+			if v<1 or v>orders.size() or leg.body.order!=orders[v-1]: return false
+			if leg.state=="arrived": expected[leg.key]=leg.at
+	for d in data.deliveries:
+		if expected.get(d.key)!=d.at: return false
+		expected.erase(d.key)
+	if not expected.is_empty(): return false
+	for ticket in data.originals:
+		var record:Dictionary=data.originals[ticket]
+		if ticket<0 or ticket>=data.legs.size() or data.legs[ticket].body!=record.body or data.legs[ticket].get("recipient")!=record.notice.who: return false
+	for op in data.ops:
+		if op.due<at or op.start>op.due: return false
 	var copy:=data.duplicate(true)
-	packets=copy.packets
+	_updates=copy.updates
+	_busy=copy.busy
+	sent=copy.sent
 	failed=copy.failed
 	deliveries=copy.deliveries
-	for packet in packets:
-		for message in packet.reports:
-			if message.channel=="report": sent.append(message)
-	_mail=copy.mail
-	_processed=copy.processed
+	_ops=copy.ops
+	_seen=copy.seen
+	_originals=copy.originals
+	_used=copy.used
+	_receipts=copy.receipts
+	_completed=copy.completed
 	return true
