@@ -14,4 +14,6 @@
 
 [B2 个人感知](openspec/specs/personal-perception/spec.md)已归档并接入对局。按[领取和存取约定](game/perception/README.md)与[下游接入表](openspec/specs/personal-perception/接入记录.md#下游接入表)区分本人察觉、后续记忆和心理影响。
 
+[B3 个人记忆提案](openspec/changes/define-personal-memory/proposal.md)待评审，尚未实施。[双桥阻击战中的判断](openspec/changes/define-personal-memory/design.md#双桥阻击战的一次取舍) · [必要上游、前移与后续采用](openspec/changes/define-personal-memory/tasks.md)。
+
 [X1 规格](openspec/specs/simulation-clock/spec.md) · [模块职责和写入权](模块概要设计/模块概要设计.md) · [七期计划](模块概要设计/模块依赖图.html#plan) · [分层架构](游戏架构图谱.html#progress)
