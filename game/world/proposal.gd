@@ -10,6 +10,7 @@ var subject: String
 var error := ""
 var dependencies := {}
 var watched := []
+var acquisitions := []
 var edits := {}
 var entries := {}
 var births := {}
@@ -53,6 +54,11 @@ func read_entry(id: String, field: String, name: String):
 		return null
 	watched.append([id, field, name])
 	return view.facts.get(field, {}).get(name)
+
+# A new dependency is needed at the instant of acquisition. Existing
+# effects do not depend on this new right and cannot be rolled back by it.
+func acquire(condition: Dictionary) -> void:
+	acquisitions.append(condition.duplicate(true))
 
 func set_fact(id: String, name: String, value) -> void:
 	if not edits.has(id):
@@ -109,5 +115,5 @@ func acknowledge(id: String) -> void:
 func identity() -> Dictionary:
 	return {"key": key, "owner": port.owner(), "subject": subject, "edits": edits, "entries": entries,
 		"created": births, "retired": retired, "sources": sources, "paths": transit,
-		"pulses": pulses, "letters": letters, "ack": acks, "dependencies": dependencies, "watched": watched,
+		"pulses": pulses, "letters": letters, "ack": acks, "dependencies": dependencies, "watched": watched, "acquisitions": acquisitions,
 		"beneficiary": beneficiary, "correction": correction, "spatial": spatial, "basis": [point.get("seq"), point.get("at")], "until": valid_until, "required": required}

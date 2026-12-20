@@ -1,6 +1,7 @@
 extends RefCounted
 ## E1. The only ordering decisions here are time and explicit causality.
 ## Domain choices and disagreements are resolved by the owners, never by queue order.
+var _time_observers := []
 var _generation := {}
 var _jobs := {}
 var _last_progress := {}
@@ -17,6 +18,9 @@ var _run: String
 func _init(world, instance: String) -> void:
 	_world = world
 	_run = instance
+
+func on_boundary(observer: Callable) -> void:
+	_time_observers.append(observer)
 
 func bind(owner: String, service):
 	if _owners.has(owner):
@@ -124,19 +128,22 @@ func _boundary(ceiling: int) -> int:
 	for job in _jobs.values():
 		if job.continuous:
 			plans.append(job.duplicate(true))
-	for job in plans:
-		var worker = _owners[job.owner]
-		var peers := []
-		for other in plans:
-			if other.owner == job.owner:
-				peers.append(other)
-		var stop: int = worker.limit(job, _point, edge, peers)
-		if stop >= _point and stop <= edge:
-			if stop < edge:
-				_contacts.clear()
-			edge = stop
-			if edge == _point:
+	# A shorter common window changes every participating curve. Only
+	# contributions based on the final interval can be published together.
+	while edge > _point:
+		var through := edge
+		for job in plans:
+			var peers := []
+			for other in plans:
+				if other.owner == job.owner:
+					peers.append(other)
+			var stop: int = _owners[job.owner].limit(job, _point, through, peers)
+			if stop >= _point and stop <= through:
+				edge = mini(edge, stop)
+			if stop == _point:
 				_contacts[_key(job.owner, job.id)] = true
+		if edge == through:
+			break
 	return edge
 
 func _active(at: int) -> Array:
@@ -194,6 +201,8 @@ func advance(end: int, budget := 0) -> void:
 			_last_progress.clear()
 		_point = edge
 		_world.open_boundary(edge)
+		for observer in _time_observers:
+			observer.call(edge)
 		var keys := _active(edge)
 		if not keys.is_empty():
 			_round(edge, keys)
@@ -233,5 +242,6 @@ func recover(saved: Dictionary, at: int) -> bool:
 
 func close() -> void:
 	_closed = true
+	_time_observers.clear()
 	_owners.clear()
 	_jobs.clear()

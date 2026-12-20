@@ -2,6 +2,7 @@ extends RefCounted
 ## D1 issues a non-transferable input at actor binding. No request may name its
 ## own signer or carry an "approved" boolean.
 var _votes := {}
+var _delegations := {}
 var _facts
 var _active: Callable
 
@@ -48,9 +49,45 @@ func contribute(job: Dictionary, grant: Dictionary, point: Dictionary):
 	proof.require("D2")
 	return proof
 
+# Only an E1-bound decision owner receives this input. A proposal naming
+# an actor cannot issue advance permission on the actor's behalf.
+func bind_delegation(actor: String) -> Callable:
+	return _delegate.bind(actor)
+
+func _delegate(action: String, revision: int, limits: Dictionary, advance: Dictionary, until: int, actor: String) -> String:
+	if not _active.call() or not _facts.read(actor, ["identity"]).has("facts") or action.is_empty():
+		return "unavailable"
+	var key := JSON.stringify([actor, action])
+	if revision <= _delegations.get(key, {}).get("revision", -1):
+		return "obsolete"
+	if not preload("../world/contract.gd").plain([limits, advance]):
+		return "invalid_request"
+	var scope := limits.duplicate(true)
+	scope.erase("advance")
+	if not advance.is_empty():
+		if until < _facts.cursor().at or not advance.get("rooms") is Array or not advance.has("risk") or not advance.has("delay"):
+			return "invalid_request"
+		scope.advance = advance.duplicate(true)
+		scope.advance.by_agent = true
+	_delegations[key] = {"revision": revision, "until": until, "scope": scope}
+	return "recorded"
+
+func authorized_scope(actor: String, action: String, choice: Dictionary, through: int) -> Dictionary:
+	var base: Dictionary = choice.get("scope", {}).duplicate(true)
+	base.erase("advance")
+	var record: Dictionary = _delegations.get(JSON.stringify([actor, action]), {})
+	if record.is_empty() or through > record.until or record.revision != choice.get("delegation"):
+		return base
+	var selected: Dictionary = record.scope.duplicate(true)
+	selected.erase("advance")
+	return record.scope.duplicate(true) if selected == base else base
+
 func capture() -> Dictionary:
-	return _votes.duplicate(true)
+	return {"votes": _votes.duplicate(true), "delegations": _delegations.duplicate(true)}
 
 func restore(state: Dictionary) -> bool:
-	_votes = state.duplicate(true)
+	if not state.get("votes") is Dictionary or not state.get("delegations") is Dictionary:
+		return false
+	_votes = state.votes.duplicate(true)
+	_delegations = state.delegations.duplicate(true)
 	return true

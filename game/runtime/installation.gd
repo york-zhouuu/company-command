@@ -6,8 +6,11 @@ const Occupancy = preload("../action/occupancy.gd")
 const Equipment = preload("../equipment/equipment.gd")
 const Transmission = preload("../communication/transmission.gd")
 const Lifecycle = preload("lifecycle.gd")
+const StructuralEffect = preload("../structures/transit.gd")
 const Impact = preload("../people/limitations.gd")
 const GeometryCatalog = preload("../resources/geometry_catalog.gd")
+const Traversal = preload("../traversal/service.gd")
+const Grants = preload("../traversal/grants.gd")
 const Spatial = preload("../spatial/queries.gd")
 var declarations := {}
 var factories := {}
@@ -24,6 +27,14 @@ var _spatial_fault := ""
 func _init() -> void:
 	install_owner("G6", _new_catalog, Callable())
 	install_owner("G3", _new_spatial, Spatial.authorize, ["G6"])
+	var traversal = Grants.new()
+	install_owner("E4", _new_traversal.bind(traversal), traversal.approve.bind("facts"), ["G3"])
+	install_spatial("E4", traversal.approve.bind("clearance"))
+	install_spatial("E3", traversal.approve.bind("sweep"))
+	install_spatial("D2", traversal.approve.bind("overlap"))
+
+static func _new_traversal(grants):
+	return Traversal.new(grants)
 
 static func _new_catalog():
 	return GeometryCatalog.new()
@@ -44,8 +55,11 @@ func _spatial_port(request: Dictionary, role: String):
 
 func spatial_phase(phase: String) -> void:
 	_members.G3.set_phase(phase)
+	_members.E4.set_phase(phase)
 
 func synchronize() -> String:
+	if _running():
+		_members.E4.set_phase("running")
 	_spatial_fault = _members.G3.synchronize()
 	return _spatial_fault
 
@@ -88,6 +102,11 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 	_members.E3.permits = _members.D2
 	_attach("B1", Transmission.new())
 	_members.B1.equipment = _members.E5
+	for role in ["H2", "H3"]:
+		if not factories.has(role):
+			var effect = StructuralEffect.new(role, _port.bind(role))
+			effect.channel = queue.bind(role, effect)
+			_members[role] = effect
 	for role in ["H4", "C5"]:
 		if not factories.has(role):
 			var impact = Impact.new(role, _port.bind(role))
@@ -101,6 +120,7 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 		var error: String = participant.install(_port.bind(role), queue.bind(role, participant), content.get("modules", {}).get(role, {}), restoring)
 		if not error.is_empty():
 			return role + "/" + error
+	queue.on_boundary(_members.E4.update_time)
 	world.bind_review(_members.G3.review)
 	for actor in content.entities.get("C2", {}):
 		_inputs[actor] = _members.D1.bind_actor(actor)
@@ -114,6 +134,14 @@ func connect_owners() -> String:
 			for provider in _subscriptions.get(role, []):
 				if not _members.has(provider):
 					return "missing_owner/" + provider
+				if provider == "D1" and role in ["C1", "C3"]:
+					resources.D1 = _members.D1.bind_delegation
+					continue
+				if provider == "E4":
+					if role != "C4":
+						return "invalid_traversal_purpose/" + role
+					resources.E4 = _members.E4.personal
+					continue
 				if provider == "G3":
 					if not _spatial_approvals.has(role):
 						return "missing_spatial_authority/" + role
@@ -126,8 +154,8 @@ func connect_owners() -> String:
 	for role in ["D2", "E3"]:
 		if _members[role].has_method("bind_spatial"):
 			_members[role].bind_spatial(_spatial_port.bind(role))
-	if _members.has("E4"):
-		_members.E3.passage = _members.E4.bind_motion(_spatial_port.bind("E3"))
+	_members.E3.passage = _members.E4.bind_motion(_spatial_port.bind("E3"))
+	_members.D2.passage = _members.E4.bind_assessment(_spatial_port.bind("D2"))
 	return ""
 
 func install_owner(role: String, factory: Callable, authorize: Callable, consumes: Array = []) -> void:

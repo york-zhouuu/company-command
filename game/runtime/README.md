@@ -1,6 +1,6 @@
 # E1 装配、时间与存取协议 · 第 2 版
 
-[项目入口](../README.md) · [E2 协议](../world/README.md) · 调度规格 · 接入表
+[项目入口](../README.md) · [E2 协议](../world/README.md) · [调度规格](../../openspec/changes/rewrite-world-entity-state/specs/simulation-event-scheduling/spec.md) · [接入表](../../openspec/changes/rewrite-world-entity-state/tasks.md#下游接入表)
 
 ## 新模块从哪里接入
 
@@ -37,7 +37,9 @@ X1 的 `now` 是可推进到的上界。E1 在该范围内依次选最早到期�
 
 **G6 → G3 ↔ E2**　[Installation](installation.gd) 默认登记 [G6 的几何目录](../resources/README.md)和 [G3](../spatial/README.md)，给 E2 绑定 `review`。对局推进、保存前同步空间，历史只读，暂停禁止交付，装配失败保留原局。G3 需要 E2 的投影版本 2，几何规则与 G6 文件格式各自为 1。
 
-**E3 → E4、G3 → E2**　[入离座](../action/occupancy.gd)接收 actor、slot、许可、方向、实际分段目标和姿态。E4 现场端由 `bind_motion(issue_for_E3)` 提供 `travel(point, motion, plans)`。E3 的扫掠和 E4 的净空分开授权。使用方传回所采用的 `hold`，由 E2 提交前按键复核。E4 尚未装配，缺入口时返回 `missing_geometry`。后续接入见 E4 约定。
+**E4 与各方的接线**　[正式接口](../traversal/README.md)由 Installation 安装。C4 订阅 E4 后只得按人签发的估算入口。C1、C3 向 D1 订阅本人授权入口。E4 的 E2 投影版本 3 与 G3 的投影版本 2 各自维护。Agenda 在共同时间边界更新个人端的有效微秒，不交世界提交号。X2 要求候选实例的职责和内容版本相符。
+
+**E3 → E4、G3 → E2**　[入离座](../action/occupancy.gd)按实际尝试调用 travel，E3 的 sweep 与 E4 的 clearance 分开取权。局部预留在 [D2](../action/reservations.gd) 经 assess 发起 overlap。共同区间缩短时，先统一终点，再让各连续工作重取相符的依据。E3 提交 holds 和新支承条件。E2 复核后才可与 D2 共同生效。等待不形成接触。正式关卡、C4 和角色来源另记。
 
 **E5 → B1**　[装备](../equipment/equipment.gd)按 `equipment[model]` 取内容定义。`functions` 定义每种功能的有效耗时、消耗和可选刺激，实物单独持有各功能可用状态与余量。`maintenance[function]` 按步骤声明技能、耗时、材料与数量。每步分别提交，已消耗和已完成部分保留。交接和替换保留原件身份。涉及物理几何的变动必须复核。
 

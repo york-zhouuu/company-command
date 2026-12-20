@@ -219,6 +219,8 @@ func settle(groups: Array) -> Dictionary:
 		var candidates := _changes.size()
 		_review()
 		if _changes.size() == candidates:
+			_acquisitions()
+		if _changes.size() == candidates:
 			break
 	var entry := {"at": _world.now, "patch": {}, "paths": {}, "effects": {}, "mail": [], "ack": [], "pulses": []}
 	var edges := {}
@@ -272,6 +274,29 @@ func _same(a, b) -> bool:
 		if not _world.issued(a.others[i].port) or a.others[i].identity() != b.others[i].identity():
 			return false
 	return true
+
+func _acquisitions() -> void:
+	var incoming := {}
+	for group in _changes:
+		if _conflicts.has(group):
+			continue
+		for id in _changes[group].patch:
+			incoming.get_or_add(id, {}).merge(_changes[group].patch[id])
+	for group in _changes.keys():
+		if _conflicts.has(group):
+			continue
+		for part in [group] + group.others:
+			for request in part.acquisitions:
+				var id: String = request.subject
+				var rule: Dictionary = _rules.fields.get(request.field, {})
+				var accept: Callable = rule.get("acquire", {}).get(part.port.owner(), Callable())
+				var current: Dictionary = _log.entities.get(id, {})
+				var delta: Dictionary = incoming.get(id, {})
+				var value = delta.get(request.field, current.get(request.field))
+				if request.at != _world.now or not accept.is_valid() or not delta.get("present", current.get("present", false)) or value == null or not accept.call(value, request.conditions):
+					_answers[group] = {"status": "acquisition_lost"}
+					_changes.erase(group)
+					break
 
 func _review() -> void:
 	var candidates := _changes.size()

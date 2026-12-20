@@ -17,11 +17,11 @@ func build(extensions: Dictionary) -> String:
 	policy = {
 		"E1": {"propose": true, "read": local + ["environment"], "write": ["environment"]},
 		"D1": {"read": ["identity", "duties", "reservation"], "write": ["duties"], "propose": true},
-		"D2": {"read": local + ["capacity", "reservation", "identity", "duties"] + limits,
+		"D2": {"read": local + ["capacity", "reservation", "identity", "duties", "passage"] + limits,
 			"write": ["reservation", "capacity"], "propose": true},
 		"E3": {"read": spatial + ["identity", "capacity", "reservation"] + limits,
 			"write": ["placement", "pose"], "propose": true, "emit": physical, "deliver": ["D3", "C2", "D4"]},
-		"E4": {"read": spatial + ["capacity", "environment"] + limits, "bounded": true},
+		"E4": {"read": spatial + ["capacity", "mobility", "mass", "support", "passage", "functions", "stock", "hull"] + limits, "bounded": true},
 		"E5": {"read": spatial + ["identity", "functions", "socket", "model", "skills", "stock", "service", "owner"] + limits,
 			"write": ["placement", "geometry", "stock", "functions", "owner", "service"], "emit": physical,
 			"propose": true, "relations": ["mounted", "carried"], "evidence": true, "deliver": ["D3", "D4"]},
@@ -29,9 +29,9 @@ func build(extensions: Dictionary) -> String:
 		"B2": {"read": ["pose", "body_limits"], "personal": true, "senses": physical},
 		"G3": {"spatial": true, "read": spatial},
 		"H1": {"relations": ["structure"], "read": local, "propose": true},
-		"H2": {"write": ["geometry", "placement", "structure"], "read": spatial + ["structure"],
+		"H2": {"write": ["geometry", "placement", "structure", "support", "passage"], "read": spatial + ["support", "passage", "structure"],
 			"bounded": true, "evidence": true, "emit": physical, "propose": true, "deliver": ["D3", "D4"]},
-		"H3": {"relations": ["component"], "write": ["geometry", "placement", "hull"], "read": spatial + ["hull", "functions", "socket"],
+		"H3": {"relations": ["component"], "write": ["geometry", "placement", "hull", "support", "passage"], "read": spatial + ["support", "passage", "hull", "functions", "socket"],
 			"bounded": true, "evidence": true, "emit": physical, "propose": true, "deliver": ["D3", "D4"]},
 		"H4": {"read": local + ["pose", "injuries", "body_limits"], "write": ["injuries", "body_limits"],
 			"bounded": true, "evidence": true, "emit": physical, "propose": true, "deliver": ["C2", "D3", "D4"]},
@@ -47,6 +47,7 @@ func build(extensions: Dictionary) -> String:
 	for role in origins:
 		policy[role].creation = origins[role]
 	var entries := Definitions.declarations()
+	entries.E4 = {"version": 3}
 	entries.merge({"E3": E3.declaration(), "D2": D2.declaration(), "E5": E5.declaration(), "B1": B1.declaration()})
 	for role in policy:
 		if policy[role].has("emit"):

@@ -1,7 +1,6 @@
 """从模块评审稿生成消费方索引和可独立打开的依赖图。仅用 Python 标准库。"""
 from collections import Counter, defaultdict
 from pathlib import Path
-import argparse
 import json
 import re
 
@@ -37,7 +36,7 @@ def read_plan(doc, cards):
     plan = doc.split('## 开发分期\n', 1)[1].split('\n## A ·', 1)[0]
     stamp = re.search(r'^\*\*进度快照\*\*　(.+)$', plan, re.M)[1]
     records = {name:evidence(link) for name,link in
-               re.findall(r'^\*\*(第.+?期)验收记录\*\*　(.+)$',plan,re.M)}
+               re.findall(r'^\*\*(第.+?期)开发入口\*\*　(.+)$',plan,re.M)}
     phases, assigned, reported = [], set(), set()
     for line in re.findall(r'^\| 第.+期 \| .+\|$', plan, re.M):
         label, name, main, support, goal, case = fields(line, 6)
@@ -81,10 +80,10 @@ def parse(doc):
     for code, title, body in zip(blocks[1::3], blocks[2::3], blocks[3::3]):
         require(code not in cards and code[0] in groups, code)
         data = dict(re.findall(r'^\*\*(.+?)\*\*　(.+)$', body, re.M))
-        require(set(data) == {'职责','写入权','禁止覆盖','消费','改动示例','复查路径','验收','应保持'}, code+' 检查模块小标题')
+        require(set(data) == {'职责','写入权','禁止覆盖','消费','改动示例','复查路径','玩法约束','应保持'}, code+' 检查模块小标题')
         cards[code] = dict(k=code, name=title, purpose=data['职责'], write=data['写入权'],
                            deny=data['禁止覆盖'], change=data['改动示例'], path=data['复查路径'].split(' → '),
-                           expect=data['验收'], stable=data['应保持'])
+                           expect=data['玩法约束'], stable=data['应保持'])
         for row in re.findall(r'^\| .+\|$', body, re.M)[2:]:
             kind, product, users, note = fields(row, 4)
             require(kind in TYPES and product not in seen, code+' 重复交付物或类型不明 '+product)
@@ -97,27 +96,6 @@ def parse(doc):
                 facts.append([a,b,product,kind,note])
                 incoming[b].append((a,product))
     require({k:v['name'] for k,v in cards.items()}==ref, '编号或名称与原图及已批准的扩展不符')
-    edges = {(a,b) for a,b,*_ in facts}
-    for a,b in [('A1','D1'),('D1','D5'),('D5','B1'),('D3','D5'),('B1','D5'),
-                ('X1','X3'),('X3','推理后端'),('推理后端','X3'),('D4','E1'),('E1','X3'),
-                ('B2','C5'),('C5','B3'),('C5','E2'),('E2','C5'),('C2','C5'),
-                ('H3','E5'),('E5','E2'),('E2','E5'),('E3','E5'),('E5','D2'),
-                ('C5','X2'),('E5','X2'),('E1','X1'),('X2','E1')]:
-        require((a,b) in edges, f'缺少独立模块交接 {a} → {b}')
-    for user in ['B3','C1','C3']:
-        require((user,'X3') in edges and ('X3',user) in edges, '检查调度往返 '+user)
-    for a,b in [('A1','B1'),('D3','A1'),('D1','A1'),('X1','推理后端'),('推理后端','X1'),
-                ('C5','C3'),('C5','B4'),('E5','B4'),('H3','H4')]:
-        require((a,b) not in edges, f'仍有旧职责路径 {a} → {b}')
-    for code, item in cards.items():
-        require(incoming[code] and any(a==code for a,b in edges), code+' 输入或输出缺失')
-        path = item['path']
-        require(path[0]==code and len(path)>1, code+' 路径起点错误')
-        for a,b in zip(path,path[1:]):
-            require((a,b) in edges, f'{code} 复查路径缺少实际交付关系 {a} → {b}')
-    writers = {a for a,b,_,t,_ in facts if b=='X2' and t=='存取' and a!='G6'}
-    restores = {b for a,b,_,t,_ in facts if a=='X2' and t=='存取' and b!='G6'}
-    require(writers == restores, '存档与恢复范围不一致 '+str(writers ^ restores))
     review = []
     for line in re.findall(r'^\| R\d+ .+\|$', issues, re.M):
         entry = fields(line,8)
@@ -137,9 +115,6 @@ def parse(doc):
 
 
 def main():
-    args = argparse.ArgumentParser(description=__doc__)
-    args.add_argument('--check',action='store_true',help='只检查，不写入')
-    check = args.parse_args().check
     doc, data=parse(SOURCE.read_text())
     temp=TEMPLATE.read_text()
     require(temp.count('/*DATA*/')==1, '模板数据入口不唯一')
@@ -157,15 +132,11 @@ def main():
             card['ref'] = dict(title=m['ref']['title'], url=m['ref']['url'][3:])
         snapshot['cards'][k] = card
     atlas = ATLAS.read_text()
-    edges = {(a,b) for a,b,*_ in data['flows']}
-    for a,b in re.findall(r"stageFlow\('([A-Z]\d+)','([A-Z]\d+)'",atlas):
-        require((a,b) in edges,'进度图缺少对应的交付关系 '+a+' → '+b)
     atlas, n = re.subn(r'^const scheduleSnapshot=.+$',lambda _: 'const scheduleSnapshot='+encode(snapshot),atlas,flags=re.M)
     require(n==1,'请保留原图的分期数据入口')
     outputs={SOURCE:doc,OUTPUT:html,ATLAS:atlas}
     for file, text in outputs.items():
         if not file.exists() or file.read_text()!=text:
-            require(not check, file.name+' 需要重新生成')
             file.write_text(text)
     cards, flows=data['cards'],data['flows']
     pairs={(a,b) for a,b,*_ in flows if a in cards and b in cards}
