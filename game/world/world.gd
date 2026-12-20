@@ -1,0 +1,336 @@
+extends RefCounted
+const Chronicle = preload("chronicle.gd")
+const Publication = preload("publication.gd")
+const Attachments = preload("attachments.gd")
+const Reader = preload("reader.gd")
+const Data = preload("contract.gd")
+const Track = preload("trajectory.gd")
+var run: String
+var now := 0
+var live := false
+var running := false
+var lifecycle: String
+var relations
+var _log
+var _rules
+var _policy: Dictionary
+var _issued := {}
+var _open := false
+var _spatial_review: Callable
+
+func _init(instance: String, battle: String, catalog, grants: Dictionary, vault, creator: String) -> void:
+	run = instance
+	lifecycle = creator
+	_rules = catalog
+	_policy = grants.duplicate(true)
+	_log = Chronicle.new(vault, battle)
+	relations = Attachments.new(catalog.edges)
+
+func validate_birth(role: String, id: String, data: Dictionary, initial: bool) -> String:
+	var grant: Dictionary = _rules.founders.get(role, {})
+	var kind = data.get("kind")
+	if not grant.has(kind) or id.is_empty() or not persistable(data):
+		return "unknown_origin"
+	var spec: Dictionary = grant[kind]
+	if not initial and not spec.get("dynamic", false):
+		return "initial_only"
+	for field in spec.get("required", []):
+		if not data.has(field):
+			return "missing_field/" + field
+	for field in data:
+		if field == "kind":
+			continue
+		if not spec.fields.has(field) or not _rules.accepts(field, data[field], kind):
+			return "invalid_definition/" + str(field)
+	return ""
+
+func establish(sources: Dictionary) -> String:
+	if live or sources.is_empty():
+		return "missing_sources"
+	var rows := {}
+	for owner in sources:
+		if not _rules.founders.has(owner) or not sources[owner] is Dictionary:
+			return "invalid_origin"
+		for id in sources[owner]:
+			if not id is String or rows.has(id) or not sources[owner][id] is Dictionary:
+				return "invalid_identity"
+			var facts: Dictionary = sources[owner][id].duplicate(true)
+			var problem := validate_birth(owner, id, facts, true)
+			if not problem.is_empty():
+				return problem
+			facts.present = true
+			facts.origin = owner
+			rows[id] = facts
+	if rows.is_empty():
+		return "empty_world"
+	var issue: String = relations.apply({}, rows, rows.duplicate())
+	if not issue.is_empty():
+		return issue
+	_log.append({"at": 0, "patch": rows, "effects": {}, "mail": [], "ack": [], "paths": {}, "pulses": []})
+	live = true
+	return ""
+
+func access(role: String, scope: Dictionary = {}):
+	if not live or not _policy.has(role):
+		return null
+	var grant: Dictionary = _policy[role]
+	if grant.get("personal", false) and not scope.has("observer"):
+		return null
+	if grant.get("bounded", false) and not scope.has("ids"):
+		return null
+	if scope.get("version", _rules.versions[role]) != _rules.versions[role]:
+		return null
+	var rights := {"version": _rules.versions[role], "self_only": grant.get("personal", false), "fields": _rules.readers[role], "propose": grant.get("propose", false),
+		"spatial": grant.get("spatial", false), "receive": grant.get("receive", false),
+		"evidence": grant.get("evidence", false)}
+	for field in ["since", "until", "ids", "observer", "filter"]:
+		if scope.has(field):
+			rights[field] = scope[field]
+	if rights.has("observer") and not _log.entities.get(rights.observer, {}).get("present", false):
+		return null
+	if grant.has("senses"):
+		if scope.get("range", -1) < 0 or scope.get("precision", -1) < 0 or not scope.has("senses"):
+			return null
+		for sense in scope.senses:
+			if not grant.senses.has(sense):
+				return null
+		rights.senses = scope.senses
+		rights.range = scope.range
+		rights.precision = scope.precision
+	var port = Reader.new(self, role, rights)
+	_issued[port.get_instance_id()] = weakref(port)
+	return port
+
+func subject_present(id: String) -> bool:
+	return _log.entities.get(id, {}).get("present", false)
+
+func release(id: int) -> void:
+	_issued.erase(id)
+
+func issued(port) -> bool:
+	var binding = _issued.get(port.get_instance_id())
+	return binding != null and binding.get_ref() == port and port.valid(self)
+
+func can_stimulate(role: String, pulse: Dictionary) -> bool:
+	var policy: Dictionary = _policy[role]
+	return policy.get("emit", []).has(pulse.kind) and (not policy.get("personal_signals", []).has(pulse.kind) or pulse.has("recipient"))
+
+func open_boundary(at: int) -> void:
+	if running and live and at >= now:
+		now = at
+		_open = true
+
+func finish_boundary() -> void:
+	_open = false
+
+func bind_review(review: Callable) -> void:
+	_spatial_review = review
+
+func publish(groups: Array) -> Dictionary:
+	if not _open or not running:
+		var denied := {}
+		for group in groups:
+			denied[group] = {"status": "closed"}
+		return denied
+	return Publication.new(self, _log, _rules).settle(groups)
+
+func spatial_decisions(requests: Array, changes: Array) -> Dictionary:
+	if requests.is_empty() or not _spatial_review.is_valid():
+		return {}
+	return _spatial_review.call(cursor(), requests, changes)
+
+func persistable(value) -> bool:
+	return Data.plain(value)
+
+func missing() -> bool:
+	return _log.fault == "missing_history"
+
+func cursor() -> Dictionary:
+	return {"run": run, "seq": _log.head, "at": now}
+
+func entry(seq: int) -> Dictionary:
+	return _log.record(seq)
+
+func point_at(at: int) -> Dictionary:
+	if at < 0 or at > now:
+		return {"status": "outside_time"}
+	var seq: int = _log.at_time(at)
+	if seq < 1:
+		return {"status": "missing_basis"}
+	return {"run": run, "seq": seq, "at": at}
+
+func valid_point(cut: Dictionary) -> bool:
+	if not live or cut.get("run") != run or not cut.get("at") is int or not cut.get("seq") is int:
+		return false
+	if cut.seq < 1 or cut.seq > _log.head or cut.at > now or cut.at < 0:
+		return false
+	return entry(cut.seq).get("at", now + 1) <= cut.at and (cut.seq == _log.head or entry(cut.seq + 1).get("at", -1) >= cut.at)
+
+func interval(start: Dictionary, end: Dictionary) -> bool:
+	return valid_point(start) and valid_point(end) and start.seq <= end.seq and start.at <= end.at
+
+func row_at(id: String, cut: Dictionary) -> Dictionary:
+	var row: Dictionary = _log.row(id, cut.seq)
+	if cut.seq == _log.head:
+		return row
+	var path: Array = entry(cut.seq + 1).get("paths", {}).get(id, [])
+	if not path.is_empty() and path.front().at < cut.at and cut.at < path.back().at:
+		var sample := Track.interpolate(path, cut.at)
+		row = row.duplicate()
+		row.placement = Track.placement(sample)
+		if sample.has("pose"):
+			row.pose = sample.pose
+	return row
+
+func location(id: String, cut: Dictionary) -> Dictionary:
+	var frame := Transform3D.IDENTITY
+	while not id.is_empty():
+		var row := row_at(id, cut)
+		if not row.get("present", false) or not row.has("placement"):
+			return {}
+		var link: Dictionary = row.placement
+		frame = Transform3D(link.get("basis", Basis.IDENTITY), link.point) * frame
+		id = link.get("host", "")
+	return {"point": frame.origin, "basis": frame.basis}
+
+func project(role: String, row: Dictionary) -> Dictionary:
+	return _rules.projected(role, row)
+
+func space(role: String, point: Dictionary) -> Dictionary:
+	var cut := cursor() if point.is_empty() else point
+	if not valid_point(cut):
+		return {"status": "obsolete"}
+	var out := {}
+	for id in _log.snapshot(cut.seq):
+		var row := row_at(id, cut)
+		if row.present and row.has("placement"):
+			out[id] = project(role, row)
+	if missing():
+		return {"status": "missing_basis"}
+	return {"status": "ok", "point": cut.duplicate(), "version": _rules.versions[role], "entities": out}
+
+func space_delta(role: String, after: Dictionary, through: Dictionary, limit: int) -> Dictionary:
+	var end := cursor() if through.is_empty() else through
+	if not interval(after, end) or limit < 0:
+		return {"status": "invalid_interval"}
+	var changes := []
+	for seq in range(after.seq + 1, end.seq + 1):
+		var event := entry(seq)
+		if event.is_empty():
+			return {"status": "missing_basis"}
+		var cut := {"run": run, "seq": seq, "at": event.at}
+		var entities := {}
+		for id in event.patch:
+			if project(role, event.patch[id]).is_empty():
+				continue
+			var row := row_at(id, cut)
+			if row.has("placement"):
+				entities[id] = project(role, row) if row.present else {"present": false}
+		if missing():
+			return {"status": "missing_basis"}
+		if not entities.is_empty():
+			var paths := {}
+			for id in event.paths:
+				var path: Array = event.paths[id]
+				paths[id] = Track.section(path, after.at, cut.at) if path.front().at < after.at else path.duplicate(true)
+			changes.append({"point": cut, "entities": entities, "paths": paths})
+			if limit > 0 and changes.size() >= limit and seq < end.seq:
+				return {"status": "partial", "point": cut, "through": end, "changes": changes}
+	if end.seq < _log.head and end.at > entry(end.seq).at:
+		var following := entry(end.seq + 1)
+		var partial_paths := {}
+		var partial_entities := {}
+		for id in following.get("paths", {}):
+			var path: Array = following.paths[id]
+			var begin_at: int = maxi(after.at, path.front().at)
+			if begin_at < end.at and end.at < path.back().at:
+				partial_paths[id] = Track.section(path, begin_at, end.at)
+				partial_entities[id] = project(role, row_at(id, end))
+		if not partial_entities.is_empty():
+			changes.append({"point": end.duplicate(), "entities": partial_entities, "paths": partial_paths})
+	if missing():
+		return {"status": "missing_basis"}
+	return {"status": "ok", "point": end.duplicate(), "through": end.duplicate(), "changes": changes}
+
+func mail(role: String) -> Array:
+	var items := []
+	for delivery in _log.pending.values():
+		if delivery.recipient == role:
+			items.append(delivery.duplicate(true))
+	return items
+
+func result(key: String) -> Dictionary:
+	return _log.lookup(key)
+
+func checkpoint() -> Dictionary:
+	return {} if _open or not live else _log.checkpoint()
+
+func recover(state: Dictionary, at: int) -> String:
+	var issue: String = _log.resume(state, at)
+	if issue.is_empty():
+		now = at
+		live = true
+	return issue
+
+func close() -> void:
+	live = false
+	running = false
+	_issued.clear()
+	_spatial_review = Callable()
+
+func changes(id: String, after: int, through: int) -> Array:
+	return _log.changes(id, after, through)
+
+func _at_signal(seq: int, at: int, observer: String) -> Dictionary:
+	var when := {"run": run, "seq": seq, "at": at}
+	if entry(seq).get("at") != at:
+		when = point_at(at)
+	if not when.has("seq"):
+		return {}
+	return location(observer, when)
+
+func local_events(observer: String, radius: float, senses: Array, after: Dictionary, through: Dictionary, limit: int, precision: float) -> Dictionary:
+	var items := []
+	for seq in _log.signals(senses, after.seq, through.seq, observer, _at_signal.bind(observer)):
+		var event := entry(seq)
+		if event.is_empty():
+			return {"status": "missing_basis"}
+		var cut := {"run": run, "at": event.at, "seq": seq}
+		for pulse in event.pulses:
+			if not senses.has(pulse.kind) or pulse.end < after.at:
+				continue
+			if pulse.get("recipient", observer) != observer:
+				continue
+			var when := cut if pulse.end == cut.at else point_at(pulse.end)
+			if not when.has("seq"):
+				return {"status": "missing_basis"}
+			var here := location(observer, when)
+			if here.is_empty() or (not pulse.has("recipient") and here.point.distance_to(pulse.point) > minf(radius, pulse.radius)):
+				continue
+			var where: Vector3 = pulse.point
+			if precision > 0:
+				where = where.snapped(Vector3.ONE * precision)
+			items.append({"ref": [seq, pulse.id], "kind": pulse.kind, "position": where,
+				"from": maxi(after.at, pulse.start), "to": pulse.end, "data": pulse.data.duplicate(true)})
+		if missing():
+			return {"status": "missing_basis"}
+		if items.size() >= limit and seq < through.seq:
+			return {"status": "partial", "point": cut, "through": through, "items": items}
+	if missing():
+		return {"status": "missing_basis"}
+	return {"status": "ok", "point": through.duplicate(), "items": items, "precision": precision}
+
+func requires_review(role: String, patches: Dictionary) -> bool:
+	if not _policy[role].get("spatial_writes", false):
+		return false
+	for id in patches:
+		var row: Dictionary = _log.entities.get(id, {})
+		if patches[id].has("placement") and row.get("geometry", {}).get("physical", false):
+			return true
+	return false
+
+func project_space(row: Dictionary) -> Dictionary:
+	for role in _policy:
+		if _policy[role].get("spatial", false):
+			return project(role, row)
+	return {}

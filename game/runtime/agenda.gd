@@ -1,0 +1,237 @@
+extends RefCounted
+## E1. The only ordering decisions here are time and explicit causality.
+## Domain choices and disagreements are resolved by the owners, never by queue order.
+var _generation := {}
+var _jobs := {}
+var _last_progress := {}
+var _owners := {}
+var _world
+var _point := 0
+var _contacts := {}
+var _closed := false
+var _inside := false
+var _feedback := {}
+var _preparing := false
+var _run: String
+
+func _init(world, instance: String) -> void:
+	_world = world
+	_run = instance
+
+func bind(owner: String, service):
+	if _owners.has(owner):
+		return null
+	_owners[owner] = service
+	return Channel.new(self, owner, _run)
+
+class Channel:
+	var _agenda: WeakRef
+	var _owner: String
+	var _instance: String
+
+	func _init(queue, owner: String, instance: String) -> void:
+		_agenda = weakref(queue)
+		_owner = owner
+		_instance = instance
+
+	func plan(id: String, previous: int, due: int, payload: Dictionary, continuous := false, condition := "") -> Dictionary:
+		var queue = _agenda.get_ref()
+		if queue == null:
+			return {"status": "obsolete"}
+		return queue.schedule(_owner, id, previous, due, payload, continuous, condition)
+
+	func cancel(ticket: Dictionary) -> String:
+		var queue = _agenda.get_ref()
+		if queue == null or ticket.get("run") != _instance:
+			return "obsolete"
+		return queue.cancel(_owner, ticket.id, ticket.generation)
+
+	func wake(ticket: Dictionary, condition: String, source: String) -> int:
+		var queue = _agenda.get_ref()
+		if queue == null or ticket.get("run") != _instance:
+			return 0
+		return queue.notify_owner(_owner, ticket, condition, source)
+
+	func result(id: String) -> Dictionary:
+		var queue = _agenda.get_ref()
+		if queue == null:
+			return {"status": "obsolete"}
+		return queue.outcome(_owner, id)
+
+func _key(owner: String, id: String) -> String:
+	return JSON.stringify([owner, id])
+
+func schedule(owner: String, id: String, prior: int, due: int, data: Dictionary, continuous: bool, condition: String) -> Dictionary:
+	var key := _key(owner, id)
+	if _closed or not _owners.has(owner):
+		return {"status": "obsolete"}
+	if _preparing or not _world.running or id.is_empty() or not _world.persistable(data) or (continuous and due <= _point):
+		return {"status": "unavailable"}
+	if prior != _generation.get(key, 0):
+		return {"status": "obsolete"}
+	if due < _point and (due != -1 or condition.is_empty()):
+		return {"status": "expired"}
+	if due == _point and _last_progress.get(key) == _point:
+		return {"status": "no_progress"}
+	var generation := prior + 1
+	_generation[key] = generation
+	_jobs[key] = {"owner": owner, "id": id, "generation": generation, "due": due,
+		"start": _point, "data": data.duplicate(true), "continuous": continuous, "condition": condition}
+	_feedback.erase(key)
+	return {"status": "scheduled", "run": _run, "id": id, "generation": generation}
+
+func cancel(owner: String, id: String, generation: int) -> String:
+	var key := _key(owner, id)
+	if _closed or _preparing or not _world.running or not _jobs.has(key) or _jobs[key].generation != generation:
+		return "obsolete"
+	_jobs.erase(key)
+	_feedback[key] = {"status": "cancelled", "at": _point, "generation": generation}
+	return "cancelled"
+
+# A condition is private to the owning service. There is no global world-event feed.
+func notify_owner(owner: String, ticket: Dictionary, condition: String, source: String) -> int:
+	if _closed or _preparing or not _world.running or condition.is_empty() or source.is_empty():
+		return 0
+	var count := 0
+	for key in _jobs:
+		var job: Dictionary = _jobs[key]
+		if job.owner == owner and job.id == ticket.id and job.generation == ticket.generation and job.condition == condition and _last_progress.get(key) != _point:
+			job.due = _point
+			job.trigger = source
+			count += 1
+	return count
+
+func outcome(owner: String, id: String) -> Dictionary:
+	if _closed:
+		return {"status": "obsolete"}
+	var key := _key(owner, id)
+	if _jobs.has(key):
+		return {"status": "pending", "id": id, "due": _jobs[key].due, "generation": _jobs[key].generation, "run": _run}
+	var outcome_data: Dictionary = _feedback.get(key, {"status": "absent"}).duplicate(true)
+	outcome_data.run = _run
+	outcome_data.id = id
+	return outcome_data
+
+func _boundary(ceiling: int) -> int:
+	_contacts.clear()
+	var edge := ceiling
+	for item in _jobs.values():
+		if item.due >= 0:
+			edge = mini(edge, item.due)
+	if edge == _point:
+		return edge
+	var plans := []
+	for job in _jobs.values():
+		if job.continuous:
+			plans.append(job.duplicate(true))
+	for job in plans:
+		var worker = _owners[job.owner]
+		var peers := []
+		for other in plans:
+			if other.owner == job.owner:
+				peers.append(other)
+		var stop: int = worker.limit(job, _point, edge, peers)
+		if stop >= _point and stop <= edge:
+			if stop < edge:
+				_contacts.clear()
+			edge = stop
+			if edge == _point:
+				_contacts[_key(job.owner, job.id)] = true
+	return edge
+
+func _active(at: int) -> Array:
+	var ready := []
+	for key in _jobs.keys():
+		var work: Dictionary = _jobs[key]
+		if work.due == at or _contacts.has(key) or (work.continuous and work.start < at):
+			ready.append(key)
+	return ready
+
+func _round(at: int, keys: Array) -> void:
+	_preparing = true
+	var drafted := {}
+	var pending := {}
+	var groups := []
+	for key in keys:
+		var job: Dictionary = _jobs[key]
+		pending[key] = job
+		_jobs.erase(key)
+		_last_progress[key] = at
+	# All preparations see the same cut. The owners only propose differences.
+	for key in keys:
+		var job: Dictionary = pending[key]
+		var plan: Dictionary = _owners[job.owner].prepare(job.duplicate(true), at)
+		drafted[key] = plan
+		if plan.has("group"):
+			groups.append(plan.group)
+	var receipts: Dictionary = _world.publish(groups)
+	_preparing = false
+	for key in keys:
+		var job: Dictionary = pending[key]
+		var plan: Dictionary = drafted[key]
+		var reply: Dictionary = plan.get("result", {})
+		if plan.has("group"):
+			reply = receipts[plan.group]
+		var worker = _owners[job.owner]
+		if worker.has_method("settled"):
+			worker.settled(job, reply)
+		if _generation[key] == job.generation:
+			if plan.get("continue", false) and reply.get("status") == "applied" and job.due > at and job.start < at:
+				job.start = at
+				_jobs[key] = job
+			else:
+				_feedback[key] = reply.duplicate(true)
+				_feedback[key].generation = job.generation
+
+func advance(end: int, budget := 0) -> void:
+	if _inside or _closed or end < _point:
+		return
+	_inside = true
+	var consumed := 0
+	while true:
+		var edge := _boundary(end)
+		if edge > _point:
+			_last_progress.clear()
+		_point = edge
+		_world.open_boundary(edge)
+		var keys := _active(edge)
+		if not keys.is_empty():
+			_round(edge, keys)
+		_world.finish_boundary()
+		_contacts.clear()
+		consumed += 1
+		if budget > 0 and consumed >= budget and _active(_point).is_empty():
+			break
+		if _point == end and _active(end).is_empty():
+			break
+	_inside = false
+
+func capture() -> Dictionary:
+	if _inside:
+		return {}
+	return {"at": _point, "generation": _generation.duplicate(), "jobs": _jobs.duplicate(true),
+		"results": _feedback.duplicate(true), "progress": _last_progress.duplicate()}
+
+func recover(saved: Dictionary, at: int) -> bool:
+	if saved.get("at") != at:
+		return false
+	for field in ["generation", "jobs", "results", "progress"]:
+		if not saved.get(field) is Dictionary:
+			return false
+	for key in saved.jobs:
+		var job: Dictionary = saved.jobs[key]
+		if not _owners.has(job.owner) or job.generation != saved.generation.get(key) or job.start > at:
+			return false
+		if job.due != -1 and job.due < at:
+			return false
+	_point = at
+	_generation = saved.generation.duplicate()
+	_jobs = saved.jobs.duplicate(true)
+	_feedback = saved.results.duplicate(true)
+	_last_progress = saved.progress.duplicate()
+	return true
+
+func close() -> void:
+	_closed = true
+	_owners.clear()
+	_jobs.clear()

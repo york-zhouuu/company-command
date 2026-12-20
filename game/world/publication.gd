@@ -1,0 +1,358 @@
+extends RefCounted
+## Stage every independent group against the same committed input. A collision
+## refuses the contending groups, never a winner chosen by iteration order.
+const Data = preload("contract.gd")
+var _log
+var _rules
+var _world
+var _claims := {}
+var _conflicts := {}
+var _changes := {}
+var _answers := {}
+
+func _init(world, history, rules) -> void:
+	_world = world
+	_log = history
+	_rules = rules
+
+func _claim(group, resource: Array) -> void:
+	var name := JSON.stringify(resource)
+	if _claims.has(name) and _claims[name] != group:
+		_conflicts[group] = true
+		_conflicts[_claims[name]] = true
+	else:
+		_claims[name] = group
+
+func _owned(group, part, id: String) -> bool:
+	return part.port.permits(_world, id, part.point) and part.port.permits(_world, id, _world.cursor()) and _log.entities.get(id, {}).get("present", false)
+
+func _edit(group, staged: Dictionary, id: String, field: String, value) -> String:
+	if not staged.patch.has(id):
+		staged.patch[id] = {}
+	if staged.patch[id].has(field):
+		return "duplicate_write"
+	staged.patch[id][field] = value
+	staged.touches.append([id, field])
+	return ""
+
+func _prepare_part(group, part, staged: Dictionary) -> String:
+	var role: String = part.port.owner()
+	if not _world.issued(part.port) or not part.port.permits(_world, part.subject, part.point) or not part.port.permits(_world, part.subject, _world.cursor()):
+		return "obsolete"
+	if not part.error.is_empty():
+		return part.error
+	if part.valid_until >= 0 and part.valid_until < _world.now:
+		return "expired"
+	var transient: bool = not part.pulses.is_empty() and not part.sources.is_empty() and part.edits.is_empty() and part.entries.is_empty() and part.letters.is_empty()
+	if not transient and not _owned(group, part, part.subject) and not part.births.has(part.subject) and part.acks.is_empty():
+		return "missing_subject"
+	if not part.correction.is_empty():
+		var original: Dictionary = _log.lookup(part.correction)
+		if original.is_empty() or not original.result.owners.has(role) or not part.sources.has(original.seq):
+			return "invalid_correction"
+	for seq in part.sources:
+		if seq < 1 or seq > part.point.seq:
+			return "invalid_cause"
+	for id in part.dependencies:
+		if not _owned(group, part, id):
+			return "obsolete"
+		for field in part.dependencies[id]:
+			if not _rules.readers[role].has(field):
+				return "forbidden"
+			if _log.version(id, field) > part.point.seq:
+				return "stale_condition"
+	for item in part.watched:
+		if not _owned(group, part, item[0]) or not _rules.readers[role].has(item[1]):
+			return "forbidden"
+		if _log.entry_version(item[0], item[1], item[2]) > part.point.seq:
+			return "stale_condition"
+	for id in part.births:
+		if not part.port.permits(_world, id, part.point) or _log.entities.has(id) or staged.patch.has(id):
+			return "identity_conflict"
+		var data: Dictionary = part.births[id]
+		var failure: String = _world.validate_birth(role, id, data, false)
+		if not failure.is_empty():
+			return failure
+		staged.patch[id] = data.duplicate(true)
+		staged.patch[id].present = true
+		staged.patch[id].origin = role
+		staged.touches.append([id, "present"])
+	for id in part.retired:
+		if role != _world.lifecycle or not _owned(group, part, id):
+			return "forbidden"
+		for field in _log.entities[id]:
+			if _log.version(id, field) > part.point.seq:
+				return "stale_target"
+		if not _edit(group, staged, id, "present", false).is_empty():
+			return "duplicate_retirement"
+	for id in part.edits:
+		if not _owned(group, part, id):
+			return "missing_target"
+		for name in part.edits[id]:
+			var rule: Dictionary = _rules.fields.get(name, {})
+			if rule.get("indexed", false) or not rule.get("writers", []).has(role):
+				return "forbidden"
+			var value = part.edits[id][name]
+			var current: Dictionary = _log.entities[id]
+			if not _rules.accepts(name, value, current.kind):
+				return "invalid_value"
+			if rule.has("authorize") and not rule.authorize.call(role, current, value, staged.owners):
+				return "not_authorized"
+			if _log.version(id, name) > part.point.seq:
+				return "stale_target"
+			var failure := _edit(group, staged, id, name, value)
+			if not failure.is_empty():
+				return failure
+	for id in part.entries:
+		if not _owned(group, part, id):
+			return "missing_target"
+		for field in part.entries[id]:
+			var descriptor: Dictionary = _rules.fields.get(field, {})
+			if not descriptor.get("indexed", false) or not descriptor.writers.has(role):
+				return "forbidden"
+			if not staged.entries.has(id):
+				staged.entries[id] = {}
+			if not staged.entries[id].has(field):
+				staged.entries[id][field] = {}
+			for name in part.entries[id][field]:
+				if _log.entry_version(id, field, name) > part.point.seq:
+					return "stale_target"
+				if staged.entries[id][field].has(name):
+					return "duplicate_write"
+				staged.entries[id][field][name] = part.entries[id][field][name]
+				staged.touches.append([id, field, name])
+	for id in part.transit:
+		var path: Array = part.transit[id]
+		if path.front().at < part.point.at or path.back().at != _world.now or not part.edits.get(id, {}).has("placement"):
+			return "invalid_interval"
+		staged.paths[id] = path
+	for pulse in part.pulses:
+		if pulse.id.is_empty() or (pulse.has("recipient") and not _owned(group, part, pulse.recipient)):
+			return "invalid_stimulus"
+		staged.touches.append(["stimulus", pulse.id])
+		if not _world.can_stimulate(role, pulse) or pulse.start < part.point.at or pulse.end < pulse.start or pulse.end > _world.now or pulse.radius < 0.0:
+			return "invalid_stimulus"
+		staged.pulses.append(pulse)
+	for letter in part.letters:
+		if not _rules.routes[role].has(letter.recipient):
+			return "forbidden_delivery"
+		var id := JSON.stringify([group.key, role, letter.recipient, staged.mail.size()])
+		staged.mail.append({"id": id, "subject": part.subject, "from": role, "recipient": letter.recipient,
+			"data": letter.data, "seq": _log.head + 1, "at": _world.now})
+	for id in part.acks:
+		if _log.pending.get(id, {}).get("recipient") != role or _log.pending[id].subject != part.subject:
+			return "unknown_delivery"
+		staged.ack.append(id)
+		staged.touches.append(["delivery", id])
+	return ""
+
+func _prepare(group) -> String:
+	var participants: Array = [group] + group.others
+	var bundle := []
+	var owners := []
+	for part in participants:
+		if not _world.issued(part.port) or not part.port.valid(_world) or not _world.valid_point(part.point) or not part.port.permits(_world, part.subject, part.point):
+			return "obsolete"
+		if part != group and not part.others.is_empty():
+			return "nested_group"
+		if not owners.has(part.port.owner()):
+			owners.append(part.port.owner())
+		bundle.append(part.identity())
+	if not Data.plain(bundle):
+		return "invalid_data"
+	var prior: Dictionary = _log.lookup(group.key)
+	if _world.missing():
+		return "missing_basis"
+	if not prior.is_empty():
+		if prior.result.intent != bundle:
+			return "effect_conflict"
+		_answers[group] = {"status": "already_applied", "seq": prior.seq, "at": prior.at}
+		return ""
+	var effect_keys := {}
+	for part in participants:
+		if effect_keys.has(part.key) or not _log.lookup(part.key).is_empty():
+			return "effect_conflict"
+		effect_keys[part.key] = true
+	if _world.missing():
+		return "missing_basis"
+	var staged := {"owners": owners, "intent": bundle, "patch": {}, "paths": {},
+		"pulses": [], "ack": [], "mail": [], "touches": [], "links": {}, "entries": {}}
+	for part in participants:
+		for contributor in part.required:
+			if not owners.has(contributor):
+				return "incomplete_group"
+		var issue := _prepare_part(group, part, staged)
+		if not issue.is_empty():
+			return issue
+	if staged.entries.is_empty() and staged.patch.is_empty() and staged.pulses.is_empty() and staged.mail.is_empty() and staged.ack.is_empty():
+		return "empty_effect"
+	var relation_error: String = _world.relations.stage(staged, _log.entities)
+	if not relation_error.is_empty():
+		return relation_error
+	for resource in staged.touches:
+		_claim(group, resource)
+	for key in effect_keys:
+		_claim(group, ["effect", key])
+	_changes[group] = staged
+	return ""
+
+func settle(groups: Array) -> Dictionary:
+	var equal := {}
+	var unique := {}
+	for group in groups:
+		if unique.has(group.key):
+			var earlier = unique[group.key]
+			if _same(group, earlier):
+				equal[group] = earlier
+			else:
+				_conflicts[earlier] = true
+				_answers[group] = {"status": "effect_conflict"}
+			continue
+		unique[group.key] = group
+		var issue := _prepare(group)
+		if not issue.is_empty():
+			_answers[group] = {"status": issue}
+	# Rejecting a coupled move may leave its original volume occupied.
+	# Only a smaller set of contenders can require another spatial cut.
+	while not _changes.is_empty():
+		_partition_links()
+		var candidates := _changes.size()
+		_review()
+		if _changes.size() == candidates:
+			break
+	var entry := {"at": _world.now, "patch": {}, "paths": {}, "effects": {}, "mail": [], "ack": [], "pulses": []}
+	var edges := {}
+	for group in _changes:
+		if _conflicts.has(group):
+			_answers[group] = {"status": "conflict"}
+			continue
+		var staged: Dictionary = _changes[group]
+		for id in staged.patch:
+			if not entry.patch.has(id):
+				entry.patch[id] = {}
+			entry.patch[id].merge(staged.patch[id])
+		for id in staged.entries:
+			if not entry.patch.has(id):
+				entry.patch[id] = {}
+			for field in staged.entries[id]:
+				if not entry.patch[id].has(field):
+					entry.patch[id][field] = _log.entities[id].get(field, {}).duplicate(true)
+				for name in staged.entries[id][field]:
+					var value = staged.entries[id][field][name]
+					if value == null:
+						entry.patch[id][field].erase(name)
+					else:
+						entry.patch[id][field][name] = value
+		edges.merge(staged.links)
+		entry.paths.merge(staged.paths)
+		entry.effects[group.key] = {"intent": staged.intent, "owners": staged.owners, "spatial": staged.get("spatial", {})}
+		entry.mail.append_array(staged.mail)
+		entry.ack.append_array(staged.ack)
+		entry.pulses.append_array(staged.pulses)
+		_answers[group] = {"status": "applied", "at": _world.now, "seq": _log.head + 1}
+	if not entry.effects.is_empty():
+		var issue: String = _world.relations.apply(_log.entities, entry.patch, edges)
+		if issue.is_empty():
+			_log.append(entry.duplicate(true))
+		else:
+			for group in _changes:
+				if _answers[group].status == "applied":
+					_answers[group] = {"status": issue}
+	for group in equal:
+		var reply: Dictionary = _answers[equal[group]].duplicate()
+		if reply.status == "applied":
+			reply.status = "already_applied"
+		_answers[group] = reply
+	return _answers
+
+func _same(a, b) -> bool:
+	if a.others.size() != b.others.size() or not _world.issued(a.port) or a.identity() != b.identity():
+		return false
+	for i in range(a.others.size()):
+		if not _world.issued(a.others[i].port) or a.others[i].identity() != b.others[i].identity():
+			return false
+	return true
+
+func _review() -> void:
+	var candidates := _changes.size()
+	var queries := []
+	var proposals := []
+	var dependent := {}
+	for group in _changes.keys():
+		var staged: Dictionary = _changes[group]
+		if _conflicts.has(group):
+			continue
+		var facts := {}
+		for id in staged.patch:
+			var projected: Dictionary = _world.project_space(staged.patch[id])
+			if not projected.is_empty():
+				facts[id] = projected
+		if not facts.is_empty():
+			proposals.append({"key": group.key, "patch": facts, "paths": staged.paths.duplicate(true)})
+		for part in [group] + group.others:
+			if part.spatial.is_empty() and part.transit.is_empty() and not _world.requires_review(part.port.owner(), part.edits):
+				continue
+			if part.spatial.is_empty():
+				_answers[group] = {"status": "missing_geometry"}
+				_changes.erase(group)
+				break
+			queries.append({"key": part.key, "group": group.key, "request": part.spatial.duplicate(true)})
+			dependent[part.key] = group
+	# Removing a contribution also removes its proposed movement.
+	if _changes.size() != candidates:
+		return
+	var replies: Dictionary = _world.spatial_decisions(queries, proposals)
+	for key in dependent:
+		var proof: Dictionary = replies.get(key, {})
+		var group = dependent[key]
+		if proof.get("point") != _world.cursor() or proof.get("key") != key or not proof.has("coverage") or proof.get("status") != "clear" or not proof.has("version") or not Data.plain(proof):
+			_answers[group] = {"status": proof.get("status", "missing_geometry") if proof.get("status") != "clear" else "obsolete_geometry"}
+			_changes.erase(group)
+		elif _changes.has(group):
+			_changes[group].get_or_add("spatial", {})[key] = proof.duplicate(true)
+
+# A cycle, overfilled host or removal of a still-referenced parent may only
+# invalidate a connected set of proposed links. No global rollback of damage.
+func _partition_links() -> void:
+	var neighbors := {}
+	var ids := {}
+	for group in _changes:
+		if _conflicts.has(group) or _changes[group].links.is_empty():
+			continue
+		var targets := {}
+		for id in _changes[group].links:
+			targets[id] = true
+			for row in [_log.entities.get(id, {}), _changes[group].patch[id]]:
+				if row.get("placement", {}).has("host"):
+					targets[row.placement.host] = true
+		ids[group] = targets
+		for target in targets:
+			if not neighbors.has(target):
+				neighbors[target] = []
+			neighbors[target].append(group)
+	var seen := {}
+	for first in ids:
+		if seen.has(first):
+			continue
+		var stack := [first]
+		var group_set := []
+		var combined := {}
+		var links := {}
+		while not stack.is_empty():
+			var item = stack.pop_back()
+			if seen.has(item):
+				continue
+			seen[item] = true
+			group_set.append(item)
+			links.merge(_changes[item].links)
+			for id in _changes[item].patch:
+				if not combined.has(id):
+					combined[id] = {}
+				combined[id].merge(_changes[item].patch[id])
+			for target in ids[item]:
+				stack.append_array(neighbors[target])
+		var reason: String = _world.relations.apply(_log.entities, combined, links)
+		if not reason.is_empty():
+			for item in group_set:
+				_answers[item] = {"status": reason}
+				_changes.erase(item)

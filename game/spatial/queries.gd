@@ -1,0 +1,97 @@
+extends RefCounted
+## Installed once per candidate session. Only E1 sees this object.
+const Timeline = preload("timeline.gd")
+const Endpoint = preload("endpoint.gd")
+const Review = preload("review.gd")
+const Data = preload("../world/contract.gd")
+const RULES := 1
+const PURPOSES := {"B2": "observe", "E4": "clearance", "E3": "sweep", "D2": "overlap"}
+var _timeline = Timeline.new()
+var _reader
+var _phase := "preparing"
+var _basis := {}
+var _restore := {}
+var _live := false
+var _ports := []
+var _precision := {}
+
+static func authorize(scope: Dictionary):
+	return {"version": Timeline.VERSION} if scope == {"version": Timeline.VERSION} else null
+
+func install(issue: Callable, _channel, content: Dictionary, _restoring: bool) -> String:
+	_reader = issue.call({"version": Timeline.VERSION})
+	if _reader == null:
+		return "missing_projection"
+	if content.get("rules", RULES) != RULES:
+		return "unsupported_rules"
+	_precision = {"meters": content.get("meters", 0.001), "micros": content.get("micros", 1)}
+	if not (_precision.meters is int or _precision.meters is float) or _precision.meters <= 0 or not _precision.micros is int or _precision.micros <= 0:
+		return "invalid_precision"
+	return ""
+
+func connect_owners(resources: Dictionary) -> String:
+	var issue: String = _timeline.open(_reader, resources.G6)
+	if not issue.is_empty():
+		return issue
+	_basis = {"rules": RULES, "projection": Timeline.VERSION, "precision": _precision,
+		"catalog": resources.G6.capture()}
+	if not _restore.is_empty() and _restore != capture():
+		return "incompatible_spatial_basis"
+	_restore = {}
+	_live = true
+	return ""
+
+func capture() -> Dictionary:
+	var cut: Dictionary = _timeline.current.point
+	return {"basis": _basis.duplicate(true), "at": cut.at, "seq": cut.seq}
+
+func restore(state: Dictionary) -> bool:
+	if state.is_empty() or state.get("basis", {}).get("rules") != RULES:
+		return false
+	_restore = state.duplicate(true)
+	return true
+
+func set_phase(phase: String) -> void:
+	_phase = phase
+	if phase == "finished":
+		_revoke()
+
+func synchronize() -> String:
+	if not _live:
+		return "obsolete"
+	return _timeline.advance()
+
+func scope(role: String, approve: Callable, request: Dictionary):
+	if not _live or _phase == "finished" or not PURPOSES.has(role) or not approve.is_valid() or not Data.plain(request):
+		return null
+	var grant = approve.call(request.duplicate(true))
+	if not grant is Dictionary or not Endpoint.permitted(grant, PURPOSES[role]):
+		return null
+	var port = Endpoint.new(self, PURPOSES[role], grant.duplicate(true), approve, request)
+	_ports = _ports.filter(func(ref): return ref.get_ref() != null)
+	_ports.append(weakref(port))
+	return port
+
+func context() -> Dictionary:
+	if not _live or _phase == "finished":
+		return {}
+	return {"phase": _phase, "point": _reader.cursor(), "timeline": _timeline,
+		"precision": _precision, "version": RULES}
+
+func review(point: Dictionary, requests: Array, proposals: Array) -> Dictionary:
+	if _phase != "running" or not synchronize().is_empty() or _timeline.current.point != point:
+		return {}
+	return Review.new(_timeline.current, _precision, RULES).evaluate(requests, proposals)
+
+func _revoke() -> void:
+	for ref in _ports:
+		var port = ref.get_ref()
+		if port != null:
+			port.revoke()
+	_ports.clear()
+
+func close() -> void:
+	_live = false
+	_revoke()
+	_timeline.close()
+	_reader = null
