@@ -4,6 +4,21 @@ extends RefCounted
 const Vault = preload("../runtime/vault.gd")
 var active := {}
 
+var _reader: Callable
+
+func _init(source: Callable) -> void:
+	_reader = source
+
+func delivery(actor: String, now: int) -> Dictionary:
+	var items := collect(actor,_reader.call(actor),now)
+	return {"items":items,"due":deadline(now)}
+
+func capture() -> Dictionary:
+	return active.duplicate(true)
+
+func restore(state: Dictionary) -> void:
+	active = state.duplicate(true)
+
 func collect(actor: String, reader, now: int) -> Array:
 	var entries: Dictionary = reader.read(actor,["stress_limits"]).get("facts",{}).get("stress_limits",{})
 	var before: Dictionary = active.get_or_add(actor,{})

@@ -34,9 +34,9 @@ func connect_owners(resources: Dictionary) -> String:
 		return "missing_clearance"
 	return ""
 
-func personal(actor: String):
+func personal(actor: String, current: Callable):
 	var account = _account(actor)
-	return Personal.Port.new(account) if account != null else null
+	return Personal.Port.new(account,current) if account != null else null
 
 func _account(actor: String):
 	if actor.is_empty() or _phase in ["finished", "closed"]:

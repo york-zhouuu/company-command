@@ -118,6 +118,8 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 		if task.approach.is_empty() or passage == null:
 			return reject("approach_required")
 		var request: Dictionary = task.approach.duplicate(true)
+		if request.has("passive") or request.has("suspended"):
+			return reject("invalid_approach")
 		var scope := movement_scope(task.actor, request, grant.until)
 		request.merge({"id": job.id, "actor": task.actor, "resource": task.slot, "version": 1,
 			"generation": job.generation, "until": grant.until, "authorization": draft.key, "scope": scope}, true)
@@ -173,7 +175,29 @@ func redeem(id: String, actor: String, slot: String, token: String, point: Dicti
 func movement_scope(actor: String, choice: Dictionary, through: int) -> Dictionary:
 	return authority.authorized_scope(actor, choice.get("action", ""), choice, through)
 
-func permission(actor: String, slot: String, token: String, choice: Dictionary, at: int) -> Dictionary:
+func motion_permission(id: String, generation: int, task: Dictionary, at: int) -> Dictionary:
+	for actor in [task.actor]+task.choice.get("participants",[]):
+		if media.busy(actor,"move"):
+			return {"status":"busy"}
+		var row: Dictionary = facts.read(actor,["body_limits","stress_limits"]).get("facts",{})
+		if not preload("../people/sensory_limits.gd").resolve(row).awake:
+			return {"status":"interrupted"}
+	var grant := {"token":id,"until":task.samples.back().at}
+	if task.enter:
+		grant = _permission(task.actor,task.slot,task.token,task.choice,at)
+		if grant.is_empty():
+			return {"status":"obsolete_permit"}
+	var limit: int = authority.joint_until(id,generation,task,grant.until)
+	if limit < at:
+		return {"status":"consent_required"}
+	return {"status":"permitted","token":grant.token,"until":limit}
+
+func release_motion(id: String, generation: int) -> void:
+	authority.release_motion(id,generation)
+
+func _permission(actor: String, slot: String, token: String, choice: Dictionary, at: int) -> Dictionary:
+	if media.busy(actor,"move") or choice.has("passive"):
+		return {}
 	var grant: Dictionary = facts.read(slot, ["reservation"]).get("facts", {}).get("reservation", {})
 	if grant.get("token") != token or grant.get("holder") != actor or grant.until < at:
 		return {}
@@ -206,3 +230,6 @@ func close() -> void:
 	_stops.clear()
 	authority = null
 	passage = null
+
+func assistance() -> Dictionary:
+	return {"claim":media.claim,"release":media.release,"redeem":redeem,"scope":movement_scope}

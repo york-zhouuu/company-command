@@ -69,3 +69,10 @@ func close() -> void:
 	_facts = null
 	_catalog = null
 	current = null
+
+func body_sweep(actor: String, path: Array, tolerance: float) -> Dictionary:
+	var rows: Dictionary = current.rows
+	if not rows.has(actor):
+		return {"error":"missing_body"}
+	var sweep = preload("structure_sweep.gd").new(_catalog,current.point,rows,{actor:true},tolerance)
+	return sweep.measure({actor:path},[actor],path.front().at,path.back().at)

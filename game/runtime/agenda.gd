@@ -1,11 +1,54 @@
 extends RefCounted
 ## E1. The only ordering decisions here are time and explicit causality.
 ## Domain choices and disagreements are resolved by the owners, never by queue order.
+# Required consequences share a cut. Notifications see only the closed result.
+var _responders := []
+var _unsettled := false
+
+func before_observation(worker) -> void:
+	_responders.append(worker)
+
+func _respond() -> bool:
+	var pending := _responders.duplicate()
+	while not pending.is_empty():
+		var worker = pending.pop_front()
+		var cut: Dictionary = _world.cursor()
+		var batch: Dictionary = worker.collect_due(cut)
+		var groups: Array = batch.get("groups",[])
+		if not groups.is_empty():
+			var receipts: Dictionary = _world.publish(groups)
+			# These workers rebuild pending items from unacknowledged facts.
+			# Only confirmed groups advance their local cursors.
+			for draft in receipts.keys():
+				if receipts[draft].get("deferred",false):
+					receipts.erase(draft)
+			var problem: String = worker.applied(receipts)
+			if _physical_fault():
+				_unsettled = true
+				return false
+			if not problem.is_empty():
+				batch.error = problem
+			elif _world.cursor().seq == cut.seq:
+				batch.error = "no_progress"
+		if batch.get("again",false) and not batch.has("error"):
+			if _world.cursor().seq==cut.seq:
+				batch.error = "no_progress"
+			else:
+				pending = _responders.duplicate()
+		if batch.has("error"):
+			fault = "required/"+batch.error
+			_unsettled = true
+			return false
+	_unsettled = false
+	fault = ""
+	return true
+
 var _time_observers := []
 var _settled_observers := []
 var _round_id := 0
 var _legacy := false
 var _blocked := false
+var _deferred := {}
 var fault := ""
 
 func after_settlement(observer: Callable) -> void:
@@ -90,7 +133,7 @@ func schedule(owner: String, id: String, prior: int, due: int, data: Dictionary,
 	var key := _key(owner, id)
 	if _closed or not _owners.has(owner):
 		return {"status": "obsolete"}
-	if _preparing or not _world.running or id.is_empty() or not _world.persistable(data) or (continuous and due <= _point):
+	if _preparing or _deferred.has(key) or not _world.running or id.is_empty() or not _world.persistable(data) or (continuous and due <= _point):
 		return {"status": "unavailable"}
 	if prior != _generation.get(key, 0):
 		return {"status": "obsolete"}
@@ -107,7 +150,7 @@ func schedule(owner: String, id: String, prior: int, due: int, data: Dictionary,
 
 func cancel(owner: String, id: String, generation: int) -> String:
 	var key := _key(owner, id)
-	if _closed or _preparing or not _world.running or not _jobs.has(key) or _jobs[key].generation != generation:
+	if _closed or _preparing or _deferred.has(key) or not _world.running or not _jobs.has(key) or _jobs[key].generation != generation:
 		return "obsolete"
 	_jobs.erase(key)
 	_feedback[key] = {"status": "cancelled", "at": _point, "generation": generation}
@@ -120,7 +163,7 @@ func notify_owner(owner: String, ticket: Dictionary, condition: String, source: 
 	var count := 0
 	for key in _jobs:
 		var job: Dictionary = _jobs[key]
-		if job.owner == owner and job.id == ticket.id and job.generation == ticket.generation and job.condition == condition and _last_progress.get(key) != _point:
+		if not _deferred.has(key) and job.owner == owner and job.id == ticket.id and job.generation == ticket.generation and job.condition == condition and _last_progress.get(key) != _point:
 			job.due = _point
 			job.trigger = source
 			count += 1
@@ -139,7 +182,13 @@ func outcome(owner: String, id: String) -> Dictionary:
 
 func _boundary(ceiling: int) -> int:
 	_contacts.clear()
+	if _unsettled or not _deferred.is_empty():
+		return _point
 	var edge := ceiling
+	for worker in _responders:
+		var due: int = worker.next_at()
+		if due >= 0:
+			edge = mini(edge,maxi(_point,due))
 	for item in _jobs.values():
 		if item.due >= 0:
 			edge = mini(edge, item.due)
@@ -175,6 +224,8 @@ func _boundary(ceiling: int) -> int:
 	return edge
 
 func _active(at: int) -> Array:
+	if not _deferred.is_empty():
+		return _deferred.keys()
 	var ready := []
 	for key in _jobs.keys():
 		var work: Dictionary = _jobs[key]
@@ -195,13 +246,27 @@ func _round(at: int, keys: Array) -> void:
 	# All preparations see the same cut. The owners only propose differences.
 	for key in keys:
 		var job: Dictionary = pending[key]
-		var plan: Dictionary = _owners[job.owner].prepare(job.duplicate(true), at)
+		var plan: Dictionary
+		if _deferred.has(key):
+			plan = _deferred[key]
+			_deferred.erase(key)
+		else:
+			plan = _owners[job.owner].prepare(job.duplicate(true), at)
 		drafted[key] = plan
 		if plan.has("group"):
 			groups.append(plan.group)
 	var receipts: Dictionary = _world.publish(groups)
+	# Reserve every unfinished ticket before settlement callbacks can plan
+	# successors. Keep the exact proposal, including the original travel span.
+	for key in keys:
+		var plan: Dictionary = drafted[key]
+		if plan.has("group") and receipts[plan.group].get("deferred",false):
+			_deferred[key] = plan
+			_jobs[key] = pending[key]
 	_preparing = false
 	for key in keys:
+		if _deferred.has(key):
+			continue
 		var job: Dictionary = pending[key]
 		var plan: Dictionary = drafted[key]
 		var reply: Dictionary = plan.get("result", {})
@@ -227,6 +292,10 @@ func _physical_fault() -> bool:
 func advance(end: int, budget := 0) -> void:
 	if _inside or _closed or end < _point:
 		return
+	if _world.collective != null and not _world.collective.fault.is_empty():
+		if not _world.collective.retry():
+			return
+		fault = ""
 	_inside = true
 	if _blocked and not _notify_settled():
 		_inside = false
@@ -240,12 +309,21 @@ func advance(end: int, budget := 0) -> void:
 			_last_progress.clear()
 		_point = edge
 		_world.open_boundary(edge)
-		for observer in _time_observers:
-			observer.call(edge)
+		if _deferred.is_empty():
+			for observer in _time_observers:
+				observer.call(edge)
 		var keys := _active(edge)
 		var publish = not keys.is_empty() or (_world.collective!=null and _world.collective.due(edge))
 		if publish:
 			_round(edge, keys)
+		var required := _unsettled
+		for worker in _responders:
+			var due: int = worker.next_at()
+			required = required or (due >= 0 and due <= edge)
+		publish = publish or required
+		if publish and _active(edge).is_empty() and not _physical_fault() and not _respond():
+			_world.finish_boundary()
+			break
 		_world.finish_boundary()
 		_contacts.clear()
 		if _physical_fault():
@@ -262,7 +340,7 @@ func advance(end: int, budget := 0) -> void:
 	_inside = false
 
 func capture() -> Dictionary:
-	if _inside:
+	if _inside or not fault.is_empty() or not _deferred.is_empty():
 		return {}
 	return {"round": _round_id, "at": _point, "generation": _generation.duplicate(), "jobs": _jobs.duplicate(true),
 		"results": _feedback.duplicate(true), "progress": _last_progress.duplicate()}
@@ -292,5 +370,7 @@ func close() -> void:
 	_closed = true
 	_time_observers.clear()
 	_settled_observers.clear()
+	_responders.clear()
 	_owners.clear()
 	_jobs.clear()
+	_deferred.clear()

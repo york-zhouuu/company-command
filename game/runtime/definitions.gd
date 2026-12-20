@@ -47,8 +47,6 @@ static func declarations() -> Dictionary:
 			"parent_source": {"type": TYPE_STRING, "writers":[]}}},
 		"H3": {"version": 2, "fields": {"hull": {"type": TYPE_DICTIONARY}},
 			"relations": {"component": {"writer": "H3", "fits": _structural}}},
-		"H4": {"version": 2, "fields": {"injuries": {"type": TYPE_DICTIONARY},
-			"body_limits": {"type": TYPE_DICTIONARY, "indexed": true, "project": {"E4": _blocks}}}},
 		"C5": {"version": 2, "fields": {"stress_limits": {"type": TYPE_DICTIONARY, "indexed": true, "project": {"E4": _blocks}}}}}
 
 static func origins() -> Dictionary:
@@ -58,7 +56,7 @@ static func origins() -> Dictionary:
 	return {"E1": {"terrain": {"fields": physical + ["environment", "support", "passage"], "required": place},
 			"resource": {"fields": resource, "required": place + ["capacity"], "dynamic": true}},
 		"C2": {"person": {"fields": physical + ["identity", "skills", "duties", "pose", "body_limits", "stress_limits", "injuries"],
-			"required": place + ["identity", "duties", "pose"], "dynamic": true}},
+			"required": place + ["identity", "duties", "pose", "mass", "body_limits", "injuries"], "dynamic": true}},
 		"H1": {"building": {"fields": resource + ["structure"], "required": place},
 			"fixture": {"fields": resource + ["structure"], "required": place + ["structure"]}},
 		"H2": {"fixture": {"fields": resource + ["structure","parent_source"],

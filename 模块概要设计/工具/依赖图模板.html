@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>开发分期与模块依赖 · 41 个模块概要设计</title>
+<title>开发分期与模块依赖 · 42 个模块概要设计</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#162b39;--text:#324b5a;--muted:#546b77;--line:#d6e0e3;--back:#f3f6f5;--blue:#205cbc;--g:#087667;--gold:#84560b}
@@ -286,7 +286,9 @@ function progressInfo(k){
   const scope=(title,value,cls)=>value?'<section class="'+cls+'"><h3>'+title+'</h3><p>'+esc(value)+'</p></section>':'';
   return '<div class="phase-info"><a href="#phase-'+(m.phase+1)+'">← '+esc(p.label+' · '+p.name)+'</a><span class="muted">'+(m.role==='main'?'主线模块':'配套模块')+(m.state===done?'':' · 未完成')+'</span><a href="#all">模块全景</a></div>'+
     '<div class="progress-note '+tone(m.state)+'">'+statusMark(m.state)+link(m.ref)+(m.state===done && m.ref.url!==p.record?.url?link(p.record):'')+
-    '<div class="progress-split">'+scope('已实现',m.implemented,'done')+scope(m.state===todo?'待开发内容':'尚未交付',m.remaining,m.state===part?'part':'todo')+'</div></div>'
+    (m.usage?link({title:'接入记录',url:m.usage.url}):'')+
+    '<div class="progress-split">'+scope('已实现',m.implemented,'done')+scope(m.state===todo?'待开发内容':'本模块还缺什么',m.remaining,m.state===part?'part':'todo')+
+    scope('已接入的用途',m.usage?.adopted,'pending')+scope('待接入的用途与责任方',m.usage?.pending,'todo')+'</div></div>'
 }
 function all(focus){
   const phases='<select id="phaseFilter" aria-label="按期次筛选"><option value="-1">所有期次</option>'+P.map((p,i)=>'<option value="'+i+'">'+esc(p.label+' · '+p.name)+'</option>').join('')+'</select>';

@@ -35,6 +35,29 @@ func install(_issue: Callable, _channel, content: Dictionary, _restoring: bool) 
 	_revision = hash_state.finish().hex_encode()
 	return ""
 
+# The spatial index may resolve shapes and retain the revision it used.
+# Installation, restoration and teardown remain with G6.
+class Lookup:
+	var _catalog: WeakRef
+
+	func _init(catalog) -> void:
+		_catalog = weakref(catalog)
+
+	func resolve(ref: Dictionary, pose: String) -> Dictionary:
+		var source = _catalog.get_ref()
+		return source.resolve(ref,pose) if source != null else {"status":"obsolete"}
+
+	func revision() -> String:
+		var source = _catalog.get_ref()
+		return source.revision() if source != null else ""
+
+	func capture() -> Dictionary:
+		var source = _catalog.get_ref()
+		return source.capture() if source != null else {}
+
+func lookup() -> Lookup:
+	return Lookup.new(self)
+
 func revision() -> String:
 	return _revision
 

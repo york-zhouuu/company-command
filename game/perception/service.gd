@@ -32,7 +32,7 @@ func install(issue: Callable, channel, content: Dictionary, _restoring: bool) ->
 	_clock = channel
 	return ""
 
-func bind_reading(owner: String, channel) -> void:
+func bind_reading(channel, owner: String) -> void:
 	_recognition[owner] = channel
 
 func _point() -> Dictionary:

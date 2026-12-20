@@ -4,6 +4,9 @@ var roster
 var queued := []
 var versions := {}
 
+func _init(appointments) -> void:
+	roster = appointments
+
 func permits(actor: String, term: int, channel: String, purpose: String, now: int) -> bool:
 	var grant: Dictionary = roster.active(actor,now)
 	var need := "read" if purpose == "file" else "notes"

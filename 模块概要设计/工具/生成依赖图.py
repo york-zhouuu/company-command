@@ -28,13 +28,14 @@ def evidence(value):
     if value == '—':
         return None
     link = re.fullmatch(r'\[([^\]]+)\]\((\.\./[^)]+)\)', value)
-    require(link and (ROOT / link[2]).is_file(), '找不到进度依据 '+value)
+    require(link and (ROOT / link[2].partition('#')[0]).is_file(), '找不到进度依据 '+value)
     return dict(title=link[1], url=link[2])
 
 
 def read_plan(doc, cards):
     plan = doc.split('## 开发分期\n', 1)[1].split('\n## A ·', 1)[0]
     stamp = re.search(r'^\*\*进度快照\*\*　(.+)$', plan, re.M)[1]
+    play = re.search(r'^\*\*对局现状\*\*　(.+)$', plan, re.M)
     records = {name:evidence(link) for name,link in
                re.findall(r'^\*\*(第.+?期)开发入口\*\*　(.+)$',plan,re.M)}
     phases, assigned, reported = [], set(), set()
@@ -62,7 +63,14 @@ def read_plan(doc, cards):
         reported.add(code)
     require(assigned==cards.keys(), '缺少期次 '+str(cards.keys()-assigned))
     require(reported==cards.keys(), '缺少进度 '+str(cards.keys()-reported))
-    return dict(phases=phases, stamp=stamp)
+    # 用途单独展示，不参与模块完成数。
+    for line in re.findall(r'^\| \[[A-Z]\d+\]\(.+\) \| .+\|$', plan, re.M):
+        ref, adopted, pending = fields(line, 3)
+        link = evidence(ref)
+        code = link['title']
+        require(code in cards and 'usage' not in cards[code], '重复或未知接入记录 '+code)
+        cards[code]['usage'] = dict(adopted=adopted, pending=pending, url=link['url'])
+    return dict(phases=phases, stamp=stamp, play=play[1] if play else '')
 
 
 def parse(doc):
@@ -70,7 +78,7 @@ def parse(doc):
     require(raw, '原图数据入口变化，请检查图 02')
     ref = {r.split('|')[0]: r.split('|')[1] for r in json.loads(raw[1]).splitlines()}
     additions = {'D5':'任务与承诺管理', 'X3':'模型推理与算力调度',
-                 'C5':'人物心理与恢复', 'E5':'装备与维护'}
+                 'C5':'人物心理与恢复', 'E5':'装备与维护','H5':'投射物与作用传递'}
     require(len(ref)==37 and not ref.keys() & additions.keys(), '检查图 02 与新增模块编号')
     ref.update(additions)
     head, issues = doc.split('## 待讨论清单\n', 1)
@@ -123,13 +131,15 @@ def main():
     html=temp.replace('/*DATA*/',encode(data))
     # 在原图中单独生成进度视图的数据，保持旧版图 02 的编号与历史布局。
     phases = data['plan']['phases']
-    snapshot = dict(stamp=data['plan']['stamp'],
+    snapshot = dict(stamp=data['plan']['stamp'], play=data['plan']['play'],
                     phases=[{key:p[key] for key in ('label','name','main','support')} for p in phases],
                     cards={})
     for k, m in data['cards'].items():
         card = {key:m[key] for key in ('name','phase','role','purpose','state','implemented','remaining')}
         if m['ref']:
             card['ref'] = dict(title=m['ref']['title'], url=m['ref']['url'][3:])
+        if 'usage' in m:
+            card['usage'] = dict(m['usage'], url=m['usage']['url'][3:])
         snapshot['cards'][k] = card
     atlas = ATLAS.read_text()
     atlas, n = re.subn(r'^const scheduleSnapshot=.+$',lambda _: 'const scheduleSnapshot='+encode(snapshot),atlas,flags=re.M)

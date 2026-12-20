@@ -43,10 +43,24 @@ func _cohere() -> String:
 		batch.patch = reached
 		batch.entries.clear()
 		batch.pulses.clear()
+		# No acceptance or contextual report for an unachieved transfer.
+		batch.mail.clear()
+		batch.ack.clear()
 		batch.links.clear()
 		for id in reached:
 			batch.links[id] = true
-	return ""
+	# Interruption can remove a host transition after the original batches
+	# passed the relation check. Resolve that joint dependency before commit.
+	var preview := {}
+	var links := {}
+	for group in _changes:
+		if _conflicts.has(group):
+			continue
+		var staged: Dictionary = _changes[group]
+		links.merge(staged.links)
+		for id in staged.patch:
+			preview.get_or_add(id,{}).merge(staged.patch[id])
+	return _world.relations.apply(_log.entities,preview,links)
 
 func _init(world, history, rules) -> void:
 	_world = world
@@ -223,7 +237,7 @@ func _prepare_part(group, part, staged: Dictionary) -> String:
 			return "forbidden_delivery"
 		var id := JSON.stringify([group.key, role, letter.recipient, staged.mail.size()])
 		staged.mail.append({"id": id, "subject": part.subject, "from": role, "recipient": letter.recipient,
-			"data": letter.data, "seq": _log.head + 1, "at": _world.now})
+			"part": staged.part, "portion": staged.mail.size(), "data": letter.data, "seq": _log.head + 1, "at": _world.now})
 	for id in part.acks:
 		if _log.pending.get(id, {}).get("recipient") != role or _log.pending[id].subject != part.subject:
 			return "unknown_delivery"
@@ -285,6 +299,48 @@ func _prepare(group) -> String:
 	_changes[group] = staged
 	return ""
 
+# A failed material draft has no claims. Keep every contribution linked to
+# the unresolved bodies together, including indirect readers of their work.
+func _defer_cut(reason: String, prior: Dictionary) -> void:
+	_world.collective.defer_cut(reason)
+	_changes.erase(_physical)
+	_answers.erase(_physical)
+	_physical = null
+	_joint = {}
+	var linked := {}
+	var affected := {}
+	var held := {}
+	for group in _changes:
+		if prior.has(group):
+			continue
+		var batch: Dictionary = _changes[group]
+		var ids := {}
+		for part in batch.intent:
+			ids[part.subject] = true
+			for id in part.dependencies.keys() + part.edits.keys() + part.entries.keys():
+				ids[id] = true
+			for request in part.acquisitions:
+				ids[request.subject] = true
+			for watch in part.watched:
+				ids[watch[0]] = true
+			for packet in part.contacts:
+				ids[packet.target] = true
+		linked[group] = ids
+		if _conflicts.has(group) or _world.collective.depends_on_cut(batch):
+			held[group] = true
+			affected.merge(ids)
+	_conflicts = prior
+	var count := -1
+	while count != held.size():
+		count = held.size()
+		for group in linked:
+			if not held.has(group) and linked[group].keys().any(func(id): return affected.has(id)):
+				held[group] = true
+				affected.merge(linked[group])
+	for group in held:
+		_changes.erase(group)
+		_answers[group] = {"status":"unsettled","deferred":true}
+
 func settle(groups: Array) -> Dictionary:
 	var equal := {}
 	var unique := {}
@@ -311,13 +367,10 @@ func settle(groups: Array) -> Dictionary:
 			_acquisitions()
 		if _changes.size() == candidates:
 			break
-	var domain_error = _cohere()
-	if domain_error!="":
-		_world.collective.fault = domain_error
-		for pending in groups:
-			if not _answers.has(pending):
-				_answers[pending] = {"status":domain_error}
-		return _answers
+	var prior_conflicts := _conflicts.duplicate()
+	var domain_error := _cohere()
+	if not domain_error.is_empty():
+		_defer_cut(domain_error,prior_conflicts)
 	var entry := {"at": _world.now, "patch": {}, "paths": {}, "effects": {}, "mail": [], "ack": [], "pulses": []}
 	var edges := {}
 	for group in _changes:
@@ -351,6 +404,10 @@ func settle(groups: Array) -> Dictionary:
 			pulse.effect = reference
 			pulse.root = root
 			pulse.branch = pulse.get("stream", reference) + pulse.branch
+		for letter in staged.mail:
+			letter.effect = reference.duplicate()
+			letter.root = root.duplicate()
+			letter.branch = [letter.part, letter.portion]
 		entry.mail.append_array(staged.mail)
 		entry.ack.append_array(staged.ack)
 		entry.pulses.append_array(staged.pulses)
@@ -387,6 +444,7 @@ func settle(groups: Array) -> Dictionary:
 					_answers[group] = {"status": issue}
 	if _physical!=null:
 		_world.collective.accept(_answers[_physical])
+		_answers.erase(_physical)
 	for group in equal:
 		var reply: Dictionary = _answers[equal[group]].duplicate()
 		if reply.status == "applied":

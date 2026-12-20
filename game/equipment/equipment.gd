@@ -29,6 +29,10 @@ func configure(models: Dictionary, definitions: Dictionary) -> String:
 		var model: Dictionary = models.get(row.get("model", ""), {})
 		if not model.has("functions") or not row.has("functions"):
 			return "unknown_model"
+		if model.has("protection"):
+			var layer: Dictionary = model.protection
+			if not layer.get("zones") is Array or not layer.get("order") is int or not model.functions.has(layer.get("function")) or layer.get("capacity",0)<=0 or layer.get("fraction",0)<=0 or layer.fraction>1:
+				return "invalid_protection"
 		for name in model.functions:
 			if not row.functions.get(name) is bool:
 				return "missing_function"
@@ -41,6 +45,9 @@ func configure(models: Dictionary, definitions: Dictionary) -> String:
 					return "invalid_step"
 	_models = models.duplicate(true)
 	return ""
+
+func medical():
+	return preload("medical_use.gd").new(facts,_models)
 
 func damage(id: String, item: String, function: String, source: int, at: int, effect: Array = []) -> Dictionary:
 	return submit(id, at, {"op": "damage", "item": item, "function": function, "cause": source, "effect": effect})

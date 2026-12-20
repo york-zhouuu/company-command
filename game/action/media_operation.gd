@@ -2,12 +2,27 @@ extends RefCounted
 ## E3. Timed actions and physical handoff. D2 owns access to body and tool slots.
 var resources
 var device = preload("../equipment/communication_device.gd").new()
-var view
+var view = preload("../world/communication_view.gd").new()
 var active := {}
 var reading := {}
 var completed := {}
 
+func _init(reader, slots, equipment, appointments, register: Callable) -> void:
+	view.reader = reader
+	resources = slots
+	device.owner = equipment
+	device.directory = appointments
+	register.call(recognition)
+
+func close() -> void:
+	view.reader = null
+	device.owner = null
+	device.directory = null
+	resources = null
+
 func begin(id: String, actor: String, channel: String, rule: Dictionary, op: String, cut: Dictionary, manual: bool) -> Dictionary:
+	if resources == null:
+		return {"status":"obsolete"}
 	if manual and not view.operating(actor,op):
 		return {"status":"interrupted"}
 	var action: Dictionary = device.available(actor,channel,rule,op,cut.at)

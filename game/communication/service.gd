@@ -4,10 +4,10 @@ const Vault = preload("../runtime/vault.gd")
 const Journal = preload("journal.gd")
 const Records = preload("records.gd")
 const FORMAT := "battle-message-delivery/1"
-var catalog = preload("../resources/communication_catalog.gd").new()
-var roster = preload("../people/appointments.gd").new()
+var catalog
+var roster
 var authority = preload("../action/communication_authority.gd").new()
-var view = preload("../world/communication_view.gd").new()
+var view
 var operations
 var records = Records.new()
 var journal = Journal.new()
@@ -26,14 +26,22 @@ var ports
 var now: int:
 	get: return facts.cursor().at
 
-func configure(content: Dictionary, equipment, media, issuers: Dictionary) -> String:
+func _init(appointments, channels) -> void:
+	roster = appointments
+	catalog = channels
+
+func input_for(role: String) -> Callable:
+	return ports.for_owner(role) if ports != null and ports.authorized(role) else Callable()
+
+func configure(content: Dictionary, media, issuers: Dictionary, restoring: bool) -> String:
+	operations = media
+	view = media.view
 	var modules: Dictionary = content.get("modules",{})
 	if modules.get("B1",{}).get("version",1) != 1:
 		return "B1/version"
 	var error: String = catalog.freeze(modules.get("G6",{}).get("communication",{}))
 	if not error.is_empty():
 		return "G6/" + error
-	view.reader = facts
 	authority.appointments = roster
 	error = roster.configure(modules.get("C2",{}).get("appointments",{}), view.alive)
 	if not error.is_empty():
@@ -42,15 +50,11 @@ func configure(content: Dictionary, equipment, media, issuers: Dictionary) -> St
 		for channel in grant.get("channels",[]):
 			if not catalog.channels.has(channel):
 				return "G6/unknown_channel"
-	operations = media
-	operations.view = view
-	operations.device.owner = equipment
-	operations.device.directory = roster
 	ports = preload("../runtime/communication_access.gd").new(self,issuers)
 	network = preload("network.gd").new(self)
 	reading = preload("access.gd").new(self)
 	sharing = preload("sharing.gd").new(self)
-	return sharing.configure(modules.get("E1",{}).get("subscriptions",[]))
+	return sharing.configure(modules.get("E1",{}).get("subscriptions",[]),restoring)
 
 func term_for(actor: String) -> Dictionary:
 	return roster.active(actor,now)
@@ -308,8 +312,8 @@ func close() -> void:
 	if ports != null:
 		ports.close()
 	roster.alive = Callable()
-	operations.device.owner = null
-	view.reader = null
+	operations = null
+	view = null
 	facts = null
 	clock = null
 
@@ -323,7 +327,7 @@ func capture() -> Dictionary:
 
 func restore(saved: Dictionary) -> bool:
 	if saved == {"empty_history":true}:
-		return facts.inbox().is_empty() and sharing.subscriptions.is_empty()
+		return facts.inbox().is_empty() and not sharing.has_opening()
 	var cut: Dictionary = facts.cursor()
 	if saved.get("format") != FORMAT or saved.get("point") != [cut.seq,cut.at] or saved.get("revision") != catalog.revision:
 		return false

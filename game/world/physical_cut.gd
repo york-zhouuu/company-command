@@ -9,6 +9,7 @@ var _history
 var _issuer
 var _role: String
 var fault = ""
+var _retryable := false
 var _candidate = {}
 var _tolerance: float
 
@@ -47,7 +48,7 @@ func limit(cut: Dictionary, end: int, paths: Dictionary) -> int:
 	curves.merge(forecast.paths,true)
 	var result = sweep.measure(curves,forecast.paths.keys(),cut.at,forecast.at)
 	if result.has("error"):
-		fault = result.error
+		defer_cut(result.error)
 		return cut.at
 	return result.at
 
@@ -93,6 +94,35 @@ func _view(rows: Dictionary, scope: Dictionary) -> Dictionary:
 					out[id][field] = Data.copy(row[field])
 	return out
 
+func defer_cut(reason: String) -> void:
+	_candidate = {}
+	fault = reason
+	_retryable = true
+
+func retry() -> bool:
+	if not _retryable:
+		return false
+	fault = ""
+	_retryable = false
+	return true
+
+static func affects_body(patch: Dictionary) -> bool:
+	return patch.has("carriers") or patch.has("placement") or patch.has("geometry") or patch.has("stock") or patch.has("present") or patch.has("pose")
+
+func depends_on_cut(batch: Dictionary) -> bool:
+	if not batch.paths.is_empty() or batch.patch.values().any(affects_body):
+		return true
+	for part in batch.intent:
+		if not part.contacts.is_empty() or not part.footprint.is_empty() or not part.spatial.is_empty():
+			return true
+		for request in part.acquisitions:
+			if request.field in ["support","passage","capacity"]:
+				return true
+		for id in part.dependencies:
+			if _history.entities.get(id,{}).has("structure"):
+				return true
+	return false
+
 func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dictionary:
 	_candidate = {}
 	var valid = {}
@@ -101,6 +131,7 @@ func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dic
 	var inputs = []
 	var feet = {}
 	var fresh = {}
+	var changed = {}
 	var active = due(cut.at)
 	for group in batches:
 		if conflicts.has(group):
@@ -109,9 +140,11 @@ func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dic
 		var involved = false
 		for id in batch.patch:
 			var patch: Dictionary = batch.patch[id]
-			if not (patch.has("placement") or patch.has("geometry") or patch.has("stock") or patch.has("present") or patch.has("pose")):
+			if not affects_body(patch):
 				continue
 			involved = true
+			if not rows.has(id) or ["placement","geometry","pose","present","carriers"].any(func(field): return patch.has(field) and patch[field] != rows[id].get(field)):
+				changed[id] = true
 			rows[id] = rows.get(id,{}).duplicate()
 			rows[id].merge(patch,true)
 		paths.merge(batch.paths)
@@ -126,6 +159,7 @@ func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dic
 				inputs.append(packet)
 			if not part.footprint.is_empty():
 				feet[part.subject] = part.footprint
+				changed[part.subject] = true
 			for request in part.acquisitions:
 				if request.field=="support" and rows.get(request.subject,{}).get("support",{}).get("structural",false):
 					fresh.get_or_add(request.get("actor",part.subject),[]).append(request.subject)
@@ -141,7 +175,7 @@ func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dic
 		if item.get("present",false) and item.get("structure",{}).has("pieces") and not item.structure.pieces.is_empty():
 			members[id] = item.structure
 			bounds[id] = item.structure.frame*item.structure.bounds
-	var seeds: Dictionary = _solver.affected()
+	var seeds: Dictionary = _solver.affected(cut.at,changed)
 	for key in seeds.keys():
 		if members.has(key) and members[key].has("resting"):
 			for surface in members[key].resting:
@@ -149,12 +183,15 @@ func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dic
 					seeds[surface] = true
 	for packet in inputs:
 		seeds[packet.target] = true
-	var sweep = Sweep.new(_catalog,cut,_history.entities,seeds,_tolerance)
-	var bearing = sweep.loads(rows,members,feet)
+	var flight = _solver.travel(cut.at)
+	var sampled := {}
+	for id in flight.paths:
+		sampled[id] = true
+	var sweep = Sweep.new(_catalog,cut,_history.entities,sampled,_tolerance)
+	var bearing = sweep.loads(rows,members,feet,changed,_solver.contacts)
 	if bearing.has("error"):
 		return {"error":bearing.error}
-	_solver.include_loads(bearing.loads,seeds)
-	var flight = _solver.travel(cut.at)
+	_solver.include_loads(bearing.loads,seeds,changed,sampled)
 	var proof = {}
 	if not flight.paths.is_empty():
 		paths.merge(flight.paths)
@@ -162,9 +199,10 @@ func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dic
 		if proof.has("error"):
 			return proof
 		for hit in proof.contacts:
+			seeds[hit.a] = true
 			seeds[hit.b] = true
 			hit.kind = rows[hit.b].kind
-	if seeds.is_empty():
+	if seeds.is_empty() and sampled.is_empty():
 		return {}
 	var releases = {}
 	for key in seeds.keys():
@@ -175,7 +213,17 @@ func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dic
 				continue
 			if not rows.get(surface,{}).get("present",false) or rows[surface].placement!=_history.entities[surface].placement or rows[surface].geometry!=_history.entities[surface].geometry:
 				releases.get_or_add(key,[]).append(surface)
-	var scope = _expand(rows,seeds,bounds,bearing.loads)
+	var affected := _expand(rows,seeds,bounds,bearing.loads) if not seeds.is_empty() else {}
+	var scope := affected.duplicate()
+	for id in affected:
+		sampled.erase(id)
+	if not sampled.is_empty():
+		scope.merge(_expand(rows,sampled,bounds,bearing.loads))
+	# Pressure changes can affect a person outside the structure graph.
+	for id in scope.keys():
+		for surface in members.get(id,{}).get("resting",{}):
+			if surface != "":
+				scope[surface] = true
 	var restricted = {}
 	for id in bearing.loads:
 		if bearing.loads[id].shares.keys().any(func(k): return scope.has(k)):
@@ -185,7 +233,7 @@ func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dic
 	for id in rows:
 		if _solver.affected_root(id) and (not rows[id].get("present",false) or rows[id].placement!=_history.entities.get(id,{}).get("placement")):
 			departed[id] = true
-	var result: Dictionary = _solver.evaluate(cut,data,inputs,restricted,fresh,flight,proof,valid.keys(),releases,departed)
+	var result: Dictionary = _solver.evaluate(cut,data,inputs,restricted,fresh,flight,proof,valid.keys(),releases,departed,affected)
 	if result.has("error") or result.is_empty():
 		return result
 	var ids = data.keys()

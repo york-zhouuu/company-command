@@ -13,30 +13,52 @@ var logs := []
 func _init(service) -> void:
 	_parent = weakref(service)
 
-func configure(entries: Array) -> String:
+var _opening := {}
+
+func configure(entries: Array, restoring: bool) -> String:
 	for row in entries:
-		if not row is Dictionary or not _subscribe(row):
+		if not row is Dictionary or not _valid_terms(row) or _opening.has(row.id):
 			return "E1/invalid_subscription"
+		var term = host.roster.terms.get(row.actor,{}).get("term")
+		if term == null or (not restoring and not _subscribe(row)):
+			return "E1/invalid_subscription"
+		_opening[row.id] = {"terms":_terms(row),"term":term}
 	return ""
 
-func _subscribe(row: Dictionary) -> bool:
-	var s = host
-	if not row.get("id") is String or subscriptions.has(row.id) or not row.get("fields") is Array or row.fields.is_empty():
+func has_opening() -> bool:
+	return not _opening.is_empty()
+
+static func _terms(row: Dictionary) -> Dictionary:
+	var declaration := row.duplicate(true)
+	for field in ["next","revision","revoked","term"]:
+		declaration.erase(field)
+	return declaration
+
+func _valid_terms(row: Dictionary) -> bool:
+	for key in ["id","actor","channel"]:
+		if not row.get(key) is String or row[key].is_empty():
+			return false
+	if not row.get("fields") is Array or row.fields.is_empty() or not row.get("target") is Dictionary:
 		return false
-	var channel: String = row.get("channel","")
-	var rule: Dictionary = s.catalog.channels.get(channel,{})
-	if rule.get("mode") != "text" or not rule.functions.has("sample") or not row.get("target") is Dictionary:
+	if row.target.get("kind") not in ["person","post","group"] or not row.target.get("id") is String:
+		return false
+	var rule: Dictionary = host.catalog.channels.get(row.channel,{})
+	if rule.get("mode") != "text" or not rule.functions.has("sample"):
 		return false
 	for name in ["period","stale","until"]:
 		if not row.get(name) is int or row[name] <= 0:
 			return false
-	var actor: String = row.get("actor","")
-	if not s.authority.share(actor,row.fields,channel,s.now) or not s.authority.permits_target(actor,row.target,channel,s.now):
-		return false
 	for field in row.fields:
 		if field not in rule.get("fields",[]) or field == "position" and rule.get("precision",0) <= 0:
 			return false
-	if row.until <= s.now or row.get("since",s.now) >= row.until:
+	return row.get("since",0) is int and row.get("since",0) < row.until
+
+func _subscribe(row: Dictionary) -> bool:
+	var s = host
+	if not _valid_terms(row) or subscriptions.has(row.id) or row.until <= s.now:
+		return false
+	var actor: String = row.actor
+	if not s.authority.share(actor,row.fields,row.channel,s.now) or not s.authority.permits_target(actor,row.target,row.channel,s.now):
 		return false
 	var item := row.duplicate(true)
 	item.term = s.term_for(actor).term
@@ -73,7 +95,9 @@ func input(scope: Dictionary, op: String, args: Dictionary) -> Dictionary:
 
 func active(sample: Dictionary) -> bool:
 	var row: Dictionary = subscriptions.get(sample.subscription,{})
-	return not row.is_empty() and not row.revoked and row.until > host.now and host.term_for(row.actor).get("term") == row.term and host.authority.share(row.actor,row.fields,row.channel,host.now)
+	if row.is_empty() or row.revoked or row.until <= host.now or host.term_for(row.actor).get("term") != row.term:
+		return false
+	return host.authority.share(row.actor,row.fields,row.channel,host.now) and host.authority.permits_target(row.actor,row.target,row.channel,host.now)
 
 func visible(guard: Dictionary) -> bool:
 	var row: Dictionary = subscriptions.get(guard.subscription,{})
@@ -179,9 +203,35 @@ func restore(saved: Dictionary) -> bool:
 	for key in ["subscriptions","supplied","latest"]:
 		if not saved.get(key) is Dictionary:
 			return false
-		set(key,saved[key])
-	for row in subscriptions.values():
-		if not host.catalog.channels.has(row.channel) or not row.has("next"):
+	var known := {}
+	for term in host.roster.changes:
+		if not term is Dictionary or not term.get("actor") is String or not term.get("term") is int:
 			return false
+		known.get_or_add(term.actor,{})[term.term] = true
+	for id in _opening:
+		var item = saved.subscriptions.get(id)
+		if not item is Dictionary or item.get("term") != _opening[id].term or _terms(item) != _opening[id].terms:
+			return false
+	for id in saved.subscriptions:
+		var row = saved.subscriptions[id]
+		if not row is Dictionary or not _valid_terms(row) or row.id != id:
+			return false
+		if not row.get("term") is int or not known.get(row.actor,{}).has(row.term):
+			return false
+		if not row.get("revoked") is bool or not row.get("revision") is int or row.revision < 0:
+			return false
+		if not row.get("next") is int or row.next < maxi(0,row.get("since",0)):
+			return false
+	for id in saved.supplied:
+		if not saved.subscriptions.has(id) or not saved.supplied[id] is Dictionary:
+			return false
+	for item in saved.latest.values():
+		if not item is Dictionary or not item.get("guard") is Dictionary or not item.get("sample") is Dictionary:
+			return false
+		if not saved.subscriptions.has(item.guard.get("subscription")) or not item.get("due") is int:
+			return false
+	subscriptions = saved.subscriptions
+	supplied = saved.supplied
+	latest = saved.latest
 	logs = saved.logs
 	return true

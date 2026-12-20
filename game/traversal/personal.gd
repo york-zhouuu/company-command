@@ -120,20 +120,27 @@ func restore(data: Dictionary) -> bool:
 # Only E1 holds the book. C4 cannot move its clock or restore an account.
 class Port:
 	var _account: WeakRef
-	func _init(book) -> void:
+	var _current: Callable
+	func _init(book, current: Callable) -> void:
 		_account = weakref(book)
+		_current = current
+	func _authorized():
+		var book = _account.get_ref()
+		if book == null or not _current.is_valid() or _current.call() != book._actor:
+			return null
+		return book
 	func estimate(req: Dictionary, budget: int) -> Dictionary:
-		var account = _account.get_ref()
+		var account = _authorized()
 		return account.estimate(req, budget) if account != null else {"status": "obsolete"}
 	func resume_query(id: String, generation: int, page: int, budget: int) -> Dictionary:
-		var account = _account.get_ref()
+		var account = _authorized()
 		return account.resume_query(id, generation, page, budget) if account != null else {"status": "obsolete"}
 	func cancel(id: String, generation: int) -> String:
-		var account = _account.get_ref()
+		var account = _authorized()
 		return account.cancel(id, generation) if account != null else "obsolete"
 	func adopt(id: String, generation: int, reference: String, corrects := "") -> bool:
-		var account = _account.get_ref()
+		var account = _authorized()
 		return account != null and account.adopt(id, generation, reference, corrects)
 	func history() -> Array:
-		var account = _account.get_ref()
+		var account = _authorized()
 		return account.history() if account != null else []

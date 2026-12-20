@@ -74,6 +74,8 @@ func _measure(motion: Dictionary) -> Dictionary:
 	# leader-relative cross section cannot stand in for independent steps.
 	if _profile.supported and report.status == "clear":
 		for id in motion.get("participants", []):
+			if motion.get("suspended","")==id:
+				continue
 			var companion := measured.duplicate(true)
 			companion.actor = id
 			companion.participants.erase(id)

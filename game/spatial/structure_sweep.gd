@@ -40,10 +40,11 @@ func measure(paths: Dictionary, moving: Array, begin: int, end: int, changed: Di
 			return {"error":selection.status}
 		pieces[id] = selection.parts.filter(func(p): return "physical" in p.shape.uses)
 	for id in moving:
+		var own: Dictionary = index.subtree([id])
 		if not pieces.has(id):
 			return {"error":"missing_mover"}
 		for other in pieces:
-			if id==other or (other in moving and other<id):
+			if id==other or own.has(other) or (other in moving and other<id):
 				continue
 			for a in pieces[id]:
 				for b in pieces[other]:
@@ -76,7 +77,7 @@ func measure(paths: Dictionary, moving: Array, begin: int, end: int, changed: Di
 
 # One external mass per physical root. Use the material footprint of its
 # actual lowest solid, or E4's measured contact samples for the same span.
-func loads(rows: Dictionary, members: Dictionary, feet: Dictionary) -> Dictionary:
+func loads(rows: Dictionary, members: Dictionary, feet: Dictionary, moved: Dictionary, contacts_for: Callable) -> Dictionary:
 	var roots = {}
 	for id in rows:
 		var row: Dictionary = rows[id]
@@ -94,11 +95,35 @@ func loads(rows: Dictionary, members: Dictionary, feet: Dictionary) -> Dictionar
 		var load = roots.get_or_add(root,{"members":{},"mass":0.0,"shares":{},"kind":rows[root].kind})
 		load.members[id] = row.get("mass")
 		load.mass += row.get("mass",0.0)+row.get("mobility",{}).get("stock_mass",0.0)*row.get("stock",0.0)
+	# A suspended person's whole attachment tree is carried. Each real
+	# support bears its fraction, including the patient's equipment.
+	for id in roots.keys():
+		var carriers: Array = rows[id].get("carriers",[])
+		if carriers.is_empty():
+			continue
+		var carried: Dictionary = roots[id]
+		if null in carried.members.values():
+			return {"error":"missing_carried_mass"}
+		for actor in carriers:
+			if not roots.has(actor) or not rows[actor].get("carriers",[]).is_empty():
+				return {"error":"invalid_carrier"}
+			roots[actor].mass += carried.mass/carriers.size()
+			for key in carried.members:
+				roots[actor].members[key] = carried.members[key]/float(carriers.size())
+		roots.erase(id)
 	var out = {}
 	for id in roots:
 		var load = roots[id]
 		var weight = {}
 		var footprint = []
+		var stationary: Dictionary = {} if moved.has(id) else contacts_for.call(id)
+		if not stationary.is_empty():
+			if null in load.members.values():
+				return {"error":"missing_mass/"+id}
+			load.shares = stationary.shares
+			load.footprint = stationary.footprint
+			out[id] = load
+			continue
 		if members.has(id):
 			weight[id] = 1.0
 		elif feet.has(id):

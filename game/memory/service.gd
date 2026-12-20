@@ -8,7 +8,7 @@ const FORMAT := "personal-memory/1"
 var ports
 var attendance: Callable
 var conscious: Callable
-var feelings: Callable
+var feelings
 var sources = preload("sources.gd").new()
 var catalog = preload("../resources/memory_catalog.gd").new()
 var files
@@ -20,7 +20,22 @@ var processing_available := false
 var tickets := {}
 var due := -1
 
-func configure(modules: Dictionary, issuers: Dictionary) -> String:
+func input_for(role: String) -> Callable:
+	return ports.for_owner(role) if ports != null else Callable()
+
+func configure(modules: Dictionary, issuers: Dictionary, access: Dictionary) -> String:
+	reading.physical = access.reading
+	if access.channel == null or not access.personal.is_valid() or not access.messages.is_valid():
+		return "B3/missing_input"
+	files = access.files
+	feedback = access.authority
+	point = access.point
+	channel = access.channel
+	attendance = access.attendance
+	conscious = access.conscious
+	feelings = access.feelings
+	sources.bind_personal = access.personal
+	sources.bind_messages = access.messages
 	if modules.get("B3",{}).get("version",1) != 1:
 		return "B3/unsupported_version"
 	var issue: String = catalog.freeze(modules.get("G6",{}).get("memory",{}))
@@ -129,7 +144,7 @@ func advance(cut: Dictionary, serial: int) -> String:
 		if issue != "":
 			return "B3/"+issue
 		if book.awake:
-			var delivery: Dictionary = feelings.call(actor,cut.at)
+			var delivery: Dictionary = feelings.delivery(actor,cut.at)
 			for felt in delivery.items:
 				var material: Dictionary = felt.value.duplicate(true)
 				material.merge({"change":felt.change,"at":felt.at,"family":felt.id})
@@ -286,9 +301,14 @@ func capture() -> Dictionary:
 	var current: Dictionary = point.call()
 	return {"format":FORMAT,"point":[current.seq,current.at],"revision":catalog.revision,
 		"schedule":super.capture(),"people":people,"sources":sources.capture(),"journal":journal.capture(),
-		"feedback":feedback.capture(),"files":files.capture(),"physical":reading.physical.capture()}.duplicate(true)
+		"self_feelings":feelings.capture(),"feedback":feedback.capture(),"files":files.capture(),"physical":reading.physical.capture()}.duplicate(true)
 
 func restore(saved: Dictionary) -> bool:
+	if saved == {"empty_history":true}:
+		saved = capture()
+	if not saved.get("self_feelings") is Dictionary:
+		return false
+	feelings.restore(saved.self_feelings)
 	var current: Dictionary = point.call()
 	if saved.get("format") != FORMAT or saved.get("revision") != catalog.revision or saved.get("point") != [current.seq,current.at]:
 		return false
@@ -361,5 +381,9 @@ func close() -> void:
 	phase = "closed"
 	if ports != null:
 		ports.close()
+	if reading.physical != null:
+		reading.physical.close()
 	sources.ports.clear()
+	sources.bind_personal = Callable()
+	sources.bind_messages = Callable()
 	people.clear()

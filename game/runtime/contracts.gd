@@ -37,11 +37,19 @@ func build(extensions: Dictionary) -> String:
 		"H4": {"read": local + ["pose", "injuries", "body_limits"], "write": ["injuries", "body_limits"],
 			"bounded": true, "evidence": true, "emit": physical, "propose": true, "deliver": ["C2", "D3", "D4"]},
 		"C5": {"personal": true, "read": ["pose", "stress_limits", "body_limits"], "write": ["stress_limits"], "propose": true},
-		"C2": {"read": ["identity", "skills", "duties", "present", "injuries"], "write": ["skills"],
+		"C2": {"read": ["identity", "skills", "duties", "present"], "write": ["skills"],
 			"propose": true, "bounded": true, "evidence": true, "receive": true},
 		"D3": {"read": local + ["structure", "hull", "functions"], "bounded": true, "receive": true, "evidence": true, "propose": true},
-		"D4": {"read": ["identity", "present", "structure", "hull", "injuries"], "bounded": true, "receive": true, "evidence": true, "propose": true}}
+		"D4": {"read": ["identity", "present", "structure", "hull"], "bounded": true, "receive": true, "evidence": true, "propose": true}}
 	policy.H2.collective = true
+	policy.D1.read.append("body_limits")
+	policy.D1.receive = true
+	policy.H4.deliver.append_array(["D1","H4"])
+	policy.E3.read.append_array(["skills","mass","carriers"])
+	policy.E3.write.append("carriers")
+	policy.E3.deliver.append("E3")
+	for emitter in ["E3","H3","E5"]:
+		policy[emitter].deliver.append("H4")
 	for receiver in policy.H2.deliver:
 		policy[receiver].receive = true
 	for role in ["E3","H3","E5"]:
@@ -55,6 +63,7 @@ func build(extensions: Dictionary) -> String:
 	for role in origins:
 		policy[role].creation = origins[role]
 	var entries := Definitions.declarations()
+	entries.H4 = preload("../health/body.gd").declaration()
 	entries.E4 = {"version": 3}
 	entries.B1 = {"version": 3}
 	entries.B3 = {"version":1}
@@ -62,6 +71,7 @@ func build(extensions: Dictionary) -> String:
 	policy.E5.read.append("inscriptions")
 	policy.E5.write.append("inscriptions")
 	entries.merge({"E3": E3.declaration(), "D2": D2.declaration(), "E5": E5.declaration()})
+	entries.E3.fields.carriers = {"type":TYPE_ARRAY}
 	entries.E3.fields.attention = {"type": TYPE_DICTIONARY}
 	policy.E3.write.append("attention")
 	policy.E3.read.append("attention")

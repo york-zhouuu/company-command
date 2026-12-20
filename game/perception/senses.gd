@@ -236,6 +236,11 @@ func _signal(reader, item: Dictionary, first: int, last: int, cut: Dictionary, r
 	for field in audible[sense]:
 		if data.get(field) is String and cue.level >= _p.channels[sense].detail:
 			_detail(cue, field, data[field], "resolved")
+	if sense=="body" and data.has("examination") and cue.level>=_p.channels.body.detail:
+		for sign in data.examination:
+			var feature = data.examination[sign]
+			if feature is Dictionary and feature.get("value") is String and cue.level>=feature.get("minimum",_p.channels.body.detail):
+				_detail(cue,"finding",feature.value,"felt")
 	if sense == "sound" and cue.level >= _p.channels.sound.detail:
 		for word in data.get("words", []):
 			if word is Dictionary and word.get("text") is String and word.get("from", -1) >= item.segment[0] and word.get("to", -1) >= first and word.to <= last:

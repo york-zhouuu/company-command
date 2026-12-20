@@ -33,8 +33,8 @@ func migrate_unoccupied(saved: Dictionary, versions: Dictionary) -> Dictionary:
 			return {"error":"unsupported_legacy_work"}
 	var converted = saved.duplicate(true)
 	converted.versions = prior
-	converted.owners.H2 = {"format":1,"kit":origin.revision,"initial":{},
-		"work":{"revision":envelope.revision,"at":0,"rates":{},"air":{},"loads":{},"held":{},"last":[]}}
+	converted.owners.H2 = {"format":3,"kit":origin.revision,"initial":{},
+		"work":{"revision":envelope.revision,"at":0,"rates":{},"since":{},"air":{},"loads":{},"held":{},"last":[]}}
 	for role in ["E3","H3","E5"]:
 		converted.owners[role+".material"] = {"version":1,"owner":role,"received":{}}
 	return converted
@@ -121,15 +121,15 @@ func attach(world) -> String:
 func capture() -> Dictionary:
 	return {"address":address,"revision":revision,"kit":_frozen,"origin":generator.adopted}
 
-func commit(world, evolution: Dictionary) -> String:
+func commit(world, evolution: Dictionary, health: Dictionary) -> String:
 	if address.is_empty():
-		return ""
+		return _store.commit_campaign({},health)
 	var bundle = capture()
 	bundle.sources = world.export_origins(["H1","H2"])
 	if not bundle.sources.has("H1"):
 		return "unconfirmed_location"
 	bundle.evolution = evolution
-	return _store.commit_place(bundle)
+	return _store.commit_campaign(bundle,health)
 
 func prior_state() -> Dictionary:
 	return _prior.duplicate(true)

@@ -48,7 +48,7 @@ func chunk(battle: String, key: String) -> Dictionary:
 	return envelope.get("data", {})
 
 func save(path: String, state: Dictionary) -> Error:
-	if state.is_empty() or not path.simplify_path().begins_with("user://") or path.simplify_path().begins_with(ROOT) or path.simplify_path().begins_with(PLACES):
+	if state.is_empty() or not path.simplify_path().begins_with("user://") or path.simplify_path().begins_with(ROOT) or path.simplify_path().begins_with(PLACES) or path.simplify_path().begins_with(CAMPAIGNS):
 		return ERR_INVALID_PARAMETER
 	if FileAccess.file_exists(path) and _load(path).get("format") != FORMAT:
 		return ERR_FILE_UNRECOGNIZED
@@ -71,6 +71,11 @@ func _place_path(address: Dictionary) -> String:
 	return PLACES + JSON.stringify([address.id,address.location]).sha256_text() + ".place"
 
 func place(address: Dictionary) -> Dictionary:
+	var book := campaign(address.id)
+	if book.has("error"):
+		return book
+	if book.places.has(address.location):
+		return book.places[address.location]
 	var path := _place_path(address)
 	if not FileAccess.file_exists(path):
 		return {}
@@ -81,13 +86,39 @@ func place(address: Dictionary) -> Dictionary:
 	return state
 
 # E1 finishes and switches sessions on the main thread, without yielding.
-func commit_place(state: Dictionary) -> String:
-	var last := place(state.address)
-	if last.has("error"):
-		return last.error
-	if last.get("revision",0) != state.revision:
-		return "campaign_revision_conflict"
-	var next := state.duplicate()
-	next.revision += 1
-	var err := _write(_place_path(next.address),{"format":"company-command/place/1","state":next})
-	return "" if err == OK else "location_write/"+error_string(err)
+const CAMPAIGNS := "user://campaign-registers/"
+
+func campaign(id: String) -> Dictionary:
+	var path := CAMPAIGNS+id.sha256_text()
+	if id.is_empty() or not FileAccess.file_exists(path):
+		return {"format":1,"id":id,"people":{},"places":{}}
+	var book := _load(path)
+	if book.get("format")!=1 or book.get("id")!=id or not book.get("places") is Dictionary or not book.get("people") is Dictionary:
+		return {"error":"unreadable_campaign"}
+	return book
+
+# The site revision and the independent person revisions share a single
+# atomic replace. A branch never overwrites a later attendance elsewhere.
+func commit_campaign(place_state: Dictionary, health: Dictionary) -> String:
+	var id: String = place_state.get("address",{}).get("id",health.get("id",""))
+	if id.is_empty():
+		return ""
+	if health.get("id",id)!=id:
+		return "foreign_campaign"
+	var book := campaign(id)
+	if book.has("error"):
+		return book.error
+	if not place_state.is_empty():
+		var last := place(place_state.address)
+		if last.has("error") or last.get("revision",0)!=place_state.revision:
+			return "campaign_revision_conflict"
+		var next := place_state.duplicate()
+		next.revision += 1
+		book.places[next.address.location] = next
+	for person in health.get("people",{}):
+		var entry: Dictionary = health.people[person]
+		if book.people.get(person,{}).get("revision",0)+1!=entry.revision:
+			return "attendance_revision_conflict"
+		book.people[person] = entry
+	var status := _write(CAMPAIGNS+id.sha256_text(),book)
+	return "" if status==OK else "campaign_write/"+error_string(status)

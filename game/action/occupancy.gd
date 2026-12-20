@@ -54,6 +54,8 @@ static func _redeemed(parts: Array, actor: String, host: String) -> bool:
 	return false
 
 func start(id: String, actor: String, slot: String, token: String, entering: bool, samples: Array, target: Dictionary, pose: String, choice: Dictionary, revision := 0) -> Dictionary:
+	if choice.has("passive") or choice.has("suspended"):
+		return {"status":"invalid_permission"}
 	if not Track.valid(samples) or samples.front().at != facts.cursor().at or not _placement(target) or pose.is_empty():
 		return {"status": "invalid_motion"}
 	if entering and (target.get("host") != slot or target.get("relation") != "occupant"):
@@ -65,15 +67,19 @@ func start(id: String, actor: String, slot: String, token: String, entering: boo
 		return {"status": "displaced"}
 	if not entering and (row.placement.get("host") != slot or row.placement.get("relation") != "occupant"):
 		return {"status": "not_occupant"}
-	if entering and permits.permission(actor, slot, token, choice, samples.front().at).is_empty():
-		return {"status": "obsolete_permit"}
 	var payload := {"actor": actor, "slot": slot, "token": token, "enter": entering, "choice": choice,
 		"samples": samples, "target": target, "pose": pose}
+	var grant: Dictionary = permits.motion_permission(id,revision+1,payload,samples.front().at)
+	if grant.status != "permitted":
+		return grant
+	if grant.until <= samples.front().at:
+		return {"status":"expired"}
 	return _register(id, payload, revision)
 
 func _register(id: String, task: Dictionary, revision: int) -> Dictionary:
 	var result_data := submit(id, task.samples.back().at, task, revision, true)
 	if result_data.status == "scheduled":
+		permits.release_motion(id,revision)
 		_stop(id, facts.cursor(), false)
 		_suspended.erase(id)
 		_discard(id)
@@ -98,6 +104,7 @@ func cancel(ticket: Dictionary) -> String:
 		return "cancelled"
 	var status := super.cancel(ticket)
 	if status == "cancelled":
+		permits.release_motion(ticket.id,ticket.generation)
 		_stop(ticket.id, facts.cursor(), false)
 		_discard(ticket.id)
 	return status
@@ -129,13 +136,9 @@ func resume_motion(ticket: Dictionary) -> Dictionary:
 func _motion(job: Dictionary, start_at: int, through: int) -> Dictionary:
 	var task: Dictionary = job.data
 	var motion: Dictionary = task.choice.duplicate(true)
-	var authority: Dictionary
-	if task.enter:
-		authority = permits.permission(task.actor, task.slot, task.token, motion, start_at)
-		if authority.is_empty():
-			return {}
-	else:
-		authority = {"token": job.id, "until": job.due}
+	var authority: Dictionary = permits.motion_permission(job.id,job.generation,task,start_at)
+	if authority.status != "permitted":
+		return {"error":authority.status}
 	var end := mini(through, mini(authority.until, motion.get("until", job.due)))
 	if end <= start_at:
 		return {}
@@ -163,14 +166,19 @@ func limit(job: Dictionary, start_at: int, through: int, plans: Array) -> int:
 	_discard(job.id)
 	_serial += 1
 	var motion := _motion(job, start_at, through)
+	if motion.has("error"):
+		_queries[job.id] = {"status":motion.error,"source":"D2"}
+		return start_at
 	if motion.is_empty() or passage == null:
 		_queries[job.id] = {"status": "obsolete_permit" if motion.is_empty() else "missing_basis"}
 		return start_at
-	for normal in constraint.call(job.data.actor):
-		var displacement: Vector3 = motion.samples.back().point-motion.samples.front().point
-		if displacement.dot(normal)>0:
-			_queries[job.id] = {"status":"blocked","reason":["contact"],"source":"E3"}
-			return start_at
+	for actor in [job.data.actor] + motion.get("participants",[]):
+		var path: Array = motion.samples if actor == job.data.actor else motion.together[actor]
+		var displacement: Vector3 = path.back().point-path.front().point
+		for normal in constraint.call(actor):
+			if displacement.dot(normal)>0:
+				_queries[job.id] = {"status":"blocked","reason":["contact"],"source":"E3"}
+				return start_at
 	var peers := []
 	for plan in plans:
 		if plan.id != job.id:
@@ -203,6 +211,9 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 		return {"result": {"status": outcome.get("status", "missing_basis"), "reason": outcome.get("reason", []),
 			"source": outcome.get("source", "E4"), "at": job.start}}
 	var task: Dictionary = job.data
+	var authority: Dictionary = permits.motion_permission(job.id,job.generation,task,at)
+	if authority.status != "permitted":
+		return reject(authority.status)
 	var final: bool = job.due == at
 	var point: Dictionary = facts.cursor()
 	point.at = job.start
@@ -273,7 +284,7 @@ func _advanced(job: Dictionary, reply: Dictionary, outcome: Dictionary) -> void:
 	if profile.get("assisted", false) and actors.size() > 1 and task.actor in actors:
 		feedback.record(task.actor, job, "assisted", job.start, reply, reply)
 	_progress.erase(job.id)
-	if reply.at < job.due and not actors.is_empty():
+	if (reply.at < job.due or reply.get("physical",{}).has("stopped")) and not actors.is_empty():
 		_progress[job.id] = {"id": job.id, "generation": job.generation, "actors": actors,
 			"actor": task.actor, "slot": task.slot, "token": task.token, "enter": task.enter,
 			"effect": reply.effect.duplicate(), "root": reply.root.duplicate(), "seq": reply.seq, "to": reply.at}
@@ -301,7 +312,7 @@ func settled(job: Dictionary, reply: Dictionary) -> void:
 		_queries.erase(job.id)
 	else:
 		_discard(job.id)
-		if reply.status in ["blocked", "acquisition_lost", "obsolete_permit", "displaced", "displaced_target"]:
+		if reply.status in ["blocked", "acquisition_lost", "obsolete_permit", "consent_required", "displaced", "displaced_target"]:
 			_stop(job.id, facts.cursor(), reply.status == "blocked" and outcome.get("status") == "blocked")
 	if reply.status in ["pending", "missing_basis", "partial", "missing_geometry", "uncertain_geometry", "obsolete_geometry"]:
 		var task: Dictionary = job.data.duplicate(true)
@@ -313,6 +324,8 @@ func settled(job: Dictionary, reply: Dictionary) -> void:
 			_suspended[job.id].progress = _progress[job.id].duplicate(true)
 		reply.waiting = true
 		reply.at = job.start
+	if reply.status != "applied" or reply.at >= job.due:
+		permits.release_motion(job.id,job.generation)
 	if reply.status != "applied":
 		_progress.erase(job.id)
 

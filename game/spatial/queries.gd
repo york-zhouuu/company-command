@@ -95,3 +95,29 @@ func close() -> void:
 	_revoke()
 	_timeline.close()
 	_reader = null
+
+# E3 gets the first actual contact, never the underlying index or room list.
+func body_sweep(actor: String, path: Array) -> Dictionary:
+	if _phase!="running" or not synchronize().is_empty() or _timeline.current.point.at!=path.front().at:
+		return {"error":"missing_motion_cut"}
+	return _timeline.body_sweep(actor,path,_precision.meters)
+
+# E3 may ask about a particular reach. Return no intervening object IDs.
+func reachable(actor: String, patient: String, start: Vector3, end: Vector3, reach: float) -> bool:
+	if _phase!="running" or start.distance_to(end)>reach or not synchronize().is_empty():
+		return false
+	var view = _timeline.current
+	var excluded: Dictionary = view.subtree([actor,patient])
+	var geometry = preload("geometry.gd")
+	if start.is_equal_approx(end):
+		return true
+	for id in view.nearby(AABB(start,Vector3.ZERO).expand(end).grow(_precision.meters)):
+		if excluded.has(id):
+			continue
+		for piece in view.parts.get(id,[]):
+			if "physical" not in piece.shape.uses:
+				continue
+			var hit: Dictionary = geometry.clip(geometry.sample(piece,0.0),start,end)
+			if not hit.is_empty() and hit.enter<1 and hit.exit>0:
+				return false
+	return true

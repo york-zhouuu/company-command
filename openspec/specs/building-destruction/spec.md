@@ -6,6 +6,8 @@ H2 依据当前材料、共同负担与真实作用，计算局部损伤、失�
 
 [接入记录](接入记录.md) · [正式接口](../../../game/structures/README.md) · [H1 原件](../building-generation/spec.md) · [E1 生效边界](../simulation-event-scheduling/spec.md) · [E2 共同确认](../world-entity-state/spec.md) · [G3 接触](../spatial-queries/spec.md) · [E4 通行](../traversal-and-pathfinding/spec.md)
 
+[人员受领与救援](../personnel-casualties-and-rescue/接入记录.md) · [交接与生效条件](../personnel-casualties-and-rescue/设计交接表.md)
+
 ## Requirements
 ### Requirement: H2.1 职责与独立就绪
 
@@ -146,4 +148,13 @@ H2 SHALL 按交接表保存原件引用、当前事实、因果、剩余进程�
 
 - **WHEN** 同战役下一次战斗进入该地点
 - **THEN** H2 SHALL 采用残余、开口、脱落、堆积和不可逆损伤，重绑持续工作与实际负担，不重发上一战的刺激
+
+### Requirement: H2.11 正式版本的瞬时接触、持续压力与解除
+
+H2 MUST 在 P4 中分开支承失效、首次未取得支承、实际撞击、压力建立、持续条件变化和解除。按受影响对象保留原构件、可定位的接触、分配、方向、约束与肯定的有效区间。E2 负责投递。H2 不代替 E3 推进人员下落，不宣布伤情。保留 P1 材料响应与 P3 支承规则。
+
+#### Scenario: 碎块停住后载荷改变
+
+- **WHEN** 实际接触持续存在，因位移或清移改变了分担或结束接触
+- **THEN** 交付先前作用覆盖的区间与新的有效条件或解除点。停住不代表再次撞击，未知接触不产生压迫，读档不重复建立同一作用
 

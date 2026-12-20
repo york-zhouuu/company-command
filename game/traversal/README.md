@@ -8,7 +8,7 @@
 
 | 使用方 | 从哪里取 | 交付与后果 |
 | --- | --- | --- |
-| C4 | 在 E1 声明订阅 E4，调用 `resources.E4.call(actor)`，取得该人的[个人端口](personal.gd) | `estimate(request, budget)` 给有依据的路线、条件、未知段和代价。C4 承接材料生产与采用。当前没有 C4 或真实 Agent 的调用 |
+| C4 | 在 E1 声明订阅 E4，调用 `resources.E4.call(proof)`，取得该人的[个人端口](personal.gd) | `estimate(request, budget)` 给有依据的路线、条件、未知段和代价。C4 承接材料生产与采用。当前没有 C4 或真实 Agent 的调用 |
 | D2 | [预留与转让](../action/reservations.gd)的 `approach` 提供本次局部走法。声明了 passage 的资源必须带申请 | D2 通过 `assess(cut, application)` 取通行条件并发起本人用途的 overlap。资料不够只影响本次申请。有效许可绑定申请人、方式、队形、方向、人数与资源，入座时重新核对 |
 | E3 | [入离座](../action/occupancy.gd)的 `start` 接收位置曲线、目标挂接、实际姿态和 `choice` | `travel(cut, motion, plans)` 汇合 E4 净空与 E3 扫掠。共同时间段变短后重新取得本段证明。E3 只提议能确认的连续部分，E2 发布位置并和 D2 共同兑现。其他动作须由 E3 各自发起 |
 
@@ -42,6 +42,8 @@
 
 ## 从选择到行动
 
+**联合行动的本人决定。** 由 E1 按出勤和任期签发，见[本人决定与持续行动](../runtime/README.md#本人决定与持续行动)。D2 的通路评估可以描述队形，获准预留本身不能移动任何人。E3 每次向 E4 请求共同运动时都要先取得 D2 核对的有效范围。E4 使用现场条件确定能走到哪里。人员不得作为独立散件装入 `cargo`。普通入离座申请不能自填 `passive` 或 `suspended` 绕过人员条件。被搬运的伤员由救助动作按真实承担关系交付，随车或受力造成的位移另依实际挂接或碰撞处理。
+
 个人端给出路线依据、方向和限制。现场端只接受当下可定位的动作。D2 和 E3 提供 method、formation、direction、resource、from、to、samples 及有效授权。共同成员用 participants 和 together 提交同一时段的实际轨迹。独立搬运物用 cargo 提供 id 和相对主体的 local 变换。当前交接点必须与实物一致。换宿主时两边终点的世界变换必须吻合。
 
 **改道权限**　已选方法内的 gates 给各时刻可辨识的候选落脚点。cells 给已定位的凸区域、房间、宿主和范围。路径逐段限制在区域内，起终点不移动。跨房间默认返回原决策角色。C1、C3 经 D1 的角色绑定签发入口提前登记 action、revision、limits、advance、until。choice 用 action 和 delegation 引用。D1 比对原范围并去掉调用方自填的授权。原 scope 和 variation 必须保持 goal、method、party、constraints、entry、exit。额外房间须在原 known 及授权 rooms 内，出入口已知且可定位，delay、risk 均在上限内。过期或换代不能继承。D2 仍须独立授权。详见[许可](../action/consent.gd)和[局部路径](corridor.gd)。
@@ -64,3 +66,7 @@
 [X2](../runtime/session.gd)在共同边界保存各方语义进度。个人搜索保存未展开集合和已交材料。现场保存原请求、有效时间、依赖版本和已采用证明引用，恢复后按新运行重取几何。G3 临时端口、旧授权、重建缓存不写成角色记忆。历史只读原记录。方法内容、成员、时间或投影版本不兼容时拒绝替换当前局，原存档不改。
 
 本次交付覆盖 E4 供给和入离座相关调用。角色如何得到个人材料、真实决策模型何时授权、关卡内容生成、受击后伤损演进、其他动作和玩家呈现仍由对应模块负责。
+
+## 救援组合通行
+
+[E3 搬运](../action/rescue_motion.gd)按实际动作提供主动人员、被动受助者、姿态、队形、路径和持有装备。失能者不作为行动能力来源，仍占据空间。悬抬时支承点随承载者计算，所有实际质量只计一次。复核后仅提交可达前段，暂停和中断保留位置。见 [H4](../health/README.md)。

@@ -63,12 +63,14 @@ func group(motion: Dictionary, profile: Dictionary) -> Dictionary:
 				if not traits.has("methods") or not row.has("pose"):
 					fault = "missing_basis"
 					return {}
-				if not motion.method in traits.methods:
+				var passive: bool = motion.get("passive","")==id
+				if not passive and not motion.method in traits.methods:
 					blocks.append("move")
-				people += int(row.kind == "person")
+				people += int(row.kind == "person" and not passive)
 				for field in ["body_limits", "stress_limits"]:
 					for constraint in row.get(field, {}).values():
-						blocks.append_array(constraint.blocks)
+						if not passive:
+							blocks.append_array(constraint.blocks)
 				var path: Array = motion.samples if id == motion.actor else motion.get("together", {}).get(id, [])
 				if not Track.valid(path) or path.front().at != motion.from or path.back().at != motion.to or Track.placement(path.front()) != row.placement:
 					fault = "obsolete"
@@ -77,7 +79,7 @@ func group(motion: Dictionary, profile: Dictionary) -> Dictionary:
 					if knot.get("pose", row.pose) != row.pose:
 						fault = "transition_required"
 						return {}
-				moving[id] = traits
+				moving[id] = {} if passive else traits
 			for child in row.get("members", []):
 				if not visited.has(child) and not child in todo:
 					todo.append(child)
@@ -100,9 +102,12 @@ func group(motion: Dictionary, profile: Dictionary) -> Dictionary:
 	for item in cargo:
 		if visited.has(item.id):
 			continue
-		if not load_rows([item.id], ["mass", "geometry", "pose", "placement", "members"]):
+		if not load_rows([item.id], ["kind", "mass", "mobility", "geometry", "pose", "placement", "members"]):
 			return {}
 		var thing: Dictionary = rows[item.id]
+		if thing.kind == "person":
+			fault = "invalid_cargo"
+			return {}
 		if thing.placement.has("host") or not thing.has("geometry"):
 			fault = "obsolete"
 			return {}
@@ -126,6 +131,11 @@ func group(motion: Dictionary, profile: Dictionary) -> Dictionary:
 		cargo_paths[item.id] = chain
 		visited[item.id] = true
 		mass = Rules.add(mass, thing.get("mass"))
+		if thing.get("mobility",{}).has("stock_mass"):
+			if not load_rows([item.id],["stock"]) or not thing.has("stock"):
+				fault = "missing_basis"
+				return {}
+			mass = Rules.add(mass,thing.stock * thing.mobility.stock_mass)
 		todo.append_array(thing.get("members", []))
 	while not todo.is_empty():
 		var item = todo.pop_back()

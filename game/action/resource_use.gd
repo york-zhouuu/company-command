@@ -33,3 +33,17 @@ func restore(saved: Dictionary, actions: Dictionary) -> bool:
 			return false
 	_held.merge(saved)
 	return true
+
+# Reserve the proposed set as a whole. Medical activity, message handling
+# and reading use exactly the same actor and device keys.
+func claim(id: String, items: Array) -> bool:
+	for resource in items:
+		var owner: String = _held.get(JSON.stringify(resource),"")
+		if owner!="" and owner!=id:
+			return false
+	for resource in items:
+		_held[JSON.stringify(resource)] = id
+	return true
+
+func busy(actor: String, name: String) -> bool:
+	return _held.has(JSON.stringify([actor,name]))

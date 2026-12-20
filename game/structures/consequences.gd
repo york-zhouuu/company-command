@@ -37,7 +37,8 @@ func stimulus(part: Dictionary, kind: String, where: Vector3, from: int) -> void
 
 func lost(id: String, kind: String, reason: String, details: Dictionary) -> void:
 	var message = {"type":reason,"subject":id,"at":_at,"basis":details}
-	result.interrupt[id] = reason
+	if reason != "pressure" or details.change != "end":
+		result.interrupt[id] = reason
 	result.impacted[id] = true
 	notify(id,"E3",message)
 	var receiver = {"vehicle":"H3","component":"H3","device":"E5","person":"H4"}.get(kind)

@@ -21,12 +21,16 @@ func configure(world, queue, operator, custody, authority, equipment, catalog) -
 	rules = catalog
 	facts = world.access("E3")
 	clock = queue.bind("E3.reading",self)
-	media.view = preload("../world/communication_view.gd").new()
-	media.view.reader = facts
 	paper.equipment = equipment
 	paper.directory = files.appointments
-	media.device.owner = equipment
-	media.device.directory = files.appointments
+
+func close() -> void:
+	media = null
+	lawful = Callable()
+	paper.equipment = null
+	paper.directory = null
+	facts = null
+	clock = null
 
 func accessible(actor: String, term: int, channel: String, piece: Dictionary, now: int) -> bool:
 	return permits.permits(actor,term,channel,"note",now) and rules.channels.has(channel) and paper.held(actor,channel,rules.channels[channel],piece,now)

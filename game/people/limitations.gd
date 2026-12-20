@@ -1,15 +1,12 @@
 extends RefCounted
-## Scoped publication of consequences already decided by the owning domain.
-## H4 and C5 have separate namespaces. Neither can clear the other's restrictions.
+## C5 alone owns psychological restrictions.
 const Sensory = preload("sensory_limits.gd")
 var channel
-var _name: String
+const _name = "C5"
+const _field = "stress_limits"
 var _grant: Callable
-var _field: String
 
-func _init(owner: String, grant: Callable) -> void:
-	_name = owner
-	_field = "body_limits" if owner == "H4" else "stress_limits"
+func _init(grant: Callable) -> void:
 	_grant = grant
 
 func _reader(actor: String):
@@ -40,11 +37,6 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	var limits: Dictionary = task.changes.duplicate(true)
 	if limits.has("sensory") and not Sensory.valid(limits.sensory):
 		return {"result": {"status": "invalid_sensory_condition"}}
-	if _name == "H4" and limits.has("feedback"):
-		if not limits.feedback is Dictionary or limits.feedback.is_empty():
-			return {"result": {"status": "invalid_stimulus"}}
-		draft.feedback(limits.feedback, at)
-		limits.erase("feedback")
 	if not limits.is_empty() or task.changes.is_empty():
 		draft.set_entry(task.actor, _field, key, null if limits.is_empty() else limits)
 	return {"group": draft}

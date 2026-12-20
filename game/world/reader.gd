@@ -248,3 +248,60 @@ func position(id: String, point: Dictionary) -> Dictionary:
 	if accuracy > 0:
 		pose.point = pose.point.snapped(Vector3.ONE * accuracy)
 	return {"status": "ok", "pose": pose, "point": point.duplicate(), "precision": accuracy}
+
+# W14. The recipient supplies only a pending id. Source and subject come
+# from E2's publication. A new role or a different subject gets no lookup.
+func delivered(id: String) -> Dictionary:
+	var world = _origin.get_ref()
+	if not valid(world) or not _grant.get("receive",false) or not _grant.get("evidence",false):
+		return {}
+	for item in world.mail(_name):
+		if item.id != id or not item.has("branch") or not item.has("effect"):
+			continue
+		var cut := {"run":world.run,"seq":item.seq,"at":item.at}
+		if not permits(world,item.subject,cut):
+			return {}
+		return {"cut":cut,"letter":item.duplicate(true)}
+	return {}
+
+# Historical access is restricted to the caller's existing projection and
+# the last active point for a named, retired attendance.
+func last_present(id: String, fields: Array) -> Dictionary:
+	var world = _origin.get_ref()
+	if not valid(world) or not _grant.get("evidence",false) or not permits(world,id,world.cursor()):
+		return {"status":"forbidden"}
+	var current := read(id,fields)
+	if current.status!="retired":
+		return current
+	var end: int = world.cursor().seq
+	var lo := 1
+	while lo<end:
+		var mid := lo+((end-lo)>>1)
+		var item: Dictionary = world.entry(mid)
+		if item.is_empty():
+			return {"status":"missing_basis"}
+		var earlier := {"seq":mid,"at":item.at,"run":world.run}
+		if world.row_at(id,earlier).get("present",true):
+			lo = mid+1
+		else:
+			end = mid
+	if end<=1:
+		return {"status":"missing_basis"}
+	return read(id,fields,{"seq":end-1,"at":world.entry(end).at,"run":world.run})
+
+# Presence changes only, bounded by the current grant. A recipient need
+# not rescan every person's body on an unrelated publication.
+func attendance_changes(after: int) -> Dictionary:
+	var world = _origin.get_ref()
+	if not valid(world) or "present" not in _grant.fields or not _grant.has("ids"):
+		return {"error":"forbidden"}
+	var changes := {}
+	var end: Dictionary = world.cursor()
+	for seq in range(after+1,end.seq+1):
+		var event: Dictionary = world.entry(seq)
+		if event.is_empty():
+			return {"error":"missing_basis"}
+		for id in event.patch:
+			if event.patch[id].has("present") and _visible(world,id,end):
+				changes[id] = event.patch[id].present
+	return {"seq":end.seq,"changes":changes}

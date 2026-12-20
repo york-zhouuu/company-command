@@ -39,6 +39,10 @@ func phase(name: String) -> void:
 		var point: Dictionary = _cursor.cursor()
 		for key in _jobs.keys():
 			var job: Dictionary = _jobs[key]
+			# A technical pause can leave a completed interval awaiting the
+			# original owner's adoption at this same simulation instant.
+			if job.get("reply",{}).get("at",-1) == point.at and job.motion.until >= point.at:
+				continue
 			if job.at != point.at or job.seq != point.seq or job.motion.until < point.at:
 				_latest[key] = job.motion.generation
 				_jobs.erase(key)

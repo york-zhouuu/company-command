@@ -61,6 +61,10 @@ func start(content: Dictionary, saved: Dictionary = {}, historical := false) -> 
 		saved = preload("memory_checkpoint.gd").upgrade(saved,_catalog.rules.versions.B3)
 		if saved.is_empty():
 			return "B3/missing_personal_history"
+	if not saved.is_empty() and saved.get("versions",{}).get("H4")==2:
+		saved = preload("personnel_checkpoint.gd").empty_upgrade(saved,_store)
+		if saved.is_empty():
+			return "H4/missing_personnel_history"
 	_pending_save = saved
 	if not saved.is_empty() and saved.get("versions",{}).get("H2")==2:
 		var converted = _sites.migrate_unoccupied(saved,_catalog.rules.versions)
@@ -81,6 +85,11 @@ func progress(amount: int) -> String:
 	var content := _content.duplicate(true)
 	battle = saved.get("battle", Vault.identity())
 	branch = saved.get("branch", "") if historical else Vault.identity()
+	var bodies = preload("../people/body_register.gd").new()
+	issue = bodies.open(content,_store,battle,branch,saved)
+	if issue!="":
+		return issue
+	_modules.attendance = bodies
 	_world = World.new(run, battle, _catalog.rules, _catalog.policy, _store, "E1")
 	_agenda = Agenda.new(_world, run)
 	if saved.is_empty():
@@ -109,6 +118,8 @@ func progress(amount: int) -> String:
 	if not issue.is_empty():
 		return issue
 	if not saved.is_empty():
+		if not preload("personnel_checkpoint.gd").same_boundary(saved,_world):
+			return "H4/inconsistent_history"
 		if not preload("communication_checkpoint.gd").consistent(saved,_world):
 			return "B1/inconsistent_history"
 		if not preload("memory_checkpoint.gd").consistent(saved):
@@ -147,6 +158,7 @@ func activate() -> void:
 		_modules.activate()
 		if _world.collective!=null and _world.collective.due(_world.now):
 			_agenda.advance(_world.now)
+			_pause_on_fault()
 
 func tick(budget := 0) -> void:
 	if phase != "running" or _busy:
@@ -155,16 +167,25 @@ func tick(budget := 0) -> void:
 	_clock.sample(run, Time.get_ticks_usec())
 	_agenda.advance(_clock.now, budget)
 	_modules.synchronize()
+	_pause_on_fault()
 	_busy = false
+
+func _pause_on_fault() -> void:
+	if _agenda.fault.begins_with("physical/") or _agenda.fault.begins_with("required/"):
+		_suspend()
+
+func _suspend() -> void:
+	_clock.freeze()
+	_world.running = false
+	phase = "paused"
+	_modules.spatial_phase(phase)
 
 func pause() -> String:
 	if phase != "running" or _busy:
 		return "unavailable"
 	tick()
-	_clock.freeze()
-	_world.running = false
-	phase = "paused"
-	_modules.spatial_phase(phase)
+	if phase == "running":
+		_suspend()
 	return phase
 
 func resume() -> String:
@@ -173,6 +194,13 @@ func resume() -> String:
 	_world.running = true
 	phase = "running"
 	_modules.spatial_phase(phase)
+	if _agenda.fault.begins_with("physical/") or _agenda.fault.begins_with("required/"):
+		_busy = true
+		_agenda.advance(_clock.now)
+		_pause_on_fault()
+		_busy = false
+		if phase == "paused":
+			return "unsettled_location"
 	_modules.activate()
 	return phase
 
@@ -186,7 +214,10 @@ func finish() -> String:
 	var memory_issue: String = _modules.seal_memory(battle)
 	if memory_issue != "":
 		return memory_issue
-	var failure: String = _sites.commit(_world,_modules.site_evolution())
+	var medical: Dictionary = _modules.seal_attendance()
+	if medical.has("error"):
+		return medical.error
+	var failure: String = _sites.commit(_world,_modules.site_evolution(),medical)
 	if failure != "":
 		return failure
 	_agenda.close()
@@ -216,6 +247,11 @@ func status() -> Dictionary:
 	return {"phase": phase, "battle": battle, "branch": branch, "run": run, "at": _world.now,
 		"settlement_fault": _agenda.fault,
 		"spatial_ready": _modules.spatial_fault().is_empty()}
+
+func casualty_history() -> Dictionary:
+	if phase not in ["finished","history"]:
+		return {"status":"forbidden"}
+	return _modules.casualty_history()
 
 func memory_history() -> Dictionary:
 	if not phase in ["finished","history"]:
