@@ -2,6 +2,24 @@ extends RefCounted
 ## E1. The only ordering decisions here are time and explicit causality.
 ## Domain choices and disagreements are resolved by the owners, never by queue order.
 var _time_observers := []
+var _settled_observers := []
+var _round_id := 0
+var _legacy := false
+var _blocked := false
+var fault := ""
+
+func after_settlement(observer: Callable) -> void:
+	_settled_observers.append(observer)
+
+func _notify_settled() -> bool:
+	for observer in _settled_observers:
+		fault = observer.call(_world.cursor(), _round_id)
+		if not fault.is_empty():
+			_blocked = true
+			return false
+	_blocked = false
+	return true
+
 var _generation := {}
 var _jobs := {}
 var _last_progress := {}
@@ -18,6 +36,9 @@ var _run: String
 func _init(world, instance: String) -> void:
 	_world = world
 	_run = instance
+
+func predates_observers() -> bool:
+	return _legacy
 
 func on_boundary(observer: Callable) -> void:
 	_time_observers.append(observer)
@@ -194,6 +215,9 @@ func advance(end: int, budget := 0) -> void:
 	if _inside or _closed or end < _point:
 		return
 	_inside = true
+	if _blocked and not _notify_settled():
+		_inside = false
+		return
 	var consumed := 0
 	while true:
 		var edge := _boundary(end)
@@ -208,6 +232,10 @@ func advance(end: int, budget := 0) -> void:
 			_round(edge, keys)
 		_world.finish_boundary()
 		_contacts.clear()
+		if not keys.is_empty():
+			_round_id += 1
+			if _active(edge).is_empty() and not _notify_settled():
+				break
 		consumed += 1
 		if budget > 0 and consumed >= budget and _active(_point).is_empty():
 			break
@@ -218,7 +246,7 @@ func advance(end: int, budget := 0) -> void:
 func capture() -> Dictionary:
 	if _inside:
 		return {}
-	return {"at": _point, "generation": _generation.duplicate(), "jobs": _jobs.duplicate(true),
+	return {"round": _round_id, "at": _point, "generation": _generation.duplicate(), "jobs": _jobs.duplicate(true),
 		"results": _feedback.duplicate(true), "progress": _last_progress.duplicate()}
 
 func recover(saved: Dictionary, at: int) -> bool:
@@ -233,6 +261,8 @@ func recover(saved: Dictionary, at: int) -> bool:
 			return false
 		if job.due != -1 and job.due < at:
 			return false
+	_round_id = saved.get("round", 0)
+	_legacy = not saved.has("round")
 	_point = at
 	_generation = saved.generation.duplicate()
 	_jobs = saved.jobs.duplicate(true)
@@ -243,5 +273,6 @@ func recover(saved: Dictionary, at: int) -> bool:
 func close() -> void:
 	_closed = true
 	_time_observers.clear()
+	_settled_observers.clear()
 	_owners.clear()
 	_jobs.clear()

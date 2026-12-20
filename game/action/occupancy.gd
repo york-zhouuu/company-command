@@ -1,5 +1,9 @@
 extends "../runtime/work.gd"
 const Track = preload("../world/trajectory.gd")
+const Feedback = preload("personal_feedback.gd")
+var feedback = Feedback.new("E3")
+var _methods := {}
+var _progress := {}
 var permits
 var passage
 var _queries := {}
@@ -7,10 +11,25 @@ var _suspended := {}
 var _serial := 0
 
 static func declaration() -> Dictionary:
-	return {"version": 2, "fields": {
+	return {"version": 3, "fields": {
 		"placement": {"writers": ["E3", "E5", "H2", "H3"], "type": TYPE_DICTIONARY, "accept": _placement},
 		"pose": {"type": TYPE_STRING}},
 		"relations": {"occupant": {"writer": "E3", "fits": _fits, "capacity": _capacity, "requires": _redeemed}}}
+
+# The approved method defines what can actually be felt during a joint
+# movement. An action request cannot declare another character helped it.
+func configure(methods: Dictionary) -> String:
+	for name in methods:
+		var profile = methods[name]
+		if not profile is Dictionary or not profile.get("assisted", false) is bool:
+			return "invalid_motion_feedback"
+		for field in ["effort", "arrival_force"]:
+			if profile.has(field) and (not (profile[field] is float or profile[field] is int) or profile[field] < 0):
+				return "invalid_motion_effort"
+		if not profile.get("arrival_stimuli", {}) is Dictionary:
+			return "invalid_motion_stimulus"
+	_methods = methods.duplicate(true)
+	return ""
 
 static func _placement(value: Dictionary) -> bool:
 	if not value.get("point") is Vector3 or not value.get("basis", Basis.IDENTITY) is Basis:
@@ -52,6 +71,7 @@ func start(id: String, actor: String, slot: String, token: String, entering: boo
 func _register(id: String, task: Dictionary, revision: int) -> Dictionary:
 	var result_data := submit(id, task.samples.back().at, task, revision, true)
 	if result_data.status == "scheduled":
+		_stop(id, facts.cursor(), false)
 		_suspended.erase(id)
 		_discard(id)
 	return result_data
@@ -64,16 +84,24 @@ func _discard(id: String) -> void:
 		_queries.erase(id)
 
 func cancel(ticket: Dictionary) -> String:
+	if not facts.accepting_input():
+		return "unavailable"
 	var waiting: Dictionary = _suspended.get(ticket.get("id"), {})
 	if not waiting.is_empty() and ticket.get("generation") == waiting.generation and ticket.get("run") == facts.cursor().get("run"):
+		if waiting.has("progress"):
+			_progress[ticket.id] = waiting.progress
+			_stop(ticket.id, facts.cursor(), false)
 		_suspended.erase(ticket.id)
 		return "cancelled"
 	var status := super.cancel(ticket)
 	if status == "cancelled":
+		_stop(ticket.id, facts.cursor(), false)
 		_discard(ticket.id)
 	return status
 
 func resume_motion(ticket: Dictionary) -> Dictionary:
+	if not facts.accepting_input():
+		return {"status": "unavailable"}
 	var waiting: Dictionary = _suspended.get(ticket.get("id"), {})
 	var point: Dictionary = facts.cursor()
 	if waiting.is_empty() or ticket.get("generation") != waiting.generation or ticket.get("run") != point.get("run"):
@@ -88,7 +116,12 @@ func resume_motion(ticket: Dictionary) -> Dictionary:
 	for at in task.choice.get("gates", {}):
 		gates[at + elapsed] = task.choice.gates[at]
 	task.choice.gates = gates
-	return start(ticket.id, task.actor, task.slot, task.token, task.enter, task.samples, task.target, task.pose, task.choice, waiting.generation)
+	var resumed := start(ticket.id, task.actor, task.slot, task.token, task.enter, task.samples, task.target, task.pose, task.choice, waiting.generation)
+	if resumed.status == "scheduled" and waiting.has("progress"):
+		var progress: Dictionary = waiting.progress.duplicate(true)
+		progress.generation = resumed.generation
+		_progress[ticket.id] = progress
+	return resumed
 
 func _motion(job: Dictionary, start_at: int, through: int) -> Dictionary:
 	var task: Dictionary = job.data
@@ -162,6 +195,8 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	point.at = job.start
 	var draft = facts.begin(job.id, task.actor, "motion", point, str(job.generation) + "/" + str(at))
 	draft.cause(task.origin[0])
+	if _progress.has(job.id):
+		draft.derive(_progress[job.id].effect)
 	var paths: Dictionary = outcome.together.duplicate(true)
 	paths[task.actor] = outcome.samples
 	for id in paths:
@@ -190,26 +225,76 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 			draft.include(contribution)
 		draft.set_fact(task.actor, "placement", task.target)
 		draft.set_fact(task.actor, "pose", task.pose)
+		var profile: Dictionary = _methods.get(outcome.motion.method, {})
+		draft.emit_here(profile.get("arrival_stimuli", {}), at)
+		if profile.get("arrival_force", 0) > 0:
+			draft.feedback({"force": profile.arrival_force}, at)
 	return {"group": draft, "continue": not final}
+
+# Record only the curve accepted by E2. Participants have their own
+# witnessed paths. Carried cargo and the other simultaneous plans do not.
+func _advanced(job: Dictionary, reply: Dictionary, outcome: Dictionary) -> void:
+	var task: Dictionary = job.data
+	var profile: Dictionary = _methods.get(outcome.motion.method, {})
+	var actors := []
+	var paths: Dictionary = outcome.together.duplicate()
+	paths[task.actor] = outcome.samples
+	for actor in [task.actor] + task.choice.get("participants", []):
+		if not facts.read(actor, ["identity"], outcome.point).get("facts", {}).has("identity"):
+			continue
+		actors.append(actor)
+		var path: Array = paths[actor]
+		var distance := 0.0
+		for i in range(1, path.size()):
+			distance += path[i - 1].point.distance_to(path[i].point)
+		var data := {"distance": distance, "finished": job.due == reply.at}
+		feedback.record(actor, job, "motion", job.start, reply, reply, data)
+		if profile.get("effort", 0) > 0 and distance > 0:
+			feedback.record(actor, job, "effort", job.start, reply, reply, {"intensity": profile.effort})
+	if profile.get("assisted", false) and actors.size() > 1 and task.actor in actors:
+		feedback.record(task.actor, job, "assisted", job.start, reply, reply)
+	_progress.erase(job.id)
+	if reply.at < job.due and not actors.is_empty():
+		_progress[job.id] = {"id": job.id, "generation": job.generation, "actors": actors,
+			"actor": task.actor, "slot": task.slot, "token": task.token, "enter": task.enter,
+			"effect": reply.effect.duplicate(), "root": reply.root.duplicate(), "seq": reply.seq, "to": reply.at}
+
+func _stop(id: String, point: Dictionary, blocked: bool) -> void:
+	var record: Dictionary = _progress.get(id, {})
+	if record.is_empty():
+		return
+	_progress.erase(id)
+	for actor in record.actors:
+		feedback.record(actor, record, "stopped", point.at, point, record)
+	if blocked and record.enter and record.actor in record.actors:
+		permits.interrupted(record, point)
 
 func settled(job: Dictionary, reply: Dictionary) -> void:
 	var outcome: Dictionary = _queries.get(job.id, {})
 	if outcome.has("serial") and reply.status == "applied":
+		_advanced(job, reply, outcome)
 		passage.adopt(job.data.actor, job.id, outcome.serial, str(reply.seq))
 		_queries.erase(job.id)
 	else:
 		_discard(job.id)
+		if reply.status in ["blocked", "acquisition_lost", "obsolete_permit", "displaced", "displaced_target"]:
+			_stop(job.id, facts.cursor(), reply.status == "blocked" and outcome.get("status") == "blocked")
 	if reply.status in ["pending", "missing_basis", "partial", "missing_geometry", "uncertain_geometry", "obsolete_geometry"]:
 		var task: Dictionary = job.data.duplicate(true)
 		task.samples = Track.section(task.samples, job.start, job.due)
 		for id in task.choice.get("together", {}):
 			task.choice.together[id] = Track.section(task.choice.together[id], job.start, job.due)
 		_suspended[job.id] = {"generation": job.generation, "task": task}
+		if _progress.has(job.id):
+			_suspended[job.id].progress = _progress[job.id].duplicate(true)
 		reply.waiting = true
 		reply.at = job.start
+	if reply.status != "applied":
+		_progress.erase(job.id)
 
 func capture() -> Dictionary:
-	return {"serial": _serial, "suspended": _suspended.duplicate(true)}
+	return {"serial": _serial, "suspended": _suspended.duplicate(true),
+		"progress": _progress.duplicate(true), "feedback": feedback.capture()}
 
 func restore(saved: Dictionary) -> bool:
 	if not saved.get("serial") is int or not saved.get("suspended") is Dictionary:
@@ -217,11 +302,32 @@ func restore(saved: Dictionary) -> bool:
 	for item in saved.suspended.values():
 		if not item is Dictionary or not item.get("generation") is int or not item.get("task") is Dictionary or not item.task.get("samples") is Array or not Track.valid(item.task.samples):
 			return false
+		if item.has("progress"):
+			if not item.progress is Dictionary or not item.progress.get("actors") is Array:
+				return false
+			for actor in item.progress.actors:
+				if not facts.confirmed(actor, item.progress):
+					return false
+	if not saved.get("progress") is Dictionary or not feedback.restore(saved.get("feedback", {}), facts):
+		return false
+	for id in saved.progress:
+		var record = saved.progress[id]
+		var active := result(id)
+		if not record is Dictionary or record.get("id") != id or active.status != "pending" or active.generation != record.get("generation"):
+			return false
+		if not record.get("actors") is Array or record.actors.is_empty():
+			return false
+		for actor in record.actors:
+			if not facts.confirmed(actor, record):
+				return false
+	_progress = saved.progress.duplicate(true)
 	_serial = saved.serial
 	_suspended = saved.suspended.duplicate(true)
 	return true
 
 func close() -> void:
+	feedback.close()
+	_progress.clear()
 	_queries.clear()
 	_suspended.clear()
 	passage = null

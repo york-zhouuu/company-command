@@ -128,7 +128,7 @@ func save(path: String) -> Error:
 	if not phase in ["running", "paused"] or _busy:
 		return ERR_BUSY
 	tick()
-	if not _modules.synchronize().is_empty():
+	if not _agenda.fault.is_empty() or not _modules.synchronize().is_empty():
 		return ERR_CANT_CREATE
 	var point: Dictionary = _world.cursor()
 	var agenda: Dictionary = _agenda.capture()
@@ -144,7 +144,13 @@ func save(path: String) -> Error:
 
 func status() -> Dictionary:
 	return {"phase": phase, "battle": battle, "branch": branch, "run": run, "at": _world.now,
+		"settlement_fault": _agenda.fault,
 		"spatial_ready": _modules.spatial_fault().is_empty()}
+
+func perception_history() -> Dictionary:
+	if not phase in ["finished", "history"]:
+		return {"status": "forbidden"}
+	return _modules.perception_history()
 
 func close() -> void:
 	phase = "closed"

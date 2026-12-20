@@ -1,7 +1,7 @@
 extends RefCounted
 ## A segment owns a state BEFORE its first record. Closed segments can leave RAM.
 ## Queries pin their upper sequence, not a live array of records.
-const FORMAT := "company-command/world/2"
+const FORMAT := "company-command/world/3"
 var entities := {}
 var head := 0
 var pending := {}
@@ -130,6 +130,17 @@ func record(seq: int) -> Dictionary:
 		return {}
 	return section.records[seq - section.first]
 
+# References are local to the saved branch. A sequence alone may identify
+# several independent groups and is never enough to choose between them.
+func effect(reference: Array) -> Dictionary:
+	if reference.size() != 2 or not reference[0] is int or not reference[1] is int:
+		return {}
+	var entry := record(reference[0])
+	if entry.is_empty() or reference[1] < 0 or reference[1] >= entry.effects.size():
+		return {}
+	var group: Dictionary = entry.effects.values()[reference[1]]
+	return group if group.get("ref") == reference else {}
+
 func at_time(at: int) -> int:
 	var lo := 0
 	var hi := head
@@ -232,23 +243,20 @@ func resume(saved: Dictionary, through: int) -> String:
 		return "invalid_boundary"
 	return ""
 
-func signals(kinds: Array, after: int, through: int, observer: String, position: Callable) -> Array:
-	var selected := {}
-	for kind in kinds:
-		var records: Array = _stimuli.get(kind, [])
-		var offset := records.bsearch_custom(after + 1, func(row, seq): return row[0] < seq)
-		for index in range(offset, records.size()):
-			var sample: Array = records[index]
-			if sample[0] > through:
+## Select by publication order. Only the contact reader knows the observer's
+## movement during a pulse. A location taken at either endpoint can miss it.
+func signal_commits(senses: Array, after: int, through: int, observer: String, since: int) -> Array:
+	var sequences := {}
+	for sense in senses:
+		var rows: Array = _stimuli.get(sense, [])
+		var start := rows.bsearch_custom(after + 1, func(row, seq): return row[0] < seq)
+		for i in range(start, rows.size()):
+			var row: Array = rows[i]
+			if row[0] > through:
 				break
-			if not sample[4].is_empty():
-				if sample[4] == observer:
-					selected[sample[0]] = true
-				continue
-			var here: Dictionary = position.call(sample[0], sample[3])
-			if here.has("point") and sample[1].has_point(here.point):
-				selected[sample[0]] = true
-	var ordered := selected.keys()
+			if row[3] >= since and (row[4] == "" or row[4] == observer):
+				sequences[row[0]] = true
+	var ordered := sequences.keys()
 	ordered.sort()
 	return ordered
 

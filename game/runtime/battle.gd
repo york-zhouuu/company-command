@@ -42,6 +42,9 @@ func resume() -> String:
 func finish() -> String:
 	return "idle" if _current == null else _current.finish()
 
+func perception_history() -> Dictionary:
+	return {"status": "idle"} if _current == null else _current.perception_history()
+
 func save(path: String) -> Error:
 	return ERR_UNCONFIGURED if _current == null else _current.save(path)
 

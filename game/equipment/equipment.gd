@@ -40,8 +40,8 @@ func configure(models: Dictionary, definitions: Dictionary) -> String:
 	_models = models.duplicate(true)
 	return ""
 
-func damage(id: String, item: String, function: String, source: int, at: int) -> Dictionary:
-	return submit(id, at, {"op": "damage", "item": item, "function": function, "cause": source})
+func damage(id: String, item: String, function: String, source: int, at: int, effect: Array = []) -> Dictionary:
+	return submit(id, at, {"op": "damage", "item": item, "function": function, "cause": source, "effect": effect})
 
 func attach(id: String, item: String, destination: Dictionary, at: int, replaced := "", displaced_to := {}) -> Dictionary:
 	return submit(id, at, {"op": "attach", "item": item, "destination": destination,
@@ -93,7 +93,9 @@ func prepare(job: Dictionary, _at: int) -> Dictionary:
 	if task.op == "damage":
 		if draft.read_entry(task.item, "functions", task.function) == null:
 			return reject("missing_function")
-		draft.cause(task.cause)
+		draft.consequence(task.cause, task.effect)
+		var operation_profile := operation(task.item, task.function)
+		draft.emit_here(operation_profile.get("damage_stimuli", {}), _at)
 		draft.set_entry(task.item, "functions", task.function, false)
 	elif task.op == "repair":
 		var row: Dictionary = draft.read(task.item, ["model", "placement", "service"])
@@ -143,13 +145,7 @@ func complete(job: Dictionary, point: Dictionary, at: int):
 	if cost > 0:
 		current.set_fact(task.item, "stock", stock.stock - cost)
 	if act.has("stimuli"):
-		var location: Dictionary = facts.position(task.item, facts.cursor())
-		if location.status != "ok":
-			return null
-		for kind in act.stimuli:
-			var profile: Dictionary = act.stimuli[kind]
-			current.stimulate(JSON.stringify([job.id, task.item, kind]), kind, location.pose.point,
-				profile.radius, profile.data, at, at)
+		current.emit_here(act.stimuli, at)
 	contribution.require("B1")
 	current.require("B1")
 	return [contribution, current]

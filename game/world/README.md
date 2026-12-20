@@ -1,6 +1,6 @@
-# E2 世界事实协议 · 第 2 版
+# E2 世界事实协议 · 第 3 版
 
-[对局和调度](../runtime/README.md) · [按模块反查](../../模块概要设计/跨模块交接.md) · [世界规格 W1–W10](../../openspec/changes/rewrite-world-entity-state/specs/world-entity-state/spec.md) · [接入进度](../../openspec/changes/rewrite-world-entity-state/tasks.md#下游接入表)
+[对局和调度](../runtime/README.md) · [按模块反查](../../模块概要设计/跨模块交接.md) · [世界规格 W1–W10](../../openspec/specs/world-entity-state/spec.md) · [接入进度](../../openspec/specs/world-entity-state/接入记录.md#下游接入表)
 
 **接一个新模块时先确定它要作什么判断。** 查下表找最窄的用途，取得 E1 绑定的 [Reader](reader.gd)。需要改变现场时，按原依据交 [Contribution](proposal.gd)，由 E1 在有效边界收齐。E2 是客观事实的唯一发布方。它不提供供模型、玩家、角色脚本或表现层遍历全场的接口。
 
@@ -42,6 +42,37 @@
 
 由实际作用方随贡献调用 `stimulate(id, kind, position, reach, detail, start, finish)`。位置为世界坐标，描述只能含该感官可用的物理材料。无持续实体也可交付。对本人的身体反馈走 `feedback`，绑定唯一接收人。持续变化由负责方按实际发生的时段提交，移动声源按位置变化分段。
 
+[读取入口](reader.gd) `stimuli(after, through, radius, senses, limit)` 返回 `stimuli/2`。E1 绑定本人、允许的感官、距离上限、有效时段和位置精度。按人、时段签发连续观察权限，单点过滤条件不能授权整段。调用方只能缩小范围。
+
+| 取得什么 | 使用约定 |
+| --- | --- |
+| 新增记录 | `after.seq` 不含，`through.seq` 含。按提交序号领取，`after.at` 不截断原接触。生效历史以授权 `since` 为下界，作用结束为上界。晚提交仍能取当时可得的段 |
+| 一次作用 | `items` 含内部 `ref = [提交序号, 笔内序位]`、`published`、感官 `kind`、按授权取整的 `position`、物理描述 `data` 和 `contacts`。不传生产方任务或器材编号。身体反馈仅指定本人取得 |
+| 本人接触 | [时段求交](stimulus_contacts.gd)按本人及各级宿主的运动、转向、挂接边界分段。`contacts` 中每段 `{seq, from, to}` 属于一个既有截面，起止均含，单位为整数微秒。瞬时为同一时刻。相邻截面可以连续接触，中间有空白时保留各段。同刻只取本笔已生效的依据 |
+| 续取与失败 | `partial` 表示按整笔返回，条数可能超过页限，用返回的 `point` 续取到原 `through`。`ok` 即使空页也返回覆盖终点。`missing_basis` 不确认覆盖，`obsolete` 撤销旧实例，`forbidden`、`invalid_interval` 回到申请方。读取格式仍为 `stimuli/2`。事发依据随 `world/3` 保存 |
+| 声路依据 | 仅持有世界与签发权限的 E1 可用 [World](world.gd) 的 `stimulus_source(port, observer, ref, basis)`。`basis` 用本次运行、接触段的 `seq` 和段内 `at`。E2 复核实际位置、权限、源范围和时间，给 G3 用的 `source` 包含原截面、感官和真实源位置。本人接收口拿不到未取整的源坐标。身体反馈不走声路 |
+
+E2 只交可能接触的证据。[E1 授权](../runtime/README.md#个人感知的受限入口)只承认同一 reader 已领取且未释放的接触段。[B2](../perception/README.md) 已领取原笔，按时段查询传播、分辨和决定注意。
+
+[本人条件与表面投影](sensory_view.gd)由 E1 持有，按有效截面组合本人姿态、H4 和 C5 限制、实际佩戴功能、地域和支承。外露特征、沿途透过比例只附在 G3 已采到的表面和射线上。B2 未取得通用实体读取权限。
+
+## 事发依据
+
+**同刻可以有多件事。** [发布](publication.gd)只为已成立的共同组分配 `effect = [提交序号, 该笔内的组序位]`。原始作用的 `root` 指向自身，后续贡献用 `derive(effect)` 接续。发布、重复回执、`receipt(key)` 和获准的 `cause_at(seq)` 都提供该依据。一般 `cause(seq)` 只表示曾依赖该截面，不会无条件把该笔所有事情合并。
+
+- 具体后果用 `consequence(seq, effect)`。若要从只有序号的物理来源继承，必须能唯一定位。多组未指明返回 `ambiguous_cause`，引用不符、来源冲突或缺历史退实际负责方。初始建局没有作用组，新作用自己成为根。
+- 同组的刺激、动作结果可以共用根。每条局部候选另交 `effect / root / branch / segment`。分支定位首段的作用、贡献和该贡献中的刺激。实际段按微秒计，针对同一来源可有多个独立后果。原任务键、设备编号与完整因果不进入个人材料。
+- `emit_here(profiles, at)` 由负责方在实际发生点提交。每个感官给 `radius` 和 `data`，只含感官可用物理描述。E2 在共同发布时按已生效的位置与各级宿主求世界坐标。不能用动作发起位置替代生效位置。`feedback(data, at)` 只发给贡献所指本人。本人动作提示另走 [D2、E3](../action/README.md)。
+
+| 实际来源 | 发生条件与采用 |
+| --- | --- |
+| [E5](../equipment/equipment.gd) 与 B1 | 功能定义 `stimuli` 随完成操作、扣量和发出同组生效。独立功能损坏可有 `damage_stimuli`。失败组不留刺激 |
+| [H2、H3](../structures/transit.gd) | `revise` 随构件和部件变化交可选瞬时刺激及原作用。原地持续作用用 `radiate(id, subject, effect, kind, profile, through)`。只接受本方、本对象已发布的依据，取当时实际位置。按共同边界交已经发生的部分，首段含起点，之后从下一有效微秒续接，取消只停止未来部分。迟交按事发截面起算，即使原件后来退场。此入口仅表示固定事发地点的余效 |
+| [H4](../people/limitations.gd) | `change` 的 `feedback` 单独形成一次身体刺激，无须创建持续限制。其余限制按功能、原因与作用分别记录和解除。C5 不代发身体作用 |
+| [E3](../action/occupancy.gd) | 每段在实际发布后供本人领取，到位刺激和身体受力随位置同组提交。未走部分不产生结果 |
+
+**存取**　历史段及基准用 `world/3`。旧 `world/2` 没有完整的分组、原作用和反馈领取资料，不能从同刻顺序猜测。候选局拒绝该版本，保留原档与原局。G3 空间投影仍为 2，E4 局部投影仍为 3。感官名称和物理参数属于生产方及获准用途，世界不推导战术或伤害。
+
 ## 写入、回执和更正
 
 1. 用 `begin(event, subject, effect, basis, step)` 建立贡献。业务键由原始事件、对象、效果和独立步骤组成。跨模块转交不另造一次作用。
@@ -62,4 +93,4 @@
 
 [贡献](proposal.gd)的 acquire 交需要在当前时刻新取得的条件。字段声明决定有权提出的角色与所需条件。[发布](publication.gd)排除冲突和几何不成立的提案后，再对剩余同轮事实求值。条件不成立只撤下依赖它的贡献组，再复核其余组。E2 本身不解释承载、伤亡、开门或车型。此前已经发布的轨迹保留，不把新落脚的规则扩展到已完成的其他动作。
 
-[接入记录](../../openspec/changes/rewrite-world-entity-state/tasks.md#下游接入表) · [E4 正式接口](../traversal/README.md)
+[接入记录](../../openspec/specs/world-entity-state/接入记录.md#下游接入表) · [E4 正式接口](../traversal/README.md)

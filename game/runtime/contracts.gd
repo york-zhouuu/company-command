@@ -26,7 +26,7 @@ func build(extensions: Dictionary) -> String:
 			"write": ["placement", "geometry", "stock", "functions", "owner", "service"], "emit": physical,
 			"propose": true, "relations": ["mounted", "carried"], "evidence": true, "deliver": ["D3", "D4"]},
 		"B1": {"read": ["identity", "placement"] + limits, "propose": true, "receive": true, "deliver": ["B1"]},
-		"B2": {"read": ["pose", "body_limits"], "personal": true, "senses": physical},
+		"B2": {"read": [], "personal": true, "senses": physical},
 		"G3": {"spatial": true, "read": spatial},
 		"H1": {"relations": ["structure"], "read": local, "propose": true},
 		"H2": {"write": ["geometry", "placement", "structure", "support", "passage"], "read": spatial + ["support", "passage", "structure"],
@@ -40,6 +40,8 @@ func build(extensions: Dictionary) -> String:
 			"propose": true, "bounded": true, "evidence": true, "receive": true},
 		"D3": {"read": local + ["structure", "hull", "functions"], "bounded": true, "receive": true, "evidence": true, "propose": true},
 		"D4": {"read": ["identity", "present", "structure", "hull", "injuries"], "bounded": true, "receive": true, "evidence": true, "propose": true}}
+	for role in ["D2", "E3"]:
+		policy[role].motion_receipts = true
 	policy.E3.relations = ["occupant"]
 	for role in ["E3", "E5", "H2", "H3"]:
 		policy[role].spatial_writes = true
@@ -49,6 +51,9 @@ func build(extensions: Dictionary) -> String:
 	var entries := Definitions.declarations()
 	entries.E4 = {"version": 3}
 	entries.merge({"E3": E3.declaration(), "D2": D2.declaration(), "E5": E5.declaration(), "B1": B1.declaration()})
+	entries.E3.fields.attention = {"type": TYPE_DICTIONARY}
+	policy.E3.write.append("attention")
+	policy.E3.read.append("attention")
 	for role in policy:
 		if policy[role].has("emit"):
 			policy[role].personal_signals = ["body"]

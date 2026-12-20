@@ -1,10 +1,13 @@
 extends "../runtime/work.gd"
 ## D2. Physical use and tickets have independent histories.
+const Feedback = preload("personal_feedback.gd")
+var feedback = Feedback.new("D2")
+var _stops := {}
 var authority
 var passage
 
 static func declaration() -> Dictionary:
-	return {"version": 2, "fields": {
+	return {"version": 3, "fields": {
 		"reservation": {"type": TYPE_DICTIONARY, "authorize": _authorized},
 		"capacity": {"type": TYPE_INT, "minimum": 1}}}
 
@@ -26,8 +29,53 @@ func transfer(id: String, slot: String, token: String, recipient: String, approa
 func withdraw(id: String, slot: String, token: String, actor: String) -> Dictionary:
 	return submit(id, facts.cursor().at, {"op": "withdraw", "slot": slot, "actor": actor, "token": token})
 
+# A rejected reservation has no sensory meaning. Only E3's interruption
+# of an actual, authorized approach can establish this opportunity to wait.
+func interrupted(progress: Dictionary, point: Dictionary) -> void:
+	var actor: String = progress.actor
+	var permit: Dictionary = facts.read(progress.slot, ["reservation"]).get("facts", {}).get("reservation", {})
+	if permit.get("token") != progress.token or permit.get("holder") != actor or point.at > permit.until:
+		return
+	if not facts.confirmed(actor, progress):
+		return
+	feedback.record(actor, progress, "blocked", point.at, point, progress)
+	_stops[actor] = {"effect": progress.effect.duplicate(), "root": progress.root.duplicate(),
+		"seq": point.seq, "to": point.at, "slot": progress.slot, "token": progress.token, "until": permit.until}
+
+# Waiting is a chosen use of an unredeemed permit. It lasts only while
+# the person stays there. No permission failure schedules it automatically.
+func wait_here(id: String, actor: String, token: String, until: int) -> Dictionary:
+	if not facts.accepting_input():
+		return {"status": "unavailable"}
+	var stop: Dictionary = _stops.get(actor, {})
+	var point: Dictionary = facts.cursor()
+	if stop.get("token") != token or until > stop.until or until <= point.at or not _holding(actor, stop):
+		return {"status": "obsolete"}
+	if stop.has("waiting") and result(stop.waiting).status == "pending":
+		return {"status": "already_waiting"}
+	var ticket := submit(id, until, {"op": "wait", "actor": actor, "stop": stop}, 0, true)
+	if ticket.status == "scheduled":
+		stop.waiting = id
+	return ticket
+
+func _holding(actor: String, stop: Dictionary) -> bool:
+	var point: Dictionary = facts.cursor()
+	var initial := {"run": point.run, "seq": stop.seq, "at": stop.to}
+	var permit: Dictionary = facts.read(stop.slot, ["reservation"]).get("facts", {}).get("reservation", {})
+	if permit.get("token") != stop.token or permit.get("holder") != actor or point.at > permit.until:
+		return false
+	var moved: Dictionary = facts.changes(actor, ["placement", "present"], initial, point, 1)
+	return moved.status == "ok" and moved.changes.is_empty()
+
+func limit(_job: Dictionary, _start: int, through: int, _plans: Array) -> int:
+	return through
+
 func prepare(job: Dictionary, at: int) -> Dictionary:
 	var task: Dictionary = job.data
+	if task.op == "wait":
+		if not _holding(task.actor, task.stop):
+			return reject("obsolete")
+		return {"result": {"status": "applied", "at": at}, "continue": at < job.due}
 	var point: Dictionary = facts.cursor() if task.op == "expire" else basis(job)
 	var draft = facts.begin(job.id, task.slot, task.op, point)
 	var row: Dictionary = draft.read(task.slot, ["reservation", "capacity", "members", "passage"])
@@ -82,6 +130,18 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	return {"group": draft}
 
 func settled(job: Dictionary, reply: Dictionary) -> void:
+	if job.data.op == "wait":
+		var stop: Dictionary = job.data.stop
+		var actor: String = job.data.actor
+		if reply.status == "applied":
+			var point: Dictionary = facts.cursor()
+			var start := {"run": point.run, "seq": stop.seq, "at": stop.to}
+			var changes: Dictionary = facts.changes(actor, ["placement", "present"], start, point, 1)
+			if changes.status != "ok" or not changes.changes.is_empty():
+				reply.status = "interrupted"
+			else:
+				feedback.record(actor, job, "waiting", job.start, point, stop)
+		return
 	if job.data.op in ["transfer", "reserve"] and not job.data.approach.is_empty() and passage != null:
 		if reply.status == "applied":
 			passage.adopt(job.data.actor, job.id, job.generation, str(reply.seq))
@@ -123,3 +183,24 @@ func permission(actor: String, slot: String, token: String, choice: Dictionary, 
 		if constraints.participants != choice.get("participants", []) or constraints.units != choice.get("units", 1):
 			return {}
 	return {"until": grant.until, "token": grant.token}
+
+func capture() -> Dictionary:
+	return {"feedback": feedback.capture(), "stops": _stops.duplicate(true)}
+
+func restore(saved: Dictionary) -> bool:
+	if not saved.get("stops") is Dictionary or not feedback.restore(saved.get("feedback", {}), facts):
+		return false
+	for actor in saved.stops:
+		var stop = saved.stops[actor]
+		if not stop is Dictionary or not stop.get("slot") is String or not stop.get("token") is String or not stop.get("until") is int:
+			return false
+		if not facts.confirmed(actor, stop):
+			return false
+	_stops = saved.stops.duplicate(true)
+	return true
+
+func close() -> void:
+	feedback.close()
+	_stops.clear()
+	authority = null
+	passage = null

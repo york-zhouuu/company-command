@@ -16,7 +16,7 @@
 
 ## 调用方接入
 
-1. E1 在候选实例装配前经 `Installation.install_spatial(role, approve)` 登记受信审批。业务模块通过 `install_owner` 声明消费 `G3`，在 `connect_owners` 获得 `resources.G3` 签发函数。内置 D2、E3 接收自己的 `bind_spatial` 参数。E4 的 `bind_motion` 单独接收 E3 用途签发函数，供 E3 的 `travel` 协作。不能把现场权交给 C4 或 E4 的路线估算端。
+1. E4、D2、E3 通过 `Installation.install_spatial(role, approve)` 绑定受信审批。B2 由 [E1 个人授权](../runtime/README.md#个人感知的受限入口) 按实际接触及本人 reader 单独签发，指定来源的端口禁止省略 `source` 改作范围发现。业务模块通过 `install_owner` 声明消费 `G3`，在 `connect_owners` 获得 `resources.G3` 签发函数。内置 D2、E3 接收自己的 `bind_spatial` 参数。E4 的 `bind_motion` 单独接收 E3 用途签发函数，供 E3 的 `travel` 协作。不能把现场权交给 C4 或 E4 的路线估算端。
 2. 调用签发函数 `issue.call(request)`，以受信的实际工作为审批依据。审批方从本次职责给出下表的授权，拒绝时返回空。消费方不能从关卡数据自授权限。每次领取前重查，失效就撤销。审批与权限只在受信模块间流转。
 3. 使用返回端口上唯一获准的操作。请求与结果都是值，不能提交节点、模型、回调或持有世界索引。需要在新实例继续的工作由使用方保存原目的、有效时间、已采用结果和剩余事项，换局重新申请，不能重新发布已采纳的结果。
 
@@ -56,4 +56,4 @@
 3. [复核](review.gd)在当前截面重新计算相对运动与最终装配关系，包含同轮进入者和被替换的部件。仅在依据完整、未发生穿入或无法判清的接触时返回 `clear`。接触地面本身不决定动作成败。回执按贡献键包含 `key / point / coverage / version / status`。
 4. E2 只采用本轮有效的 `clear`。缺证、过时、相交、精度内不确定分别退回 `missing_geometry / obsolete_geometry / spatial_conflict / uncertain_geometry`。有一组退出时，按剩余候选复核，离开者可能仍在原地。已结清的其他事实保留。
 
-**交付与接入**　E1、E2、G6 的空间数据与提交回程已有代码连接。B2、D2、E3、E4 的实际发起和采用分别由其变更承接。E4 的现场判断见[通行与寻路交接](../../模块概要设计/跨模块交接.md#e4-通行与寻路)。未进行游戏测试。
+**交付与接入**　E1、E2、G6 的空间数据与提交回程已有代码连接。[B2 取样](../perception/sampling.gd)已使用观察和传播路径，[感官处理](../perception/senses.gd)只采用有效样本。E4 的现场判断见[通行与寻路交接](../../模块概要设计/跨模块交接.md#e4-通行与寻路)。未进行游戏测试。

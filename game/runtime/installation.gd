@@ -1,5 +1,9 @@
 extends RefCounted
 ## Composition belongs to the game build. No level or save can request more rights.
+const PersonalAccess = preload("personal_access.gd")
+const Perception = preload("../perception/service.gd")
+const ObservationAccess = preload("observation_access.gd")
+const Gaze = preload("../action/observation.gd")
 const Consent = preload("../action/consent.gd")
 const Reservations = preload("../action/reservations.gd")
 const Occupancy = preload("../action/occupancy.gd")
@@ -18,6 +22,8 @@ var _members := {}
 var _world
 var _queue
 var _active := false
+var _personal
+var _observation = ObservationAccess.new()
 var _inputs := {}
 var _subscriptions := {}
 var _authorizers := {}
@@ -27,11 +33,15 @@ var _spatial_fault := ""
 func _init() -> void:
 	install_owner("G6", _new_catalog, Callable())
 	install_owner("G3", _new_spatial, Spatial.authorize, ["G6"])
+	install_owner("B2", _new_perception, _observation.approve, ["G3", "D2", "E3"])
 	var traversal = Grants.new()
 	install_owner("E4", _new_traversal.bind(traversal), traversal.approve.bind("facts"), ["G3"])
 	install_spatial("E4", traversal.approve.bind("clearance"))
 	install_spatial("E3", traversal.approve.bind("sweep"))
 	install_spatial("D2", traversal.approve.bind("overlap"))
+
+static func _new_perception():
+	return Perception.new()
 
 static func _new_traversal(grants):
 	return Traversal.new(grants)
@@ -45,7 +55,7 @@ static func _new_spatial():
 # E1 installs only trusted approvers. A consumer receives a role-bound
 # issuer, never the service, the global reader or authority to select a role.
 func install_spatial(role: String, approve: Callable) -> void:
-	if not _active and Spatial.PURPOSES.has(role):
+	if not _active and role != "B2" and Spatial.PURPOSES.has(role):
 		_spatial_approvals[role] = approve
 
 func _spatial_port(request: Dictionary, role: String):
@@ -56,6 +66,19 @@ func _spatial_port(request: Dictionary, role: String):
 func spatial_phase(phase: String) -> void:
 	_members.G3.set_phase(phase)
 	_members.E4.set_phase(phase)
+	_members.B2.set_phase(phase)
+
+func _settled(cut: Dictionary, serial: int) -> String:
+	_spatial_fault = _members.G3.synchronize()
+	if not _spatial_fault.is_empty():
+		return "G3/" + _spatial_fault
+	var issue: String = _observation.refresh()
+	if not issue.is_empty():
+		return issue
+	return _members.B2.observe_boundary(cut, serial)
+
+func perception_history() -> Dictionary:
+	return _members.B2.history()
 
 func synchronize() -> String:
 	if _running():
@@ -83,7 +106,10 @@ func _port(scope: Dictionary, role: String):
 		var approved = approval.call(scope.duplicate(true))
 		if not approved is Dictionary:
 			return null
-		return _world.access(role, approved)
+		var reader = _world.access(role, approved)
+		if role == "B2":
+			_personal.bind(reader, approved)
+		return reader
 	return _world.access(role, scope)
 
 func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
@@ -96,10 +122,20 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 	var problem: String = _members.E5.configure(content.get("equipment", {}), content.entities.get("E5", {}))
 	if not problem.is_empty():
 		return problem
+	problem = _observation.open(world, content)
+	if not problem.is_empty():
+		return problem
+	var gaze = Gaze.new()
+	gaze.bind(world.access("E3"), queue.bind("E3.attention", gaze))
+	gaze.configure(_observation.profile)
+	_members["E3.attention"] = gaze
 	_attach("D2", Reservations.new())
 	_members.D2.authority = _members.D1
 	_attach("E3", Occupancy.new())
 	_members.E3.permits = _members.D2
+	problem = _members.E3.configure(content.get("modules", {}).get("E3", {}).get("methods", {}))
+	if not problem.is_empty():
+		return "E3/" + problem
 	_attach("B1", Transmission.new())
 	_members.B1.equipment = _members.E5
 	for role in ["H2", "H3"]:
@@ -117,10 +153,17 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 			return "duplicate_owner/" + role
 		var participant = factories[role].call()
 		_members[role] = participant
+		if role == "G3":
+			_personal = PersonalAccess.new(world, participant)
+			_personal.light_at = _observation.light_at
 		var error: String = participant.install(_port.bind(role), queue.bind(role, participant), content.get("modules", {}).get(role, {}), restoring)
 		if not error.is_empty():
 			return role + "/" + error
+	problem = _observation.bind_geometry(_members.G6)
+	if not problem.is_empty():
+		return problem
 	queue.on_boundary(_members.E4.update_time)
+	queue.after_settlement(_settled)
 	world.bind_review(_members.G3.review)
 	for actor in content.entities.get("C2", {}):
 		_inputs[actor] = _members.D1.bind_actor(actor)
@@ -131,9 +174,30 @@ func connect_owners() -> String:
 		var service = _members[role]
 		if service.has_method("connect_owners"):
 			var resources := {}
+			if role == "B2":
+				resources.attendance = _observation.attendance
+				resources.conditions = _observation.conditions
+				resources.windows = _observation.windows
+				resources.point = _world.cursor
 			for provider in _subscriptions.get(role, []):
 				if not _members.has(provider):
 					return "missing_owner/" + provider
+				if provider == "B2":
+					if not role in ["B3", "C5", "D3"]:
+						return "invalid_perception_use/" + role
+					resources.B2 = _bind_personal.bind(role)
+					continue
+				if provider == "E3.attention":
+					if not role in ["C1", "C3"]:
+						return "invalid_attention_use/" + role
+					resources[provider] = _bind_focus.bind(role)
+					continue
+				if role == "B2" and provider in ["D2", "E3", "G3"]:
+					if provider == "G3":
+						resources.G3 = _observation.observe.bind(_personal.observe)
+					else:
+						resources[provider] = _personal.feedback.bind(_members[provider].feedback)
+					continue
 				if provider == "D1" and role in ["C1", "C3"]:
 					resources.D1 = _members.D1.bind_delegation
 					continue
@@ -158,6 +222,33 @@ func connect_owners() -> String:
 	_members.D2.passage = _members.E4.bind_assessment(_spatial_port.bind("D2"))
 	return ""
 
+# Consumer approvers bind a deployment, not a caller-selected actor ID.
+func _attending(proof: Dictionary, role: String) -> String:
+	if not _active or not _authorizers[role].is_valid():
+		return ""
+	var approved = _authorizers[role].call(proof.duplicate(true))
+	if not approved is Dictionary:
+		return ""
+	var actor: String = approved.get("observer", "")
+	return actor if not _observation.profile(actor).is_empty() else ""
+
+func _bind_personal(proof: Dictionary, version: int, role: String):
+	var actor := _attending(proof, role)
+	if actor.is_empty():
+		return null
+	return _members.B2.bind_use(actor, role, version, _attending.bind(proof.duplicate(true), role))
+
+func _bind_focus(proof: Dictionary, role: String) -> Callable:
+	var actor := _attending(proof, role)
+	if actor.is_empty():
+		return Callable()
+	return _focus.bind(actor, proof.duplicate(true), role)
+
+func _focus(id: String, intent: Dictionary, prior: int, actor: String, proof: Dictionary, role: String) -> Dictionary:
+	if not _running() or _attending(proof, role) != actor:
+		return {"status": "obsolete"}
+	return _members["E3.attention"].direct(actor, id, intent, prior)
+
 func install_owner(role: String, factory: Callable, authorize: Callable, consumes: Array = []) -> void:
 	if factories.has(role) or _active:
 		return
@@ -175,6 +266,12 @@ func capture() -> Dictionary:
 	return states
 
 func restore(states: Dictionary) -> bool:
+	if not states.has("B2") and not states.has("E3.attention") and _queue.predates_observers():
+		states = states.duplicate()
+		states["E3.attention"] = {}
+		states.B2 = {"legacy_boundary": true}
+	elif states.get("B2", {}).has("legacy_boundary"):
+		return false
 	if states.size() != _members.size():
 		return false
 	for role in _members:
@@ -190,6 +287,9 @@ func activate() -> void:
 func close() -> void:
 	_active = false
 	_inputs.clear()
+	_observation.close()
+	if _personal != null:
+		_personal.close()
 	for role in _members:
 		if _members[role].has_method("close"):
 			_members[role].close()
