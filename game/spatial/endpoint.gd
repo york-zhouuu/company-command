@@ -83,6 +83,8 @@ func _observation(req: Dictionary) -> String:
 			return "invalid_request"
 	if req.radius > _scope.radius or req.half_angle > PI or (cone < PI and heading.angle_to(req.direction) + req.half_angle > cone + 0.000001):
 		return "forbidden"
+	if _scope.get("source_only", false) and not req.has("source"):
+		return "forbidden"
 	if req.has("source"):
 		if not req.source is String or not _scope.get("sources", {}).get(req.source) is Dictionary:
 			return "forbidden"

@@ -1,5 +1,6 @@
 extends RefCounted
 ## Composition belongs to the game build. No level or save can request more rights.
+const PersonalAccess = preload("personal_access.gd")
 const Consent = preload("../action/consent.gd")
 const Reservations = preload("../action/reservations.gd")
 const Occupancy = preload("../action/occupancy.gd")
@@ -18,6 +19,7 @@ var _members := {}
 var _world
 var _queue
 var _active := false
+var _personal
 var _inputs := {}
 var _subscriptions := {}
 var _authorizers := {}
@@ -45,7 +47,7 @@ static func _new_spatial():
 # E1 installs only trusted approvers. A consumer receives a role-bound
 # issuer, never the service, the global reader or authority to select a role.
 func install_spatial(role: String, approve: Callable) -> void:
-	if not _active and Spatial.PURPOSES.has(role):
+	if not _active and role != "B2" and Spatial.PURPOSES.has(role):
 		_spatial_approvals[role] = approve
 
 func _spatial_port(request: Dictionary, role: String):
@@ -83,7 +85,10 @@ func _port(scope: Dictionary, role: String):
 		var approved = approval.call(scope.duplicate(true))
 		if not approved is Dictionary:
 			return null
-		return _world.access(role, approved)
+		var reader = _world.access(role, approved)
+		if role == "B2":
+			_personal.bind(reader, approved)
+		return reader
 	return _world.access(role, scope)
 
 func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
@@ -100,6 +105,9 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 	_members.D2.authority = _members.D1
 	_attach("E3", Occupancy.new())
 	_members.E3.permits = _members.D2
+	problem = _members.E3.configure(content.get("modules", {}).get("E3", {}).get("methods", {}))
+	if not problem.is_empty():
+		return "E3/" + problem
 	_attach("B1", Transmission.new())
 	_members.B1.equipment = _members.E5
 	for role in ["H2", "H3"]:
@@ -117,6 +125,8 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 			return "duplicate_owner/" + role
 		var participant = factories[role].call()
 		_members[role] = participant
+		if role == "G3":
+			_personal = PersonalAccess.new(world, participant)
 		var error: String = participant.install(_port.bind(role), queue.bind(role, participant), content.get("modules", {}).get(role, {}), restoring)
 		if not error.is_empty():
 			return role + "/" + error
@@ -134,6 +144,12 @@ func connect_owners() -> String:
 			for provider in _subscriptions.get(role, []):
 				if not _members.has(provider):
 					return "missing_owner/" + provider
+				if role == "B2" and provider in ["D2", "E3", "G3"]:
+					if provider == "G3":
+						resources.G3 = _personal.observe
+					else:
+						resources[provider] = _personal.feedback.bind(_members[provider].feedback)
+					continue
 				if provider == "D1" and role in ["C1", "C3"]:
 					resources.D1 = _members.D1.bind_delegation
 					continue
@@ -190,6 +206,8 @@ func activate() -> void:
 func close() -> void:
 	_active = false
 	_inputs.clear()
+	if _personal != null:
+		_personal.close()
 	for role in _members:
 		if _members[role].has_method("close"):
 			_members[role].close()

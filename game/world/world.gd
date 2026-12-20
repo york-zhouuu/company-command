@@ -5,6 +5,7 @@ const Attachments = preload("attachments.gd")
 const Reader = preload("reader.gd")
 const Data = preload("contract.gd")
 const Track = preload("trajectory.gd")
+const Contacts = preload("stimulus_contacts.gd")
 var run: String
 var now := 0
 var live := false
@@ -82,15 +83,23 @@ func access(role: String, scope: Dictionary = {}):
 		return null
 	var rights := {"version": _rules.versions[role], "self_only": grant.get("personal", false), "fields": _rules.readers[role], "propose": grant.get("propose", false),
 		"spatial": grant.get("spatial", false), "receive": grant.get("receive", false),
-		"evidence": grant.get("evidence", false)}
+		"evidence": grant.get("evidence", false), "motion_receipts": grant.get("motion_receipts", false)}
 	for field in ["since", "until", "ids", "observer", "filter"]:
 		if scope.has(field):
 			rights[field] = scope[field]
 	if rights.has("observer") and not _log.entities.get(rights.observer, {}).get("present", false):
 		return null
 	if grant.has("senses"):
-		if scope.get("range", -1) < 0 or scope.get("precision", -1) < 0 or not scope.has("senses"):
+		# A point predicate cannot authorize a continuous exposure. Use a
+		# separate, time-bounded grant for each permitted observation window.
+		if not scope.has("observer") or not scope.get("senses") is Array or scope.has("filter"):
 			return null
+		if not scope.get("since", 0) is int or not scope.get("until", now) is int:
+			return null
+		for key in ["range", "precision"]:
+			var value = scope.get(key, -1)
+			if not (value is float or value is int) or not is_finite(value) or value < 0:
+				return null
 		for sense in scope.senses:
 			if not grant.senses.has(sense):
 				return null
@@ -125,6 +134,9 @@ func finish_boundary() -> void:
 
 func bind_review(review: Callable) -> void:
 	_spatial_review = review
+
+func accepting_receipts() -> bool:
+	return live and running and not _open
 
 func publish(groups: Array) -> Dictionary:
 	if not _open or not running:
@@ -281,44 +293,58 @@ func close() -> void:
 func changes(id: String, after: int, through: int) -> Array:
 	return _log.changes(id, after, through)
 
-func _at_signal(seq: int, at: int, observer: String) -> Dictionary:
-	var when := {"run": run, "seq": seq, "at": at}
-	if entry(seq).get("at") != at:
-		when = point_at(at)
-	if not when.has("seq"):
-		return {}
-	return location(observer, when)
+func local_events(observer: String, since: int, radius: float, senses: Array, after: Dictionary, through: Dictionary, limit: int, precision: float) -> Dictionary:
+	var query = Contacts.new(_log, run, observer, since)
+	return query.page(after, through, senses, radius, precision, limit)
 
-func local_events(observer: String, radius: float, senses: Array, after: Dictionary, through: Dictionary, limit: int, precision: float) -> Dictionary:
-	var items := []
-	for seq in _log.signals(senses, after.seq, through.seq, observer, _at_signal.bind(observer)):
-		var event := entry(seq)
-		if event.is_empty():
-			return {"status": "missing_basis"}
-		var cut := {"run": run, "at": event.at, "seq": seq}
-		for pulse in event.pulses:
-			if not senses.has(pulse.kind) or pulse.end < after.at:
-				continue
-			if pulse.get("recipient", observer) != observer:
-				continue
-			var when := cut if pulse.end == cut.at else point_at(pulse.end)
-			if not when.has("seq"):
-				return {"status": "missing_basis"}
-			var here := location(observer, when)
-			if here.is_empty() or (not pulse.has("recipient") and here.point.distance_to(pulse.point) > minf(radius, pulse.radius)):
-				continue
-			var where: Vector3 = pulse.point
-			if precision > 0:
-				where = where.snapped(Vector3.ONE * precision)
-			items.append({"ref": [seq, pulse.id], "kind": pulse.kind, "position": where,
-				"from": maxi(after.at, pulse.start), "to": pulse.end, "data": pulse.data.duplicate(true)})
-		if missing():
-			return {"status": "missing_basis"}
-		if items.size() >= limit and seq < through.seq:
-			return {"status": "partial", "point": cut, "through": through, "items": items}
+## E1 resolves an E2 exposure for a G3 source grant. Use the original pulse
+## even after the emitting object has retired. No by-ID entity lookup.
+func stimulus_source(port, observer: String, reference: Array, basis: Dictionary) -> Dictionary:
+	if not issued(port) or not valid_point(basis):
+		return {"status": "obsolete"}
+	if reference.size() != 2 or not reference[0] is int or not reference[1] is int:
+		return {"status": "invalid_reference"}
+	if not port.exposed(reference, basis):
+		return {"status": "forbidden"}
+	var seq: int = reference[0]
+	var index: int = reference[1]
+	var event := entry(seq)
 	if missing():
 		return {"status": "missing_basis"}
-	return {"status": "ok", "point": through.duplicate(), "items": items, "precision": precision}
+	if event.is_empty() or index < 0 or index >= event.pulses.size():
+		return {"status": "forbidden"}
+	var pulse: Dictionary = event.pulses[index]
+	if pulse.has("recipient") or basis.at < pulse.start or basis.at > pulse.end:
+		return {"status": "forbidden"}
+	var original: int = seq if basis.at == event.at else _log.at_time(basis.at)
+	if pulse.has("site") and entry(pulse.site).get("at") == basis.at:
+		original = pulse.site
+	if missing():
+		return {"status": "missing_basis"}
+	if original != basis.seq or not port.allows_signal(self, observer, pulse.kind, basis, 0.0):
+		return {"status": "forbidden"}
+	var here := location(observer, basis)
+	if missing() or here.is_empty():
+		return {"status": "missing_basis"}
+	var distance: float = here.point.distance_to(pulse.point)
+	if distance > pulse.radius or not port.allows_signal(self, observer, pulse.kind, basis, distance):
+		return {"status": "forbidden"}
+	return {"status": "ok", "source": {"basis": basis.duplicate(), "sense": pulse.kind, "position": pulse.point}}
+
+# Owner checkpoint validation. No historical record or scene query leaves E2.
+func confirms_motion(actor: String, item: Dictionary) -> bool:
+	if not item.get("effect") is Array or not item.get("root") is Array:
+		return false
+	var cut := {"run": run, "seq": item.get("seq"), "at": item.get("to")}
+	if not valid_point(cut):
+		return false
+	var group: Dictionary = _log.effect(item.effect)
+	if group.is_empty() or group.root != item.root or item.effect[0] > cut.seq or _log.effect(item.root).is_empty():
+		return false
+	for part in group.intent:
+		if part.paths.has(actor):
+			return true
+	return false
 
 func requires_review(role: String, patches: Dictionary) -> bool:
 	if not _policy[role].get("spatial_writes", false):

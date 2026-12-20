@@ -53,6 +53,22 @@ func _prepare_part(group, part, staged: Dictionary) -> String:
 	for seq in part.sources:
 		if seq < 1 or seq > part.point.seq:
 			return "invalid_cause"
+	var source: Array = part.origin
+	if source.is_empty() and part.inherited and not part.pulses.is_empty():
+		var prior: Dictionary = _log.record(part.sources.front())
+		if prior.is_empty():
+			return "missing_basis"
+		if part.sources.size() != 1 or prior.effects.size() > 1:
+			return "ambiguous_cause"
+		if prior.effects.size() == 1:
+			source = prior.effects.values().front().ref
+	if not source.is_empty():
+		var parent: Dictionary = _log.effect(source)
+		if parent.is_empty() or not part.sources.has(source[0]):
+			return "missing_basis" if _world.missing() else "invalid_cause"
+		if staged.has("root") and staged.root != parent.root:
+			return "conflicting_origins"
+		staged.root = parent.root
 	for id in part.dependencies:
 		if not _owned(group, part, id):
 			return "obsolete"
@@ -126,12 +142,28 @@ func _prepare_part(group, part, staged: Dictionary) -> String:
 		if path.front().at < part.point.at or path.back().at != _world.now or not part.edits.get(id, {}).has("placement"):
 			return "invalid_interval"
 		staged.paths[id] = path
-	for pulse in part.pulses:
+	for i in part.pulses.size():
+		var pulse: Dictionary = part.pulses[i].duplicate(true)
 		if pulse.id.is_empty() or (pulse.has("recipient") and not _owned(group, part, pulse.recipient)):
 			return "invalid_stimulus"
-		staged.touches.append(["stimulus", pulse.id])
 		if not _world.can_stimulate(role, pulse) or pulse.start < part.point.at or pulse.end < pulse.start or pulse.end > _world.now or pulse.radius < 0.0:
 			return "invalid_stimulus"
+		if pulse.has("anchor"):
+			if pulse.anchor != part.subject or pulse.start != _world.now or not _log.entities.get(part.subject, {}).has("placement"):
+				return "missing_basis"
+		elif not pulse.get("point") is Vector3:
+			return "missing_basis"
+		if pulse.has("site") and (part.origin.is_empty() or pulse.site != part.origin[0] or _log.record(pulse.site).at > pulse.start):
+			return "invalid_cause"
+		var claim := ["stimulus", pulse.id]
+		if claim in staged.touches:
+			return "duplicate_stimulus"
+		staged.touches.append(claim)
+		if pulse.has("stream"):
+			var first: Dictionary = _log.effect(pulse.stream)
+			if first.is_empty() or first.root != staged.get("root") or not first.owners.has(role):
+				return "invalid_cause"
+		pulse.branch = [staged.part, i]
 		staged.pulses.append(pulse)
 	for letter in part.letters:
 		if not _rules.routes[role].has(letter.recipient):
@@ -166,7 +198,8 @@ func _prepare(group) -> String:
 	if not prior.is_empty():
 		if prior.result.intent != bundle:
 			return "effect_conflict"
-		_answers[group] = {"status": "already_applied", "seq": prior.seq, "at": prior.at}
+		_answers[group] = {"status": "already_applied", "seq": prior.seq, "at": prior.at,
+			"effect": prior.result.ref.duplicate(), "root": prior.result.root.duplicate()}
 		return ""
 	var effect_keys := {}
 	for part in participants:
@@ -181,6 +214,7 @@ func _prepare(group) -> String:
 		for contributor in part.required:
 			if not owners.has(contributor):
 				return "incomplete_group"
+		staged.part = participants.find(part)
 		var issue := _prepare_part(group, part, staged)
 		if not issue.is_empty():
 			return issue
@@ -247,14 +281,25 @@ func settle(groups: Array) -> Dictionary:
 						entry.patch[id][field][name] = value
 		edges.merge(staged.links)
 		entry.paths.merge(staged.paths)
-		entry.effects[group.key] = {"intent": staged.intent, "owners": staged.owners, "spatial": staged.get("spatial", {})}
+		var reference := [_log.head + 1, entry.effects.size()]
+		var root: Array = staged.get("root", reference)
+		entry.effects[group.key] = {"intent": staged.intent, "owners": staged.owners,
+			"spatial": staged.get("spatial", {}), "ref": reference, "root": root}
+		for pulse in staged.pulses:
+			pulse.effect = reference
+			pulse.root = root
+			pulse.branch = pulse.get("stream", reference) + pulse.branch
 		entry.mail.append_array(staged.mail)
 		entry.ack.append_array(staged.ack)
 		entry.pulses.append_array(staged.pulses)
-		_answers[group] = {"status": "applied", "at": _world.now, "seq": _log.head + 1}
+		_answers[group] = {"status": "applied", "at": _world.now, "seq": _log.head + 1,
+			"effect": reference.duplicate(), "root": root.duplicate()}
 	if not entry.effects.is_empty():
 		var issue: String = _world.relations.apply(_log.entities, entry.patch, edges)
 		if issue.is_empty():
+			for pulse in entry.pulses:
+				if pulse.has("anchor"):
+					pulse.point = _at_publication(pulse.anchor, entry.patch)
 			_log.append(entry.duplicate(true))
 		else:
 			for group in _changes:
@@ -266,6 +311,16 @@ func settle(groups: Array) -> Dictionary:
 			reply.status = "already_applied"
 		_answers[group] = reply
 	return _answers
+
+# Relations were resolved as one group above. For a concurrent retirement
+# the last physical placement remains the site of the instantaneous effect.
+func _at_publication(id: String, patch: Dictionary) -> Vector3:
+	var position := Vector3.ZERO
+	while not id.is_empty():
+		var placement: Dictionary = patch.get(id, {}).get("placement", _log.entities.get(id, {}).get("placement"))
+		position = placement.get("basis", Basis.IDENTITY) * position + placement.point
+		id = placement.get("host", "")
+	return position
 
 func _same(a, b) -> bool:
 	if a.others.size() != b.others.size() or not _world.issued(a.port) or a.identity() != b.identity():

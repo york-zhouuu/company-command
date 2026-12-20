@@ -1,6 +1,6 @@
 # E1 装配、时间与存取协议 · 第 2 版
 
-[项目入口](../README.md) · [E2 协议](../world/README.md) · [调度规格](../../openspec/changes/rewrite-world-entity-state/specs/simulation-event-scheduling/spec.md) · [接入表](../../openspec/changes/rewrite-world-entity-state/tasks.md#下游接入表)
+[项目入口](../README.md) · [E2 协议](../world/README.md) · [调度规格](../../openspec/specs/simulation-event-scheduling/spec.md) · [接入表](../../openspec/specs/world-entity-state/接入记录.md#下游接入表)
 
 ## 新模块从哪里接入
 
@@ -47,8 +47,22 @@ X1 的 `now` 是可推进到的上界。E1 在该范围内依次选最早到期�
 
 **H4、C5**　[限制记录](../people/limitations.gd)按负责方、作用对象、功能和原因分别增减。只负责提交已判明的影响。伤情计算、心理演变和持续复查仍由 H4、C5 交付。
 
+## 个人感知的受限入口
+
+[Installation](installation.gd) 已装配 [PersonalAccess](personal_access.gd)。E1 的事发来源签发和本人反馈领取由同一份出勤权限约束。B2 通过 `install_owner` 声明消费 `G3 / D2 / E3` 并提供本人的审批。
+
+| B2 怎样调用 | E1 的约束和结果 |
+| --- | --- |
+| 经安装时的 `issue.call(scope)` 取得 E2 的本人 reader | 审批给出 `observer / since / until / range / precision / senses`，局内出勤编号、有效微秒和米。授权的 `observation[sense]` 可限定局部 `offset / direction / half_angle`。只在 `discovery` 指定可独立发现候选的感官 |
+| `resources.G3.call(reader, {sense, ref, basis})` | 先用同一 reader 实际取 [stimuli/2](../world/README.md#局部刺激给-b2)。只交原笔引用和接触段内的精确截面。E1 用 E2 的 `stimulus_source` 解析，校对主体、接触时段、感官及距离，把真实来源只绑定给 G3。成功返回 `ok` 和 `port`。禁止调用方填坐标 |
+| `port.observe` 与 G3 的续取、取消 | 按 [G3](../spatial/README.md) 的观察格式带上同一人、感官、`point = basis` 和 `source = "signal"`，不带终点。该端口必须指定来源，不能兼做范围发现。每次续取都重核原授权。全部使用完再 `reader.release_stimuli(through_seq)` 释放已处理的原笔 |
+| `resources.G3.call(reader, {sense})` | 只给已批准的独立发现用途。不能通过此入口指定另一个真实声源。本人身体反馈不需要几何查询 |
+| `resources.D2.call(reader)`、`resources.E3.call(reader)` | [本人反馈 v1](../action/README.md#领取与确认-v1) 绑定同一出勤者，处理待领与逐项回执 |
+
+无权、过期、缺依据和请求错误回 B2，不能形成个人观察结论。读档从原材料重领接触段、重签权限。
+
 ## 存档和历史
 
 `save(path)` 使用 `user://` 下的清单，历史段留在 `user://world-segments/`。保存点包含对局和分支、内容与规则版本、X1 时刻和暂停状态、调度代次及待办、世界基准与追加段、待领记录和各方状态。先写独立段，再通过同目录临时文件替换清单。迁移存档需要连同引用的历史段一起保留。
 
-`load_slot(path)` 从基准装入已确认的差异，建立新运行和分支。已完成动作不重新提交。只读历史用 `load_slot(path, true)`，停表并关闭调度。只读模式不等于已交付玩家回放界面。旧版 `session/1` 与 `world/1` 没有无损转换依据，拒绝载入。缺段、版本不符或任何启用方无法恢复时保留原局、原档。
+`load_slot(path)` 从基准装入已确认的差异，建立新运行和分支。已完成动作不重新提交。只读历史用 `load_slot(path, true)`，停表并关闭调度。只读模式不等于已交付玩家回放界面。本次会话清单仍为 `session/2`。世界历史为 `world/3`，D2、E3 声明为 3。旧世界历史和旧反馈进度缺少原作用或领取依据，拒绝载入。缺段、版本不符或任何启用方无法恢复时保留原局、原档。

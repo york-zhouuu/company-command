@@ -7,6 +7,7 @@ var _origin: WeakRef
 var _name: String
 var _grant: Dictionary
 var _revoked := false
+var _exposures := {}
 
 func _init(world, name: String, scope: Dictionary) -> void:
 	_origin = weakref(world)
@@ -18,6 +19,7 @@ func owner() -> String:
 
 func revoke() -> void:
 	_revoked = true
+	_exposures.clear()
 	var world = _origin.get_ref()
 	if world != null:
 		world.release(get_instance_id())
@@ -136,16 +138,46 @@ func spatial_changes(after: Dictionary, through: Dictionary = {}, limit: int = 0
 		return {"status": "forbidden"}
 	return world.space_delta(_name, after, through, limit)
 
+## after/through pin the publication page. The observer's grant limits the
+## original exposure time even when the producer publishes later.
 func stimuli(after: Dictionary, through: Dictionary, radius: float, senses: Array, limit: int = 128) -> Dictionary:
 	var world = _origin.get_ref()
-	if not valid(world) or not _grant.has("senses") or radius < 0 or radius > _grant.range or limit < 1:
+	if not valid(world):
+		return {"status": "obsolete"}
+	if not _grant.has("senses") or not is_finite(radius) or radius < 0 or radius > _grant.range:
 		return {"status": "forbidden"}
-	if not world.interval(after, through) or after.at < _grant.get("since", 0):
-		return {"status": "invalid_interval"}
 	for sense in senses:
 		if not _grant.senses.has(sense):
 			return {"status": "forbidden"}
-	return world.local_events(_grant.observer, radius, senses, after, through, limit, _grant.get("precision", 0.0))
+	if not world.interval(after, through) or limit < 1:
+		return {"status": "invalid_interval"}
+	var since: int = _grant.get("since", 0)
+	if through.at < since or not _visible(world, _grant.observer, through):
+		return {"status": "forbidden"}
+	var page: Dictionary = world.local_events(_grant.observer, since, radius, senses, after, through, limit, _grant.precision)
+	for item in page.get("items", []):
+		if item.kind != "body":
+			_exposures.get_or_add(item.ref[0], {})[item.ref[1]] = item.contacts.duplicate(true)
+	return page
+
+func release_stimuli(through_seq: int) -> void:
+	for seq in _exposures.keys():
+		if seq <= through_seq:
+			_exposures.erase(seq)
+
+func exposed(reference: Array, basis: Dictionary) -> bool:
+	if reference.size() != 2:
+		return false
+	for span in _exposures.get(reference[0], {}).get(reference[1], []):
+		if span.seq == basis.seq and span.from <= basis.at and basis.at <= span.to:
+			return true
+	return false
+
+## Only the issuing world can resolve a source. This reader never hands an
+## unrounded source coordinate to the owner of the perception port.
+func allows_signal(world, observer: String, sense: String, at: Dictionary, distance: float) -> bool:
+	return _grant.get("observer") == observer and sense in _grant.get("senses", []) \
+		and permits(world, observer, at) and distance <= _grant.range
 
 func begin(event: String, subject: String, effect: String, basis: Dictionary, step := ""):
 	if not valid(_origin.get_ref()) or not _grant.get("propose", false):
@@ -159,7 +191,8 @@ func receipt(key: String) -> Dictionary:
 	var item: Dictionary = world.result(key)
 	if item.is_empty() or not item.result.owners.has(_name):
 		return {"status": "unknown"}
-	return {"status": "applied", "seq": item.seq, "at": item.at}
+	return {"status": "applied", "seq": item.seq, "at": item.at,
+		"effect": item.result.ref.duplicate(), "root": item.result.root.duplicate()}
 
 func inbox() -> Array:
 	var world = _origin.get_ref()
@@ -190,10 +223,19 @@ func cause_at(seq: int) -> Dictionary:
 	var causes := []
 	for record in entry.effects.values():
 		for part in record.intent:
-			if related.has(part.subject):
+			if _visible(world, part.subject, cut) and (related.has(part.subject) or not part.pulses.is_empty()):
 				causes.append({"source": part.owner, "subject": part.subject, "references": part.sources.duplicate(),
-					"correction": part.correction, "basis": part.basis.duplicate()})
+					"correction": part.correction, "basis": part.basis.duplicate(),
+					"effect": record.ref.duplicate(), "root": record.root.duplicate(), "origin": part.origin.duplicate()})
 	return {"status": "ok", "point": cut, "facts": related, "causes": causes, "version": _grant.version}
+
+func accepting_input() -> bool:
+	var world = _origin.get_ref()
+	return valid(world) and world.accepting_receipts()
+
+func confirmed(actor: String, item: Dictionary) -> bool:
+	var world = _origin.get_ref()
+	return valid(world) and _grant.get("motion_receipts", false) and world.confirms_motion(actor, item)
 
 func position(id: String, point: Dictionary) -> Dictionary:
 	var world = _origin.get_ref()

@@ -16,6 +16,8 @@ var entries := {}
 var births := {}
 var retired := []
 var sources := []
+var origin := []
+var inherited := false
 var required := []
 var others := []
 var transit := {}
@@ -83,6 +85,24 @@ func retire(id: String) -> void:
 func cause(sequence: int) -> void:
 	sources.append(sequence)
 
+# Use an exact effect when several independent outcomes share a publication.
+func derive(reference: Array) -> void:
+	if reference.size() != 2 or not reference[0] is int or not reference[1] is int:
+		error = "invalid_cause"
+		return
+	origin = reference.duplicate()
+	if not sources.has(reference[0]):
+		cause(reference[0])
+
+func consequence(sequence: int, reference: Array) -> void:
+	inherited = true
+	if reference.is_empty():
+		cause(sequence)
+	elif reference.front() != sequence:
+		error = "invalid_cause"
+	else:
+		derive(reference)
+
 func require(owner: String) -> void:
 	required.append(owner)
 
@@ -102,9 +122,20 @@ func stimulate(id: String, kind: String, position: Vector3, reach: float, detail
 	pulses.append({"id": id, "kind": kind, "point": position, "radius": reach,
 		"data": detail.duplicate(true), "start": start, "end": finish})
 
-func feedback(id: String, actor: String, position: Vector3, data: Dictionary, at: int) -> void:
-	stimulate(id, "body", position, 0.0, data, at, at)
-	pulses.back().recipient = actor
+# An attached pulse is located only after all accepted host motions are known.
+func emit_here(profiles: Dictionary, at: int) -> void:
+	for kind in profiles:
+		var profile = profiles[kind]
+		if not kind is String or not profile is Dictionary or not profile.get("data") is Dictionary \
+				or not (profile.get("radius") is float or profile.get("radius") is int):
+			error = "invalid_stimulus"
+			return
+		pulses.append({"id": JSON.stringify([key, kind]), "kind": kind, "anchor": subject,
+			"radius": profile.radius, "data": profile.data.duplicate(true), "start": at, "end": at})
+
+func feedback(data: Dictionary, at: int) -> void:
+	emit_here({"body": {"radius": 0.0, "data": data}}, at)
+	pulses.back().recipient = subject
 
 func deliver(recipient: String, data: Dictionary) -> void:
 	letters.append({"recipient": recipient, "data": data.duplicate(true)})
@@ -114,6 +145,6 @@ func acknowledge(id: String) -> void:
 
 func identity() -> Dictionary:
 	return {"key": key, "owner": port.owner(), "subject": subject, "edits": edits, "entries": entries,
-		"created": births, "retired": retired, "sources": sources, "paths": transit,
+		"created": births, "retired": retired, "sources": sources, "origin": origin, "inherited": inherited, "paths": transit,
 		"pulses": pulses, "letters": letters, "ack": acks, "dependencies": dependencies, "watched": watched, "acquisitions": acquisitions,
 		"beneficiary": beneficiary, "correction": correction, "spatial": spatial, "basis": [point.get("seq"), point.get("at")], "until": valid_until, "required": required}

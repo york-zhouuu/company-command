@@ -40,6 +40,8 @@ func build(extensions: Dictionary) -> String:
 			"propose": true, "bounded": true, "evidence": true, "receive": true},
 		"D3": {"read": local + ["structure", "hull", "functions"], "bounded": true, "receive": true, "evidence": true, "propose": true},
 		"D4": {"read": ["identity", "present", "structure", "hull", "injuries"], "bounded": true, "receive": true, "evidence": true, "propose": true}}
+	for role in ["D2", "E3"]:
+		policy[role].motion_receipts = true
 	policy.E3.relations = ["occupant"]
 	for role in ["E3", "E5", "H2", "H3"]:
 		policy[role].spatial_writes = true
