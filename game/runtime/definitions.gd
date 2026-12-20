@@ -14,7 +14,7 @@ static func _owner(role: String, row: Dictionary, _value, _contributors: Array) 
 	return role == ("H3" if row.kind in ["vehicle", "component"] else "H2")
 
 static func _sustains(surface: Dictionary, conditions: Dictionary) -> bool:
-	return surface.get("active", false) and surface.get("span") == conditions.get("span") and conditions.get("mass") != null and surface.bearing >= conditions.mass
+	return surface.get("active", false) and surface.get("span") == conditions.get("span") and conditions.get("mass") != null and (surface.get("structural",false) or surface.bearing >= conditions.mass)
 
 static func _passage(value: Dictionary) -> bool:
 	return value.get("open") is bool and value.get("directions") is Array and value.get("methods") is Array
@@ -39,11 +39,12 @@ static func declarations() -> Dictionary:
 		"C2": {"version": 2, "fields": {"identity": {"type": TYPE_STRING, "writers": []},
 			"skills": {"type": TYPE_ARRAY}}},
 		"D1": {"version": 2, "fields": {"duties": {"type": TYPE_ARRAY}}},
-		"H1": {"version": 3, "fields": {
+		"H1": {"version": 4, "fields": {
 			"passage": {"type": TYPE_DICTIONARY, "writers": ["H2", "H3"], "authorize": _owner, "accept": _passage},
 			"support": {"type": TYPE_DICTIONARY, "writers": ["H2", "H3"], "authorize": _owner, "accept": _surface, "acquire": {"E3": _sustains}}},
 			"relations": {"structure": {"writer": "H2", "fits": _structural}}},
-		"H2": {"version": 2, "fields": {"structure": {"type": TYPE_DICTIONARY}}},
+		"H2": {"version": 3, "fields": {"structure": {"type": TYPE_DICTIONARY},
+			"parent_source": {"type": TYPE_STRING, "writers":[]}}},
 		"H3": {"version": 2, "fields": {"hull": {"type": TYPE_DICTIONARY}},
 			"relations": {"component": {"writer": "H3", "fits": _structural}}},
 		"H4": {"version": 2, "fields": {"injuries": {"type": TYPE_DICTIONARY},
@@ -59,7 +60,9 @@ static func origins() -> Dictionary:
 		"C2": {"person": {"fields": physical + ["identity", "skills", "duties", "pose", "body_limits", "stress_limits", "injuries"],
 			"required": place + ["identity", "duties", "pose"], "dynamic": true}},
 		"H1": {"building": {"fields": resource + ["structure"], "required": place},
-			"fixture": {"fields": resource + ["structure"], "required": place, "dynamic": true}},
+			"fixture": {"fields": resource + ["structure"], "required": place + ["structure"]}},
+		"H2": {"fixture": {"fields": resource + ["structure","parent_source"],
+			"required": place + ["structure","parent_source"], "dynamic":true}},
 		"H3": {"vehicle": {"fields": resource + ["hull", "pose"], "required": place + ["pose"], "dynamic": true},
 			"component": {"fields": resource + ["hull"], "required": place, "dynamic": true}},
 		"E5": {"device": {"fields": physical + ["model", "owner", "functions", "stock", "socket"],

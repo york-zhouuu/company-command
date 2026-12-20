@@ -68,7 +68,8 @@ static func evaluate(profile: Dictionary, party: Dictionary, lane: Dictionary) -
 		compare(out, field, lane.get(field), profile[field])
 	if profile.supported:
 		need(out, "support", lane.get("support"))
-		compare(out, "bearing", lane.get("bearing"), party.get("mass"))
+		if not lane.get("structural",false):
+			compare(out, "bearing", lane.get("bearing"), party.get("mass"))
 		compare(out, "slope", profile.slope, lane.get("slope"))
 		compare(out, "rise", profile.rise, lane.get("rise"))
 	if party.get("turning", false):

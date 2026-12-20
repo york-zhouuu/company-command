@@ -1,4 +1,5 @@
 extends "../runtime/work.gd"
+var material
 ## E5 owns the meaning of a device. A definition is immutable for this session.
 var _models := {}
 

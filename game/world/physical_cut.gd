@@ -1,0 +1,272 @@
+extends RefCounted
+## E1 binds this resolver to E2 for the lifetime of a candidate. Scope
+## consists of affected physical components, never personal information.
+const Sweep = preload("../spatial/structure_sweep.gd")
+const Data = preload("contract.gd")
+var _catalog
+var _solver
+var _history
+var _issuer
+var _role: String
+var fault = ""
+var _candidate = {}
+var _tolerance: float
+
+func _init(log, catalog, role: String, solver, issue: Callable, precision: float) -> void:
+	_history = log
+	_catalog = catalog
+	_role = role
+	_solver = solver
+	_issuer = issue
+	_tolerance = precision
+
+func initialize(cut: Dictionary) -> String:
+	if not due(cut.at):
+		return ""
+	var opening = compose(cut,{},{})
+	_candidate = {}
+	return opening.get("error","")
+
+func accepts(action: Dictionary) -> bool:
+	return _solver.accepts(action)
+
+func due(at: int) -> bool:
+	return _solver.due(at)
+
+func limit(cut: Dictionary, end: int, paths: Dictionary) -> int:
+	for path in paths.values():
+		for sample in path:
+			if sample.at>cut.at:
+				end = mini(end,sample.at)
+				break
+	var forecast = _solver.forecast(cut,end)
+	if not forecast.has("paths"):
+		return forecast.at
+	var sweep = Sweep.new(_catalog,cut,_history.entities,forecast.paths,_tolerance)
+	var curves = paths.duplicate()
+	curves.merge(forecast.paths,true)
+	var result = sweep.measure(curves,forecast.paths.keys(),cut.at,forecast.at)
+	if result.has("error"):
+		fault = result.error
+		return cut.at
+	return result.at
+
+func _expand(rows: Dictionary, seeds: Dictionary, bounds: Dictionary, loads: Dictionary) -> Dictionary:
+	var queue = seeds.keys()
+	var allowed = {}
+	var peers = {}
+	for id in bounds:
+		var row: Dictionary = rows[id]
+		var source: String = row.structure.source
+		peers.get_or_add(source,[]).append(id)
+	for key in loads:
+		var load: Dictionary = loads[key]
+		var share_ids = load.shares.keys()
+		for id in share_ids:
+			peers.get_or_add(id,[]).append_array(share_ids)
+	while not queue.is_empty():
+		var id = queue.pop_back()
+		if allowed.has(id):
+			continue
+		allowed[id] = true
+		queue.append_array(peers.get(id,[]))
+		if not bounds.has(id):
+			continue
+		var box: AABB = bounds[id]
+		queue.append(rows[id].structure.source)
+		for other in bounds:
+			if not allowed.has(other) and box.grow(_tolerance).intersects(bounds[other]):
+				queue.append(other)
+	return allowed
+
+func _view(rows: Dictionary, scope: Dictionary) -> Dictionary:
+	var out = {}
+	for id in rows:
+		var row: Dictionary = rows[id]
+		if not row.get("present",false) or not row.has("structure"):
+			continue
+		var parent = row.get("parent_source",row.get("passage",{}).get("leaf",""))
+		if scope.has(id) or scope.has(parent):
+			out[id] = {}
+			for field in ["kind","placement","structure","geometry","passage","support","parent_source","capacity"]:
+				if row.has(field):
+					out[id][field] = Data.copy(row[field])
+	return out
+
+func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dictionary:
+	_candidate = {}
+	var valid = {}
+	var rows = _history.entities.duplicate()
+	var paths = {}
+	var inputs = []
+	var feet = {}
+	var fresh = {}
+	var active = due(cut.at)
+	for group in batches:
+		if conflicts.has(group):
+			continue
+		var batch: Dictionary = batches[group]
+		var involved = false
+		for id in batch.patch:
+			var patch: Dictionary = batch.patch[id]
+			if not (patch.has("placement") or patch.has("geometry") or patch.has("stock") or patch.has("present") or patch.has("pose")):
+				continue
+			involved = true
+			rows[id] = rows.get(id,{}).duplicate()
+			rows[id].merge(patch,true)
+		paths.merge(batch.paths)
+		for part in batch.intent:
+			if not part.contacts.is_empty() or not part.footprint.is_empty():
+				involved = true
+			for index in part.contacts.size():
+				var packet: Dictionary = part.contacts[index].duplicate(true)
+				packet.id = JSON.stringify([part.key,index])
+				packet.source = {"event":group.key,"key":part.key,"actor":part.subject,"owner":part.owner,
+					"basis":part.basis,"at":cut.at,"origin":part.origin,"correction":part.correction}
+				inputs.append(packet)
+			if not part.footprint.is_empty():
+				feet[part.subject] = part.footprint
+			for request in part.acquisitions:
+				if request.field=="support" and rows.get(request.subject,{}).get("support",{}).get("structural",false):
+					fresh.get_or_add(request.get("actor",part.subject),[]).append(request.subject)
+		if involved:
+			valid[group.key] = group
+			active = true
+	if not active:
+		return {}
+	var members = {}
+	var bounds = {}
+	for id in rows:
+		var item: Dictionary = rows[id]
+		if item.get("present",false) and item.get("structure",{}).has("pieces") and not item.structure.pieces.is_empty():
+			members[id] = item.structure
+			bounds[id] = item.structure.frame*item.structure.bounds
+	var seeds: Dictionary = _solver.affected()
+	for key in seeds.keys():
+		if members.has(key) and members[key].has("resting"):
+			for surface in members[key].resting:
+				if surface!="":
+					seeds[surface] = true
+	for packet in inputs:
+		seeds[packet.target] = true
+	var sweep = Sweep.new(_catalog,cut,_history.entities,seeds,_tolerance)
+	var bearing = sweep.loads(rows,members,feet)
+	if bearing.has("error"):
+		return {"error":bearing.error}
+	_solver.include_loads(bearing.loads,seeds)
+	var flight = _solver.travel(cut.at)
+	var proof = {}
+	if not flight.paths.is_empty():
+		paths.merge(flight.paths)
+		proof = sweep.measure(paths,flight.paths.keys(),flight.start,cut.at)
+		if proof.has("error"):
+			return proof
+		for hit in proof.contacts:
+			seeds[hit.b] = true
+			hit.kind = rows[hit.b].kind
+	if seeds.is_empty():
+		return {}
+	var releases = {}
+	for key in seeds.keys():
+		if not members.has(key) or not members[key].has("resting"):
+			continue
+		for surface in members[key].resting:
+			if surface=="" or members.has(surface):
+				continue
+			if not rows.get(surface,{}).get("present",false) or rows[surface].placement!=_history.entities[surface].placement or rows[surface].geometry!=_history.entities[surface].geometry:
+				releases.get_or_add(key,[]).append(surface)
+	var scope = _expand(rows,seeds,bounds,bearing.loads)
+	var restricted = {}
+	for id in bearing.loads:
+		if bearing.loads[id].shares.keys().any(func(k): return scope.has(k)):
+			restricted[id] = bearing.loads[id]
+	var data = _view(rows,scope)
+	var departed = {}
+	for id in rows:
+		if _solver.affected_root(id) and (not rows[id].get("present",false) or rows[id].placement!=_history.entities.get(id,{}).get("placement")):
+			departed[id] = true
+	var result: Dictionary = _solver.evaluate(cut,data,inputs,restricted,fresh,flight,proof,valid.keys(),releases,departed)
+	if result.has("error") or result.is_empty():
+		return result
+	var ids = data.keys()
+	for key in result.births:
+		var child: Dictionary = result.births[key]
+		if child.kind!="fixture" or not scope.has(child.parent_source) or rows.has(key):
+			return {"error":"unapproved_derivation"}
+		ids.append(key)
+	for subject in result.messages:
+		if result.births.has(subject):
+			continue
+		if not rows.has(subject):
+			return {"error":"unbound_consequence"}
+		var contacted = proof.get("contacts",[]).any(func(hit): return hit.a==subject or hit.b==subject)
+		var attached = restricted.values().any(func(load): return load.members.has(subject))
+		if not (scope.has(subject) or restricted.has(subject) or _solver.affected_root(subject) or (result.impacted.has(subject) and (contacted or attached))):
+			return {"error":"outside_consequence"}
+		ids.append(subject)
+	var preview = {}
+	for id in result.births:
+		preview[id] = result.births[id]
+	for id in result.edits:
+		preview[id] = rows[id].duplicate()
+		preview[id].merge(result.edits[id],true)
+	for id in preview:
+		var row = preview[id]
+		var geometry = _catalog.resolve(row.geometry,row.get("pose",""))
+		if geometry.status!="ok":
+			return {"error":"unavailable_surface/"+id}
+		if row.get("structure",{}).has("frame") and row.structure.frame!=Transform3D(row.placement.get("basis",Basis.IDENTITY),row.placement.point):
+			return {"error":"inconsistent_material_frame/"+id}
+	var new_shapes = []
+	for key in result.births:
+		if preview[key].geometry.physical:
+			new_shapes.append(key)
+	if not new_shapes.is_empty():
+		var local = Sweep.new(_catalog,cut,rows,scope,_tolerance)
+		var measured = local.measure({},new_shapes,cut.at,cut.at,preview)
+		if measured.has("error"):
+			return measured
+		proof.spawn = measured
+	var port = _issuer.call(_role,{"ids":ids})
+	var event = JSON.stringify([_role,cut.seq+1,cut.at])
+	var draft = port.begin(event,result.anchor,"physical",cut,"0")
+	draft.record = result.record
+	draft.cause(cut.seq)
+	for id in result.edits:
+		if not data.has(id):
+			return {"error":"outside_component"}
+		for field in result.edits[id]:
+			draft.set_fact(id,field,result.edits[id][field])
+	for id in result.births:
+		draft.create(id,result.births[id])
+	for id in flight.paths:
+		if result.edits.get(id,{}).has("placement"):
+			draft.transit[id] = flight.paths[id]
+	for stimulus in result.signals:
+		draft.stimulate(event+"/"+str(draft.pulses.size()),stimulus.kind,stimulus.point,stimulus.radius,stimulus.data,stimulus.start,cut.at)
+	for id in result.messages:
+		var notice = port.begin(event,id,"consequence",cut,str(draft.others.size()+1))
+		for message in result.messages[id]:
+			notice.deliver(message.role,message.data)
+		draft.include(notice)
+	_candidate = result
+	var interruptions = {}
+	for key in valid:
+		var root = valid[key]
+		for part in batches[root].intent:
+			if result.interrupt.has(part.subject) and part.paths.has(part.subject):
+				interruptions[root] = result.interrupt[part.subject]
+	return {"draft":draft,"interruptions":interruptions,"sources":valid,"responses":result.responses,"proof":proof}
+
+func accept(reply: Dictionary) -> void:
+	if reply.status=="applied":
+		_solver.adopt(_candidate,reply)
+	else:
+		fault = reply.status
+	_candidate = {}
+
+func close() -> void:
+	_issuer = Callable()
+	_solver = null
+	_history = null
+	_candidate = {}

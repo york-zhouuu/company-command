@@ -1,0 +1,311 @@
+extends RefCounted
+## A candidate only lives inside the E2 publication that requested it.
+## The live state contains clocks and work, never an alternative world.
+const Stability = preload("stability.gd")
+const Dynamics = preload("dynamics.gd")
+const Fracture = preload("fracture.gd")
+const Frame = preload("frame.gd")
+const Outcome = preload("consequences.gd")
+const Solid = preload("solids.gd")
+var _kit
+var _permit
+var _fixed = {}
+var _work = {"at":0,"rates":{},"air":{},"loads":{},"held":{},"revision":0,"last":[]}
+var _flying = {}
+var _initial = {}
+var _world
+var _generation = 0
+var _closed = false
+var _deadline = -1
+
+func install(world, sites, catalog, restoring: bool) -> String:
+	_kit = sites.generator.kit
+	_world = world
+	_permit = sites.permit
+	var root: Dictionary = sites.generator.adopted
+	_fixed = root.loads
+	_generation = sites.revision
+	if root.revision!=_kit.revision:
+		return "incompatible_materials"
+	if root.origins.is_empty():
+		return ""
+	for id in root.origins:
+		var adopted = world.row_at(id,world.cursor())
+		if not adopted.get("structure",{}).get("pieces") is Array or adopted.structure.source!=id:
+			return "missing_adopted_structure/"+id
+		if not root.graph.nodes.has(id):
+			return "missing_initial_support/"+id
+		_initial[id] = true
+	if not restoring:
+		for row in sites.previous.get("H2",{}).values():
+			if not root.origins.has(row.get("parent_source","")):
+				return "missing_fragment_source"
+	var prior = sites.prior_state()
+	if not restoring and not sites.previous.is_empty():
+		if prior.get("format")!=1 or prior.get("kit")!=_kit.revision or prior.get("revision")!=_generation-1:
+			return "incompatible_campaign_structure"
+		_work.revision = prior.revision
+		_work.air = prior.air.duplicate()
+		_work.rates = prior.rates.duplicate(true)
+		# New personnel and attachments are brought in by E1. Re-establish
+		# all current support before the first clock interval.
+	_work.revision = _generation
+	world.register_physics("H2",self,catalog,_kit.data.precision)
+	return ""
+
+func accepts(action: Dictionary) -> bool:
+	return Fracture.accepts(action)
+
+func due(at: int) -> bool:
+	return not _initial.is_empty() or (not _flying.is_empty() and at>_work.at) or (_deadline>=0 and at>=_deadline)
+
+func affected() -> Dictionary:
+	var selected = _initial.duplicate()
+	for id in _work.air.keys()+_work.rates.keys()+_work.held.keys():
+		selected[id] = true
+	return selected
+
+func affected_root(id: String) -> bool:
+	return _work.loads.has(id)
+
+func include_loads(now: Dictionary, seeds: Dictionary) -> void:
+	for id in now.keys()+_work.loads.keys():
+		if now.get(id)==_work.loads.get(id):
+			continue
+		for row in [now.get(id,{}),_work.loads.get(id,{})]:
+			for key in row.get("shares",{}):
+				seeds[key] = true
+
+func forecast(cut: Dictionary, through: int) -> Dictionary:
+	var stop = mini(through,_deadline) if _deadline>=0 else through
+	if _flying.is_empty():
+		return {"at":stop}
+	stop = Dynamics.bound(_flying,cut.at,stop,_kit.data)
+	return Dynamics.predict(_flying,cut.at,stop,_kit.data)
+
+func travel(at: int) -> Dictionary:
+	return Dynamics.predict(_flying,_work.at,at,_kit.data)
+
+func _age(parts: Dictionary, at: int, out) -> void:
+	for id in _work.rates:
+		var elapsed: int = at-_work.at
+		if elapsed<=0:
+			continue
+		var p = parts[id]
+		var rate = _work.rates[id]
+		var left = ceili((1-p.wear)*Dynamics.US/rate)
+		p.wear = 1.0 if elapsed>=left else minf(1.0,p.wear+elapsed*rate/Dynamics.US)
+		if p.wear>=1.0:
+			Dynamics.release(p,Vector3.ZERO)
+			out.stimulus(p,"break",p.frame*Solid.extent(p.pieces).get_center(),at)
+		out.stimulus(p,"strain",p.frame*Solid.extent(p.pieces).get_center(),_work.at)
+
+func _cut(inputs: Array, parts: Dictionary, incident: Dictionary, cutter, out) -> String:
+	var requests = incident.impacts.duplicate(true)
+	var impulses = {}
+	for packet in inputs:
+		if not parts.has(packet.target):
+			return "missing_contact"
+		out.result.record.sources.append(packet.source)
+		if packet.action.has("impulse"):
+			var piece = parts[packet.target]
+			var local: Vector3 = piece.frame.affine_inverse()*packet.action.point
+			if not piece.get("loose",false) or not piece.pieces.any(func(p): return p.box.grow(_kit.data.precision).has_point(local)):
+				out.result.responses.get_or_add(packet.source.event,[]).append({"id":packet.id,"status":"not_displaced"})
+				continue
+			impulses[packet.target] = impulses.get(packet.target,Vector3.ZERO)+packet.action.impulse
+			out.result.responses.get_or_add(packet.source.event,[]).append({"id":packet.id,"status":"contact"})
+		else:
+			requests.get_or_add(packet.target,[]).append(packet)
+	for id in impulses:
+		var p = parts[id]
+		var mass = Frame.describe(p,_kit.data).mass
+		Dynamics.release(p,p.get("velocity",Vector3.ZERO)+impulses[id]/mass)
+	for id in requests:
+		var p = parts[id]
+		var cut = cutter.apply(p,requests[id])
+		if cut.has("error"):
+			return cut.error
+		for key in cut.receipts:
+			var receipt = cut.receipts[key]
+			out.result.record.intervals[key] = receipt
+			if receipt.source.has("event"):
+				out.result.responses.get_or_add(receipt.source.event,[]).append({"id":key,
+					"remaining":receipt.remaining,"exit":receipt.get("exit"),"spent":receipt.spent,"lost":receipt.lost})
+		if not cut.changed:
+			continue
+		out.result.record.removed_mass[id] = cut.lost_mass
+		var islands = cutter.split(p,cut.pieces,out.stamp)
+		if not islands.has(id):
+			p.pieces = []
+			p.inactive = true
+			p.moving = false
+			p.erase("resting")
+		parts.merge(islands,true)
+		out.stimulus(p,"cut",cut.locations.front(),out.result.record.at)
+	return ""
+
+func evaluate(cut: Dictionary, rows: Dictionary, packets: Array, loads: Dictionary, fresh: Dictionary, flight: Dictionary, proof: Dictionary, origins: Array, releases: Dictionary, departed: Dictionary) -> Dictionary:
+	if _closed or cut!=_world.cursor() or rows.is_empty():
+		return {"error":"obsolete_structure"}
+	var out = Outcome.new(_kit,rows,cut,_generation)
+	var parts = {}
+	var sources = {}
+	for id in rows:
+		var p = rows[id].structure
+		if p.has("pieces"):
+			parts[id] = p.duplicate(true)
+			sources[p.source] = true
+	if parts.is_empty():
+		return {"error":"unbound_structure"}
+	for key in releases:
+		for support in releases[key]:
+			parts[key].resting.erase(support)
+	var query = _permit.material_use(cut,sources.keys())
+	var solver = Stability.new(_kit.data,_fixed)
+	var cutter = Fracture.new(_kit,query)
+	_age(parts,cut.at,out)
+	var incident = Dynamics.apply_flight(parts,flight,proof,_kit.data)
+	for key in incident.signals:
+		var p = parts[key]
+		out.stimulus(p,incident.signals[key],p.frame*Solid.extent(p.pieces).get_center(),flight.start)
+	for id in incident.strikes:
+		for hit in incident.strikes[id]:
+			out.lost(id,hit.kind,"impact",hit)
+	var issue = _cut(packets,parts,incident,cutter,out)
+	if issue!="":
+		return {"error":issue}
+	var previous = {}
+	var arrivals = {}
+	for root in loads:
+		var load = solver.contact(loads[root],parts)
+		if load.is_empty():
+			out.lost(root,loads[root].kind,"lost_support",{"from":_work.at,"to":cut.at})
+		elif fresh.has(root) or not _work.loads.has(root):
+			arrivals[root] = load
+		else:
+			previous[root] = load
+	# Independent loss precedes new acquisition. Only real contact may
+	# add a load. The resulting fracture survives a failed acquisition.
+	var stage = solver.settle(parts,previous)
+	if stage.has("error"):
+		return stage
+	var broken = stage.drops.duplicate()
+	var combined = stage.loads.duplicate()
+	for root in arrivals:
+		var landed = solver.contact(arrivals[root],parts)
+		if landed.is_empty():
+			out.lost(root,arrivals[root].kind,"acquisition_lost",{"supports":arrivals[root].shares.keys()})
+		else:
+			combined[root] = landed
+	var final = solver.settle(parts,combined)
+	if final.has("error"):
+		return final
+	broken.merge(final.drops)
+	for root in loads:
+		if not parts.has(root):
+			continue
+		var host = parts[root]
+		if not host.pieces.is_empty() and not host.get("moving",false):
+			continue
+		for child in loads[root].members:
+			out.lost(child,"device","mount_lost",{"mount":root,"at":cut.at})
+	for id in broken:
+		var member = parts[id]
+		if member.has("crushed_mass"):
+			out.result.record.removed_mass[id] = member.crushed_mass
+		out.stimulus(member,"break",member.frame*member.bounds.get_center(),cut.at)
+	for root in loads:
+		if not final.loads.has(root) and not out.result.interrupt.has(root):
+			out.lost(root,loads[root].kind,"support_failed",{"contact":loads[root].footprint})
+	for root in _work.loads:
+		if loads.has(root) or root in departed:
+			continue
+		var prior: Dictionary = _work.loads[root]
+		if prior.shares.keys().any(func(k): return broken.has(k) or parts.get(k,{}).get('moving',false)) and _world.subject_present(root):
+			out.lost(root,prior.kind,"support_failed",{"from":_work.at,"to":cut.at})
+	out.publish(parts,final.graph,query)
+	out.result.record.measures = {"from":_work.at,"to":cut.at,"loads":loads,"applied":combined,
+		"remaining":final.graph.balance.remaining,"allocation":final.graph.balance.allocation,
+		"excess":final.graph.balance.excess,"failures":broken.keys(),"contributors":origins}
+	var next = _work.duplicate(true)
+	next.at = cut.at
+	next.rates = final.rates
+	next.held.clear()
+	next.air.clear()
+	for id in parts:
+		var part = parts[id]
+		if part.get("moving",false):
+			next.air[id] = true
+		for other in part.get("resting",{}):
+			var hit = part.resting[other]
+			if hit.kind not in ["terrain","ground","fixture","building"]:
+				next.held.get_or_add(id,{})[other] = hit
+	for root in next.loads.keys():
+		if next.loads[root].shares.keys().any(func(k): return parts.has(k)):
+			next.loads.erase(root)
+	next.loads.merge(final.loads,true)
+	out.result.next = next
+	return out.result
+
+func _bind() -> bool:
+	_flying.clear()
+	_deadline = -1
+	for id in _work.air.keys()+_work.rates.keys():
+		var row = _world.row_at(id,_world.cursor())
+		if not row.get("present",false) or not row.has("structure"):
+			return false
+		var p = row.structure
+		if _work.air.has(id):
+			if not p.get("moving",false):
+				return false
+			_flying[id] = p.duplicate(true)
+		if _work.rates.has(id):
+			var rate = _work.rates[id]
+			if rate<=0:
+				return false
+			var due_at = _work.at+maxi(1,ceili((1-p.wear)*Dynamics.US/rate))
+			_deadline = due_at if _deadline<0 else mini(_deadline,due_at)
+	return true
+
+func adopt(candidate: Dictionary, reply: Dictionary) -> void:
+	_work = candidate.next
+	_work.last = reply.effect.duplicate()
+	_initial.clear()
+	if not _bind():
+		_world.collective.fault = "lost_confirmed_support"
+
+func capture() -> Dictionary:
+	return {"format":1,"kit":_kit.revision,"work":_work.duplicate(true),"initial":_initial.duplicate()}
+
+func restore(saved: Dictionary) -> bool:
+	if saved.get("format")!=1 or saved.get("kit")!=_kit.revision or not saved.get("work") is Dictionary:
+		return false
+	if not saved.get("initial") is Dictionary or not saved.work.get("at") is int or not saved.work.get("revision") is int:
+		return false
+	for key in ["loads","air","rates","held"]:
+		if not saved.work.get(key) is Dictionary:
+			return false
+	_work = saved.work.duplicate(true)
+	_initial = saved.initial.duplicate()
+	return _work.revision==_generation and _work.at<=_world.now and _bind()
+
+func campaign() -> Dictionary:
+	# Settle time accrued after the last event, even on a quiet boundary.
+	var pending = {}
+	for id in _work.rates:
+		pending[id] = (_world.now-_work.at)*_work.rates[id]/Dynamics.US
+	return {"format":1,"kit":_kit.revision,"revision":_generation,"air":_work.air.duplicate(),"rates":_work.rates.duplicate(),"accrued":pending}
+
+func constraints(id: String) -> Array:
+	var normals = []
+	for row in _work.held.values():
+		if row.has(id):
+			normals.append(row[id].normal)
+	return normals
+
+func close() -> void:
+	_closed = true
+	_permit = null
+	_world = null
+	_flying.clear()

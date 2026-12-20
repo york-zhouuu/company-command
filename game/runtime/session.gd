@@ -18,6 +18,8 @@ var _modules
 var _world
 var _agenda
 var _store
+var _sites
+var _pending_save := {}
 var _content: Dictionary
 var _busy := false
 var _loaded := {}
@@ -25,22 +27,54 @@ var _replay := false
 
 func _init(store, installation = null) -> void:
 	_store = store
+	_sites = preload("sites.gd").new(store,run)
 	_modules = installation if installation != null else Installation.new()
 
 func prepare(content: Dictionary, saved: Dictionary = {}, historical := false) -> String:
+	var result := start(content,saved,historical)
+	while result=="preparing":
+		result = progress(1)
+	return result
+
+func start(content: Dictionary, saved: Dictionary = {}, historical := false) -> String:
 	if phase != "preparing" or not content.get("entities") is Dictionary or not content.has("version") or not Data.plain(content):
 		return "invalid_content"
+	if content.entities.has("H1") or content.entities.has("H2"):
+		return "E1/foreign_structure_source"
 	_content = content.duplicate(true)
-	var issue: String = _catalog.build(_modules.declarations)
+	var issue: String = _modules.freeze(_content.get("modules", {}).get("G6", {}), not saved.is_empty())
+	if not issue.is_empty():
+		return "G6/" + issue
+	issue = _catalog.build(_modules.declarations)
 	if not issue.is_empty():
 		return issue
 	_replay = historical
+	_pending_save = saved
+	if not saved.is_empty() and saved.get("versions",{}).get("H2")==2:
+		var converted = _sites.migrate_unoccupied(saved,_catalog.rules.versions)
+		if converted.has("error"):
+			return converted.error
+		_pending_save = converted
+	issue = _sites.begin(_content,_pending_save)
+	return "preparing" if issue.is_empty() else "H1/" + issue
+
+func progress(amount: int) -> String:
+	if phase != "preparing" or amount < 1:
+		return "invalid_prepare"
+	var issue: String = _sites.advance(amount)
+	if issue != "":
+		return issue
+	var saved := _pending_save
+	var historical := _replay
+	var content := _content.duplicate(true)
 	battle = saved.get("battle", Vault.identity())
 	branch = saved.get("branch", "") if historical else Vault.identity()
 	_world = World.new(run, battle, _catalog.rules, _catalog.policy, _store, "E1")
 	_agenda = Agenda.new(_world, run)
 	if saved.is_empty():
-		issue = _world.establish(_content.entities)
+		issue = _sites.initial(content.entities)
+		if issue == "":
+			issue = _world.establish(content.entities)
 	else:
 		if saved.get("versions") != _catalog.rules.versions or saved.get("content") != content:
 			return "incompatible_versions"
@@ -54,7 +88,11 @@ func prepare(content: Dictionary, saved: Dictionary = {}, historical := false) -
 		_loaded = saved.clock.duplicate()
 	if not issue.is_empty():
 		return issue
-	issue = _modules.assemble(_world, _agenda, _content, not saved.is_empty())
+	issue = _sites.attach(_world)
+	if issue != "":
+		return "H1/" + issue
+	_modules.sites = _sites
+	issue = _modules.assemble(_world, _agenda, content, not saved.is_empty())
 	if not issue.is_empty():
 		return issue
 	if not saved.is_empty():
@@ -63,6 +101,11 @@ func prepare(content: Dictionary, saved: Dictionary = {}, historical := false) -
 	issue = _modules.connect_owners()
 	if not issue.is_empty():
 		return issue
+	if _world.collective!=null and saved.is_empty():
+		issue = _world.collective.initialize(_world.cursor())
+		if issue!="":
+			return "H2/"+issue
+	_pending_save = {}
 	phase = "ready"
 	return ""
 
@@ -85,6 +128,8 @@ func activate() -> void:
 	_modules.spatial_phase(phase)
 	if _world.running:
 		_modules.activate()
+		if _world.collective!=null and _world.collective.due(_world.now):
+			_agenda.advance(_world.now)
 
 func tick(budget := 0) -> void:
 	if phase != "running" or _busy:
@@ -119,6 +164,11 @@ func finish() -> String:
 		return "unavailable"
 	if phase == "running":
 		pause()
+	if not _agenda.fault.is_empty() or _world.now != _clock.now:
+		return "unsettled_location"
+	var failure: String = _sites.commit(_world,_modules.site_evolution())
+	if failure != "":
+		return failure
 	_agenda.close()
 	phase = "finished"
 	_modules.spatial_phase(phase)
@@ -140,12 +190,17 @@ func save(path: String) -> Error:
 		return ERR_CANT_CREATE
 	return _store.save(path, {"battle": battle, "branch": branch, "clock": _clock.save(),
 		"point": [point.at, point.seq], "content": _content, "versions": _catalog.rules.versions,
-		"world": manifest, "agenda": agenda, "owners": owners})
+		"world": manifest, "buildings":_sites.capture(), "agenda": agenda, "owners": owners})
 
 func status() -> Dictionary:
 	return {"phase": phase, "battle": battle, "branch": branch, "run": run, "at": _world.now,
 		"settlement_fault": _agenda.fault,
 		"spatial_ready": _modules.spatial_fault().is_empty()}
+
+func structure_history(seq: int, ids: Array) -> Dictionary:
+	if phase not in ["finished","history"]:
+		return {"status":"forbidden"}
+	return _world.structural_history(seq,ids,true,true)
 
 func perception_history() -> Dictionary:
 	if not phase in ["finished", "history"]:
@@ -154,6 +209,7 @@ func perception_history() -> Dictionary:
 
 func close() -> void:
 	phase = "closed"
+	_sites.close()
 	_clock.freeze()
 	if _agenda != null:
 		_agenda.close()

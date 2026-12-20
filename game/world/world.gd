@@ -18,6 +18,29 @@ var _policy: Dictionary
 var _issued := {}
 var _open := false
 var _spatial_review: Callable
+var collective
+
+func structural_history(seq: int, ids: Array, exact: bool, playback: bool) -> Dictionary:
+	if not live or (running and playback) or seq<=0 or seq>_log.head:
+		return {"status":"unavailable"}
+	return preload("structure_history.gd").project(_log,now,seq,ids,exact,playback)
+
+func register_physics(role: String, solver, catalog, precision: float) -> void:
+	if not running and collective==null and _policy.get(role,{}).get("collective",false):
+		collective = preload("physical_cut.gd").new(_log,catalog,role,solver,access,precision)
+
+func owned_effect(role: String, actor: String, reference: Array) -> bool:
+	var group: Dictionary = _log.effect(reference)
+	for part in group.get("intent",[]):
+		if part.owner==role and part.subject==actor:
+			return true
+	return false
+
+func physical_source(role: String) -> bool:
+	return collective!=null and _policy.get(role,{}).get("contact_source",false)
+
+func collective_owner(role: String) -> bool:
+	return _policy.get(role,{}).get("collective",false)
 
 func _init(instance: String, battle: String, catalog, grants: Dictionary, vault, creator: String) -> void:
 	run = instance
@@ -285,6 +308,8 @@ func recover(state: Dictionary, at: int) -> String:
 	return issue
 
 func close() -> void:
+	if collective!=null:
+		collective.close()
 	live = false
 	running = false
 	_issued.clear()
@@ -360,3 +385,34 @@ func project_space(row: Dictionary) -> Dictionary:
 		if _policy[role].get("spatial", false):
 			return project(role, row)
 	return {}
+
+# E1 carries only committed founder fields across battles. Reverse links,
+# reservations, leases, permissions and messages never cross this boundary.
+func export_origins(owners: Array) -> Dictionary:
+	if _open or not live:
+		return {}
+	var out := {}
+	for owner in owners:
+		if _rules.founders.has(owner):
+			out[owner] = {}
+	for id in _log.entities:
+		var row: Dictionary = _log.entities[id]
+		if not row.present or not out.has(row.origin):
+			continue
+		var target := {"kind":row.kind}
+		for field in _rules.founders[row.origin][row.kind].fields:
+			if row.has(field):
+				target[field] = Data.copy(row[field])
+		out[row.origin][id] = target
+	return out
+
+func derived_from(source: String, cut: Dictionary) -> Array:
+	var out := []
+	if not valid_point(cut):
+		return out
+	var snapshot: Dictionary = _log.snapshot(cut.seq)
+	for id in snapshot:
+		var row: Dictionary = snapshot[id]
+		if row.present and row.get("parent_source","")==source:
+			out.append(id)
+	return out

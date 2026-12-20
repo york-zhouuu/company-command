@@ -1,4 +1,5 @@
 extends "../runtime/work.gd"
+var building_contact: Callable
 ## D2. Physical use and tickets have independent histories.
 const Feedback = preload("personal_feedback.gd")
 var feedback = Feedback.new("D2")

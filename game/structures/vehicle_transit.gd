@@ -1,12 +1,12 @@
 extends RefCounted
-## H2/H3 publication boundary for an already determined structural effect.
+var material
+## H3 vehicle publication boundary for an already determined structural effect.
 ## The caller supplies the responsible domain's assessment and original cause.
-var _owner: String
+const _owner = "H3"
 var _issue: Callable
 var channel
 
-func _init(role: String, issue: Callable) -> void:
-	_owner = role
+func _init(issue: Callable) -> void:
 	_issue = issue
 
 func revise(event: String, subject: String, cause: int, at: int, changes: Dictionary, previous := 0, stimuli: Dictionary = {}, effect: Array = []) -> Dictionary:
@@ -85,7 +85,7 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	var point := {"run": reader.cursor().run, "at": task.at, "seq": task.seq}
 	var draft = reader.begin(job.id, task.subject, "structure_effect", point, str(job.generation))
 	var row: Dictionary = draft.read(task.subject, ["kind"] + task.changes.keys())
-	if not row.has("kind") or (row.kind in ["vehicle", "component"]) != (_owner == "H3"):
+	if not row.has("kind") or row.kind not in ["vehicle", "component"]:
 		return {"result": {"status": "wrong_owner"}}
 	draft.consequence(task.cause, task.effect)
 	draft.emit_here(task.stimuli, at)

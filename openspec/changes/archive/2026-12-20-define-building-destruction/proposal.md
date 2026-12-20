@@ -25,12 +25,12 @@
 - `spatial-queries` — 受限结构扫掠、候选残余几何复核和接触依据。
 - `traversal-and-pathfinding` — 分区支承、共同承载申请和原支承消失的反馈。
 
-H1 仍处于独立提案阶段，直接同步[该变更](../define-building-generation/proposal.md)，不将尚未生效的 H1 写成已有主规格。其余尚无主规格的前移职责在[交接表](设计交接表.md)和[任务](tasks.md)中由原模块承接。
+H1 已先行实施，使用独立变更并同步[该变更](../2026-12-20-define-building-generation/proposal.md)，主规格在归档时合入。其余尚无主规格的前移职责在[交接表](设计交接表.md)和[任务](tasks.md)中由原模块承接。
 
 ## Impact
 
-[设计](design.md) · [十项规格](specs/building-destruction/spec.md) · [H1 反向审查](H1反向审查.md) · [职责追溯](评审与交接.md) · [双方索引](../../../模块概要设计/跨模块交接.md#建筑破坏与承载)
+[设计](design.md) · [十项规格](specs/building-destruction/spec.md) · [H1 反向审查](H1反向审查.md) · [职责追溯](评审与交接.md) · [双方索引](../../../../模块概要设计/跨模块交接.md#建筑破坏与承载)
 
 本模块完成要求原件和正式上游可用，局内可从真实来源进入，能独立算出并提交完整后果、续排演变、保存恢复、对所有已知消费方提供可直接采用的结果。仅写交接或登记模块不算完成。H4 的伤情、H3 的车损、B2 的察觉、B4 的授权与音画呈现等按各自接入位置单列。没有接入的玩法不声称可用。
 
-本次只起草正式设计。H1 和 H2 均未 Apply。H2 的承重与[坍塌征兆](design.md#坍塌前的征兆)均已确认。[H1 两项取舍](../define-building-generation/design.md#需要确认的产品取舍)仍待决定。
+本次只起草正式设计。H1 和 H2 均未 Apply。H2 的承重与[坍塌征兆](design.md#坍塌前的征兆)均已确认。[H1 战役延续](../2026-12-20-define-building-generation/design.md#已确认的产品取舍)同步落实。

@@ -1,0 +1,214 @@
+extends RefCounted
+## One material-space grid per source. Partition a live slice only when
+## at least one incident packet intersects it. Halo cells are never writers.
+const Solid = preload("solids.gd")
+var kit
+var original: Callable
+
+func _init(catalog, source: Callable) -> void:
+	kit = catalog
+	original = source
+
+static func accepts(action: Dictionary) -> bool:
+	if action.get("impulse") is Vector3:
+		return action.get("point") is Vector3 and action.impulse.length_squared()>0
+	if not (action.get("work") is float or action.get("work") is int) or action.work<=0:
+		return false
+	if action.has("region"):
+		return action.region is AABB and action.region.has_volume()
+	return (action.get("radius",0.0) is float or action.get("radius",0.0) is int) and action.get("a") is Vector3 and action.get("b") is Vector3 and action.a != action.b and action.get("radius",0.0)>=0
+
+func _samples(part: Dictionary, packet: Dictionary) -> Dictionary:
+	var inv: Transform3D = part.frame.affine_inverse()
+	var incoming: Dictionary = packet.action
+	var area: AABB
+	var ray = not incoming.has("region")
+	var a = Vector3.ZERO
+	var b = Vector3.ZERO
+	var spread = incoming.get("radius",0.0)
+	if ray:
+		a = inv*incoming.a
+		b = inv*incoming.b
+		area = AABB(a.min(b),(b-a).abs()).grow(maxf(kit.data.precision,spread))
+	else:
+		area = inv*incoming.region
+	if not area.intersects(part.bounds):
+		return {"cells":[]}
+	var window: Dictionary = original.call("material_window",part.source,{"region":area})
+	if window.status!="ok" or window.revision!=kit.revision:
+		return {"error":"missing_original/"+part.source}
+	var chosen = []
+	for tile in window.cells:
+		if tile.border or tile.pieces.is_empty():
+			continue
+		var cell = AABB(Vector3(tile.address)*kit.data.cell,Vector3.ONE*kit.data.cell)
+		if ray and Solid.segment(cell.grow(spread),a,b).is_empty():
+			continue
+		for i in part.pieces.size():
+			var piece: Dictionary = part.pieces[i]
+			if not cell.intersects(piece.box):
+				continue
+			var box: AABB = cell.intersection(piece.box)
+			if not box.has_volume():
+				continue
+			var depth = 0.0
+			var leave = 0.0
+			var weight = box.get_volume()
+			if ray:
+				var range_hit = Solid.segment(box.grow(spread),a,b)
+				if range_hit.is_empty() or range_hit[0]>=range_hit[1]:
+					continue
+				depth = range_hit[0]
+				leave = range_hit[1]
+				weight *= range_hit[1]-depth
+			else:
+				weight = (part.frame*box).intersection(incoming.region).get_volume()
+				if weight<=0:
+					continue
+			chosen.append({"slice":i,"box":box,"depth":depth,"leave":leave,"weight":weight,
+				"address":tile.address,"chunk":tile.chunk,"key":str(tile.address)+"/"+str(i)})
+	return {"cells":chosen}
+
+# All simultaneous offers for a slice share its remaining resistance.
+# An absorbed unit cannot also emerge behind a wall.
+func apply(part: Dictionary, packets: Array) -> Dictionary:
+	var pools = {}
+	var order = {}
+	var receipts = {}
+	var scale: float = kit.data.energy_step
+	for packet in packets:
+		var offer: String = packet.id
+		var sample = _samples(part,packet)
+		if sample.has("error"):
+			return sample
+		var layers = {}
+		var exits = {}
+		for cell in sample.cells:
+			if not pools.has(cell.key):
+				var p = part.pieces[cell.slice]
+				cell.limit = kit.data.materials[p.material].work*cell.box.get_volume()
+				cell.left = cell.limit*(1.0-p.damage)
+				cell.taken = 0.0
+				pools[cell.key] = cell
+			layers.get_or_add(cell.depth,[]).append(cell)
+			exits[cell.key] = [cell.depth,cell.leave]
+		var keys = layers.keys()
+		keys.sort()
+		order[offer] = []
+		for k in keys:
+			order[offer].append(layers[k])
+		receipts[offer] = {"source":packet.get("source",{}),"target":part.key,"spent":0.0,
+			"remaining":float(packet.action.work),"segments":exits,"intervals":[],"lost":0.0}
+	var ids = order.keys()
+	ids.sort()
+	while true:
+		var offers = {}
+		for id in ids:
+			var receipt = receipts[id]
+			if order[id].is_empty() or receipt.remaining<=0:
+				continue
+			var layer = order[id].pop_front()
+			var total = 0.0
+			for c in layer:
+				total += c.weight
+			for c in layer:
+				offers.get_or_add(c.key,{})[id] = receipt.remaining*c.weight/total
+		if offers.is_empty():
+			break
+		for key in offers:
+			var cell = pools[key]
+			var sum = 0.0
+			for amount in offers[key].values():
+				sum += amount
+			var fraction = minf(1.0,cell.left/sum)
+			for id in offers[key]:
+				var used: float = offers[key][id]*fraction
+				var receipt = receipts[id]
+				receipt.spent += used
+				receipt.remaining = maxf(0.0,receipt.remaining-used)
+				receipt.intervals.append({"box":cell.box,"chunk":cell.chunk,"segment":receipt.segments[key],"layer":part.pieces[cell.slice].layer,"used":used})
+				cell.taken += used
+			cell.left = maxf(0.0,cell.left-sum)
+	for packet in packets:
+		var receipt: Dictionary = receipts[packet.id]
+		if packet.action.has("region"):
+			receipt.lost = receipt.remaining
+			receipt.remaining = 0.0
+		receipt.erase("segments")
+		if packet.action.has("a") and not receipt.intervals.is_empty():
+			var last = 0.0
+			for interval in receipt.intervals:
+				last = maxf(last,interval.segment[1])
+			receipt.exit = packet.action.a.lerp(packet.action.b,last)
+		if receipt.remaining<scale:
+			receipt.lost += receipt.remaining
+			receipt.remaining = 0.0
+	var cuts = {}
+	var pieces = []
+	var dust = 0.0
+	var locations = []
+	for cell in pools.values():
+		if cell.taken<=0:
+			continue
+		cuts.get_or_add(cell.slice,[]).append(cell.box)
+		var p = part.pieces[cell.slice]
+		locations.append(part.frame*cell.box.get_center())
+		if cell.left>0:
+			var weakened = Solid.fragment(p,cell.box)
+			weakened.damage = 1.0-cell.left/cell.limit
+			pieces.append(weakened)
+		else:
+			dust += kit.data.materials[p.material].density*cell.box.get_volume()
+	for index in part.pieces.size():
+		var rest = [part.pieces[index]]
+		for box in cuts.get(index,[]):
+			rest = Solid.trim(rest,box)
+		pieces.append_array(rest)
+	return {"pieces":pieces,"lost_mass":dust,"changed":not cuts.is_empty(),"receipts":receipts,"locations":locations}
+
+# Only the island containing the registered material datum keeps the key.
+func split(part: Dictionary, pieces: Array, stamp: String) -> Dictionary:
+	var groups = Solid.islands(pieces,kit.data.precision)
+	groups.sort_custom(func(a,b): return Solid.extent(a).position<Solid.extent(b).position)
+	var datum: Vector3 = part.get("datum",part.prototype.front().box.position)
+	var result = {}
+	for i in groups.size():
+		var body = part.duplicate(true)
+		body.pieces = groups[i]
+		body.material = body.pieces.front().material
+		if not groups[i].any(func(p): return p.box.has_point(datum)):
+			body.key = JSON.stringify(["split",part.key,stamp,i])
+			body.datum = body.pieces.front().box.get_center()
+			body.parent = part.key
+			body.erase("hinge")
+		result[body.key] = body
+	return result
+
+# Project surviving slices across the full thickness of the original.
+# Subtract authored voids. A filled inner layer closes the projected region.
+static func openings(source: Dictionary, parts: Dictionary, axis: int) -> Array:
+	var free = [source.bounds]
+	for member in parts.values():
+		if member.source!=source.key or member.frame!=source.frame:
+			continue
+		for piece in member.pieces:
+			var wall: AABB = piece.box
+			wall.position[axis] = source.bounds.position[axis]
+			wall.size[axis] = source.bounds.size[axis]
+			var next = []
+			for patch in free:
+				next.append_array(Solid.subtract(patch,wall))
+			free = next
+	# Intersect with the union of the original solid projection.
+	var result = []
+	for piece in source.pieces:
+		var wall: AABB = piece.box
+		wall.position[axis] = source.bounds.position[axis]
+		wall.size[axis] = source.bounds.size[axis]
+		var later = []
+		for patch in free:
+			if patch.intersects(wall):
+				result.append(patch.intersection(wall))
+			later.append_array(Solid.subtract(patch,wall))
+		free = later
+	return result

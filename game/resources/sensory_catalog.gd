@@ -91,7 +91,9 @@ func profile(key: String) -> Dictionary:
 
 func surface(geometry: Dictionary, part: String, sense: String, facing: bool) -> Dictionary:
 	var skin: Dictionary = _skins.get(geometry.get("id"), {}).get(geometry.get("version"), {}).get(part, {})
-	if skin.is_empty():
+	if geometry.has("solids"):
+		skin = geometry.solids.get(part, {})
+	if skin.is_empty() or not _materials.has(skin.get("material")):
 		return {}
 	var projection := {"transmission": _materials[skin.material][sense]}
 	if facing and sense == "light":

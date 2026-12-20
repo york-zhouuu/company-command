@@ -10,12 +10,15 @@ const Occupancy = preload("../action/occupancy.gd")
 const Equipment = preload("../equipment/equipment.gd")
 const Transmission = preload("../communication/transmission.gd")
 const Lifecycle = preload("lifecycle.gd")
-const StructuralEffect = preload("../structures/transit.gd")
+const VehicleEffect = preload("../structures/vehicle_transit.gd")
+const Destruction = preload("../structures/destruction.gd")
 const Impact = preload("../people/limitations.gd")
 const GeometryCatalog = preload("../resources/geometry_catalog.gd")
 const Traversal = preload("../traversal/service.gd")
 const Grants = preload("../traversal/grants.gd")
 const Spatial = preload("../spatial/queries.gd")
+var sites
+var catalog = GeometryCatalog.new()
 var declarations := {}
 var factories := {}
 var _members := {}
@@ -31,7 +34,6 @@ var _spatial_approvals := {}
 var _spatial_fault := ""
 
 func _init() -> void:
-	install_owner("G6", _new_catalog, Callable())
 	install_owner("G3", _new_spatial, Spatial.authorize, ["G6"])
 	install_owner("B2", _new_perception, _observation.approve, ["G3", "D2", "E3"])
 	var traversal = Grants.new()
@@ -46,8 +48,8 @@ static func _new_perception():
 static func _new_traversal(grants):
 	return Traversal.new(grants)
 
-static func _new_catalog():
-	return GeometryCatalog.new()
+func freeze(content: Dictionary, restoring: bool) -> String:
+	return catalog.install(Callable(), null, content, restoring)
 
 static func _new_spatial():
 	return Spatial.new()
@@ -64,6 +66,7 @@ func _spatial_port(request: Dictionary, role: String):
 	return _members.G3.scope(role, _spatial_approvals[role], request)
 
 func spatial_phase(phase: String) -> void:
+	sites.permit.phase(phase)
 	_members.G3.set_phase(phase)
 	_members.E4.set_phase(phase)
 	_members.B2.set_phase(phase)
@@ -76,6 +79,17 @@ func _settled(cut: Dictionary, serial: int) -> String:
 	if not issue.is_empty():
 		return issue
 	return _members.B2.observe_boundary(cut, serial)
+
+func _visible_structure(request: Dictionary) -> Dictionary:
+	if not _running() or not _authorizers.has("B4") or not _authorizers.B4.is_valid():
+		return {"status":"unavailable"}
+	var grant = _authorizers.B4.call(request.duplicate(true))
+	if not grant is Dictionary or grant.get("run")!=_world.run or not grant.get("ids") is Array or grant.get("until",-1)<_world.now or not grant.get("seq") is int:
+		return {"status":"forbidden"}
+	return _world.structural_history(grant.seq,grant.ids,grant.get("precision")=="surface",false)
+
+func site_evolution() -> Dictionary:
+	return _members.H2.campaign()
 
 func perception_history() -> Dictionary:
 	return _members.B2.history()
@@ -116,6 +130,7 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 	_world = world
 	_queue = queue
 	_active = true
+	_members.G6 = catalog
 	_members.D1 = Consent.new(world.access("D1"), _running)
 	_attach("E1", Lifecycle.new())
 	_attach("E5", Equipment.new())
@@ -133,16 +148,18 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 	_members.D2.authority = _members.D1
 	_attach("E3", Occupancy.new())
 	_members.E3.permits = _members.D2
+	_members.D2.building_contact = sites.permit.contact.bind("D2")
+	_members.E3.building_contact = sites.permit.contact.bind("E3")
 	problem = _members.E3.configure(content.get("modules", {}).get("E3", {}).get("methods", {}))
 	if not problem.is_empty():
 		return "E3/" + problem
 	_attach("B1", Transmission.new())
 	_members.B1.equipment = _members.E5
-	for role in ["H2", "H3"]:
-		if not factories.has(role):
-			var effect = StructuralEffect.new(role, _port.bind(role))
-			effect.channel = queue.bind(role, effect)
-			_members[role] = effect
+	if not factories.has("H3"):
+		var vehicle = VehicleEffect.new(_port.bind("H3"))
+		vehicle.channel = queue.bind("H3", vehicle)
+		_members.H3 = vehicle
+	_members.H2 = Destruction.new()
 	for role in ["H4", "C5"]:
 		if not factories.has(role):
 			var impact = Impact.new(role, _port.bind(role))
@@ -165,6 +182,15 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 	queue.on_boundary(_members.E4.update_time)
 	queue.after_settlement(_settled)
 	world.bind_review(_members.G3.review)
+	problem = _members.H2.install(world,sites,catalog,restoring)
+	if not problem.is_empty():
+		return "H2/"+problem
+	_members.E3.constraint = _members.H2.constraints
+	for producer in ["E3","E5","H3"]:
+		var contact = preload("../action/structural_contact.gd").new(world,queue,producer)
+		_members[producer+".material"] = contact
+		if not factories.has(producer):
+			_members[producer].material = contact.port()
 	for actor in content.entities.get("C2", {}):
 		_inputs[actor] = _members.D1.bind_actor(actor)
 	return ""
@@ -182,6 +208,15 @@ func connect_owners() -> String:
 			for provider in _subscriptions.get(role, []):
 				if not _members.has(provider):
 					return "missing_owner/" + provider
+				if provider=="H2" and role=="B4":
+					resources.H2 = _visible_structure
+					continue
+				if provider=="H2":
+					if not role in ["E3","E5","H3"]:
+						return "invalid_material_producer"
+					var endpoint = _members[role+".material"]
+					resources.H2 = endpoint.port()
+					continue
 				if provider == "B2":
 					if not role in ["B3", "C5", "D3"]:
 						return "invalid_perception_use/" + role
