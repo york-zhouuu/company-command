@@ -192,7 +192,7 @@ func receipt(key: String) -> Dictionary:
 	if item.is_empty() or not item.result.owners.has(_name):
 		return {"status": "unknown"}
 	return {"status": "applied", "seq": item.seq, "at": item.at,
-		"effect": item.result.ref.duplicate(), "root": item.result.root.duplicate()}
+		"physical":item.result.get("physical",{}).duplicate(true), "effect": item.result.ref.duplicate(), "root": item.result.root.duplicate()}
 
 func inbox() -> Array:
 	var world = _origin.get_ref()
@@ -224,7 +224,7 @@ func cause_at(seq: int) -> Dictionary:
 	for record in entry.effects.values():
 		for part in record.intent:
 			if _visible(world, part.subject, cut) and (related.has(part.subject) or not part.pulses.is_empty()):
-				causes.append({"source": part.owner, "subject": part.subject, "references": part.sources.duplicate(),
+				causes.append({"source": part.owner, "subject": part.subject, "references": part.sources.duplicate(), "causes":record.get("causes",[]).duplicate(true),
 					"correction": part.correction, "basis": part.basis.duplicate(),
 					"effect": record.ref.duplicate(), "root": record.root.duplicate(), "origin": part.origin.duplicate()})
 	return {"status": "ok", "point": cut, "facts": related, "causes": causes, "version": _grant.version}

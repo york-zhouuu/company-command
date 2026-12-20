@@ -143,8 +143,8 @@ func _boundary(ceiling: int) -> int:
 	for item in _jobs.values():
 		if item.due >= 0:
 			edge = mini(edge, item.due)
-	if edge == _point:
-		return edge
+	if edge == _point or (_world.collective!=null and _world.collective.due(_point)):
+		return _point
 	var plans := []
 	for job in _jobs.values():
 		if job.continuous:
@@ -163,6 +163,13 @@ func _boundary(ceiling: int) -> int:
 				edge = mini(edge, stop)
 			if stop == _point:
 				_contacts[_key(job.owner, job.id)] = true
+		if _world.collective!=null and edge>_point:
+			var moving = {}
+			for item in plans:
+				var owner = _owners[item.owner]
+				if owner.has_method("physical_paths"):
+					moving.merge(owner.physical_paths(item))
+			edge = mini(edge,_world.collective.limit(_world.cursor(),edge,moving))
 		if edge == through:
 			break
 	return edge
@@ -211,6 +218,12 @@ func _round(at: int, keys: Array) -> void:
 				_feedback[key] = reply.duplicate(true)
 				_feedback[key].generation = job.generation
 
+func _physical_fault() -> bool:
+	if _world.collective==null or _world.collective.fault.is_empty():
+		return false
+	fault = "physical/"+_world.collective.fault
+	return true
+
 func advance(end: int, budget := 0) -> void:
 	if _inside or _closed or end < _point:
 		return
@@ -221,6 +234,8 @@ func advance(end: int, budget := 0) -> void:
 	var consumed := 0
 	while true:
 		var edge := _boundary(end)
+		if _physical_fault():
+			break
 		if edge > _point:
 			_last_progress.clear()
 		_point = edge
@@ -228,18 +243,21 @@ func advance(end: int, budget := 0) -> void:
 		for observer in _time_observers:
 			observer.call(edge)
 		var keys := _active(edge)
-		if not keys.is_empty():
+		var publish = not keys.is_empty() or (_world.collective!=null and _world.collective.due(edge))
+		if publish:
 			_round(edge, keys)
 		_world.finish_boundary()
 		_contacts.clear()
-		if not keys.is_empty():
+		if _physical_fault():
+			break
+		if publish:
 			_round_id += 1
 			if _active(edge).is_empty() and not _notify_settled():
 				break
 		consumed += 1
 		if budget > 0 and consumed >= budget and _active(_point).is_empty():
 			break
-		if _point == end and _active(end).is_empty():
+		if _point == end and _active(end).is_empty() and (_world.collective==null or not _world.collective.due(end)):
 			break
 	_inside = false
 

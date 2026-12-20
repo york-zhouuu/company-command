@@ -240,6 +240,11 @@ func _signal(reader, item: Dictionary, first: int, last: int, cut: Dictionary, r
 		for word in data.get("words", []):
 			if word is Dictionary and word.get("text") is String and word.get("from", -1) >= item.segment[0] and word.get("to", -1) >= first and word.to <= last:
 				cue.features.append({"kind": "word", "value": word.text, "precision": "heard", "exposure": word.to - word.from, "start": word.from, "end": word.to})
+	# A display contributes a recognition marker, never the underlying text.
+	# Attention can suppress it like any other feature before it reaches P11.
+	if data.has("contact") and cue.level >= _p.channels[sense].detail:
+		if data.get("skill","") == "" or data.skill in _p.get("literacy",[]):
+			_detail(cue,"contact_marker",{"token":data.contact,"effect":item.effect,"precision":"resolved"},"resolved")
 	var receipt: Dictionary = receipts.get(JSON.stringify(item.ref), {})
 	if not receipt.is_empty() and receipt.from <= last and receipt.to >= first and cue.level >= _p.channels[sense].detail:
 		_detail(cue, "receipt", receipt.data.medium, "observed")

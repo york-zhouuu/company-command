@@ -108,6 +108,8 @@ func _compute(cut: Dictionary, job: Dictionary) -> Dictionary:
 		report.erase("companions")
 		report.erase("holds")
 		report.erase("acquire")
+		report.erase("footprints")
+		report.erase("party_feet")
 		report.erase("excluded")
 		report.erase("boundaries")
 		var windows := []

@@ -5,7 +5,6 @@ const Definitions = preload("definitions.gd")
 const D2 = preload("../action/reservations.gd")
 const E3 = preload("../action/occupancy.gd")
 const E5 = preload("../equipment/equipment.gd")
-const B1 = preload("../communication/transmission.gd")
 var rules = Contract.new()
 var policy := {}
 
@@ -25,12 +24,13 @@ func build(extensions: Dictionary) -> String:
 		"E5": {"read": spatial + ["identity", "functions", "socket", "model", "skills", "stock", "service", "owner"] + limits,
 			"write": ["placement", "geometry", "stock", "functions", "owner", "service"], "emit": physical,
 			"propose": true, "relations": ["mounted", "carried"], "evidence": true, "deliver": ["D3", "D4"]},
-		"B1": {"read": ["identity", "placement"] + limits, "propose": true, "receive": true, "deliver": ["B1"]},
+		"B1": {"read": ["placement"], "propose": true, "receive": true, "emit": ["sound","light","vibration"], "deliver": ["B1"]},
 		"B2": {"read": [], "personal": true, "senses": physical},
 		"G3": {"spatial": true, "read": spatial},
-		"H1": {"relations": ["structure"], "read": local, "propose": true},
-		"H2": {"write": ["geometry", "placement", "structure", "support", "passage"], "read": spatial + ["support", "passage", "structure"],
-			"bounded": true, "evidence": true, "emit": physical, "propose": true, "deliver": ["D3", "D4"]},
+		"H1": {"relations": ["structure"], "read": []},
+		"H2": {"write": ["geometry", "placement", "structure", "support", "passage"], "read": spatial + ["support", "passage", "structure", "parent_source", "mass"],
+			"bounded": true, "evidence": true, "emit": physical, "propose": true,
+			"deliver": ["D3", "D4", "E3", "E5", "H3", "H4"]},
 		"H3": {"relations": ["component"], "write": ["geometry", "placement", "hull", "support", "passage"], "read": spatial + ["support", "passage", "hull", "functions", "socket"],
 			"bounded": true, "evidence": true, "emit": physical, "propose": true, "deliver": ["D3", "D4"]},
 		"H4": {"read": local + ["pose", "injuries", "body_limits"], "write": ["injuries", "body_limits"],
@@ -40,6 +40,11 @@ func build(extensions: Dictionary) -> String:
 			"propose": true, "bounded": true, "evidence": true, "receive": true},
 		"D3": {"read": local + ["structure", "hull", "functions"], "bounded": true, "receive": true, "evidence": true, "propose": true},
 		"D4": {"read": ["identity", "present", "structure", "hull", "injuries"], "bounded": true, "receive": true, "evidence": true, "propose": true}}
+	policy.H2.collective = true
+	for receiver in policy.H2.deliver:
+		policy[receiver].receive = true
+	for role in ["E3","H3","E5"]:
+		policy[role].contact_source = true
 	for role in ["D2", "E3"]:
 		policy[role].motion_receipts = true
 	policy.E3.relations = ["occupant"]
@@ -50,7 +55,9 @@ func build(extensions: Dictionary) -> String:
 		policy[role].creation = origins[role]
 	var entries := Definitions.declarations()
 	entries.E4 = {"version": 3}
-	entries.merge({"E3": E3.declaration(), "D2": D2.declaration(), "E5": E5.declaration(), "B1": B1.declaration()})
+	entries.B1 = {"version": 3}
+	policy.B1.read.append_array(["identity","environment","body_limits","stress_limits"])
+	entries.merge({"E3": E3.declaration(), "D2": D2.declaration(), "E5": E5.declaration()})
 	entries.E3.fields.attention = {"type": TYPE_DICTIONARY}
 	policy.E3.write.append("attention")
 	policy.E3.read.append("attention")

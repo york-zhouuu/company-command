@@ -8,14 +8,16 @@ const Consent = preload("../action/consent.gd")
 const Reservations = preload("../action/reservations.gd")
 const Occupancy = preload("../action/occupancy.gd")
 const Equipment = preload("../equipment/equipment.gd")
-const Transmission = preload("../communication/transmission.gd")
 const Lifecycle = preload("lifecycle.gd")
-const StructuralEffect = preload("../structures/transit.gd")
+const VehicleEffect = preload("../structures/vehicle_transit.gd")
+const Destruction = preload("../structures/destruction.gd")
 const Impact = preload("../people/limitations.gd")
 const GeometryCatalog = preload("../resources/geometry_catalog.gd")
 const Traversal = preload("../traversal/service.gd")
 const Grants = preload("../traversal/grants.gd")
 const Spatial = preload("../spatial/queries.gd")
+var sites
+var catalog = GeometryCatalog.new()
 var declarations := {}
 var factories := {}
 var _members := {}
@@ -26,12 +28,12 @@ var _personal
 var _observation = ObservationAccess.new()
 var _inputs := {}
 var _subscriptions := {}
+var _communication_approvers := {}
 var _authorizers := {}
 var _spatial_approvals := {}
 var _spatial_fault := ""
 
 func _init() -> void:
-	install_owner("G6", _new_catalog, Callable())
 	install_owner("G3", _new_spatial, Spatial.authorize, ["G6"])
 	install_owner("B2", _new_perception, _observation.approve, ["G3", "D2", "E3"])
 	var traversal = Grants.new()
@@ -46,8 +48,8 @@ static func _new_perception():
 static func _new_traversal(grants):
 	return Traversal.new(grants)
 
-static func _new_catalog():
-	return GeometryCatalog.new()
+func freeze(content: Dictionary, restoring: bool) -> String:
+	return catalog.install(Callable(), null, content, restoring)
 
 static func _new_spatial():
 	return Spatial.new()
@@ -64,9 +66,11 @@ func _spatial_port(request: Dictionary, role: String):
 	return _members.G3.scope(role, _spatial_approvals[role], request)
 
 func spatial_phase(phase: String) -> void:
+	sites.permit.phase(phase)
 	_members.G3.set_phase(phase)
 	_members.E4.set_phase(phase)
 	_members.B2.set_phase(phase)
+	_members.B1.phase = phase
 
 func _settled(cut: Dictionary, serial: int) -> String:
 	_spatial_fault = _members.G3.synchronize()
@@ -76,6 +80,20 @@ func _settled(cut: Dictionary, serial: int) -> String:
 	if not issue.is_empty():
 		return issue
 	return _members.B2.observe_boundary(cut, serial)
+
+func communication_history() -> Dictionary:
+	return _members.B1.history()
+
+func _visible_structure(request: Dictionary) -> Dictionary:
+	if not _running() or not _authorizers.has("B4") or not _authorizers.B4.is_valid():
+		return {"status":"unavailable"}
+	var grant = _authorizers.B4.call(request.duplicate(true))
+	if not grant is Dictionary or grant.get("run")!=_world.run or not grant.get("ids") is Array or grant.get("until",-1)<_world.now or not grant.get("seq") is int:
+		return {"status":"forbidden"}
+	return _world.structural_history(grant.seq,grant.ids,grant.get("precision")=="surface",false)
+
+func site_evolution() -> Dictionary:
+	return _members.H2.campaign()
 
 func perception_history() -> Dictionary:
 	return _members.B2.history()
@@ -112,10 +130,19 @@ func _port(scope: Dictionary, role: String):
 		return reader
 	return _world.access(role, scope)
 
+# Each custodian receives only its own E3 operation and recognition queue.
+# D2 arbitrates shared use of the physical device across these queues.
+func _media(owner: String):
+	var operation = preload("../action/media_operation.gd").new()
+	operation.resources = _members.D2.media
+	_members.B2.bind_reading(owner,operation.recognition)
+	return operation
+
 func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 	_world = world
 	_queue = queue
 	_active = true
+	_members.G6 = catalog
 	_members.D1 = Consent.new(world.access("D1"), _running)
 	_attach("E1", Lifecycle.new())
 	_attach("E5", Equipment.new())
@@ -133,16 +160,16 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 	_members.D2.authority = _members.D1
 	_attach("E3", Occupancy.new())
 	_members.E3.permits = _members.D2
+	_members.D2.building_contact = sites.permit.contact.bind("D2")
+	_members.E3.building_contact = sites.permit.contact.bind("E3")
 	problem = _members.E3.configure(content.get("modules", {}).get("E3", {}).get("methods", {}))
 	if not problem.is_empty():
 		return "E3/" + problem
-	_attach("B1", Transmission.new())
-	_members.B1.equipment = _members.E5
-	for role in ["H2", "H3"]:
-		if not factories.has(role):
-			var effect = StructuralEffect.new(role, _port.bind(role))
-			effect.channel = queue.bind(role, effect)
-			_members[role] = effect
+	if not factories.has("H3"):
+		var vehicle = VehicleEffect.new(_port.bind("H3"))
+		vehicle.channel = queue.bind("H3", vehicle)
+		_members.H3 = vehicle
+	_members.H2 = Destruction.new()
 	for role in ["H4", "C5"]:
 		if not factories.has(role):
 			var impact = Impact.new(role, _port.bind(role))
@@ -159,12 +186,28 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 		var error: String = participant.install(_port.bind(role), queue.bind(role, participant), content.get("modules", {}).get(role, {}), restoring)
 		if not error.is_empty():
 			return role + "/" + error
+	_attach("B1", preload("../communication/service.gd").new())
+	var issuers := _authorizers.duplicate()
+	issuers.merge(_communication_approvers,true)
+	problem = _members.B1.configure(content,_members.E5,_media("B1"),issuers)
+	if not problem.is_empty():
+		return problem
 	problem = _observation.bind_geometry(_members.G6)
 	if not problem.is_empty():
 		return problem
 	queue.on_boundary(_members.E4.update_time)
 	queue.after_settlement(_settled)
+	queue.after_settlement(_members.B1.advance)
 	world.bind_review(_members.G3.review)
+	problem = _members.H2.install(world,sites,catalog,restoring)
+	if not problem.is_empty():
+		return "H2/"+problem
+	_members.E3.constraint = _members.H2.constraints
+	for producer in ["E3","E5","H3"]:
+		var contact = preload("../action/structural_contact.gd").new(world,queue,producer)
+		_members[producer+".material"] = contact
+		if not factories.has(producer):
+			_members[producer].material = contact.port()
 	for actor in content.entities.get("C2", {}):
 		_inputs[actor] = _members.D1.bind_actor(actor)
 	return ""
@@ -180,8 +223,28 @@ func connect_owners() -> String:
 				resources.windows = _observation.windows
 				resources.point = _world.cursor
 			for provider in _subscriptions.get(role, []):
+				if provider == "E3.media":
+					if not role in ["C2","B3"]:
+						return "invalid_reading_use/" + role
+					resources[provider] = _media(role)
+					continue
 				if not _members.has(provider):
 					return "missing_owner/" + provider
+				if provider=="H2" and role=="B4":
+					resources.H2 = _visible_structure
+					continue
+				if provider=="H2":
+					if not role in ["E3","E5","H3"]:
+						return "invalid_material_producer"
+					var endpoint = _members[role+".material"]
+					resources.H2 = endpoint.port()
+					continue
+				if provider == "B1":
+					var issue_port: Callable = _members.B1.ports.for_owner(role)
+					if not issue_port.is_valid() or not _members.B1.ports.authorized(role):
+						return "invalid_communication_use/" + role
+					resources.B1 = issue_port
+					continue
 				if provider == "B2":
 					if not role in ["B3", "C5", "D3"]:
 						return "invalid_perception_use/" + role
@@ -255,6 +318,17 @@ func install_owner(role: String, factory: Callable, authorize: Callable, consume
 	_authorizers[role] = authorize
 	factories[role] = factory
 	_subscriptions[role] = consumes.duplicate()
+
+# Built-in owners and future factories use the same proof check. No
+# registration by map data, runtime commands or loaded state.
+func install_communication(role: String, approve: Callable) -> void:
+	if not _active and approve.is_valid():
+		_communication_approvers[role] = approve
+
+func communication_input(role: String) -> Callable:
+	if _active and _communication_approvers.has(role):
+		return _members.B1.ports.for_owner(role)
+	return Callable()
 
 func consent_input(actor: String) -> Callable:
 	return _inputs.get(actor, Callable())

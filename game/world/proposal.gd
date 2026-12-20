@@ -11,6 +11,16 @@ var error := ""
 var dependencies := {}
 var watched := []
 var acquisitions := []
+var record := {}
+var contacts := []
+var footprint := []
+
+# Only physical owners may attest a delivered action at the publication edge.
+func act_on(target: String, action: Dictionary) -> void:
+	contacts.append({"target":target,"action":action.duplicate(true)})
+
+func support_at(sample: Dictionary) -> void:
+	footprint.append(sample.duplicate(true))
 var edits := {}
 var entries := {}
 var births := {}
@@ -146,5 +156,5 @@ func acknowledge(id: String) -> void:
 func identity() -> Dictionary:
 	return {"key": key, "owner": port.owner(), "subject": subject, "edits": edits, "entries": entries,
 		"created": births, "retired": retired, "sources": sources, "origin": origin, "inherited": inherited, "paths": transit,
-		"pulses": pulses, "letters": letters, "ack": acks, "dependencies": dependencies, "watched": watched, "acquisitions": acquisitions,
+		"pulses": pulses, "letters": letters, "ack": acks, "dependencies": dependencies, "watched": watched, "acquisitions": acquisitions, "record":record, "contacts": contacts, "footprint":footprint,
 		"beneficiary": beneficiary, "correction": correction, "spatial": spatial, "basis": [point.get("seq"), point.get("at")], "until": valid_until, "required": required}

@@ -48,7 +48,7 @@ func chunk(battle: String, key: String) -> Dictionary:
 	return envelope.get("data", {})
 
 func save(path: String, state: Dictionary) -> Error:
-	if state.is_empty() or not path.simplify_path().begins_with("user://") or path.simplify_path().begins_with(ROOT):
+	if state.is_empty() or not path.simplify_path().begins_with("user://") or path.simplify_path().begins_with(ROOT) or path.simplify_path().begins_with(PLACES):
 		return ERR_INVALID_PARAMETER
 	if FileAccess.file_exists(path) and _load(path).get("format") != FORMAT:
 		return ERR_FILE_UNRECOGNIZED
@@ -64,3 +64,30 @@ func load_slot(path: String) -> Dictionary:
 
 func has_chunk(key: String) -> bool:
 	return key.length() == 32 and key.is_valid_hex_number(false) and FileAccess.file_exists(ROOT + key)
+
+const PLACES := "user://campaign-places/"
+
+func _place_path(address: Dictionary) -> String:
+	return PLACES + JSON.stringify([address.id,address.location]).sha256_text() + ".place"
+
+func place(address: Dictionary) -> Dictionary:
+	var path := _place_path(address)
+	if not FileAccess.file_exists(path):
+		return {}
+	var envelope := _load(path)
+	var state: Dictionary = envelope.get("state",{})
+	if envelope.get("format") != "company-command/place/1" or state.get("address") != address or state.get("revision",0)<1:
+		return {"error":"unreadable_location"}
+	return state
+
+# E1 finishes and switches sessions on the main thread, without yielding.
+func commit_place(state: Dictionary) -> String:
+	var last := place(state.address)
+	if last.has("error"):
+		return last.error
+	if last.get("revision",0) != state.revision:
+		return "campaign_revision_conflict"
+	var next := state.duplicate()
+	next.revision += 1
+	var err := _write(_place_path(next.address),{"format":"company-command/place/1","state":next})
+	return "" if err == OK else "location_write/"+error_string(err)

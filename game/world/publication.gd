@@ -9,6 +9,44 @@ var _claims := {}
 var _conflicts := {}
 var _changes := {}
 var _answers := {}
+var _physical = null
+var _joint = {}
+
+func _cohere() -> String:
+	if _world.collective==null:
+		return ""
+	_joint = _world.collective.compose(_world.cursor(),_changes,_conflicts)
+	if _joint.has("error"):
+		return _joint.error
+	if not _joint.has("draft"):
+		return ""
+	_physical = _joint.draft
+	var issue = _prepare(_physical)
+	if not issue.is_empty():
+		return issue
+	if _conflicts.has(_physical) or not _changes.has(_physical):
+		return "conflicting_physical_authority"
+	_changes[_physical].spatial = {_physical.key:_joint.proof}
+	for group in _joint.interruptions:
+		# Keep the portion already travelled. A reservation redemption and
+		# the final host transition require a successful landing.
+		var batch: Dictionary = _changes[group]
+		var reached = {}
+		for id in batch.paths:
+			var end: Dictionary = batch.paths[id].back().duplicate()
+			end.erase("at")
+			var pose = end.get("pose")
+			end.erase("pose")
+			reached[id] = {"placement":end}
+			if pose!=null:
+				reached[id].pose = pose
+		batch.patch = reached
+		batch.entries.clear()
+		batch.pulses.clear()
+		batch.links.clear()
+		for id in reached:
+			batch.links[id] = true
+	return ""
 
 func _init(world, history, rules) -> void:
 	_world = world
@@ -39,12 +77,27 @@ func _prepare_part(group, part, staged: Dictionary) -> String:
 	var role: String = part.port.owner()
 	if not _world.issued(part.port) or not part.port.permits(_world, part.subject, part.point) or not part.port.permits(_world, part.subject, _world.cursor()):
 		return "obsolete"
+	if not part.contacts.is_empty() or not part.footprint.is_empty():
+		if not _world.physical_source(role):
+			return "forbidden_contact"
+		for packet in part.contacts:
+			if not _owned(group,part,packet.target) or not _log.entities[packet.target].get("structure",{}).has("pieces"):
+				return "missing_material"
+			if not _world.collective.accepts(packet.action):
+				return "invalid_contact"
+			if _log.version(packet.target,"structure")>part.point.seq:
+				return "stale_contact"
+		for sample in part.footprint:
+			if not part.transit.has(part.subject) or sample.at!=_world.now or not _owned(group,part,sample.part):
+				return "invalid_footprint"
+	if _world.collective_owner(role) and group!=_physical:
+		return "unbound_physical_authority"
 	if not part.error.is_empty():
 		return part.error
 	if part.valid_until >= 0 and part.valid_until < _world.now:
 		return "expired"
 	var transient: bool = not part.pulses.is_empty() and not part.sources.is_empty() and part.edits.is_empty() and part.entries.is_empty() and part.letters.is_empty()
-	if not transient and not _owned(group, part, part.subject) and not part.births.has(part.subject) and part.acks.is_empty():
+	if not transient and not _owned(group, part, part.subject) and not part.births.has(part.subject) and not (group==_physical and group.births.has(part.subject)) and part.acks.is_empty():
 		return "missing_subject"
 	if not part.correction.is_empty():
 		var original: Dictionary = _log.lookup(part.correction)
@@ -139,14 +192,14 @@ func _prepare_part(group, part, staged: Dictionary) -> String:
 				staged.touches.append([id, field, name])
 	for id in part.transit:
 		var path: Array = part.transit[id]
-		if path.front().at < part.point.at or path.back().at != _world.now or not part.edits.get(id, {}).has("placement"):
+		if (path.front().at < part.point.at and group!=_physical) or path.back().at != _world.now or not part.edits.get(id, {}).has("placement"):
 			return "invalid_interval"
 		staged.paths[id] = path
 	for i in part.pulses.size():
 		var pulse: Dictionary = part.pulses[i].duplicate(true)
 		if pulse.id.is_empty() or (pulse.has("recipient") and not _owned(group, part, pulse.recipient)):
 			return "invalid_stimulus"
-		if not _world.can_stimulate(role, pulse) or pulse.start < part.point.at or pulse.end < pulse.start or pulse.end > _world.now or pulse.radius < 0.0:
+		if not _world.can_stimulate(role, pulse) or (pulse.start < part.point.at and group!=_physical) or pulse.end < pulse.start or pulse.end > _world.now or pulse.radius < 0.0:
 			return "invalid_stimulus"
 		if pulse.has("anchor"):
 			if pulse.anchor != part.subject or pulse.start != _world.now or not _log.entities.get(part.subject, {}).has("placement"):
@@ -200,6 +253,8 @@ func _prepare(group) -> String:
 			return "effect_conflict"
 		_answers[group] = {"status": "already_applied", "seq": prior.seq, "at": prior.at,
 			"effect": prior.result.ref.duplicate(), "root": prior.result.root.duplicate()}
+		if prior.result.has("physical"):
+			_answers[group].physical = prior.result.physical.duplicate(true)
 		return ""
 	var effect_keys := {}
 	for part in participants:
@@ -218,7 +273,7 @@ func _prepare(group) -> String:
 		var issue := _prepare_part(group, part, staged)
 		if not issue.is_empty():
 			return issue
-	if staged.entries.is_empty() and staged.patch.is_empty() and staged.pulses.is_empty() and staged.mail.is_empty() and staged.ack.is_empty():
+	if staged.entries.is_empty() and staged.patch.is_empty() and staged.pulses.is_empty() and staged.mail.is_empty() and staged.ack.is_empty() and group!=_physical and not bundle.any(func(item): return not item.contacts.is_empty()):
 		return "empty_effect"
 	var relation_error: String = _world.relations.stage(staged, _log.entities)
 	if not relation_error.is_empty():
@@ -256,6 +311,13 @@ func settle(groups: Array) -> Dictionary:
 			_acquisitions()
 		if _changes.size() == candidates:
 			break
+	var domain_error = _cohere()
+	if domain_error!="":
+		_world.collective.fault = domain_error
+		for pending in groups:
+			if not _answers.has(pending):
+				_answers[pending] = {"status":domain_error}
+		return _answers
 	var entry := {"at": _world.now, "patch": {}, "paths": {}, "effects": {}, "mail": [], "ack": [], "pulses": []}
 	var edges := {}
 	for group in _changes:
@@ -294,6 +356,24 @@ func settle(groups: Array) -> Dictionary:
 		entry.pulses.append_array(staged.pulses)
 		_answers[group] = {"status": "applied", "at": _world.now, "seq": _log.head + 1,
 			"effect": reference.duplicate(), "root": root.duplicate()}
+	if _physical!=null:
+		var authority = entry.effects[_physical.key]
+		authority.causes = []
+		for key in _joint.sources:
+			var source = _joint.sources[key]
+			if not entry.effects.has(key):
+				continue
+			authority.causes.append(entry.effects[key].ref)
+			var consequence = {"effect":authority.ref,"remaining":_joint.responses.get(key,[])}
+			for response in consequence.remaining:
+				var interval = _physical.record.intervals.get(response.id,{})
+				response.intervals = interval.get("intervals",[])
+				if interval.has("intervals"):
+					response.status = "no_contact" if response.intervals.is_empty() else "absorbed" if response.remaining<=0 else "through"
+			if _joint.interruptions.has(source):
+				consequence.stopped = _joint.interruptions[source]
+			entry.effects[key].physical = consequence
+			_answers[source].physical = consequence.duplicate(true)
 	if not entry.effects.is_empty():
 		var issue: String = _world.relations.apply(_log.entities, entry.patch, edges)
 		if issue.is_empty():
@@ -305,6 +385,8 @@ func settle(groups: Array) -> Dictionary:
 			for group in _changes:
 				if _answers[group].status == "applied":
 					_answers[group] = {"status": issue}
+	if _physical!=null:
+		_world.collective.accept(_answers[_physical])
 	for group in equal:
 		var reply: Dictionary = _answers[equal[group]].duplicate()
 		if reply.status == "applied":

@@ -22,6 +22,8 @@ func _init(motion: Dictionary, profile: Dictionary, party: Dictionary, rows: Dic
 	_lane = {}
 	for field in ["directions", "methods", "open", "requires", "turn", "capacity"]:
 		if connection.has(field):
+			if field in ["directions","methods"] and connection[field].is_empty() and connection.get("unrestricted",false):
+				continue
 			_lane[field] = connection[field]
 	outcome = {"status": "clear", "at": motion.to, "acquire": [], "holds": [],
 		"capacity": {}, "boundaries": [], "reason": [], "coverage": []}
@@ -64,7 +66,12 @@ func _support(section: Dictionary, lane: Dictionary, index: int) -> void:
 		return
 	if hit.distance + _epsilon <= _profile.reach and _profile.step <= surface.sample_limit:
 		lane.support = true
-	lane.bearing = surface.bearing
+	if surface.get("structural",false):
+		lane.structural = true
+		outcome.get_or_add("footprints",[]).append({"part":id,"point":section.origin-Vector3.UP*hit.distance,
+			"sample":index,"at":section.at})
+	else:
+		lane.bearing = surface.bearing
 	lane.slope = section.slope
 	var y: float = section.origin.y - hit.distance
 	var previous: Dictionary = _previous.get(index, {})

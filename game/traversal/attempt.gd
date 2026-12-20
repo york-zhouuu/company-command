@@ -95,7 +95,10 @@ func _measure(motion: Dictionary) -> Dictionary:
 				return condition
 			report.companions[id] = sections.hold
 			report.boundaries.append_array(condition.boundaries)
-			report.acquire.append_array(condition.acquire)
+			for request in condition.acquire:
+				request.actor = id
+				report.acquire.append(request)
+			report.get_or_add("party_feet",{})[id] = condition.get("footprints",[])
 			report.coverage.append(sections.coverage)
 	report.revision = _profile.revision
 	report.excluded = party.exclude

@@ -174,8 +174,12 @@ func _compete(cues: Array, now: int) -> void:
 				_drop(cue, "short_exposure")
 				continue
 			var details := []
+			var contacts := []
 			for feature in cue.features:
 				if feature.exposure <= cue.invested and (not feature.has("start") or cue.to - cue.invested <= feature.start):
+					if feature.kind == "contact_marker":
+						contacts.append(feature.value)
+						continue
 					var resolved: Dictionary = feature.duplicate(true)
 					resolved.erase("exposure")
 					resolved.erase("end")
@@ -185,7 +189,7 @@ func _compete(cues: Array, now: int) -> void:
 				details.append({"kind": "clear_sightlines", "value": cue.patch.samples, "precision": "sampled_only"})
 			var material := {"from": cue.from, "to": cue.to, "formed": cue.to, "available": now, "sense": cue.sense, "source": cue.source,
 				"location": cue.location, "features": details, "limits": ["sampled_only"] if not details.is_empty() else ["unresolved"], "resolution": "impression" if details.is_empty() else "partial"}
-			noticed.append({"contact": cue.get("contact", cue.original), "material": material, "proof": cue.proof, "related": cue.get("related", []),
+			noticed.append({"contacts":contacts,"contact": cue.get("contact", cue.original), "material": material, "proof": cue.proof, "related": cue.get("related", []),
 				"cause": cue.cause, "experience": cue.experience, "degree": "strong" if cue.level >= _p.capture else "felt"})
 			available -= cue.cost
 		i = j

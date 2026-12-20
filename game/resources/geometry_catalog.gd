@@ -186,6 +186,8 @@ func resolve(ref: Dictionary, pose: String) -> Dictionary:
 		return {"status": "invalid_reference"}
 	if not ref.physical and ref.uses.is_empty():
 		return {"status": "ok", "parts": [], "kind": "node" if ref.get("node", false) else "decoration"}
+	if ref.has("solids"):
+		return _solids(ref)
 	if not _indices(ref) or not _assets.get(ref.id, {}).has(ref.version):
 		return {"status": "missing_basis"}
 	var parts: Dictionary = _assets[ref.id][ref.version]
@@ -234,3 +236,20 @@ func close() -> void:
 	_closed = true
 	_assets.clear()
 	_manifest.clear()
+
+# Inline, immutable versions live in the world segment that published them.
+static func _solids(ref: Dictionary) -> Dictionary:
+	var result := []
+	for key in ref.solids:
+		var part: Dictionary = ref.solids[key]
+		var box: AABB = part.box
+		var form := _shape({"shape":"box", "size":box.size}, 1.0)
+		if form.is_empty():
+			return {"status":"invalid_solid"}
+		form.id = key
+		form.uses = part.uses.duplicate()
+		form.local = Transform3D(Basis.IDENTITY, box.get_center())
+		form.mutable = false
+		form.poses = []
+		result.append(form)
+	return {"status":"ok","parts":result,"kind":"geometry"}

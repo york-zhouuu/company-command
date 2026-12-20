@@ -22,6 +22,7 @@ var _serial := 0
 var _saved := {}
 var _survey
 var _started := false
+var _recognition := {}
 var _legacy := false
 
 func install(issue: Callable, channel, content: Dictionary, _restoring: bool) -> String:
@@ -30,6 +31,9 @@ func install(issue: Callable, channel, content: Dictionary, _restoring: bool) ->
 	_issue = issue
 	_clock = channel
 	return ""
+
+func bind_reading(owner: String, channel) -> void:
+	_recognition[owner] = channel
 
 func _point() -> Dictionary:
 	return _ports.point.call()
@@ -48,6 +52,8 @@ func _refresh(cut: Dictionary) -> String:
 	var present: Dictionary = _ports.attendance.call()
 	for actor in _profiles.keys():
 		if not present.has(actor):
+			for channel in _recognition.values():
+				channel.settle(actor,cut,true)
 			_books[actor].active = false
 			_books[actor].ended = [cut.seq, cut.at]
 			_bindings.erase(actor)
@@ -198,6 +204,10 @@ func _resolve(actor: String, reader, book: Dictionary, cut: Dictionary, serial: 
 	attention.resolve(senses.cues, cut.at, state.awake)
 	for decision in attention.noticed:
 		Delivery.publish(book, decision)
+		for channel in _recognition.values():
+			channel.noticed(actor,decision)
+	for channel in _recognition.values():
+		channel.settle(actor,cut)
 	book.history.append({"round": serial, "start": book.observed, "end": [cut.seq, cut.at],
 		"coverage": _survey.coverage, "gaps": _survey.gaps, "physical": senses.omissions,
 		"missed": attention.missed, "noticed": attention.noticed, "receipts": book.waiting.duplicate(),
@@ -318,6 +328,7 @@ func history() -> Dictionary:
 func close() -> void:
 	set_phase("closed")
 	_ports.clear()
+	_recognition.clear()
 	_profiles.clear()
 	_books.clear()
 	_issue = Callable()

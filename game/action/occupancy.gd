@@ -1,4 +1,7 @@
 extends "../runtime/work.gd"
+var material
+var building_contact: Callable
+var constraint: Callable
 const Track = preload("../world/trajectory.gd")
 const Feedback = preload("personal_feedback.gd")
 var feedback = Feedback.new("E3")
@@ -151,6 +154,11 @@ func _motion(job: Dictionary, start_at: int, through: int) -> Dictionary:
 		motion.together[partner] = Track.section(path, start_at, end)
 	return motion
 
+func physical_paths(job: Dictionary) -> Dictionary:
+	var paths: Dictionary = job.data.choice.get("together",{}).duplicate()
+	paths[job.data.actor] = job.data.samples
+	return paths
+
 func limit(job: Dictionary, start_at: int, through: int, plans: Array) -> int:
 	_discard(job.id)
 	_serial += 1
@@ -158,6 +166,11 @@ func limit(job: Dictionary, start_at: int, through: int, plans: Array) -> int:
 	if motion.is_empty() or passage == null:
 		_queries[job.id] = {"status": "obsolete_permit" if motion.is_empty() else "missing_basis"}
 		return start_at
+	for normal in constraint.call(job.data.actor):
+		var displacement: Vector3 = motion.samples.back().point-motion.samples.front().point
+		if displacement.dot(normal)>0:
+			_queries[job.id] = {"status":"blocked","reason":["contact"],"source":"E3"}
+			return start_at
 	var peers := []
 	for plan in plans:
 		if plan.id != job.id:
@@ -206,12 +219,18 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 		if outcome.companions.has(id):
 			var companion = facts.begin(job.id, id, "shared_motion", point, str(job.generation) + "/" + str(at))
 			companion.movement(id, paths[id])
+			for sample in outcome.get("party_feet",{}).get(id,[]):
+				if sample.at==at:
+					companion.support_at(sample)
 			companion.spatial = {"actor": id, "from": job.start, "to": at, "samples": paths[id], "holds": [outcome.companions[id]]}
 			draft.include(companion)
 		else:
 			draft.movement(id, paths[id])
 	draft.spatial = {"actor": task.actor, "from": job.start, "to": at, "samples": outcome.samples,
 		"holds": outcome.holds, "target": task.target if final else {}, "pose": task.pose if final else ""}
+	for contact in outcome.get("footprints",[]):
+		if contact.at == at:
+			draft.support_at(contact)
 	for dependency in outcome.acquire:
 		draft.acquire(dependency)
 	if final:
@@ -247,7 +266,7 @@ func _advanced(job: Dictionary, reply: Dictionary, outcome: Dictionary) -> void:
 		var distance := 0.0
 		for i in range(1, path.size()):
 			distance += path[i - 1].point.distance_to(path[i].point)
-		var data := {"distance": distance, "finished": job.due == reply.at}
+		var data := {"distance": distance, "finished": job.due == reply.at and not reply.get("physical",{}).has("stopped")}
 		feedback.record(actor, job, "motion", job.start, reply, reply, data)
 		if profile.get("effort", 0) > 0 and distance > 0:
 			feedback.record(actor, job, "effort", job.start, reply, reply, {"intensity": profile.effort})
@@ -273,7 +292,12 @@ func settled(job: Dictionary, reply: Dictionary) -> void:
 	var outcome: Dictionary = _queries.get(job.id, {})
 	if outcome.has("serial") and reply.status == "applied":
 		_advanced(job, reply, outcome)
-		passage.adopt(job.data.actor, job.id, outcome.serial, str(reply.seq))
+		if reply.get("physical",{}).has("stopped"):
+			_stop(job.id,facts.cursor(),true)
+			reply.status = "interrupted"
+			_discard(job.id)
+		else:
+			passage.adopt(job.data.actor, job.id, outcome.serial, str(reply.seq))
 		_queries.erase(job.id)
 	else:
 		_discard(job.id)

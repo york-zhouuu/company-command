@@ -27,6 +27,8 @@ B2 保存每次出勤中本人实际察觉的片段。林川可能只听清一�
 - `modules.E1.ambient` 给 `brightness / noise / extinction`。E1 地形的 `environment` 以 `radius` 限定局部影响，亮度相乘、噪声和消光相加。`medium / contact_height` 结合有效支承确定接触，在宿主上用其有效支承段。`E1.environment(id, terrain, conditions, at, previous)` 按代次提交整份区域条件。
 - H4、C5 在各自限制项的 `sensory` 交 `gain` 和 `load`。前者按感官或部位给 0 至 1 的系数，后者为非负负担。`conscious / dead` 仅由 H4 生效。E5 的 `equipment[型号].functions[功能].sensory` 按感官给增益，实际携带、功能可用且存量满足 `minimum_stock` 或操作消耗时才使用同通道最强增益。
 - 各作用方沿用 E2 刺激格式。`data.intensity` 或 `force` 为实际强度。震动带 `medium`。声响可交 `timbre / rhythm / words`，词项按 `from / to / text` 声明实际发声时段。光可交 `colour / mark`，身体可交 `area / sensation`。未提供的内容不推定。B1 通信原件沿本方权限投递给 B3。
+
+**P11 受限阅读**　[辨认](recognition.gd)按 E1 绑定的 E3 用途领取本次操作范围。实际显示通过 E2 留作用，B2 沿同一轮注意结果给出已辨认片段与个人接触引用。未辨认不交内容。E3 采用后独立确认。B3 与 C5 的个人页不附后台标记，发送方也不能取得阅读范围。操作与授权见 [B1](../communication/README.md)。
 - C1、C3 订阅 `E3.attention`，用 `resources["E3.attention"].call(proof)` 取得本人的请求函数，传 `id, intent, previous`。`intent.duration` 必填，可给 `direction / sense / ignore / scan`。E3 按转向用时提交实际关注，不支持对象编号锁定。受阻不取消已有任务。自主选择由调用方实现。
 
 ## 个人交付 v1

@@ -86,7 +86,7 @@ func _intersections(seq: int, published: int, pulse: Dictionary, radius: float) 
 		if first <= finish:
 			var frame := _frame(cursor, following)
 			if not frame.is_empty():
-				if pulse.has("recipient"):
+				if pulse.has("recipient") and pulse.kind == "body":
 					_add(spans, cursor, first, finish)
 				else:
 					_trace(spans, cursor, frame, first, finish, pulse.point, minf(radius, pulse.radius))

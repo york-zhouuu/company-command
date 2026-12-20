@@ -28,7 +28,7 @@
 
 [实体声明](../runtime/definitions.gd)由原生产方经 E2 交付。实际移动主体需要 `mobility.methods`、`pose` 和几何引用。需要承载判断时，主体及随行实体按自身 `mass` 提供公斤数，不含子件。按数量变化的物品可声明 `mobility.stock_mass`。方法需要部件时，`mobility.requirements[method]` 列出 part 和 function。E4 只查实际随行部件的功能。H4、C5 的限制只投影 blocks。独立共同物按身份算一次，实际附着物沿 E2 的成员关系随主体移动。
 
-`passage` 给 open、directions、methods，可附 turn、capacity 与前提。支承 `support` 给 active、非空连续区标识 span、剩余 bearing、该区可以保证连续性的最大采样间距 sample_limit 和可有向衔接的 joins。内容方只可为确实连续的区域给同一标识。间距、衔接、实际测量任一不足，不能宣告连续。H2、H3 的[结构变化入口](../structures/transit.gd)按原作用和有效时间提交本方变化。伤害如何产生归相应模块。
+`passage` 给 open、directions、methods，可附 turn、capacity 与前提。支承 `support` 给 active、非空连续区标识 span、剩余 bearing、该区可以保证连续性的最大采样间距 sample_limit 和可有向衔接的 joins。内容方只可为确实连续的区域给同一标识。间距、衔接、实际测量任一不足，不能宣告连续。[H2](../structures/destruction.gd) 的可破坏面只确认接触，不提前用剩余承载判定人数或拒绝通行。E3 随动作提交足迹，E2 共同确认。其他承载与 [H3](../structures/vehicle_transit.gd) 保持独立。伤害如何产生归相应模块。
 
 ## 个人空间
 
