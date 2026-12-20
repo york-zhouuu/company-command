@@ -2,7 +2,7 @@
 
 ## Context
 
-[提案](proposal.md)要解决委派后每个角色究竟凭什么判断。B2 交实际察觉，[B1 已交付](../../specs/battle-message-delivery/spec.md)消息原件、真实到达和实际阅读进展。B3 只采用[个人端口](../../specs/battle-message-delivery/设计交接表.md#b1-与-b3-的交接)，不读取发射队列。
+[提案](proposal.md)要解决委派后每个角色究竟凭什么判断。B2 交实际察觉，[B1 已交付](../../../specs/battle-message-delivery/spec.md)消息原件、真实到达和实际阅读进展。B3 只采用[个人端口](../../../specs/battle-message-delivery/设计交接表.md#b1-与-b3-的交接)，不读取发射队列。
 
 ### 双桥阻击战的一次取舍
 

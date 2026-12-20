@@ -29,6 +29,9 @@ var _observation = ObservationAccess.new()
 var _inputs := {}
 var _subscriptions := {}
 var _communication_approvers := {}
+var _memory_approvers := {}
+var _felt = preload("../people/felt_response.gd").new()
+var archive_store
 var _authorizers := {}
 var _spatial_approvals := {}
 var _spatial_fault := ""
@@ -71,6 +74,7 @@ func spatial_phase(phase: String) -> void:
 	_members.E4.set_phase(phase)
 	_members.B2.set_phase(phase)
 	_members.B1.phase = phase
+	_members.B3.phase = phase
 
 func _settled(cut: Dictionary, serial: int) -> String:
 	_spatial_fault = _members.G3.synchronize()
@@ -80,6 +84,66 @@ func _settled(cut: Dictionary, serial: int) -> String:
 	if not issue.is_empty():
 		return issue
 	return _members.B2.observe_boundary(cut, serial)
+
+func memory_history() -> Dictionary:
+	return _members.B3.history()
+
+func seal_memory(battle: String) -> String:
+	return _members.B3.seal(battle)
+
+func _memory_approval(proof: Dictionary) -> Dictionary:
+	var actor: String = proof.get("observer","")
+	if _observation.profile(actor).is_empty():
+		return {}
+	return {"observer":actor,"term":proof.term}
+
+func _current_attendance() -> Array:
+	return _observation.attendance().keys()
+
+func _conscious(actor: String) -> bool:
+	return _observation.conditions(actor,_world.cursor()).get("awake",false)
+
+func _feelings(actor: String, now: int) -> Dictionary:
+	var events: Array = _felt.collect(actor,_world.access("C5",{"observer":actor}),now)
+	return {"items":events,"due":_felt.deadline(now)}
+
+func _person_reader(actor: String):
+	return _world.access("C2",{"ids":[actor]})
+
+func _install_memory(content: Dictionary, appointments, channels) -> String:
+	var modules: Dictionary = content.get("modules",{})
+	var files = preload("../people/personal_files.gd").new()
+	var problem: String = files.configure(modules.get("C2",{}),_person_reader,appointments,archive_store)
+	if not problem.is_empty():
+		return "C2/"+problem
+	var auth = preload("../action/personal_authority.gd").new()
+	auth.roster = appointments
+	var physical = preload("../action/reading_work.gd").new()
+	physical.configure(_world,_queue,_media("B3"),files,auth,_members.E5,channels)
+	var memory = preload("../memory/service.gd").new()
+	_members.B3 = memory
+	memory.files = files
+	memory.feedback = auth
+	memory.reading.physical = physical
+	memory.point = _world.cursor
+	memory.channel = _queue.bind("B3",memory)
+	memory.attendance = _current_attendance
+	memory.conscious = _conscious
+	memory.feelings = _feelings
+	memory.sources.bind_personal = _bind_personal.bind("B3")
+	memory.sources.bind_messages = _members.B1.ports.for_owner("B3")
+	var issuers := _authorizers.duplicate()
+	issuers.merge(_memory_approvers,true)
+	return memory.configure(modules,issuers)
+
+func install_memory(role: String, approve: Callable) -> void:
+	if not _active and approve.is_valid():
+		_memory_approvers[role] = approve
+
+func memory_input(role: String) -> Callable:
+	if _active and _memory_approvers.has(role):
+		return _members.B3.ports.for_owner(role)
+	return Callable()
 
 func communication_history() -> Dictionary:
 	return _members.B1.history()
@@ -187,9 +251,14 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 		if not error.is_empty():
 			return role + "/" + error
 	_attach("B1", preload("../communication/service.gd").new())
+	var appointments = preload("../people/appointments.gd").new()
+	var channels = preload("../resources/communication_catalog.gd").new()
+	_members.B1.roster = appointments
+	_members.B1.catalog = channels
+	_authorizers.B3 = _memory_approval
 	var issuers := _authorizers.duplicate()
 	issuers.merge(_communication_approvers,true)
-	problem = _members.B1.configure(content,_members.E5,_media("B1"),issuers)
+	problem = _members.B1.configure(content,_members.E5,_media("B1"),issuers,restoring)
 	if not problem.is_empty():
 		return problem
 	problem = _observation.bind_geometry(_members.G6)
@@ -198,6 +267,10 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 	queue.on_boundary(_members.E4.update_time)
 	queue.after_settlement(_settled)
 	queue.after_settlement(_members.B1.advance)
+	problem = _install_memory(content,appointments,channels)
+	if not problem.is_empty():
+		return problem
+	queue.after_settlement(_members.B3.advance)
 	world.bind_review(_members.G3.review)
 	problem = _members.H2.install(world,sites,catalog,restoring)
 	if not problem.is_empty():
@@ -238,6 +311,12 @@ func connect_owners() -> String:
 						return "invalid_material_producer"
 					var endpoint = _members[role+".material"]
 					resources.H2 = endpoint.port()
+					continue
+				if provider == "B3":
+					var memory_port: Callable = _members.B3.ports.for_owner(role)
+					if not memory_port.is_valid():
+						return "invalid_memory_use/"+role
+					resources.B3 = memory_port
 					continue
 				if provider == "B1":
 					var issue_port: Callable = _members.B1.ports.for_owner(role)
@@ -337,6 +416,7 @@ func capture() -> Dictionary:
 	var states := {}
 	for role in _members:
 		states[role] = _members[role].capture()
+	states.B3.self_feelings = _felt.active.duplicate(true)
 	return states
 
 func restore(states: Dictionary) -> bool:
@@ -346,6 +426,13 @@ func restore(states: Dictionary) -> bool:
 		states.B2 = {"legacy_boundary": true}
 	elif states.get("B2", {}).has("legacy_boundary"):
 		return false
+	if states.get("B3") == {"empty_history":true}:
+		states = states.duplicate()
+		states.B3 = _members.B3.capture()
+		states.B3.self_feelings = {}
+	if not states.get("B3",{}).get("self_feelings") is Dictionary:
+		return false
+	_felt.active = states.B3.self_feelings.duplicate(true)
 	if states.size() != _members.size():
 		return false
 	for role in _members:

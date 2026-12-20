@@ -7,7 +7,7 @@
 | 需要什么 | 接入位置 | 负责方必须交付 |
 | --- | --- | --- |
 | 新事实或新关系 | [Contracts](contracts.gd)、[Definitions](definitions.gd)和领域声明 | 名称、版本、字段类型、约束、授权写入者、创建来源、用途投影。关系另有两端、容量和共同条件 |
-| 已有用途的实际使用方 | [Installation](installation.gd) | 在工程装配处登记受信工厂、范围审批函数和必要提供方。地图、存档、UI、模型不能登记代码。D1、D2、E3、E5、B1 和阶段管理随对局装配 |
+| 已有用途的实际使用方 | [Installation](installation.gd) | 在工程装配处登记受信工厂、范围审批函数和必要提供方。地图、存档、UI、模型不能登记代码。D1、D2、E3、E5、B1、B2、B3 和阶段管理随对局装配 |
 | 独立的时间工作 | [Agenda.Channel](agenda.gd) | 用各自的工作引用和代次登记。一次性动作声明到期，持续动作还要交安全上界，条件唤醒需来源。X3 只交有效可用时间 |
 | 主动产生、读取或纠正事实 | [世界协议](../world/README.md) | 通过 E1 发放的 Reader 和自己的贡献处理。只有 E2 发布世界 |
 | 持久进度 | [Session](session.gd)、[Vault](vault.gd) | 每个启用方交 `capture()` 及 `restore(state)`。不含闭包、设备宿主时间、线程、引擎对象或旧实例授权。新增必需状态更改版本 |
@@ -44,6 +44,8 @@ X1 的 `now` 是可推进到的上界。E1 在该范围内依次选最早到期�
 **E5 → B1**　[装备](../equipment/equipment.gd)按 `equipment[model]` 取内容定义。`functions` 定义每种功能的有效耗时、消耗和可选刺激，实物单独持有各功能可用状态与余量。`maintenance[function]` 按步骤声明技能、耗时、材料与数量。每步分别提交，已消耗和已完成部分保留。交接和替换保留原件身份。涉及物理几何的变动必须复核。
 
 [B1 正式协议](../communication/README.md)由 E1 在本局签发分用途入口。E3 驱动真实操作，D2 共享资源占用，E5 核对宿主、功能和消耗，E2 同组确认。B1 只推进已生效的片段。结清顺序沿用建筑、空间与 B2 观察，随后 B1 采用 E3 交回的 P11 辨认结果。独立的[共同存档约束](communication_checkpoint.gd)核对在途工作与 E2 待领项，H2 建筑存档沿原入口处理。
+
+[B3 正式协议](../memory/README.md)由 E1 在 B1 之后装配和结清。受信批准通过 [memory_access](memory_access.gd) 分开签发，B3 不取得世界读取权。C2 按本人取得身份与任期，C5 只交本人自感。B2 观察和 B1 提示、实读、收权分路领取。E3 阅读档案与私注独立绑定 P11，和 B1 共用设备资源。保存与恢复见[共同游标与时间](memory_checkpoint.gd)。局内不可从 `Battle.memory_history()` 取得任何角色的记录。
 
 **H4、C5**　[限制记录](../people/limitations.gd)按负责方、作用对象、功能和原因分别增减。只负责提交已判明的影响。伤情计算、心理演变和持续复查仍由 H4、C5 交付。
 

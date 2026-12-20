@@ -314,6 +314,8 @@ func completed(task: Dictionary, action: Dictionary, effect: Array) -> void:
 			s.network.receipt(s.records.originals[doc.original],action.actor,doc.attempt,doc.channel,
 				"played" if task.stage == "play" else "opened")
 		job.index += 1
+		if job.index == job.items.size():
+			s.post(job.actor,job.term,"B3","portions",{"operation":job.id,"status":"finished","at":s.now},job.guard)
 		_next(job)
 
 func failed(task: Dictionary, status: String) -> void:

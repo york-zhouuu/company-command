@@ -65,5 +65,5 @@ static func origins() -> Dictionary:
 			"required": place + ["structure","parent_source"], "dynamic":true}},
 		"H3": {"vehicle": {"fields": resource + ["hull", "pose"], "required": place + ["pose"], "dynamic": true},
 			"component": {"fields": resource + ["hull"], "required": place, "dynamic": true}},
-		"E5": {"device": {"fields": physical + ["model", "owner", "functions", "stock", "socket"],
+		"E5": {"device": {"fields": physical + ["model", "owner", "functions", "stock", "socket", "inscriptions"],
 			"required": place + ["model", "functions", "stock"], "dynamic": true}}}

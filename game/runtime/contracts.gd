@@ -26,6 +26,7 @@ func build(extensions: Dictionary) -> String:
 			"propose": true, "relations": ["mounted", "carried"], "evidence": true, "deliver": ["D3", "D4"]},
 		"B1": {"read": ["placement"], "propose": true, "receive": true, "emit": ["sound","light","vibration"], "deliver": ["B1"]},
 		"B2": {"read": [], "personal": true, "senses": physical},
+		"B3": {"read":[]},
 		"G3": {"spatial": true, "read": spatial},
 		"H1": {"relations": ["structure"], "read": []},
 		"H2": {"write": ["geometry", "placement", "structure", "support", "passage"], "read": spatial + ["support", "passage", "structure", "parent_source", "mass"],
@@ -56,7 +57,10 @@ func build(extensions: Dictionary) -> String:
 	var entries := Definitions.declarations()
 	entries.E4 = {"version": 3}
 	entries.B1 = {"version": 3}
+	entries.B3 = {"version":1}
 	policy.B1.read.append_array(["identity","environment","body_limits","stress_limits"])
+	policy.E5.read.append("inscriptions")
+	policy.E5.write.append("inscriptions")
 	entries.merge({"E3": E3.declaration(), "D2": D2.declaration(), "E5": E5.declaration()})
 	entries.E3.fields.attention = {"type": TYPE_DICTIONARY}
 	policy.E3.write.append("attention")

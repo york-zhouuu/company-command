@@ -9,6 +9,7 @@ static func declaration() -> Dictionary:
 		"functions": {"type": TYPE_DICTIONARY, "indexed": true},
 		"stock": {"type": TYPE_INT, "minimum": 0},
 		"owner": {"type": TYPE_STRING},
+		"inscriptions": {"type": TYPE_DICTIONARY, "indexed":true},
 		"service": {"type": TYPE_DICTIONARY}},
 		"relations": {"mounted": {"writer": "E5", "fits": _mount, "capacity": _one},
 			"carried": {"writer": "E5", "fits": _carried}}}
@@ -130,6 +131,11 @@ func operation(item: String, function: String) -> Dictionary:
 	return _models.get(row.get("model", ""), {}).get("functions", {}).get(function, {}).duplicate(true)
 
 func complete(job: Dictionary, point: Dictionary, at: int):
+	return perform(job,point,at,"B1")
+
+func perform(job: Dictionary, point: Dictionary, at: int, partner: String):
+	if partner not in ["B1","E3"]:
+		return null
 	var task: Dictionary = job.data
 	var contribution = facts.begin(job.id, task.item, "operate", point, task.function)
 	var row: Dictionary = contribution.read(task.item, ["model", "placement"])
@@ -147,6 +153,6 @@ func complete(job: Dictionary, point: Dictionary, at: int):
 		current.set_fact(task.item, "stock", stock.stock - cost)
 	if act.has("stimuli"):
 		current.emit_here(act.stimuli, at)
-	contribution.require("B1")
-	current.require("B1")
+	contribution.require(partner)
+	current.require(partner)
 	return [contribution, current]

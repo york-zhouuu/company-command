@@ -55,6 +55,12 @@ func start(content: Dictionary, saved: Dictionary = {}, historical := false) -> 
 		saved = preload("communication_checkpoint.gd").upgrade(saved,_catalog.rules.versions.B1)
 		if saved.is_empty():
 			return "B1/missing_communication_history"
+	if saved.get("owners",{}).get("B3") == {"empty_history":true}:
+		return "B3/invalid_migration_marker"
+	if not saved.is_empty() and not saved.get("versions",{}).has("B3"):
+		saved = preload("memory_checkpoint.gd").upgrade(saved,_catalog.rules.versions.B3)
+		if saved.is_empty():
+			return "B3/missing_personal_history"
 	_pending_save = saved
 	if not saved.is_empty() and saved.get("versions",{}).get("H2")==2:
 		var converted = _sites.migrate_unoccupied(saved,_catalog.rules.versions)
@@ -98,12 +104,15 @@ func progress(amount: int) -> String:
 	if issue != "":
 		return "H1/" + issue
 	_modules.sites = _sites
+	_modules.archive_store = _store
 	issue = _modules.assemble(_world, _agenda, content, not saved.is_empty())
 	if not issue.is_empty():
 		return issue
 	if not saved.is_empty():
 		if not preload("communication_checkpoint.gd").consistent(saved,_world):
 			return "B1/inconsistent_history"
+		if not preload("memory_checkpoint.gd").consistent(saved):
+			return "B3/inconsistent_history"
 		if not _agenda.recover(saved.agenda, _clock.now) or not _modules.restore(saved.owners):
 			return "owner_restore_failed"
 	issue = _modules.connect_owners()
@@ -174,6 +183,9 @@ func finish() -> String:
 		pause()
 	if not _agenda.fault.is_empty() or _world.now != _clock.now:
 		return "unsettled_location"
+	var memory_issue: String = _modules.seal_memory(battle)
+	if memory_issue != "":
+		return memory_issue
 	var failure: String = _sites.commit(_world,_modules.site_evolution())
 	if failure != "":
 		return failure
@@ -204,6 +216,11 @@ func status() -> Dictionary:
 	return {"phase": phase, "battle": battle, "branch": branch, "run": run, "at": _world.now,
 		"settlement_fault": _agenda.fault,
 		"spatial_ready": _modules.spatial_fault().is_empty()}
+
+func memory_history() -> Dictionary:
+	if not phase in ["finished","history"]:
+		return {"status":"forbidden"}
+	return _modules.memory_history()
 
 func communication_history() -> Dictionary:
 	if not phase in ["finished","history"]:

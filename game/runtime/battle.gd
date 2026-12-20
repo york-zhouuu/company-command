@@ -74,6 +74,9 @@ func resume() -> String:
 func finish() -> String:
 	return "idle" if _current == null else _current.finish()
 
+func memory_history() -> Dictionary:
+	return {"status":"idle"} if _current == null else _current.memory_history()
+
 func communication_history() -> Dictionary:
 	return {"status":"idle"} if _current == null else _current.communication_history()
 

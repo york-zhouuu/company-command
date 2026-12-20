@@ -123,6 +123,13 @@ func describe(doc: Dictionary, actor: String, term: int) -> Dictionary:
 func portion(doc: Dictionary, actor: String, term: int, part: int, link: String, now: int) -> Dictionary:
 	var result := describe(doc,actor,term)
 	var read := progress(doc,actor,term)
+	var message: Dictionary = originals[doc.original]
+	result.sent_at = message.sent_at
+	# Only the custodian and B3 see this correlation key. Never export it as evidence.
+	result.family = message.get("original",message.id)
+	if message.kind == "mark" and part == 0 and message.has("mark"):
+		result.mark = message.mark
+		result.precision = message.get("precision","reported")
 	read[part] = now
 	var piece: Dictionary = doc.parts[part].value
 	result.merge({"part":part,"type":piece.type,"text":piece.text,"link":link,

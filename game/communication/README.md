@@ -4,6 +4,8 @@
 
 B1 保存原话、谁实际发出了哪一段、它经什么渠道到达、接收人有权查阅什么、实际辨认出了什么。个人判断留在角色侧。连长没有收到回音时，不能查询对方的注意力、设备故障或后台投递进度。
 
+**待调整的语音规则。** [整句听清或漏掉](../../HudaMarkdown.md#通信与个人所知)适用于收听。下文 v1 的 `part` 是提交方给出的片段，不能据此推定它恰好是一句话。句界、实际辨认和记忆交接见[待承接事项](../../模块概要设计/跨模块交接.md#修复与规则调整)。已完成的发射仍按原规则处理。
+
 ## 建局与使用范围
 
 协议 `battle-message-delivery/1`，对局存档中的 B1 版本为 3。`modules.B1.version` 如提供须为 1。时间使用 X1 有效微秒，`until` 是首个失效时刻。未配置通信的对局没有默认频段、设备、任职或共享。
@@ -34,7 +36,7 @@ B1 保存原话、谁实际发出了哪一段、它经什么渠道到达、接�
 | D1、C1/C3 | `delegate` 记录 `condition / kind / channel / target / revision / until`，更高修订可 `revoke`。真正触发时另交 `advance / revision / basis`，凭签发方的 `evidence` 核准触发、内容和有效期。个人 `mark` 受本人证据的标记、时间与精度限制。私人目击不会启动共享。 |
 | 原提交方 | T2 `delivery` 仅供 D1/D3/D5 技术处理。`returned` 只接真实返回的结果。`receipts` 可准许 `received / opened / played / button`。按键、回复、更正用 `reference` 或本人 `previous` 关联。回程仍需占用通道。口述 `retell` 由转述人署名。 |
 | B3 | T3 用 B2 本人的 `link` 请求 `notice`，再领同名用途。只听见提示声不能取得正文。T4 可直接 `inspect` 指定 `channel`，目录也要实际查阅。`open` 按 `reference / version` 和可选 `parts / reread / until` 申请阅读或播放。`stop / resume` 传 `operation`。中断后按剩余片段核权。 |
-| B3 | T5 `portions` 交实际目录、空目录、辨认的片段、可见出处和缺口。按 `link` 与 B2 本人经历关联。听清的词由 B2 交付。T6 `reference` 带 `reference / version / use`。`bookmark` 只留引用，`onsite / quote / forward` 须带已读 `part`。`withdrawals` 收回失效引用和许可。转交 `forward` 或节选 `excerpt` 用 `source_version` 和有序 `permits` 再核权。 |
+| B3 | T5 `portions` 交实际目录、空目录、辨认的片段、可见出处和缺口。`finished` 仅表示查阅操作结束，实际辨认可能晚到。内部 `family` 仅用于同源关联，禁止展示或外发。按 `link` 与 B2 本人经历关联。听清的词由 B2 交付。T6 `reference` 带 `reference / version / use`。`bookmark` 只留引用，`onsite / quote / forward` 须带已读 `part`。`withdrawals` 收回失效引用和许可。转交 `forward` 或节选 `excerpt` 用 `source_version` 和有序 `permits` 再核权。 |
 | C2 | T7 `appoint` 给 `actor / appointment`。只把限期岗位引用登记到 C2。`rebind` 依签发岗位取现任有权接触的引用，`deposit` 可按登记号查询登记状态。目录查阅仍经 T4。一次群发固定发布名单，持续公告按当前资格开放。 |
 | E1、E5、D5、B4 | T8 `subscribe` 给 `subscription` 定义，`revoke` 给订阅号。E2 仅按授权提供位置、楼层和身体概况。人数和独立传感结果须由 E5 交实际 `sample`，进度由 D5 提供。提交 `subscription / field / value / at / version / precision`。不同来源并列，按各自采样时刻和版本判新旧。B4 从 `reports` 取已送达的标记、样本、过时或撤权通知。 |
 | B3、X3 | T11 设备的 `processing` 可分别启用 `transcribe / summarize`。获准语音片段可以实时处理，B3 也能用 `process` 指定已存原件、版本、片段和用途。X3 只领 `process` 页的指定输入，`local_only` 禁止外送。`result` 带 `request / generation_key / version / part / receipt / text`，可附 `gaps`。`cancel` 或不可用关闭申请。只在有效期内采用。结果单列加工来源与缺口，显示与保存分开。未接调度时无替代内容。 |
