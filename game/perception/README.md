@@ -33,7 +33,7 @@ B2 保存每次出勤中本人实际察觉的片段。近处巨响可以占走�
 - 各作用方沿用 E2 刺激格式。`data.intensity` 或 `force` 为实际强度。震动带 `medium`。声响可交 `timbre / rhythm`，B1 语音按 `sentence` 及实际发声时段交付。光可交 `colour / mark`，身体可交 `area / sensation`。未提供的内容不推定。B1 通信原件沿本方权限投递给 B3。
 
 **P11 受限阅读**　[辨认](recognition.gd)按 B2 绑定的 E3 用途领取本次操作范围。实际显示通过 E2 留作用，B2 沿同一轮注意结果给出已辨认片段与个人接触引用。未辨认不交内容。E3 采用后独立确认。B3 与 C5 的个人页不附后台标记，发送方也不能取得阅读范围。操作与授权见 [B1](../communication/README.md)。
-- C1、C3 订阅 `E3.attention`，用 `resources["E3.attention"].call(proof)` 取得本人的请求函数，传 `id, intent, previous`。`intent.duration` 必填，可给 `direction / sense / ignore / scan`。E3 按转向用时提交实际关注，不支持对象编号锁定。受阻不取消已有任务。自主选择由调用方实现。
+- C1、C3 分别声明 `D1.consent` 和 `E3.focus`，以本人的授权依据登记 D1 的批准函数。用 `take("E3.focus",[proof])` 经[行动入口](../action/entry.gd)取得本人的请求函数，传 `id, intent, previous`。`intent.duration` 必填，可给 `direction / sense / ignore / scan`。E3 按转向用时提交实际关注，不支持对象编号锁定。受阻不取消已有任务。自主选择由调用方实现。`E3.attention` 仅标识 E3 内部的调度工作与保存分片。
 
 ## 个人交付 v1
 
