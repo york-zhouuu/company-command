@@ -53,7 +53,7 @@ static func _pressure(state: Dictionary, basis: Dictionary, at: int) -> bool:
 	if basis.change=="end":
 		state.pressure.erase(key)
 	else:
-		state.pressure[key] = {"since":at,"load":basis.load,"point":basis.get("point",Vector3.ZERO)}
+		state.pressure[key] = {"since":at,"load":basis.load,"medium":basis.get("medium","pressure"),"point":basis.get("point",Vector3.ZERO)}
 	return true
 
 # Size competing contacts before publishing any of them. The direct

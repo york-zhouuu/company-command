@@ -1,5 +1,5 @@
 extends RefCounted
-## E1 binds this resolver to E2 for the lifetime of a candidate. Scope
+## H2 binds this resolver to E2 for the lifetime of a candidate. Scope
 ## consists of affected physical components, never personal information.
 const Sweep = preload("../spatial/structure_sweep.gd")
 const Data = preload("contract.gd")
@@ -55,7 +55,7 @@ func limit(cut: Dictionary, end: int, paths: Dictionary) -> int:
 	var sweep = Sweep.new(_catalog,cut,_history.entities,forecast.paths,_tolerance)
 	var curves = paths.duplicate()
 	curves.merge(forecast.paths,true)
-	var result = sweep.measure(curves,forecast.paths.keys(),cut.at,forecast.at)
+	var result = sweep.measure(curves,forecast.paths.keys(),cut.at,forecast.at,{},forecast.paths if not paths.is_empty() else {})
 	if result.has("error"):
 		defer_cut(result.error)
 		return cut.at
@@ -220,6 +220,8 @@ func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dic
 		proof = sweep.measure(paths,flight.paths.keys(),flight.start,cut.at)
 		if proof.has("error"):
 			return proof
+		if proof.at < cut.at:
+			return {"error":"missed_structure_contact"}
 		for hit in proof.contacts:
 			sampled[hit.a] = true
 			sampled[hit.b] = true

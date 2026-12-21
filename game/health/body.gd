@@ -67,7 +67,9 @@ static func _rates(state: Dictionary, profile: Dictionary) -> Dictionary:
 	var rate := {"net":0.0,"regions":{}}
 	for pressure in state.pressure.values():
 		for zone in pressure.loads:
-			rate.regions[zone] = rate.regions.get(zone,0.0)+pressure.loads[zone]*profile.zones[zone].pressure
+			var medium: String = pressure.get("medium","pressure")
+			var rate_factor: float = profile.zones[zone].pressure if medium=="pressure" else profile.zones[zone].get("exposure",{}).get(medium,0.0)
+			rate.regions[zone] = rate.regions.get(zone,0.0)+pressure.loads[zone]*rate_factor
 	for zone in state.regions:
 		var wound: Dictionary = state.regions[zone]
 		var aid := 0.0

@@ -32,17 +32,17 @@ func load_rows(ids: Array, fields: Array) -> bool:
 	_grants.release("facts", port)
 	return fault.is_empty()
 
-func _world_point(knot: Dictionary) -> Vector3:
-	var point: Vector3 = knot.point
-	var host: String = knot.host
+func _world_frame(knot: Dictionary) -> Transform3D:
+	var frame := Transform3D(knot.get("basis",Basis.IDENTITY),knot.point)
+	var host: String = knot.get("host","")
 	while not host.is_empty():
 		if not rows.get(host,{}).has("placement"):
 			fault = "missing_basis"
-			return Vector3.ZERO
+			return Transform3D.IDENTITY
 		var place: Dictionary = rows[host].placement
-		point = place.get("basis",Basis.IDENTITY)*point + place.point
+		frame = Transform3D(place.get("basis",Basis.IDENTITY),place.point) * frame
 		host = place.get("host","")
-	return point
+	return frame
 
 func group(motion: Dictionary, profile: Dictionary) -> Dictionary:
 	var roots: Array = [motion.actor] + motion.get("participants", [])
@@ -103,12 +103,25 @@ func group(motion: Dictionary, profile: Dictionary) -> Dictionary:
 				blocks.append("move")
 				continue
 			var field := "functions" if rows[part].kind == "device" else "hull"
-			if not load_rows([part], [field]) or not rows[part].get(field, {}).has(need.function):
+			if not load_rows([part], [field]):
 				fault = "missing_basis"
 				return {}
-			if rows[part][field][need.function] != true:
+			var modes: Dictionary = rows[part].get(field,{})
+			if field=="hull": modes = modes.get("uses",{})
+			if not modes.has(need.function):
+				fault = "missing_basis"
+				return {}
+			var available = modes[need.function] if field=="functions" else modes[need.function].available
+			if available != true:
 				blocks.append("move")
-	var payloads := []
+	var exclude := []
+	for root in roots:
+		var host: String = rows[root].placement.get("host", "")
+		while not host.is_empty() and not exclude.has(host):
+			if not load_rows([host], ["placement"]):
+				return {}
+			exclude.append(host)
+			host = rows[host].placement.get("host", "")
 	var cargo_paths := {}
 	var cargo: Array = motion.get("cargo", [])
 	for item in cargo:
@@ -126,15 +139,18 @@ func group(motion: Dictionary, profile: Dictionary) -> Dictionary:
 		# A loose shared object travels as one real body. Its initial pose
 		# must already match the actual handoff. Attached items came via members.
 		var chain := []
-		for knot in motion.samples:
-			if knot.has("host"):
-				fault = "transition_required"
+		# Project the original knots before slicing. A scheduler boundary is
+		# never an extra turn of the carried object.
+		var carrier: Array = motion.get("carrier_samples",motion.samples)
+		for knot in carrier:
+			var transform: Transform3D = _world_frame(knot) * item.local
+			if not fault.is_empty():
 				return {}
-			var transform: Transform3D = Transform3D(knot.get("basis", Basis.IDENTITY), knot.point) * item.local
 			var sample := {"point": transform.origin, "at": knot.at}
 			if thing.placement.has("basis") or transform.basis != Basis.IDENTITY:
 				sample.basis = transform.basis
 			chain.append(sample)
+		chain = Track.section(chain,motion.from,motion.to)
 		if not thing.placement.point.is_equal_approx(chain.front().point) or not thing.placement.get("basis", Basis.IDENTITY).is_equal_approx(chain.front().get("basis", Basis.IDENTITY)):
 			fault = "displaced_cargo"
 			return {}
@@ -166,15 +182,8 @@ func group(motion: Dictionary, profile: Dictionary) -> Dictionary:
 		todo.append_array(load_row.get("members", []))
 	var actor: Dictionary = rows[motion.actor]
 	var party := {"kind": actor.kind, "pose": actor.pose, "people": people, "mass": mass, "method": motion.method,
-		"formation": motion.formation, "direction": motion.direction, "blocks": blocks, "payloads": payloads, "cargo_paths": cargo_paths,
-		"units": motion.get("units", 1), "turning": false, "exclude": []}
-	for root in roots:
-		var host: String = rows[root].placement.get("host", "")
-		while not host.is_empty() and not party.exclude.has(host):
-			if not load_rows([host], ["placement"]):
-				return {}
-			party.exclude.append(host)
-			host = rows[host].placement.get("host", "")
+		"formation": motion.formation, "direction": motion.direction, "blocks": blocks, "cargo_paths": cargo_paths,
+		"units": motion.get("units", 1), "turning": false, "exclude": exclude}
 	var approach: Vector3 = motion.samples.front().get("basis", Basis.IDENTITY).z
 	for knot in motion.samples:
 		if not approach.is_equal_approx(knot.get("basis", Basis.IDENTITY).z):
@@ -188,9 +197,9 @@ func group(motion: Dictionary, profile: Dictionary) -> Dictionary:
 				var second: Vector3 = b.point
 				if a.get("host") != b.get("host"):
 					if a.has("host"):
-						first = _world_point(a)
+						first = _world_frame(a).origin
 					if b.has("host"):
-						second = _world_point(b)
+						second = _world_frame(b).origin
 					if not fault.is_empty():
 						return {}
 				if first.distance_to(second) > profile.max_spacing:

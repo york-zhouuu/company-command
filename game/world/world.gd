@@ -10,7 +10,6 @@ var run: String
 var now := 0
 var live := false
 var running := false
-var lifecycle: String
 var relations
 var _log
 var _rules
@@ -60,9 +59,9 @@ func physical_source(role: String) -> bool:
 func collective_owner(role: String) -> bool:
 	return _policy.get(role,{}).get("collective",false)
 
-func _init(instance: String, battle: String, catalog, grants: Dictionary, vault, creator: String) -> void:
+func _init(instance: String, battle: String, catalog, grants: Dictionary, vault) -> void:
 	run = instance
-	lifecycle = creator
+
 	_rules = catalog
 	_policy = grants.duplicate(true)
 	_log = Chronicle.new(vault, battle)
@@ -200,7 +199,7 @@ func missing() -> bool:
 	return _log.fault == "missing_history"
 
 func cursor() -> Dictionary:
-	return {"run": run, "seq": _log.head, "at": now}
+	return preload("point.gd").make(run,now,_log.head)
 
 func entry(seq: int) -> Dictionary:
 	return _log.record(seq)
@@ -341,7 +340,7 @@ func local_events(observer: String, since: int, radius: float, senses: Array, af
 	var query = Contacts.new(_log, run, observer, since)
 	return query.page(after, through, senses, radius, precision, limit)
 
-## E1 resolves an E2 exposure for a G3 source grant. Use the original pulse
+## E2 resolves an E2 exposure for a G3 source grant. Use the original pulse
 ## even after the emitting object has retired. No by-ID entity lookup.
 func stimulus_source(port, observer: String, reference: Array, basis: Dictionary) -> Dictionary:
 	if not issued(port) or not valid_point(basis):
@@ -377,6 +376,16 @@ func stimulus_source(port, observer: String, reference: Array, basis: Dictionary
 		return {"status": "forbidden"}
 	return {"status": "ok", "source": {"basis": basis.duplicate(), "sense": pulse.kind, "position": pulse.point}}
 
+# E5 can retrieve just its recorded measurement at the supplied effect.
+func measurement(item: String, effect: Array, key: String) -> Dictionary:
+	var group: Dictionary = _log.effect(effect)
+	for part in group.get("intent",[]):
+		if part.owner == "E5" and part.subject == item:
+			for sample in part.record.get("measurements",[]):
+				if sample.key == key and sample.has("value"):
+					return sample.duplicate(true)
+	return {}
+
 # Owner checkpoint validation. No historical record or scene query leaves E2.
 func confirms_motion(actor: String, item: Dictionary) -> bool:
 	if not item.get("effect") is Array or not item.get("root") is Array:
@@ -407,7 +416,7 @@ func project_space(row: Dictionary) -> Dictionary:
 			return project(role, row)
 	return {}
 
-# E1 carries only committed founder fields across battles. Reverse links,
+# Each source carries only committed founder fields across battles. Reverse links,
 # reservations, leases, permissions and messages never cross this boundary.
 func export_origins(owners: Array) -> Dictionary:
 	if _open or not live:
@@ -455,3 +464,6 @@ func entitlement(reference: Array, slot: String, role: String) -> Dictionary:
 		result = offer.duplicate(true)
 		result.subject = part.subject
 	return result
+
+func permits_exit(role: String, row: Dictionary) -> bool:
+	return row.get("origin") == role and row.kind in _policy.get(role,{}).get("exit",[])

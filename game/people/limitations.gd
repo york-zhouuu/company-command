@@ -19,7 +19,7 @@ func change(id: String, actor: String, function: String, cause: int, changes: Di
 	var cut: Dictionary = port.cursor()
 	port.revoke()
 	return channel.plan(id, previous, at, {"actor": actor, "function": function, "cause": cause,
-		"changes": changes, "effect": effect, "origin": [cut.seq, cut.at]})
+		"changes": changes, "effect": effect, "origin": preload("../world/point.gd").saved(cut)})
 
 func prepare(job: Dictionary, at: int) -> Dictionary:
 	var task: Dictionary = job.data

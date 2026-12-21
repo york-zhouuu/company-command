@@ -6,13 +6,13 @@ var appointments
 var standing := {}
 
 func allows(actor: String, use: String, medium: String, now: int) -> bool:
-	var grant: Dictionary = appointments.active(actor, now)
+	var grant: Dictionary = appointments.active.call(actor, now)
 	return use in grant.get("rights", []) and medium in grant.get("channels", [])
 
 func permits_target(actor: String, target: Dictionary, medium: String, now: int) -> bool:
 	if target.get("kind") not in ["person","post","group"] or not target.get("id") is String:
 		return false
-	return sender(appointments.active(actor,now),target,medium)
+	return sender(appointments.active.call(actor,now),target,medium)
 
 func sender(grant: Dictionary, target: Dictionary, medium: String) -> bool:
 	return medium in grant.get("channels",[]) and "send" in grant.get("rights",[]) and target.kind + "/" + target.id in grant.get("contacts",[])
@@ -61,9 +61,11 @@ func delegate(grant: Dictionary, scope: Dictionary, now: int) -> String:
 	grants[grant.id] = row
 	return "recorded"
 
-func receiving(actor: String, target: Dictionary, medium: String, now: int) -> bool:
-	var grant: Dictionary = appointments.active(actor,now)
-	return recipient(grant,target,medium) and (target.kind != "post" or appointments.holder(target.id,now) == actor)
+func receiving(actor: String, target: Dictionary, medium: String, now: int, use := "receive") -> bool:
+	var grant: Dictionary = appointments.active.call(actor,now)
+	if not recipient(grant,target,medium) or use not in grant.rights:
+		return false
+	return target.kind != "post" or appointments.holder.call(target.id,now) == actor
 
 func recipient(grant: Dictionary, target: Dictionary, medium: String) -> bool:
 	if medium not in grant.get("channels",[]) or "receive" not in grant.get("rights",[]):
@@ -74,15 +76,8 @@ func recipient(grant: Dictionary, target: Dictionary, medium: String) -> bool:
 		"group": return target.id in grant.get("groups",[])
 	return false
 
-func can_use(actor: String, doc: Dictionary, use: String, now: int) -> bool:
-	if now >= doc.retain or not receiving(actor,doc.target,doc.channel,now):
-		return false
-	if doc.target.kind != "post" and doc.recipient != actor and not doc.persistent:
-		return false
-	return allows(actor,use,doc.channel,now) and use in doc.rights
-
 func share(actor: String, keys: Array, channel: String, now: int) -> bool:
-	return publisher(appointments.active(actor,now),keys,channel)
+	return publisher(appointments.active.call(actor,now),keys,channel)
 
 func publisher(grant: Dictionary, keys: Array, channel: String) -> bool:
 	return "share" in grant.get("rights",[]) and channel in grant.get("channels",[]) and keys.all(func(field): return field in grant.get("fields",[]))

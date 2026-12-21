@@ -229,6 +229,8 @@ func _transfer(action: Dictionary, step: Dictionary, draft, point: Dictionary) -
 	var host: Dictionary = _facts.position(plan.slot,point)
 	if prior.status!="ok" or host.status!="ok":
 		return false
+	for normal in _motion.constraints.call(patient):
+		if (destination.point-prior.pose.point).dot(normal)>0 and step.op!="load": return false
 	var target := Transform3D(destination.get("basis",Basis.IDENTITY),destination.point)
 	if step.op=="load":
 		if destination.get("host")!=plan.slot or destination.get("relation")!="occupant":
@@ -275,7 +277,7 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	if moving:
 		point.at = job.start
 	var draft = _facts.begin(job.id,action.team.front(),"rescue_step",point,str(at))
-	draft.record = {"method":action.method,"index":action.index,"from":job.start,"to":at,
+	draft.record = {"outward":"rescue","carried":step.op=="move" and rule.get("carry",false),"end":final,"method":action.method,"index":action.index,"from":job.start,"to":at,
 		"participants":action.team,"recipient":action.patient,"phase":action.phase}
 	if not _supply_step(action,draft,step,point,final):
 		return {"result":{"status":"supply_changed"}}

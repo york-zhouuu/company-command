@@ -8,7 +8,7 @@ func _init(appointments) -> void:
 	roster = appointments
 
 func permits(actor: String, term: int, channel: String, purpose: String, now: int) -> bool:
-	var grant: Dictionary = roster.active(actor,now)
+	var grant: Dictionary = roster.active.call(actor,now)
 	var need := "read" if purpose == "file" else "notes"
 	return grant.get("term") == term and channel in grant.get("channels",[]) and need in grant.get("rights",[])
 

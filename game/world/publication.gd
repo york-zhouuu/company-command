@@ -163,7 +163,7 @@ func _prepare_part(group, part, staged: Dictionary) -> String:
 		staged.patch[id].origin = role
 		staged.touches.append([id, "present"])
 	for id in part.retired:
-		if role != _world.lifecycle or not _owned(group, part, id):
+		if not _owned(group, part, id) or not _world.permits_exit(role, _log.entities[id]):
 			return "forbidden"
 		for field in _log.entities[id]:
 			if _log.version(id, field) > part.point.seq:
@@ -218,7 +218,7 @@ func _prepare_part(group, part, staged: Dictionary) -> String:
 		if not _world.can_stimulate(role, pulse) or (pulse.start < part.point.at and group!=_physical) or pulse.end < pulse.start or pulse.end > _world.now or pulse.radius < 0.0:
 			return "invalid_stimulus"
 		if pulse.has("anchor"):
-			if pulse.anchor != part.subject or pulse.start != _world.now or not _log.entities.get(part.subject, {}).has("placement"):
+			if pulse.anchor != part.subject or pulse.end != _world.now or not _log.entities.get(part.subject, {}).has("placement"):
 				return "missing_basis"
 		elif not pulse.get("point") is Vector3:
 			return "missing_basis"
@@ -292,7 +292,7 @@ func _prepare(group) -> String:
 		var issue := _prepare_part(group, part, staged)
 		if not issue.is_empty():
 			return issue
-	if not (_world.partitioned(group.port) and not group.record.get("issues",{}).is_empty()) and staged.entries.is_empty() and staged.patch.is_empty() and staged.pulses.is_empty() and staged.mail.is_empty() and staged.ack.is_empty() and group!=_physical and not bundle.any(func(item): return not item.contacts.is_empty()):
+	if not (_world.partitioned(group.port) and (group.record.get("stopped",0)>0 or not group.record.get("issues",{}).is_empty())) and staged.entries.is_empty() and staged.patch.is_empty() and staged.pulses.is_empty() and staged.mail.is_empty() and staged.ack.is_empty() and group!=_physical and not bundle.any(func(item): return not item.contacts.is_empty()):
 		return "empty_effect"
 	for id in staged.patch:
 		for field in staged.patch[id]:

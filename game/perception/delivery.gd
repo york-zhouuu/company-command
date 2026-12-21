@@ -52,23 +52,21 @@ class Port:
 	var _actor: String
 	var _role: String
 	var _check: Callable
-	var _generation: String
 	var _version: int
 	var _issued := {}
 
-	func _init(service, actor: String, role: String, version: int, check: Callable, generation: String) -> void:
+	func _init(service, actor: String, role: String, version: int, check: Callable) -> void:
 		_service = weakref(service)
 		_actor = actor
 		_role = role
 		_check = check
 		_version = version
-		_generation = generation
 
 	func _book() -> Dictionary:
 		var service = _service.get_ref()
 		if service == null or not _check.is_valid() or _check.call() != _actor:
 			return {}
-		return service._authorized(_actor, _role, _generation)
+		return service._authorized(_actor)
 
 	func _error() -> String:
 		if _version != VERSION:
@@ -117,10 +115,9 @@ class Port:
 		if book.is_empty():
 			return "obsolete"
 		var stream: Dictionary = book[_role]
-		if stream.last == cursor and cursor != "" and stream.cursor == next:
-			return "duplicate"
-		if _issued != {"start": cursor, "end": next} or stream.cursor != cursor or stream.offered.get("next") != next:
-			return "invalid_cursor"
+		var status := preload("../runtime/delivery.gd").confirmation(cursor,next,stream.cursor,stream.last,
+			stream.offered.get("next",""),_issued == {"start":cursor,"end":next})
+		if status!="accepted": return status
 		stream.last = cursor
 		stream.cursor = next
 		stream.offset = stream.offered.end

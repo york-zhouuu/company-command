@@ -32,7 +32,7 @@ func open(content: Dictionary, store, match_id: String, lineage: String, saved: 
 		roster[actor] = reserve.body.duplicate(true)
 		_arrivals[actor] = {"at":reserve.at,"row":roster[actor]}
 	var restoring := not saved.is_empty()
-	var archive: Dictionary = {} if restoring else store.campaign(campaign)
+	var archive: Dictionary = {} if restoring else store.campaign.call(campaign)
 	if archive.has("error"):
 		return archive.error
 	var prior: Dictionary = saved.get("owners",{}).get("H4",{}).get("prior",{})
@@ -62,8 +62,20 @@ func open(content: Dictionary, store, match_id: String, lineage: String, saved: 
 			if not interval is int or interval<0 or record.get("profile")!=profile or record.get("catalog")!=rule or record.get("version")!=medical.version:
 				return "C2/missing_continuity/"+id
 			state = record.body.duplicate(true)
-			if state.dead or not state.pressure.is_empty():
-				return "C2/unavailable/"+id
+			var onboard: Dictionary = record.get("vehicle",{})
+			if onboard.get("destination")=="place" and onboard.location!=modules.get("E1",{}).get("campaign",{}).get("location"):
+				return "C2/person_at_other_site/"+id
+			if onboard.get("trapped",false) or not state.pressure.is_empty():
+				if onboard.is_empty() or row.get("placement",{}).get("host")!=onboard.seat or _arrivals.has(actor):
+					return "C2/unresolved_custody/"+id
+				# Only an immediate return to the same source can rebind an
+				# active exposure without inventing an off-site care history.
+				for key in state.pressure.keys():
+					var origin = JSON.parse_string(key)
+					if interval!=0 or modules.get("H3",{}).get("elapsed",{}).get(onboard.id,0)!=0 or not origin is Array or origin.size()!=4 or origin[0]!="H3" or origin[1]!=onboard.id:
+						return "C2/missing_exposure_interval/"+id
+					state.pressure.erase(key)
+			if state.dead: return "C2/unavailable/"+id
 			# Only an already supplied, witnessed transfer can outlast
 			# the attendance. Holding by hand ends with the old action.
 			for key in state.support.keys():
@@ -85,7 +97,7 @@ func open(content: Dictionary, store, match_id: String, lineage: String, saved: 
 		row.body_limits = {"physical":Body.limits(state,rule)}
 	return ""
 
-func seal(reader) -> Dictionary:
+func seal(reader, proof: Dictionary) -> Dictionary:
 	if campaign=="":
 		return {}
 	var records := {}
@@ -102,6 +114,11 @@ func seal(reader) -> Dictionary:
 		Body.finish(state,profile)
 		records[id] = {"body":state,"revision":previous[id]+1,"battle":battle,"branch":branch,
 			"actor":actor,"version":medical.version,"catalog":profile,"profile":state.profile}
+		var seat: Dictionary = proof.get("aboard",{}).get(id,{})
+		if not seat.is_empty():
+			var vehicle: Dictionary = proof.vehicles[seat.vehicle]
+			records[id].vehicle = {"id":seat.vehicle,"seat":seat.seat,"trapped":seat.trapped,
+				"destination":vehicle.destination,"location":proof.address.get("location","")}
 	return {"id":campaign,"people":records}
 
 func expected(actor: String) -> bool:

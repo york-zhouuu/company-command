@@ -2,13 +2,13 @@
 
 B3 以出勤人为单位保存角色真正接触过的材料。B2 决定当时辨认到什么。B1、C2 保管原件。B3 维护个人印象、回忆、核对过程和实际使用的版本。选择、命令生效、是否汇报及压力后果留给相应使用方。
 
-[接入记录](../../openspec/specs/personal-memory/接入记录.md) · [上下游约定](../../模块概要设计/跨模块交接.md#个人记忆与核对) · [正式入口](../runtime/installation.gd) · [运行服务](service.gd) · [B2 个人感知](../perception/README.md)
+[接入记录](../../openspec/specs/personal-memory/接入记录.md) · [上下游约定](../../模块概要设计/跨模块交接.md#个人记忆与核对) · [正式入口](../runtime/assembly.gd) · [运行服务](service.gd) · [B2 个人感知](../perception/README.md)
 
 ## 装配与内容
 
-[E1](../runtime/installation.gd) 在装配期注册各角色的批准函数。工厂声明消费 `B3`，使用 `resources.B3.call(proof,1)`。内置模块通过 `install_memory(role,approve)` 和 `memory_input(role)` 取得等价签发器。返回空值表示无权或版本不合。业务端用 `port.request(op,args)`，不取得服务或 E2 读取权。
+[B3 入口](entry.gd) 向批准的使用方交付 `B3.memory`。消费方声明本用途及批准函数，调用 `take("B3.memory").call(proof,1)`。签发失败不取得端口。后续用 `port.request(op,args)`，不能获得服务或 E2 读取权。
 
-[批准函数](../runtime/memory_access.gd) 由受信模块执行，输出 `observer`，按需限制 `term/post/purpose/work/generation/until/uses/permissions/package`。用途、工作、代次、岗位须同源。C4、X3、D2 只能取得批准的那一个材料包。B4 要求在任指挥岗位。C1/C3 共享个人经历，工作和回执分开。相同范围再次签发令旧端失效。时间均为本局有效微秒，`until` 为首个不可用时点。变更请求带非空 `id`，代次来自审批，同键异参返回 `conflict`。角色退场禁止再次取得本人端。
+[批准函数](../memory/permissions.gd) 由受信模块执行，输出本次运行的 `run` 和本人 `observer`，按需限制 `term/post/purpose/work/generation/until/uses/permissions/package`。用途、工作、代次、岗位须同源。C1、C3 可创建本人材料包。C4、X3、D2 只能按批准的包和各自用途操作，C4 无创建权。B4 独立经 [P5 v2](briefing.gd)按在任指挥岗位取持续简报，不签发个人工作包。C1/C3 共享个人经历，工作和回执分开。相同范围再次签发令旧端失效。时间均为本局有效微秒，`until` 为首个不可用时点。变更请求带非空 `id`，代次来自审批，同键异参返回 `conflict`。角色退场禁止再次取得本人端。
 
 | 所有者 | 内容和时机 | 约束 |
 | --- | --- | --- |
@@ -28,10 +28,10 @@ B3 以出勤人为单位保存角色真正接触过的材料。B2 决定当时�
 | P2、P12 查证 | `read(mode=inspect/channel)` 查 B1 收件，`mode=directory` 查 C2。`mode=open` 传 `reference/version` 或 `bookmark`，可带 `parts/reread`。B1 中断后 `mode=resume` 带操作号。C2 重新打开时跳过已读部分。`finished` 仅说明操作结束，`results` 随实际辨认继续交付。取消保留已取得的内容 |
 | P12 私注 | `note(channel,parts,refs)` 写个人表述，修订另带旧 `note/version`，产生新版本。`bookmark(reference,version,reason)` 不复制原文。`excerpt(reference,version,part,channel)` 先由保管方发摘录许可。操作进度给 `note/version`。`reopen(note,version)` 从实际载体重读，按辨认结果形成新印象 |
 | P3、P6、P8 | `interpret(package,refs,text,stance)` 给 `accept/doubt/reject/hypothesis/clarify` 之一，可带 `confidence/disputes` 或有来源的 `connection` 假设。已处理的原令依据交 D1 `handled`。确已理解的 `meaning=support/pressure` 可带 `context/relation`，按来源一次交 C5 `understood`。D1 以 `feedback(order,version,kind,reason)` 交本人可知结果。C2 的 `publish(document)` 与 `withdraw(document,version)` 管资料 |
-| P4、P5、P7 | `space(package)` 交 `material`，C4 提供个人起终点、队形与方法调用 E4。`briefing` 只在当前指挥者范围取材，设备共享另走 B1 T8。`basis` 仅给 D2 是否适用，不给新事实 |
+| P4、P5、P7 | `space(package)` 交 `material`，C4 提供个人起终点、队形与方法调用 E4。P5 按任期被动提供允许的印象、限定及异议，不触发回忆，设备共享另走 B1 T8。`basis` 仅给 D2 是否适用，不给新事实 |
 | P9、P14 | 本人具 `organize` 许可才可 `organize(package)`。无调度返回同版原材料。X3 按同一包领取 `organize`，需外送时双方均须有 `external` 权限。返回 `operation/claim`。`used(package,refs,outcome=input,claim)` 登记实际输入并返回 `receipt`。`result(operation,claim,receipt,order)` 只采用该包全量依据的重新编排，无法保留限定则退回原文。本人再次 `organize` 带操作号取结果，或 `cancel`。其他使用者按实际采用登记 `used`，不得用预取代替 |
 | P13 任务关联 | `attach(refs,question,seen,phase,until)` 关联受信工作的本人依据，阶段 `active/paused`。`changes` 只含关联引用及变化，`detach` 结束当前工作，不能取消任务义务。C4 对本次包用 `changes` 复核 |
-| P10 结算 | D4 的 `settle(decision,refs)` 限于显式批准的个人条目。E1 终局封存，`Battle.memory_history()` 仅在结束或只读历史阶段开放。回到对局需由 E1 重新签发，旧端口无法使用 |
+| P10 结算 | D4 的 `settle(decision,refs)` 限于显式批准的个人条目。X2 终局封存，`Battle.memory_history()` 仅在结束或只读历史阶段开放。回到对局需由 B3 按新运行重新签发，旧端口无法使用 |
 
 `handled / understood / changes` 用 `progress(use,work)` 取得游标，`take(use,cursor,through,limit,work)` 领取连续页，保存本方采用记录后 `confirm(use,cursor,next,work)`。重复确认返回原进度。旧凭据、失效页及未来时刻不能推进。动作的 `request("progress",...)` 与领取游标的 `port.progress(...)` 分开。
 
@@ -39,4 +39,4 @@ B3 以出勤人为单位保存角色真正接触过的材料。B2 决定当时�
 
 [输入](sources.gd) 按 B2 本人页及 B1 各用途分别领取，记录实际采用后确认。提示只凭当次察觉的接触引用申请。[经历](experience.gd) 保留客观到达、本人接触、主观认识和提取轨迹。[投入](activities.gd) 逐段计费。[材料](materials.gd) 与[工作](work.gd) 只使用允许提取的内容。未进预算不会加速遗忘，回忆不能恢复引用权。
 
-[X2](../runtime/memory_checkpoint.gd) 在候选局核对共同截面、上下游游标、授权与在途操作。[E1](../runtime/session.gd) 保存 `personal-memory/1` 与原方进度，暂停不推进有效时间。缺失历史时仅允许可证明从未有个人观察、通信与认知工作的空历史迁入。其余拒绝切换，原局和原档保留。
+[X2](../memory/checkpoint.gd) 在候选局核对共同截面、上下游游标、授权与在途操作。[X4](../runtime/session.gd) 保存 `personal-memory/1` 与原方进度，暂停不推进有效时间。缺失历史时仅允许可证明从未有个人观察、通信与认知工作的空历史迁入。其余拒绝切换，原局和原档保留。

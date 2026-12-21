@@ -13,6 +13,8 @@ var _paths := {}
 var _groups := {}
 var _final
 var _invalid := {}
+var _transitions := {}
+var _sweeps := {}
 
 func _init(view, precision: Dictionary, version: int) -> void:
 	_view = view
@@ -35,6 +37,17 @@ func evaluate(queries: Array, proposals: Array) -> Dictionary:
 				continue
 			_paths[id] = path
 	_final = Span.new(_view, {}, now, now, _changes)
+	# A partner may witness a seat change in this same atomic group.
+	# Each declaration still has to pass its own path and target checks.
+	for query in queries:
+		var key = query.get("group",query.key)
+		var request = query.request
+		if not request is Dictionary or not request.has("samples") or not request.get("target") is Dictionary or request.target.is_empty():
+			continue
+		var actor = request.get("actor")
+		var row: Dictionary = _changes.get(actor,{})
+		if _groups.get(key,{}).get("paths",{}).get(actor) == request.samples and request.target == row.get("placement") and request.get("pose") == row.get("pose"):
+			_transitions.get_or_add(key,{})[actor] = true
 	var replies := {}
 	for query in queries:
 		var coverage := {"at": now, "requests": [], "resources": _view.revision()}
@@ -65,7 +78,7 @@ func _check(query: Dictionary, coverage: Dictionary) -> String:
 	for held in request.get("holds", []):
 		if not held is Dictionary:
 			return "missing_geometry"
-		var failure := Evidence.recheck(_view, held, subject, _rules, _paths, _final, _changes)
+		var failure := Evidence.recheck(_view, held, subject, _rules, _paths, _final, _changes, _transitions.get(group.key,{}))
 		if not failure.is_empty():
 			return failure
 		coverage.requests.append({"id": held.id, "purpose": held.purpose, "basis": held.point, "ranges": held.ranges})
@@ -82,6 +95,16 @@ func _check(query: Dictionary, coverage: Dictionary) -> String:
 		return "obsolete_geometry"
 	if not _final.missing.is_empty():
 		return "missing_geometry"
+	if not _sweeps.has(group.key):
+		var issue := _sweep(group,coverage)
+		if coverage.requests.is_empty():
+			issue = "missing_geometry"
+		_sweeps[group.key] = {"key":query.key,"issue":issue}
+	else:
+		coverage.sweep = _sweeps[group.key].key
+	return _sweeps[group.key].issue
+
+func _sweep(group: Dictionary, coverage: Dictionary) -> String:
 	# A replacement may move both the installed and the displaced original.
 	# Check every affected physical root, even if the request names only one.
 	for id in group.patch:
@@ -95,8 +118,6 @@ func _check(query: Dictionary, coverage: Dictionary) -> String:
 		var issue := _movement(id, group, coverage)
 		if not issue.is_empty():
 			return issue
-	if coverage.requests.is_empty():
-		return "missing_geometry"
 	return ""
 
 func _movement(id: String, group: Dictionary, coverage: Dictionary) -> String:

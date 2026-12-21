@@ -58,6 +58,8 @@ static func candidates(motion: Dictionary) -> Dictionary:
 
 static func segment(motion: Dictionary, end: int) -> Dictionary:
 	var short := motion.duplicate(true)
+	if not motion.get("cargo",[]).is_empty() and not short.has("carrier_samples"):
+		short.carrier_samples = motion.samples
 	short.to = end
 	short.samples = Track.section(motion.samples, motion.from, end)
 	for key in ["together", "others"]:

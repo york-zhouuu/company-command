@@ -5,6 +5,20 @@ var _p: Dictionary
 var _state: Dictionary
 var noticed := []
 var missed := []
+var _heard := {}
+
+# Only uninterrupted, intelligible exposure to this very utterance qualifies.
+# The receipt stays internal. No placeholder reveals a missing sentence.
+func _listen(cue: Dictionary, speech: Dictionary, details: Array) -> void:
+	if cue.source!="direct" or not cue.get("related",[]).is_empty(): return
+	var id := JSON.stringify([cue.proof,speech.receipt])
+	var next: int = _heard.get(id,speech.from)
+	if cue.from>next or cue.to<next: return
+	_heard[id] = cue.to+1
+	if cue.to>=speech.to:
+		details.append({"kind":"sentence","precision":"heard","value":speech.text,
+			"medium":"recording" if speech.recording else "live","from":speech.from,"to":speech.to})
+		cue.heard = speech.receipt
 
 func _init(profile: Dictionary, state: Dictionary) -> void:
 	_p = profile
@@ -44,6 +58,10 @@ func _mask(cues: Array) -> Array:
 func _pool(cues: Array) -> Array:
 	var groups := {}
 	for cue in _mask(cues):
+		# Keep simultaneous visual evidence within B2. Merging a flash and the
+		# visible operator into one impression must not erase their attribution.
+		if cue.sense=="light" and cue.source=="direct" and cue.proof[0] in ["pulse","surface"]:
+			cue.visual = [{"proof":cue.proof,"place":cue.location,"features":cue.features.duplicate()}]
 		var key := JSON.stringify([cue.sense, cue.region])
 		# Samples at the same resolution are one impression. Never reveal
 		# object counts from pieces or traces that cannot be separated.
@@ -71,6 +89,7 @@ func _pool(cues: Array) -> Array:
 		if cue.source == "direct" and prior.source == "direct" and prior.proof[0] == "surface" and cue.proof[0] == "surface" and prior.proof[1] != cue.proof[1]:
 			prior.features = prior.features.filter(func(detail): return cue.features.has(detail))
 			prior.erase("patch")
+			prior.erase("exposed")
 			prior.source = "mixed"
 		if prior.cause != cue.cause and not prior.cause.is_empty():
 			prior.cause = []
@@ -78,6 +97,7 @@ func _pool(cues: Array) -> Array:
 			prior.experience = cue.experience
 		if prior.source == "direct" and cue.has("patch"):
 			prior.patch = cue.patch
+		if cue.has("visual"): prior.get_or_add("visual",[]).append_array(cue.visual)
 		prior.get_or_add("related", []).append(cue.proof)
 	return groups.values()
 
@@ -170,6 +190,9 @@ func _compete(cues: Array, now: int) -> void:
 				continue
 			held[cue.track] = {"duration": cue.invested, "until": cue.to + _p.hold, "level": cue.level}
 			var integration: int = _p.channels[cue.sense].integration
+			for detail in cue.features:
+				if detail.kind=="utterance" and cue.invested<integration and cue.to<detail.value.to:
+					_listen(cue,detail.value,[])
 			if cue.level < _p.capture and cue.invested < integration:
 				_drop(cue, "short_exposure")
 				continue
@@ -177,6 +200,9 @@ func _compete(cues: Array, now: int) -> void:
 			var contacts := []
 			for feature in cue.features:
 				if feature.exposure <= cue.invested and (not feature.has("start") or cue.to - cue.invested <= feature.start):
+					if feature.kind=="utterance":
+						_listen(cue,feature.value,details)
+						continue
 					if feature.kind == "contact_marker":
 						contacts.append(feature.value)
 						continue
@@ -189,7 +215,15 @@ func _compete(cues: Array, now: int) -> void:
 				details.append({"kind": "clear_sightlines", "value": cue.patch.samples, "precision": "sampled_only"})
 			var material := {"from": cue.from, "to": cue.to, "formed": cue.to, "available": now, "sense": cue.sense, "source": cue.source,
 				"location": cue.location, "features": details, "limits": ["sampled_only"] if not details.is_empty() else ["unresolved"], "resolution": "impression" if details.is_empty() else "partial"}
-			noticed.append({"contacts":contacts,"contact": cue.get("contact", cue.original), "material": material, "proof": cue.proof, "related": cue.get("related", []),
+			var visual := []
+			if cue.source=="direct" and cue.get("visual",[]).size()>1:
+				for sample in cue.visual:
+					for f in sample.features:
+						if f.exposure>cue.invested or f.kind in ["instrument","contact_marker","travel","relative_shift"]: continue
+						if details.any(func(detail): return detail.kind==f.kind and detail.value==f.value):
+							visual.append({"proof":sample.proof,"place":sample.place})
+							break
+			noticed.append({"visual":visual,"exposed":cue.get("exposed",[]),"heard":cue.get("heard",[]),"contacts":contacts,"contact": cue.get("contact", cue.original), "material": material, "proof": cue.proof, "related": cue.get("related", []),
 				"cause": cue.cause, "experience": cue.experience, "degree": "strong" if cue.level >= _p.capture else "felt"})
 			available -= cue.cost
 		i = j

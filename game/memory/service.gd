@@ -1,9 +1,9 @@
-extends "../runtime/memory_schedule.gd"
+extends "schedule.gd"
 const Experience = preload("experience.gd")
 const Activities = preload("activities.gd")
 const Materials = preload("materials.gd")
 const Work = preload("work.gd")
-const Journal = preload("../communication/journal.gd")
+const Journal = preload("../runtime/delivery.gd")
 const FORMAT := "personal-memory/1"
 var ports
 var attendance: Callable
@@ -17,6 +17,11 @@ var reading = preload("reading.gd").new()
 var journal = Journal.new()
 var people := {}
 var processing_available := false
+var bulletin = preload("briefing.gd").new()
+
+func briefing(scope: Dictionary) -> Dictionary:
+	var book: Dictionary = people.get(scope.get("actor",""),{})
+	return bulletin.prepare(scope,book,time(),catalog.profiles.get(book.get("profile",""),{}))
 var tickets := {}
 var due := -1
 
@@ -28,6 +33,7 @@ func configure(modules: Dictionary, issuers: Dictionary, access: Dictionary) -> 
 	if access.channel == null or not access.personal.is_valid() or not access.messages.is_valid():
 		return "B3/missing_input"
 	files = access.files
+	bulletin.patches = access.patches
 	feedback = access.authority
 	point = access.point
 	channel = access.channel
@@ -43,9 +49,9 @@ func configure(modules: Dictionary, issuers: Dictionary, access: Dictionary) -> 
 		return "G6/"+issue
 	reading.catalog = catalog
 	reading.sources = sources
-	reading.physical.bind_permits(_lawful)
+	reading.physical.bind_permits.call(_lawful)
 	reading.file_available = files.available
-	ports = preload("../runtime/memory_access.gd").new(self,point.call().run,issuers)
+	ports = preload("permissions.gd").new(self,point.call().run,issuers)
 	processing_available = ports.for_owner("X3").is_valid()
 	return _attend(time())
 
@@ -53,7 +59,7 @@ func grant(actor: String) -> Dictionary:
 	var book: Dictionary = people.get(actor,{})
 	if not book.get("active",false):
 		return {}
-	var current: Dictionary = files.grant(actor,time())
+	var current: Dictionary = files.grant.call(actor,time())
 	return current if current.get("term") == book.term and current.person == book.person else {}
 
 func _lawful(actor: String, permit: String, now: int) -> bool:
@@ -71,14 +77,14 @@ func _attend(now: int) -> String:
 			old.ended = now
 			_retire(old,now)
 	for actor in present:
-		var g: Dictionary = files.grant(actor,now)
+		var g: Dictionary = files.grant.call(actor,now)
 		if g.is_empty() or not catalog.profiles.has(g.profile) or identities.has(g.person):
 			return "C2/G6/missing_or_ambiguous_memory_profile/"+actor
 		identities[g.person] = true
 		if not people.has(actor):
 			var book := Experience.create(actor,g,catalog.profiles[g.profile],now)
 			people[actor] = book
-			for item in files.prior.get(g.person,[]):
+			for item in files.prior.call(g.person):
 				Experience.add(book,"prior",item,now,catalog)
 		var current: Dictionary = people[actor]
 		if not current.active or current.person != g.person or current.profile != g.profile:
@@ -151,11 +157,11 @@ func advance(cut: Dictionary, serial: int) -> String:
 				material.merge({"change":felt.change,"at":felt.at,"family":felt.id})
 				Experience.add(book,"feeling",material,cut.at,catalog)
 			_deadline(delivery.due)
-	for item in reading.physical.take_results():
+	for item in reading.physical.take_results.call():
 		var book: Dictionary = people.get(item.actor,{})
 		if book.get("active",false) and book.term == item.term:
 			reading.receive(book,item.operation,item.result,"E3",cut.at)
-	for item in feedback.collect():
+	for item in feedback.collect.call():
 		var book: Dictionary = people.get(item.actor,{})
 		if book.get("active",false) and book.term == item.term:
 			Experience.add(book,"D1",item,cut.at,catalog)
@@ -196,11 +202,9 @@ func request(s: Dictionary, op: String, args: Dictionary, token: String) -> Dict
 		return {"status":"inactive"}
 	if op == "progress":
 		return Activities.state(book,s,args.get("operation",""),now)
-	if op in ["material","briefing","expand","context"] and s.role in ["C1","C3","B4"]:
+	if op in ["material","expand","context"] and s.role in ["C1","C3"]:
 		if op == "expand" and args.get("refs",[]).is_empty():
 			return {"status":"invalid_range"}
-		if s.role == "B4" and args.has("actor") and args.actor != s.actor:
-			return {"status":"forbidden"}
 		return Materials.build(book,s,args,catalog.profiles[book.profile],now)
 	var packet: Dictionary = book.packets.get(args.get("package",s.package),{})
 	if op in ["context","space","recheck","basis","interpret","used","organize","result"]:
@@ -238,11 +242,11 @@ func _act(book: Dictionary, s: Dictionary, op: String, args: Dictionary, packet:
 	var owner := Materials.key(s)
 	match op:
 		"feedback":
-			return feedback.disclose(s.actor,s.term,args,now)
+			return feedback.disclose.call(s.actor,s.term,args,now)
 		"publish":
-			return {"status":"accepted" if files.publish(args.get("document",{}),now) else "rejected"}
+			return {"status":"accepted" if files.publish.call(args.get("document",{}),now) else "rejected"}
 		"withdraw":
-			return {"status":"accepted" if files.withdraw(args.get("document",""),args.get("version",0),now) else "unavailable"}
+			return {"status":"accepted" if files.withdraw.call(args.get("document",""),args.get("version",0),now) else "unavailable"}
 		"settle":
 			var entries := []
 			for ref in args.get("refs",[]):
@@ -252,7 +256,7 @@ func _act(book: Dictionary, s: Dictionary, op: String, args: Dictionary, packet:
 				if item.is_empty() or not item.has("text") or item.has("reference") or item.kind == "note":
 					return {"status":"unavailable"}
 				entries.append({"text":item.text,"at":item.at,"confidence":item.get("confidence","unknown")})
-			return {"status":"accepted" if files.transfer(book.person,args.get("decision",""),entries) else "rejected"}
+			return {"status":"accepted" if files.transfer.call(book.person,args.get("decision",""),entries) else "rejected"}
 		"attach":
 			var attached := Work.attach(book,s,args,now)
 			if attached.status == "accepted" and attached.phase == "paused":
@@ -301,24 +305,23 @@ func _act(book: Dictionary, s: Dictionary, op: String, args: Dictionary, packet:
 func capture() -> Dictionary:
 	var current: Dictionary = point.call()
 	return {"format":FORMAT,"point":[current.seq,current.at],"revision":catalog.revision,
-		"schedule":super.capture(),"people":people,"sources":sources.capture(),"journal":journal.capture(),
-		"self_feelings":feelings.capture(),"feedback":feedback.capture(),"files":files.capture(),"physical":reading.physical.capture()}.duplicate(true)
+		"bulletin":bulletin.edition.capture(),"schedule":super.capture(),"people":people,"sources":sources.capture(),"journal":journal.capture(),
+		"self_feelings":feelings.capture()}.duplicate(true)
 
 func restore(saved: Dictionary) -> bool:
 	if saved == {"empty_history":true}:
 		saved = capture()
 	if not saved.get("self_feelings") is Dictionary:
 		return false
+	if saved.has("bulletin") and not bulletin.edition.restore(saved.bulletin): return false
 	feelings.restore(saved.self_feelings)
 	var current: Dictionary = point.call()
 	if saved.get("format") != FORMAT or saved.get("revision") != catalog.revision or saved.get("point") != [current.seq,current.at]:
 		return false
-	for field in ["people","schedule","sources","journal","feedback","files","physical"]:
+	for field in ["people","schedule","sources","journal"]:
 		if not saved.get(field) is Dictionary:
 			return false
 	if not super.restore(saved.schedule) or not sources.restore(saved.sources) or not journal.restore(saved.journal,current.at):
-		return false
-	if not files.restore(saved.files) or not feedback.restore(saved.feedback) or not reading.physical.restore(saved.physical):
 		return false
 	for actor in people:
 		if not saved.people.has(actor) or saved.people[actor].get("person") != people[actor].person or saved.people[actor].get("profile") != people[actor].profile:
@@ -331,7 +334,7 @@ func restore(saved: Dictionary) -> bool:
 		for field in shape:
 			if typeof(book.get(field)) != typeof(shape[field]):
 				return false
-		if book.active and files.grant(actor,current.at).get("term") != book.term:
+		if book.active and files.grant.call(actor,current.at).get("term") != book.term:
 			return false
 		if book.changes.size() != book.revision or book.energy < 0 or book.energy > catalog.profiles[book.profile].reserve:
 			return false
@@ -366,7 +369,7 @@ func seal(battle: String) -> String:
 	for book in people.values():
 		if book.active:
 			survivors.append(book.person)
-	var result: Dictionary = files.seal(battle,survivors)
+	var result: Dictionary = files.seal.call(battle,survivors)
 	if result.has("error"):
 		return result.error
 	tickets = result.tickets
@@ -382,8 +385,6 @@ func close() -> void:
 	phase = "closed"
 	if ports != null:
 		ports.close()
-	if reading.physical != null:
-		reading.physical.close()
 	sources.ports.clear()
 	sources.bind_personal = Callable()
 	sources.bind_messages = Callable()

@@ -1,11 +1,42 @@
 extends "../runtime/work.gd"
+const Deadlines = preload("../core/deadlines.gd")
 ## D2. Physical use and tickets have independent histories.
 const Feedback = preload("personal_feedback.gd")
 var feedback = Feedback.new("D2")
-var media = preload("resource_use.gd").new()
+var _media = preload("resource_use.gd").new()
 var _stops := {}
-var authority
+var authority: Dictionary
 var passage
+
+func _init(grant: Dictionary) -> void:
+	authority = grant
+
+func bind_assessment(port) -> void:
+	passage = port
+
+func movement(released: Callable) -> Dictionary:
+	_media.movement_released = released
+	return {"reserve":reserve,"withdraw":withdraw,"result":result,"cancel":cancel,
+		"motion_permission":motion_permission,"movement_scope":movement_scope,
+		"redeem":redeem,"interrupted":interrupted,"release_motion":authority.release_motion,
+		"available":_available,"claims":_joint_claims}
+
+func _available(actors: Array) -> bool:
+	return not actors.any(func(actor): return _media.busy(actor,"move"))
+
+func _joint_claims() -> Dictionary:
+	var pending := {}
+	for job in clock.pending_work().values():
+		var task: Dictionary = job.data
+		if task.get("op") == "reserve" and not task.get("approach",{}).get("participants",[]).is_empty():
+			var id = task.approach.get("action")
+			pending[job.id] = {"action":id,"slot":task.slot,"actor":task.actor,"until":task.until}
+	return pending
+
+func media_for(owner: String) -> Dictionary:
+	return {"reserve":_media.reserve.bind(owner),"release":_media.release.bind(owner),
+		"capture":_media.capture.bind(owner),"restore":_media.restore.bind(owner)}
+
 
 static func declaration() -> Dictionary:
 	return {"version": 3, "fields": {
@@ -35,36 +66,44 @@ func withdraw(id: String, slot: String, token: String, actor: String) -> Diction
 func interrupted(progress: Dictionary, point: Dictionary) -> bool:
 	var actor: String = progress.actor
 	var permit: Dictionary = facts.read(progress.slot, ["reservation"]).get("facts", {}).get("reservation", {})
-	if permit.get("token") != progress.token or permit.get("holder") != actor or point.at > permit.until:
+	if permit.get("token") != progress.token or permit.get("holder") != actor or not Deadlines.through(point.at,permit.until):
 		return false
 	if not facts.confirmed(actor, progress):
 		return false
 	feedback.record(actor, progress, "blocked", point.at, point, progress)
-	_stops[actor] = {"effect": progress.effect.duplicate(), "root": progress.root.duplicate(),
+	var term: int = authority.term.call(actor)
+	if term <= 0:
+		return false
+	var previous := result(JSON.stringify(["wait",actor]))
+	if previous.status == "pending":
+		cancel(previous)
+	_stops[actor] = {"action":progress.id.trim_prefix("joint/"),"term":term,"effect": progress.effect.duplicate(), "root": progress.root.duplicate(),
 		"seq": point.seq, "to": point.at, "slot": progress.slot, "token": progress.token, "until": permit.until}
 	return true
 
 # Waiting is a chosen use of an unredeemed permit. It lasts only while
 # the person stays there. No permission failure schedules it automatically.
-func wait_here(id: String, actor: String, token: String, until: int) -> Dictionary:
-	if not facts.accepting_input():
-		return {"status": "unavailable"}
+func wait_here(actor: String, action: String, vote: Dictionary) -> String:
 	var stop: Dictionary = _stops.get(actor, {})
-	var point: Dictionary = facts.cursor()
-	if stop.get("token") != token or until > stop.until or until <= point.at or not _holding(actor, stop):
-		return {"status": "obsolete"}
-	if stop.has("waiting") and result(stop.waiting).status == "pending":
-		return {"status": "already_waiting"}
-	var ticket := submit(id, until, {"op": "wait", "actor": actor, "stop": stop}, 0, true)
-	if ticket.status == "scheduled":
-		stop.waiting = id
-	return ticket
+	if stop.get("action") != action or stop.term != vote.term:
+		return "obsolete"
+	var id := JSON.stringify(["wait",actor])
+	var prior := result(id)
+	if vote.until == 0:
+		# A withdrawal can arrive before the original decision.
+		return cancel(prior) if prior.status == "pending" else "cancelled"
+	if vote.until > stop.until or vote.until <= facts.cursor().at or not _holding(actor, stop):
+		return "obsolete"
+	var ticket := submit(id,vote.until,{"op":"wait","actor":actor,"stop":stop,"vote":vote},prior.get("generation",0),true)
+	return ticket.status
 
 func _holding(actor: String, stop: Dictionary) -> bool:
+	if authority.term.call(actor) != stop.term:
+		return false
 	var point: Dictionary = facts.cursor()
 	var initial := {"run": point.run, "seq": stop.seq, "at": stop.to}
 	var permit: Dictionary = facts.read(stop.slot, ["reservation"]).get("facts", {}).get("reservation", {})
-	if permit.get("token") != stop.token or permit.get("holder") != actor or point.at > permit.until:
+	if permit.get("token") != stop.token or permit.get("holder") != actor or not Deadlines.through(point.at,permit.until):
 		return false
 	var moved: Dictionary = facts.changes(actor, ["placement", "present"], initial, point, 1)
 	return moved.status == "ok" and moved.changes.is_empty()
@@ -80,37 +119,38 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 		return {"result": {"status": "applied", "at": at}, "continue": at < job.due, "after_physics": true}
 	var point: Dictionary = facts.cursor() if task.op == "expire" else basis(job)
 	var draft = facts.begin(job.id, task.slot, task.op, point)
-	var row: Dictionary = draft.read(task.slot, ["reservation", "capacity", "members", "passage"])
+	var row: Dictionary = draft.read(task.slot, ["reservation", "capacity", "members", "passage","hull"])
 	if not row.has("capacity"):
-		return reject("not_a_resource")
+		return reject("missing_basis" if draft.error == "missing_basis" else "not_a_resource")
 	var grant: Dictionary = row.get("reservation", {})
 	if task.op != "reserve" and grant.get("token") != task.token:
 		return reject("obsolete")
 	if task.op in ["expire", "withdraw"]:
 		if task.op == "withdraw" and grant.holder != task.actor:
 			return reject("not_authorized")
-		if task.op == "expire" and grant.until >= at:
+		if task.op == "expire" and Deadlines.through(at,grant.until):
 			return reject("not_due")
 		draft.set_fact(task.slot, "reservation", {})
 		return {"group": draft}
+	if not row.get("hull",{}).get("usable",true): return reject("unavailable")
 	if row.get("members", []).size() >= row.capacity:
 		return reject("occupied")
 	var actor: Dictionary = draft.read(task.actor, ["identity", "duties"])
 	if not actor.has("identity"):
-		return reject("missing_actor")
+		return reject("missing_basis" if draft.error == "missing_basis" else "missing_actor")
 	if task.op == "transfer":
-		if grant.until < at:
+		if not Deadlines.through(at,grant.until):
 			return reject("expired")
-		var proof = authority.contribute(job, grant, point)
+		var proof = authority.contribute.call(job, grant, point)
 		if proof == null:
 			return reject("consent_required")
 		draft.include(proof)
 		draft.require("D1")
 		grant.holder = task.actor
 	else:
-		if not grant.is_empty() and grant.until >= at:
+		if not grant.is_empty() and Deadlines.through(at,grant.until):
 			return reject("reserved")
-		if task.until < at:
+		if not Deadlines.through(at,task.until):
 			return reject("expired")
 		grant = {"holder": task.actor, "until": task.until, "order": task.order, "personal": task.personal}
 	grant.erase("approach")
@@ -121,9 +161,12 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 		if request.has("passive") or request.has("suspended"):
 			return reject("invalid_approach")
 		if not request.get("participants",[]).is_empty() and request.has("action"):
-			var agreement: Dictionary = authority.agreement(request.action)
-			if agreement.is_empty() or agreement.until < grant.until or agreement.intent.actor != task.actor or agreement.intent.slot != task.slot:
+			var agreement: Dictionary = authority.agreement.call(request.action)
+			if agreement.is_empty() or agreement.intent.actor != task.actor or agreement.intent.slot != task.slot:
 				return reject("consent_required")
+			grant.until = mini(grant.until,agreement.until)
+			if not request.get("to") is int or grant.until < request.to:
+				return reject("expired")
 		var scope := movement_scope(task.actor, request, grant.until)
 		request.merge({"id": job.id, "actor": task.actor, "resource": task.slot, "version": 1,
 			"generation": job.generation, "until": grant.until, "authorization": draft.key, "scope": scope}, true)
@@ -143,9 +186,7 @@ func settled(job: Dictionary, reply: Dictionary) -> void:
 		var actor: String = job.data.actor
 		if reply.status == "applied":
 			var point: Dictionary = facts.cursor()
-			var start := {"run": point.run, "seq": stop.seq, "at": stop.to}
-			var changes: Dictionary = facts.changes(actor, ["placement", "present"], start, point, 1)
-			if changes.status != "ok" or not changes.changes.is_empty():
+			if not _holding(actor,stop):
 				reply.status = "interrupted"
 			else:
 				feedback.record(actor, job, "waiting", job.start, point, stop)
@@ -166,7 +207,8 @@ func settled(job: Dictionary, reply: Dictionary) -> void:
 
 func redeem(id: String, actor: String, slot: String, token: String, point: Dictionary):
 	var draft = facts.begin(id, slot, "redeem", point)
-	var row: Dictionary = draft.read(slot, ["reservation", "capacity", "members"])
+	var row: Dictionary = draft.read(slot, ["reservation", "capacity", "members","hull"])
+	if not row.get("hull",{}).get("usable",true): return null
 	var permit: Dictionary = row.get("reservation", {})
 	if permit.get("token") != token or permit.get("holder") != actor:
 		return null
@@ -177,7 +219,7 @@ func redeem(id: String, actor: String, slot: String, token: String, point: Dicti
 	return draft
 
 func movement_scope(actor: String, choice: Dictionary, through: int) -> Dictionary:
-	return authority.authorized_scope(actor, choice.get("action", ""), choice, through)
+	return authority.authorized_scope.call(actor, choice.get("action", ""), choice, through)
 
 func motion_permission(id: String, task: Dictionary, at: int, risk: float) -> Dictionary:
 	if task.choice.has("passive") or task.choice.has("suspended") or not task.choice.get("participants",[]) is Array:
@@ -185,11 +227,14 @@ func motion_permission(id: String, task: Dictionary, at: int, risk: float) -> Di
 	for actor in [task.actor]+task.choice.get("participants",[]):
 		if not actor is String or actor.is_empty():
 			return {"status":"invalid_permission"}
-		if media.busy(actor,"move"):
-			return {"status":"busy"}
-		var row: Dictionary = facts.read(actor,["identity","body_limits","stress_limits"]).get("facts",{})
+		var witness: Dictionary = facts.read(actor,["identity","body_limits","stress_limits"])
+		if witness.status == "missing_basis":
+			return {"status":"missing_basis"}
+		var row: Dictionary = witness.get("facts",{})
 		if not row.has("identity") or not preload("../people/sensory_limits.gd").resolve(row).awake:
 			return {"status":"interrupted"}
+	if not _available([task.actor]+task.choice.get("participants",[])):
+		return {"status":"busy"}
 	var grant := {"token":id,"until":task.samples.back().at}
 	if task.enter:
 		grant = _permission(task.actor,task.slot,task.token,task.choice,at)
@@ -201,17 +246,14 @@ func motion_permission(id: String, task: Dictionary, at: int, risk: float) -> Di
 		if location.status != "ok":
 			return {"status":"missing_basis"}
 		frame = Transform3D(location.pose.basis,location.pose.point)
-	var limit: int = authority.joint_until(id,task,risk,grant.until,frame)
+	var limit: int = authority.joint_until.call(id,task,risk,grant.until,frame)
 	if limit < at:
 		return {"status":"consent_required"}
 	return {"status":"permitted","token":grant.token,"until":limit}
 
-func release_motion(id: String) -> void:
-	authority.release_motion(id)
-
 func _permission(actor: String, slot: String, token: String, choice: Dictionary, at: int) -> Dictionary:
 	var grant: Dictionary = facts.read(slot, ["reservation"]).get("facts", {}).get("reservation", {})
-	if grant.get("token") != token or grant.get("holder") != actor or grant.until < at:
+	if grant.get("token") != token or grant.get("holder") != actor or not Deadlines.through(at,grant.until):
 		return {}
 	if grant.has("approach"):
 		var constraints: Dictionary = grant.approach.constraints
@@ -230,18 +272,44 @@ func restore(saved: Dictionary) -> bool:
 		return false
 	for actor in saved.stops:
 		var stop = saved.stops[actor]
-		if not stop is Dictionary or not stop.get("slot") is String or not stop.get("token") is String or not stop.get("until") is int:
+		if not stop is Dictionary or not stop.get("action") is String or not stop.get("slot") is String or not stop.get("token") is String or not stop.get("until") is int:
 			return false
-		if not facts.confirmed(actor, stop):
+		if not stop.get("term") is int or stop.term < 1 or not facts.confirmed(actor, stop):
+			return false
+	for job in clock.pending_work().values():
+		var data: Dictionary = job.data
+		if data.get("op") != "wait":
+			continue
+		var actor = data.get("actor")
+		if not actor is String or not data.get("vote") is Dictionary or not saved.stops.has(actor) or saved.stops[actor] != data.get("stop"):
+			return false
+		if job.id != JSON.stringify(["wait",actor]) or not job.continuous or job.due != data.vote.get("until") or job.due > data.stop.until:
+			return false
+		if data.vote.get("term") != data.stop.term or not authority.wait_version.call(actor,data.stop.action,data.vote):
 			return false
 	_stops = saved.stops.duplicate(true)
 	return true
 
 func close() -> void:
+	_media.movement_released = Callable()
 	feedback.close()
 	_stops.clear()
-	authority = null
+	authority.clear()
 	passage = null
 
+func resources() -> Dictionary:
+	return {"claim":_media.claim,"release":_media.release.bind("")}
+
 func assistance() -> Dictionary:
-	return {"claim":media.claim,"release":media.release.bind(""),"redeem":redeem,"scope":movement_scope}
+	var uses := resources()
+	uses.merge({"redeem":redeem,"scope":movement_scope})
+	return uses
+
+# An invalidated claim never clears the E3 occupant relation.
+func invalidate(key: String,slot: String,cut: Dictionary):
+	var part = facts.begin(key,slot,"support_withdrawn",cut)
+	var grant: Dictionary = part.read(slot,["reservation"]).get("reservation",{})
+	if grant.is_empty(): return null
+	part.set_fact(slot,"reservation",{})
+	part.record = {"token":grant.token,"reason":"support"}
+	return part

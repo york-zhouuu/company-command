@@ -1,0 +1,26 @@
+extends RefCounted
+## Trusted constructors only. Content and saved data cannot select code.
+const BUILD = [
+	preload("resources/entry.gd"),
+	preload("scenario/entry.gd"),
+	preload("structures/layout_entry.gd"),
+	preload("structures/damage_entry.gd"),
+	preload("world/entry.gd"),
+	preload("spatial/entry.gd"),
+	preload("traversal/entry.gd"),
+	preload("people/entry.gd"),
+	preload("people/stress_entry.gd"),
+	preload("action/authority_entry.gd"),
+	preload("action/reservation_entry.gd"),
+	preload("perception/entry.gd"),
+	preload("equipment/entry.gd"),
+	preload("health/entry.gd"),
+	preload("vehicles/entry.gd"),
+	preload("communication/entry.gd"),
+	preload("action/entry.gd"),
+	preload("memory/entry.gd"),
+	preload("command/assessment_entry.gd"),
+	preload("command/orders_entry.gd"),
+	preload("command/objectives_entry.gd"),
+	preload("visibility/entry.gd"),
+]

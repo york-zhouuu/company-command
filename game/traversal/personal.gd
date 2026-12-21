@@ -1,4 +1,5 @@
 extends RefCounted
+const Deadlines = preload("../core/deadlines.gd")
 ## This object has no reference, direct or indirect, to a world or site port.
 const Data = preload("../world/contract.gd")
 const Search = preload("search.gd")
@@ -22,7 +23,7 @@ func phase(value: String, at: int) -> void:
 		_records.clear()
 	elif value == "running":
 		for job in _jobs.values():
-			if job.req.until < at:
+			if not Deadlines.through(at,job.req.until):
 				_end(job, "obsolete")
 
 func _end(job: Dictionary, reason: String) -> void:
@@ -41,7 +42,7 @@ func estimate(req: Dictionary, budget: int) -> Dictionary:
 		return {"status": "paused" if _phase == "paused" else "obsolete"}
 	if not _valid(req) or budget < 1:
 		return {"status": "invalid_request"}
-	if req.at > _at or req.until < _at:
+	if req.at > _at or not Deadlines.through(_at,req.until):
 		return {"status": "obsolete"}
 	if not _methods.has(req.party.method):
 		return {"status": "missing_basis", "source": "E4"}
@@ -117,7 +118,7 @@ func restore(data: Dictionary) -> bool:
 	_records = data.records.duplicate(true)
 	return true
 
-# Only E1 holds the book. C4 cannot move its clock or restore an account.
+# Only E4 holds the book. C4 cannot move its clock or restore an account.
 class Port:
 	var _account: WeakRef
 	var _current: Callable

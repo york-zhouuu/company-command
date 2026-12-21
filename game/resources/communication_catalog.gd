@@ -1,4 +1,19 @@
 extends RefCounted
+var sentence_marks := "。！？!?\n"
+
+func sentences(parts: Array) -> Array:
+	var output := []
+	var phrase := ""
+	for part in parts:
+		if not part is String: return []
+		for character in part:
+			phrase += character
+			if character in sentence_marks:
+				if phrase.strip_edges()!="": output.append(phrase)
+				phrase = ""
+	if phrase.strip_edges()!="": output.append(phrase)
+	return output
+
 ## G6. Channel names and numeric operating conditions belong to the content revision.
 const MODES := ["text", "voice", "shout", "courier"]
 const FUNCTIONS := ["send", "receive", "display", "alert", "record", "play", "store", "transcribe", "summarize", "relay", "sample"]

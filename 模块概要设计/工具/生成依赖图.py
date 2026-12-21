@@ -78,7 +78,7 @@ def parse(doc):
     require(raw, '原图数据入口变化，请检查图 02')
     ref = {r.split('|')[0]: r.split('|')[1] for r in json.loads(raw[1]).splitlines()}
     additions = {'D5':'任务与承诺管理', 'X3':'模型推理与算力调度',
-                 'C5':'人物心理与恢复', 'E5':'装备与维护','H5':'投射物与作用传递'}
+                 'C5':'人物心理与恢复', 'E5':'装备与维护','H5':'投射物与作用传递', 'X4':'对局运行与调度'}
     require(len(ref)==37 and not ref.keys() & additions.keys(), '检查图 02 与新增模块编号')
     ref.update(additions)
     head, issues = doc.split('## 待讨论清单\n', 1)

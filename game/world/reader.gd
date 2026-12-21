@@ -233,6 +233,13 @@ func accepting_input() -> bool:
 	var world = _origin.get_ref()
 	return valid(world) and world.accepting_receipts()
 
+# Only E5 can recover its own measured inputs, never another owner's record.
+func measurement(item: String, effect: Array, key: String) -> Dictionary:
+	var world = _origin.get_ref()
+	if _name != "E5" or not valid(world) or not _visible(world,item,world.cursor()):
+		return {}
+	return world.measurement(item,effect,key)
+
 func confirmed(actor: String, item: Dictionary) -> bool:
 	var world = _origin.get_ref()
 	return valid(world) and _grant.get("motion_receipts", false) and world.confirms_motion(actor, item)

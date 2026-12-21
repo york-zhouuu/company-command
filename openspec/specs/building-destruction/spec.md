@@ -4,7 +4,7 @@
 
 H2 依据当前材料、共同负担与真实作用，计算局部损伤、失稳、坍塌和残骸运动，由 E2 一次确认受影响的几何、支承、接触与刺激。角色察觉、任务判定与人员伤亡各自处理。
 
-[接入记录](接入记录.md) · [正式接口](../../../game/structures/README.md) · [H1 原件](../building-generation/spec.md) · [E1 生效边界](../simulation-event-scheduling/spec.md) · [E2 共同确认](../world-entity-state/spec.md) · [G3 接触](../spatial-queries/spec.md) · [E4 通行](../traversal-and-pathfinding/spec.md)
+[接入记录](接入记录.md) · [正式接口](../../../game/structures/README.md) · [H1 原件](../building-generation/spec.md) · [X4 生效边界](../simulation-event-scheduling/spec.md) · [E2 共同确认](../world-entity-state/spec.md) · [G3 接触](../spatial-queries/spec.md) · [E4 通行](../traversal-and-pathfinding/spec.md)
 
 [人员受领与救援](../personnel-casualties-and-rescue/接入记录.md) · [交接与生效条件](../personnel-casualties-and-rescue/设计交接表.md)
 
@@ -76,7 +76,7 @@ H2 SHALL 只决定建筑材料和受力后果。不认定人员伤亡、装备�
 
 ### Requirement: H2.6 迟到、冲突和中断
 
-H2 SHALL 按事发截面和请求身份处理重送、冲突、被撤销的候选与恢复前的回调。可区分的过程保留先后，同刻因果按 E1 轮次组织。不可确认的共同后果整体退回，独立后果保留。
+H2 SHALL 按事发截面和请求身份处理重送、冲突、被撤销的候选与恢复前的回调。可区分的过程保留先后，同刻因果按 X4 轮次组织。不可确认的共同后果整体退回，独立后果保留。
 
 #### Scenario: 两个来源同时削弱同一支点
 
@@ -109,7 +109,7 @@ H2 SHALL 分别产出透空、实体遮挡、可接触表面、支承与真实�
 
 ### Requirement: H2.8 模块衔接与实际后果
 
-H2 SHALL 通过 E1 正式受理、E2 共同发布、G6 解析、G3 接触和 E4 支承条件完成物理交接。对所有已知接收方交付所需事实和失败去向，区分发布、采用和本人获知。
+H2 SHALL 通过 X4 正式受理、E2 共同发布、G6 解析、G3 接触和 E4 支承条件完成物理交接。对所有已知接收方交付所需事实和失败去向，区分发布、采用和本人获知。
 
 #### Scenario: 一处仍可落脚的受损楼板
 
@@ -157,4 +157,3 @@ H2 MUST 在 P4 中分开支承失效、首次未取得支承、实际撞击、�
 
 - **WHEN** 实际接触持续存在，因位移或清移改变了分担或结束接触
 - **THEN** 交付先前作用覆盖的区间与新的有效条件或解除点。停住不代表再次撞击，未知接触不产生压迫，读档不重复建立同一作用
-

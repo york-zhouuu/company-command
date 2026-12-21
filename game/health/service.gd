@@ -22,7 +22,7 @@ func install(book, port, gear, queue) -> String:
 	for id in book.actors:
 		var current: Dictionary = port.read(id,["injuries","body_limits"])
 		if current.status in ["absent","retired"]:
-			if current.status=="absent" and not book.expected(id):
+			if current.status=="absent" and not book.expected.call(id):
 				return "unbound_attendance"
 			continue
 		var row: Dictionary = current.get("facts",{})
@@ -77,6 +77,15 @@ func collect_due(cut: Dictionary) -> Dictionary:
 	return result
 
 # Plan all coverage from the delivered cut before applying any injury.
+# External posture only. Diagnoses, cause and prognosis stay in H4.
+static func outward(row: Dictionary) -> Array:
+	var signs := []
+	for limit in row.get("body_limits",{}).values():
+		if not limit.get("sensory",{}).get("conscious",true):
+			signs.append("fallen")
+			break
+	return signs
+
 func layer_demands(actor: String, cut: Dictionary) -> Dictionary:
 	# The equipment owner receives only per-zone amounts and their evidence.
 	var impacts := []
@@ -138,7 +147,7 @@ func _physical(id: String, state: Dictionary, rule: Dictionary, message: Diction
 		var loads := {}
 		for zone in weights:
 			loads[zone] = weights[zone]*hit.load
-		state.pressure[hit.part] = {"since":message.at,"loads":loads,"source":key}
+		state.pressure[hit.part] = {"since":message.at,"loads":loads,"source":key,"medium":hit.get("medium","pressure")}
 		return {"status":"loaded","areas":weights.keys()}
 	if not responses.has(key):
 		return {"error":"unallocated_input"}
@@ -298,11 +307,24 @@ func restore(saved: Dictionary) -> bool:
 func history() -> Dictionary:
 	return {"status":"recorded","changes":_history.duplicate(true),"shares":_shares.duplicate(true)}
 
-func seal() -> Dictionary:
+func seal(proof: Dictionary) -> Dictionary:
 	if not _pending.is_empty() or not _port.inbox().is_empty():
 		return {"error":"unsettled_bodies"}
-	return _book.seal(_port)
+	return _book.seal.call(_port,proof)
 
 func close() -> void:
 	_closed = true
 	_port.revoke()
+
+# H4.12. G3 gets coverage, E3/H3 only the answer for this action.
+func station(actor: String,operation: String,cut: Dictionary) -> Dictionary:
+	if _closed or _port.cursor()!=cut: return {"status":"obsolete"}
+	var limits: Dictionary = _port.read(actor,["body_limits"],cut).get("facts",{}).get("body_limits",{}).get("physical",{})
+	if limits.is_empty(): return {"status":"missing_basis"}
+	var possible: bool = limits.sensory.conscious and operation not in limits.blocks
+	return {"status":"ok" if possible else "blocked","until":limits.review}
+
+func occupied(actor: String,cut: Dictionary) -> Dictionary:
+	if _closed or not _book.bindings.has(actor): return {}
+	var pose = _port.read(actor,["pose"],cut).get("facts",{}).get("pose")
+	return _kit.bodies[_book.bindings[actor]].poses.get(pose,{}).duplicate(true)

@@ -1,6 +1,6 @@
 # E4 通行与寻路 · 正式接口 v1
 
-[产品约定](../../openspec/changes/archive/2026-12-20-define-traversal-and-pathfinding/design.md) · [采用记录](../../openspec/specs/traversal-and-pathfinding/接入记录.md#下游接入表) · [G3 v1](../spatial/README.md) · [E2](../world/README.md) · [E1](../runtime/installation.gd)
+[产品约定](../../openspec/changes/archive/2026-12-20-define-traversal-and-pathfinding/design.md) · [采用记录](../../openspec/specs/traversal-and-pathfinding/接入记录.md#下游接入表) · [G3 v1](../spatial/README.md) · [E2](../world/README.md) · [X4](../runtime/assembly.gd)
 
 角色能按错误的记忆走向一处已经断掉的楼梯。E4 只在本人试图通过获准路段时核对现场。结果交执行方，谁看见断口、谁知道另一条路、是否需要改令，仍由感知、通信和决策各自处理。
 
@@ -8,11 +8,11 @@
 
 | 使用方 | 从哪里取 | 交付与后果 |
 | --- | --- | --- |
-| C4 | 在 E1 声明订阅 E4，调用 `resources.E4.call(proof)`，取得该人的[个人端口](personal.gd) | `estimate(request, budget)` 给有依据的路线、条件、未知段和代价。C4 承接材料生产与采用。当前没有 C4 或真实 Agent 的调用 |
+| C4 | 声明消费 `E4.personal` 和 `D1.eligibility`，按同一出勤依据调用 `take("E4.personal",[proof])`，取得该人的[个人端口](personal.gd) | `estimate(request, budget)` 给有依据的路线、条件、未知段和代价。C4 承接材料生产与采用。当前没有 C4 或真实 Agent 的调用 |
 | D2 | [预留与转让](../action/reservations.gd)的 `approach` 提供本次局部走法。声明了 passage 的资源必须带申请 | D2 通过 `assess(cut, application)` 取通行条件并发起本人用途的 overlap。资料不够只影响本次申请。有效许可绑定申请人、方式、队形、方向、人数与资源，入座时重新核对 |
 | E3 | [入离座](../action/occupancy.gd)的 `start` 接收位置曲线、目标挂接、实际姿态和 `choice` | `travel(cut, motion, plans)` 汇合 E4 净空与 E3 扫掠。共同时间段变短后重新取得本段证明。E3 只提议能确认的连续部分，E2 发布位置并和 D2 共同兑现。其他动作须由 E3 各自发起 |
 
-[E1](../runtime/installation.gd) 先装配 G6、G3、E4。每个实例建立独立的[签发记录](grants.gd)。E4 的时间读取端不含实体。现场按目的、时间和对象取得单次读取，几何按用途、时段、半径、参与者、宿主及轮廓另行申请。C4 没有现场端口。暂停只保留进度，结束与换局使旧端失效。没有请求时不创建动作。
+[X4](../runtime/assembly.gd) 先装配 G6、G3、E4。每个实例建立独立的[签发记录](grants.gd)。E4 的时间读取端不含实体。现场按目的、时间和对象取得单次读取，几何按用途、时段、半径、参与者、宿主及轮廓另行申请。C4 没有现场端口。暂停只保留进度，结束与换局使旧端失效。没有请求时不创建动作。
 
 ## 正式内容
 
@@ -26,9 +26,9 @@
 | supported、reach、rise、slope | 是否依靠地面、探查原点到可支承面的最大距离、允许阶差、允许坡角。角度为弧度。坡度和高差分别判定 |
 | speed、turn_time、max_spacing | 可选速度范围为米每秒，转向时间为有效微秒，协作间距为米。缺少估时依据不报秒数 |
 
-[实体声明](../runtime/definitions.gd)由原生产方经 E2 交付。实际移动主体需要 `mobility.methods`、`pose` 和几何引用。需要承载判断时，主体及随行实体按自身 `mass` 提供公斤数，不含子件。按数量变化的物品可声明 `mobility.stock_mass`。方法需要部件时，`mobility.requirements[method]` 列出 part 和 function。E4 只查实际随行部件的功能。H4、C5 的限制只投影 blocks。独立共同物按身份算一次，实际附着物沿 E2 的成员关系随主体移动。
+[实体声明](../world/schema.gd)由原生产方经 E2 交付。实际移动主体需要 `mobility.methods`、`pose` 和几何引用。需要承载判断时，主体及随行实体按自身 `mass` 提供公斤数，不含子件。按数量变化的物品可声明 `mobility.stock_mass`。方法需要部件时，`mobility.requirements[method]` 列出 part 和 function。E4 只查实际随行部件的功能。H4、C5 的限制只投影 blocks。独立共同物按身份算一次，实际附着物沿 E2 的成员关系随主体移动。
 
-`passage` 给 open、directions、methods，可附 turn、capacity 与前提。支承 `support` 给 active、非空连续区标识 span、剩余 bearing、该区可以保证连续性的最大采样间距 sample_limit 和可有向衔接的 joins。内容方只可为确实连续的区域给同一标识。间距、衔接、实际测量任一不足，不能宣告连续。[H2](../structures/destruction.gd) 的可破坏面只确认接触，不提前用剩余承载判定人数或拒绝通行。E3 随动作提交足迹，E2 共同确认。其他承载与 [H3](../structures/vehicle_transit.gd) 保持独立。伤害如何产生归相应模块。
+`passage` 给 open、directions、methods，可附 turn、capacity 与前提。支承 `support` 给 active、非空连续区标识 span、剩余 bearing、该区可以保证连续性的最大采样间距 sample_limit 和可有向衔接的 joins。内容方只可为确实连续的区域给同一标识。间距、衔接、实际测量任一不足，不能宣告连续。[H2](../structures/destruction.gd) 的可破坏面只确认接触，不提前用剩余承载判定人数或拒绝通行。E3 随动作提交足迹，E2 共同确认。其他承载与 [H3](../vehicles/README.md) 保持独立。伤害如何产生归相应模块。
 
 ## 个人空间
 
@@ -42,7 +42,11 @@
 
 ## 从选择到行动
 
-**联合行动的本人决定。** 由 E1 按出勤和任期签发，见[本人决定与持续行动](../runtime/README.md#本人决定与持续行动)。D2 的通路评估可以描述队形，获准预留本身不能移动任何人。E3 每次向 E4 请求共同运动时都要先取得 D2 核对的有效范围。E4 的运动入口以 `joint_duration` 按同名方法、队形、实际距离和成员间距给出微秒时长，可叠加方法的 `action_time`（微秒），原地操作也需要正时长。缺条件或超过局部范围返回 0。E3 据此安排联合入离座。E4 在不同宿主下把间距换算到世界空间，使用现场条件确定能走到哪里。人员不得作为独立散件装入 `cargo`。普通入离座申请不能自填 `passive` 或 `suspended` 绕过人员条件。被搬运的伤员由救助动作按真实承担关系交付，随车或受力造成的位移另依实际挂接或碰撞处理。
+离座搬运时，[投影](projection.gd) 沿已读取的席位及宿主变换把原节点转为世界姿态，再乘独立搬运物的相对变换，最后截取当段。人物仍在原局部坐标系运动。既有附着物随宿主进入扫掠，独立物品使用自身实体轨迹。原位不符时退回 `displaced_cargo`。
+
+独立搬运物从搬运者原起点和转向节点推导偏移轨迹，再截取当前区间。挂起时保留原轨迹，续行只平移时间。E3 将 E4 已算出的同伴和搬运物路径给 E2 预测结构接触，实际提交沿同一轨迹截断。
+
+**联合行动的本人决定。** 由 D1 按 C2 出勤和任期审批，见[本人决定与持续行动](../runtime/README.md#本人决定与持续行动)。D2 的通路评估可以描述队形，获准预留本身不能移动任何人。E3 每次向 E4 请求共同运动时都要先取得 D2 核对的有效范围。E4 的运动入口以 `joint_duration` 按同名方法、队形、实际距离和成员间距给出微秒时长，可叠加方法的 `action_time`（微秒），原地操作也需要正时长。缺条件或超过局部范围返回 0。E3 据此安排联合入离座。E4 在不同宿主下把间距换算到世界空间，使用现场条件确定能走到哪里。人员不得作为独立散件装入 `cargo`。普通入离座申请不能自填 `passive` 或 `suspended` 绕过人员条件。被搬运的伤员由救助动作按真实承担关系交付，随车或受力造成的位移另依实际挂接或碰撞处理。
 
 个人端给出路线依据、方向和限制。现场端只接受当下可定位的动作。D2 和 E3 提供 method、formation、direction、resource、from、to、samples 及有效授权。E3 用 participants 和 together 向 E4 交同一时段的成员轨迹。D1 只收意图、协作范围、个人风险上限及期限。入离座的细分路段和起步改期由引擎处理，不能要求角色签署时间点。独立搬运物用 cargo 提供 id 和相对主体的 local 变换。当前交接点必须与实物一致。换宿主时两边终点的世界变换必须吻合。
 
@@ -52,9 +56,9 @@
 
 | 状态 | 消费方式 |
 | --- | --- |
-| clear、boundary、prefix | 整段成立、新支承前的分界或可确认的前段。D2 只按完整申请授予。E3 只提交对应真实曲线，E1 缩短共同区间后各方重新取得依据 |
+| clear、boundary、prefix | 整段成立、新支承前的分界或可确认的前段。D2 只按完整申请授予。E3 只提交对应真实曲线，X4 缩短共同区间后各方重新取得依据 |
 | blocked、conditional、decision_required、location_required | 分别代表证实受阻、另有前提、需原角色选择和缺少现场定位。决定是否改变方法归角色 |
-| pending、partial、missing_basis | 未算完、覆盖不足或缺正式材料。E3 保留未走部分，可用 resume_motion 在新时刻恢复。原许可不续期。等待不产生虚构接触 |
+| pending、partial、missing_basis | 未算完、覆盖不足或缺正式材料。E3 保留未走部分，相关条件变化后由引擎复核续办。原许可不续期。等待不产生虚构接触 |
 | obsolete、cancelled、forbidden、invalid_request | 过期、撤销、越权或请求有误。只交原负责方。旧答复不重启动作 |
 
 **新支承**　E3 在取得新支承前保留已走位置。E2 按贡献组先做 G3 的空间复核，再对尚能生效的同轮变化核对原方声明的取得条件。若新落脚与支承失效精确同刻且无更早因果，拒绝本次取得，保留独立结构后果和此前已生效的位置。已在途中或已通过的事实不倒退。既有支承的后续失稳、人员受伤由原负责方处理。

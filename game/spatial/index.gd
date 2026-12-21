@@ -5,6 +5,9 @@ const Track = preload("../world/trajectory.gd")
 const CELL := 8.0
 const MAX_BUCKETS := 512
 var point := {}
+var changed_at := 0
+var _prior_change := -1
+var _changed_bounds := []
 var rows := {}
 var children := {}
 var parts := {}
@@ -87,6 +90,11 @@ func nearby(box: AABB) -> Array:
 	ids.sort()
 	return ids
 
+func attach(id: String, row: Dictionary) -> void:
+	var parent: String = row.get("placement",{}).get("host","")
+	if not parent.is_empty() and row.get("present",true):
+		children.get_or_add(parent,{})[id] = true
+
 func subtree(roots: Array) -> Dictionary:
 	return descendants(roots, children)
 
@@ -114,7 +122,11 @@ func apply(cut: Dictionary, entities: Dictionary) -> String:
 		if built.status != "ok":
 			return built.status + "/" + id
 		replacement[id] = built.parts
+	_prior_change = changed_at if not point.is_empty() else -1
+	_changed_bounds.clear()
 	for id in affected:
+		if _prior_change >= 0 and bounds.has(id):
+			_changed_bounds.append(bounds[id])
 		_remove(id)
 	for id in entities:
 		var old_parent: String = rows.get(id, {}).get("placement", {}).get("host", "")
@@ -127,15 +139,22 @@ func apply(cut: Dictionary, entities: Dictionary) -> String:
 			rows.erase(id)
 			continue
 		rows[id] = row
-		var parent: String = row.placement.get("host", "")
-		if not parent.is_empty():
-			if not children.has(parent):
-				children[parent] = {}
-			children[parent][id] = true
+		attach(id,row)
 	for id in replacement:
 		_put(id, replacement[id])
+		if _prior_change >= 0 and bounds.has(id):
+			_changed_bounds.append(bounds[id])
 	point = cut.duplicate()
+	changed_at = cut.seq
 	return ""
+
+# Missing an intermediate revision requires the full local comparison.
+func changed_near(area: AABB, after: int) -> bool:
+	if after >= changed_at:
+		return false
+	if after < 0 or _prior_change < 0 or after < _prior_change:
+		return true
+	return _changed_bounds.any(func(box): return meets(area,box))
 
 static func _frame(sample: Dictionary) -> Transform3D:
 	return Transform3D(sample.get("basis", Basis.IDENTITY), sample.point)

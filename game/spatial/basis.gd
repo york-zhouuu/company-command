@@ -10,7 +10,7 @@ static func _digest(value) -> String:
 	writer.update(var_to_bytes(value))
 	return writer.finish().hex_encode()
 
-static func _scene(view, ranges: Array) -> String:
+static func local_scene(view, ranges: Array) -> String:
 	var records := {}
 	for region in ranges:
 		for id in view.nearby(region.bounds):
@@ -33,7 +33,7 @@ static func retain(view, request: Dictionary, result: Dictionary, purpose: Strin
 	var ranges: Array = result.ranges
 	return {"id": request.id, "actor": request.actor, "purpose": purpose, "point": view.point.duplicate(),
 		"version": version, "resources": view.revision(), "ranges": ranges.duplicate(true),
-		"scene": _scene(view, ranges), "paths": paths.duplicate(true), "request": _digest(request)}
+		"scene": local_scene(view, ranges), "paths": paths.duplicate(true), "request": _digest(request)}
 
 static func _inside(span, id: String, ranges: Array) -> bool:
 	for piece in span.pieces(id):
@@ -45,7 +45,7 @@ static func _inside(span, id: String, ranges: Array) -> bool:
 # Geometry changed in the original area: only the consumer can re-evaluate
 # a requirement such as support or clearance. Never treat a hit-free sweep
 # as proof that the consumer's previous interpretation is still valid.
-static func recheck(view, held: Dictionary, actor: String, version: int, paths: Dictionary, final_span, changes: Dictionary) -> String:
+static func recheck(view, held: Dictionary, actor: String, version: int, paths: Dictionary, final_span, changes: Dictionary, transitions: Dictionary) -> String:
 	if held.get("actor") != actor or not held.get("id") is String or not held.get("purpose") in ["clearance", "sweep", "overlap"]:
 		return "missing_geometry"
 	if held.get("version") != version or held.get("resources") != view.revision():
@@ -60,7 +60,7 @@ static func recheck(view, held: Dictionary, actor: String, version: int, paths: 
 	for region in held.ranges:
 		if not region is Dictionary or not region.get("bounds") is AABB or not region.get("from") is int or not region.get("to") is int:
 			return "missing_geometry"
-	if held.get("scene") != _scene(view, held.ranges):
+	if held.get("scene") != local_scene(view, held.ranges):
 		return "obsolete_geometry"
 	for id in held.paths:
 		if paths.get(id) != held.paths[id]:
@@ -71,7 +71,7 @@ static func recheck(view, held: Dictionary, actor: String, version: int, paths: 
 	for id in held.paths:
 		var last: Dictionary = held.paths[id].back()
 		var actual: Dictionary = changes.get(id, {})
-		if id == actor or (actual.get("placement") == Track.placement(last) and actual.get("pose", "") == last.get("pose", actual.get("pose", ""))):
+		if id == actor or transitions.has(id) or (actual.get("placement") == Track.placement(last) and actual.get("pose", "") == last.get("pose", actual.get("pose", ""))):
 			expected[id] = true
 	var unexpected := []
 	for id in changes:

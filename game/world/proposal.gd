@@ -133,6 +133,10 @@ func stimulate(id: String, kind: String, position: Vector3, reach: float, detail
 		"data": detail.duplicate(true), "start": start, "end": finish})
 
 # An attached pulse is located only after all accepted host motions are known.
+func emit_interval(id: String, kind: String, reach: float, detail: Dictionary, start: int, finish: int) -> void:
+	pulses.append({"id":id,"kind":kind,"anchor":subject,"radius":reach,
+		"data":detail.duplicate(true),"start":start,"end":finish})
+
 func emit_here(profiles: Dictionary, at: int) -> void:
 	for kind in profiles:
 		var profile = profiles[kind]
@@ -140,8 +144,7 @@ func emit_here(profiles: Dictionary, at: int) -> void:
 				or not (profile.get("radius") is float or profile.get("radius") is int):
 			error = "invalid_stimulus"
 			return
-		pulses.append({"id": JSON.stringify([key, kind]), "kind": kind, "anchor": subject,
-			"radius": profile.radius, "data": profile.data.duplicate(true), "start": at, "end": at})
+		emit_interval(JSON.stringify([key,kind]),kind,profile.radius,profile.data,at,at)
 
 func feedback(data: Dictionary, at: int) -> void:
 	emit_here({"body": {"radius": 0.0, "data": data}}, at)

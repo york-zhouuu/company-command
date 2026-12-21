@@ -97,6 +97,11 @@ func _section(section: Dictionary, index: int) -> void:
 	var lane := _lane.duplicate()
 	lane.width = _extent(section.left, section.right, _profile.width)
 	lane.height = _extent(section.floor, section.ceiling, _profile.height)
+	var gate: Dictionary = _rows.get(_motion.resource,{}).get("passage",{})
+	if gate.get("vehicle",false):
+		for dimension in ["width","height"]:
+			if not lane[dimension].is_empty():
+				lane[dimension] = [minf(lane[dimension][0],gate[dimension]),minf(lane[dimension][1],gate[dimension])]
 	if _profile.supported:
 		_support(section, lane, index)
 	if _party.turning and not lane.has("turn"):

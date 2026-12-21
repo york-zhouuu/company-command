@@ -7,6 +7,8 @@ var host:
 var subscriptions := {}
 var supplied := {}
 var latest := {}
+var marks := {}
+var edition = preload("../runtime/edition.gd").new()
 var logs := []
 
 func _init(service) -> void:
@@ -14,9 +16,11 @@ func _init(service) -> void:
 
 var _opening := {}
 var _acquire: Callable
+var _recognizes: Callable
 var _offered := {}
 
-func connect_instruments(take: Callable) -> Dictionary:
+func connect_instruments(take: Callable, recognizes: Callable) -> Dictionary:
+	_recognizes = recognizes
 	_acquire = take
 	return {"offer":offer,"binding":binding}
 
@@ -48,7 +52,7 @@ func offer(entry: Dictionary) -> String:
 	if not _valid_sample(entry,host.now) or entry.field in ["position","condition","floor","progress"]:
 		return "invalid"
 	var fields: Dictionary = _offered.get_or_add(entry.subscription,{})
-	fields[entry.field] = {"item":entry.item,"key":entry.key,"version":entry.version,"retained":entry.retained,"cut":host.now}
+	fields[entry.field] = {"item":entry.item,"key":entry.key,"version":entry.version,"retained":entry.retained,"effect":entry.effect,"cut":host.now}
 	return "accepted"
 
 func _collect(ticket: Dictionary) -> Dictionary:
@@ -63,18 +67,18 @@ func _reserve(task: Dictionary) -> void:
 		var ticket: Dictionary = _offered[task.subscription][field]
 		if ticket.cut!=host.now:
 			continue
-		if ticket.retained:
-			task.get_or_add("captures",{})[field] = ticket.duplicate()
-		else:
-			var entry := _collect(ticket)
-			if not entry.is_empty():
-				task.get_or_add("instant",{})[field] = entry
+		var source := ticket.duplicate()
+		if not ticket.retained:
+			source.instant = _collect(ticket)
+			if source.instant.is_empty():
+				continue
+		task.get_or_add("captures",{})[field] = source
 
 func configure(entries: Array, restoring: bool) -> String:
 	for row in entries:
 		if not row is Dictionary or not _valid_terms(row) or _opening.has(row.id):
 			return "E1/invalid_subscription"
-		var term = host.roster.terms.get(row.actor,{}).get("term")
+		var term = host.roster.terms.call().get(row.actor,{}).get("term")
 		if term == null or (not restoring and not _subscribe(row)):
 			return "E1/invalid_subscription"
 		_opening[row.id] = {"terms":_terms(row),"term":term}
@@ -170,13 +174,16 @@ func visible(guard: Dictionary) -> bool:
 	var row: Dictionary = subscriptions.get(guard.subscription,{})
 	return not row.is_empty() and not row.revoked and host.now < row.until and host.authority.receiving(guard.actor,row.target,row.channel,host.now)
 
+func operation(task: Dictionary) -> Dictionary:
+	return {"actor":subscriptions[task.subscription].actor,"op":"sample","manual":false,"extra":{}}
+
 func dispatch(task: Dictionary) -> void:
 	var s = host
 	if not active(task):
 		return
 	var row: Dictionary = subscriptions[task.subscription]
 	task.recipient = row.target.duplicate(true)
-	var result: String = s.start(task,row.actor,"sample",false)
+	var result: String = s.start(task)
 	if result=="started":
 		_reserve(task)
 	elif result == "busy":
@@ -193,7 +200,7 @@ func completed(task: Dictionary, action: Dictionary, effect: Array) -> void:
 	var s = host
 	var row: Dictionary = subscriptions[task.subscription]
 	var rule: Dictionary = s.catalog.channels[row.channel]
-	var audience: Array = s.roster.audience(row.target,s.now)
+	var audience: Array = s.roster.audience.call(row.target,s.now)
 	row.revision += 1
 	var payload := {"subscription":row.id,"source":row.actor,"fields":{},"effect":effect,
 		"endpoint":{"item":action.item,"epoch":action.epoch}}
@@ -202,10 +209,9 @@ func completed(task: Dictionary, action: Dictionary, effect: Array) -> void:
 		if value != null:
 			payload.fields[field] = {"value":value,"at":s.now,"version":row.revision,
 				"precision":rule.get("precision",0) if field == "position" else "reported"}
-		elif task.get("captures",{}).has(field) or task.get("instant",{}).has(field):
-			var reading: Dictionary = task.get("instant",{}).get(field,{})
-			if reading.is_empty():
-				reading = _collect(task.captures[field])
+		elif task.get("captures",{}).has(field):
+			var ticket: Dictionary = task.captures[field]
+			var reading: Dictionary = _collect(ticket) if ticket.retained else ticket.instant
 			if reading.get("expires",0)>s.now:
 				payload.fields[field] = reading
 		elif supplied.get(row.id,{}).has(field):
@@ -238,14 +244,63 @@ func arrive(letter: Dictionary, actor: String, term: int) -> void:
 		if not old.is_empty() and (sample.at < old.at or sample.at == old.at and sample.version <= old.version):
 			continue
 		latest[key] = {"guard":guard,"sample":sample,"due":sample.at+row.stale}
-		s.post(actor,term,"B4","reports",sample,guard)
 
-func mark(letter: Dictionary, actor: String, term: int) -> void:
-	if not letter.has("mark"):
-		return
-	var guard := {"actor":actor,"term":term,"until":letter.retain}
-	host.post(actor,term,"B4","reports",{"field":"mark","value":letter.mark,"source":letter.actor,"until":letter.retain,
-		"at":letter.observed,"arrived":host.now,"version":letter.version,"precision":letter.get("precision","reported")},guard)
+static func _mark(letter: Dictionary, receipt: Dictionary) -> Dictionary:
+	var until: int = mini(letter.retain,letter.units[0].get("until",letter.retain))
+	var guard := {"actor":receipt.recipient,"term":receipt.term,"until":until,"channel":receipt.channel}
+	return {"guard":guard,"original":letter.id,"sample":{"field":"mark","value":letter.mark,
+		"source":letter.actor,"until":until,"at":letter.observed,"arrived":receipt.arrived,
+		"version":letter.version,"precision":letter.get("precision","reported")}}
+
+func mark(letter: Dictionary, receipt: Dictionary) -> void:
+	if letter.has("mark"):
+		marks[JSON.stringify([receipt.recipient,receipt.term,letter.id])] = _mark(letter,receipt)
+
+# A post may change hands between two parts. Use the actual recipient
+# of unit zero and its delivery, never today's holder or the last part.
+func _restore_marks(saved: Dictionary) -> bool:
+	var expected := {}
+	for doc in host.records.docs.values():
+		if doc.has("parent") or not doc.parts.has(0):
+			continue
+		var letter: Dictionary = host.records.originals[doc.original]
+		if letter.get("kind") != "mark":
+			continue
+		if letter.get("id") != doc.original or not letter.has("mark") or not letter.get("retain") is int or not letter.get("until") is int:
+			return false
+		if letter.retain <= host.now:
+			continue
+		var part: Dictionary = doc.parts[0]
+		var item := _mark(letter,part)
+		if host.valid(item.guard):
+			expected[JSON.stringify([part.recipient,part.term,letter.id])] = item
+	if expected != saved:
+		return false
+	marks = expected
+	return true
+
+func reports(scope: Dictionary, stale: int, arrivals: Dictionary) -> Dictionary:
+	var fields := {}
+	if not scope.is_empty():
+		for collection in [latest,marks]:
+			for key in collection:
+				var item: Dictionary = collection[key]
+				if item.guard.actor!=scope.actor or item.guard.term!=scope.term or not host.valid(item.guard): continue
+				var sample: Dictionary = item.sample.duplicate(true)
+				if sample.field=="mark":
+					sample.stale = host.now>=sample.at+stale
+					sample.stale_at = sample.at+stale
+					sample.identified = true
+				else:
+					sample.stale_at = item.due
+					sample.identified = not subscriptions[item.guard.subscription].has("label")
+				sample.until = mini(sample.until,sample.get("expires",sample.until))
+				if sample.until<=host.now: continue
+				var evidence: String = arrivals.get(JSON.stringify([item.guard.get("original",item.get("original","")),scope.actor,scope.term,0]),"")
+				if evidence!="" and host.now<host.records.originals[item.guard.get("original",item.get("original",""))].retain: sample.delivery = evidence
+				fields[key] = sample
+	edition.publish(scope,fields)
+	return edition.port()
 
 func update() -> void:
 	var s = host
@@ -260,14 +315,16 @@ func update() -> void:
 		var item: Dictionary = latest[key]
 		var guard: Dictionary = item.guard
 		if not s.valid(guard) or item.sample.get("expires",guard.until)<=s.now:
-			s.post(guard.actor,guard.term,"B4","reports",{"field":item.sample.field,"source":item.sample.source,"status":"withdrawn"})
 			latest.erase(key)
 		elif not item.sample.stale and s.now >= item.due:
 			item.sample.stale = true
-			s.post(guard.actor,guard.term,"B4","reports",item.sample,guard)
+
+	for key in marks.keys():
+		if not s.valid(marks[key].guard): marks.erase(key)
 
 func deadlines() -> Array:
 	var times := []
+	for mark in marks.values(): times.append(mark.guard.until)
 	for item in latest.values():
 		times.append(mini(item.guard.until,item.sample.get("expires",item.guard.until)))
 		if not item.sample.stale:
@@ -278,13 +335,10 @@ func deadlines() -> Array:
 	return times
 
 func capture() -> Dictionary:
-	return {"subscriptions":subscriptions,"supplied":supplied,"latest":latest,"logs":logs}
+	return {"subscriptions":subscriptions,"supplied":supplied,"latest":latest,"logs":logs,"marks":marks,"edition":edition.capture()}
 
 static func _valid_sample(sample, through: int) -> bool:
 	return sample is Dictionary and sample.has("value") and sample.has("precision") and sample.get("version") is int and sample.get("at") is int and sample.at <= through
-
-static func _held(record: Dictionary, at: int) -> bool:
-	return not record.is_empty() and at >= record.grant.since and at <= record.end and at < record.grant.get("until",9223372036854775807)
 
 func _originals(rows: Dictionary, known: Dictionary, declarations: Dictionary) -> bool:
 	for id in host.records.originals:
@@ -301,7 +355,7 @@ func _originals(rows: Dictionary, known: Dictionary, declarations: Dictionary) -
 			return false
 		if letter.get("channel") != row.channel or letter.get("target") != row.target or not letter.get("version") is int or letter.version < 1 or letter.version > row.revision:
 			return false
-		if not letter.get("sent_at") is int or not _held(known[row.actor][row.term],letter.sent_at) or letter.sent_at < maxi(row.get("since",0),declarations[row.id].get("at",0)) or letter.sent_at >= row.until:
+		if not letter.get("sent_at") is int or not host.roster.held_at.call(known[row.actor][row.term],letter.sent_at) or letter.sent_at < maxi(row.get("since",0),declarations[row.id].get("at",0)) or letter.sent_at >= row.until:
 			return false
 		if not payload.get("fields") is Dictionary or payload.fields.is_empty():
 			return false
@@ -322,7 +376,7 @@ func _delivered(guard: Dictionary, value: Dictionary, at: int, rows: Dictionary,
 	if value.get("source") != row.get("label",row.actor) or not value.get("arrived") is int or value.arrived > at or value.arrived >= row.until or not _valid_sample(value,value.arrived):
 		return false
 	var receiver: Dictionary = known.get(guard.actor,{}).get(guard.term,{})
-	if not _held(receiver,value.arrived) or not host.authority.recipient(receiver.grant,row.target,row.channel):
+	if not host.roster.held_at.call(receiver,value.arrived) or not host.authority.recipient(receiver.grant,row.target,row.channel):
 		return false
 	if not guard.get("original") is String:
 		return false
@@ -337,9 +391,21 @@ func _delivered(guard: Dictionary, value: Dictionary, at: int, rows: Dictionary,
 		return false
 	return value.get("stale") is bool and value.stale == (at >= value.at + row.stale)
 
-func recognizes(task: Dictionary) -> bool:
+func recognizes(task: Dictionary, action := {}) -> bool:
 	var row: Dictionary = subscriptions.get(task.get("subscription"),{})
-	return not row.is_empty() and task.get("channel") == row.channel and task.get("guard") == {"actor":row.actor,"term":row.term} and task.get("until") is int and task.until <= row.until
+	if row.is_empty() or task.get("channel") != row.channel or task.get("guard") != {"actor":row.actor,"term":row.term} or not task.get("until") is int or task.until > row.until:
+		return false
+	if task.has("instant") or not task.get("captures",{}) is Dictionary:
+		return false
+	if action.is_empty():
+		return not task.has("captures")
+	if action.get("term") != row.term or task.get("recipient") != row.target:
+		return false
+	for field in task.get("captures",{}):
+		var ticket = task.captures[field]
+		if field not in row.fields or not ticket is Dictionary or ticket.get("cut") != action.start or not _recognizes.call(ticket,row,field,action):
+			return false
+	return true
 
 # A newly accepted subscription can have no samples or pending work yet.
 # Reconcile the original request receipts, never the review log.
@@ -374,7 +440,7 @@ func restore(saved: Dictionary) -> bool:
 	for key in ["subscriptions","supplied","latest"]:
 		if not saved.get(key) is Dictionary:
 			return false
-	var history: Dictionary = host.roster.history_at(host.now)
+	var history: Dictionary = host.roster.history_at.call(host.now)
 	if history.is_empty():
 		return false
 	var known: Dictionary = history.terms
@@ -393,7 +459,7 @@ func restore(saved: Dictionary) -> bool:
 		if not host.authority.sender(grant,row.target,row.channel) or not host.authority.publisher(grant,row.fields,row.channel):
 			return false
 		var accepted: int = declared.rows[id].get("at",0)
-		if not _held(known[row.actor][row.term],accepted):
+		if not host.roster.held_at.call(known[row.actor][row.term],accepted):
 			return false
 		var earliest := maxi(accepted,row.get("since",0))
 		if not row.get("next") is int or row.next < earliest or row.until <= accepted:
@@ -422,7 +488,10 @@ func restore(saved: Dictionary) -> bool:
 			return false
 		if key != JSON.stringify([guard.actor,guard.term,guard.subscription,item.sample.field]) or not item.get("due") is int or item.due != item.sample.at + saved.subscriptions[guard.subscription].stale:
 			return false
-	if not host.journal.reports_match(_delivered.bind(saved.subscriptions,known)) or not host.network.samples_match(saved.latest,saved.subscriptions):
+	if saved.has("edition") and not edition.restore(saved.edition): return false
+	if not saved.get("marks",{}) is Dictionary or not _restore_marks(saved.get("marks",{})):
+		return false
+	if not host.network.samples_match(saved.latest,saved.subscriptions):
 		return false
 	subscriptions = saved.subscriptions
 	supplied = saved.supplied

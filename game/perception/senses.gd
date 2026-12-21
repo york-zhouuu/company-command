@@ -106,6 +106,9 @@ func _light(sample: Dictionary, cut: Dictionary, key: Array, state: Dictionary, 
 			best = _cue("light", cut.at, cut.at, light, state, key, delta)
 	if best.is_empty():
 		return {}
+	var visible_points := []
+	for hit in valid_rays: visible_points.append(hit.ray.position)
+	best.exposed = visible_points
 	var seen := []
 	var names := []
 	for feature in sample.surface.features:
@@ -175,7 +178,7 @@ func signals(reader, items: Array, receipts: Dictionary, floor_at: int) -> void:
 	var run: String = reader.cursor().run
 	for item in items:
 		for segment in item.contacts:
-			var begin := maxi(floor_at, segment.from)
+			var begin: int = segment.from if item.data.has("sentence") else maxi(floor_at, segment.from)
 			if begin > segment.to:
 				_omit(segment.to, "late", item.ref)
 				continue
@@ -241,10 +244,10 @@ func _signal(reader, item: Dictionary, first: int, last: int, cut: Dictionary, r
 			var feature = data.examination[sign]
 			if feature is Dictionary and feature.get("value") is String and cue.level>=feature.get("minimum",_p.channels.body.detail):
 				_detail(cue,"finding",feature.value,"felt")
-	if sense == "sound" and cue.level >= _p.channels.sound.detail:
-		for word in data.get("words", []):
-			if word is Dictionary and word.get("text") is String and word.get("from", -1) >= item.segment[0] and word.get("to", -1) >= first and word.to <= last:
-				cue.features.append({"kind": "word", "value": word.text, "precision": "heard", "exposure": word.to - word.from, "start": word.from, "end": word.to})
+	if sense=="sound" and cue.level>=_p.channels.sound.detail and data.has("sentence"):
+		var speech: Dictionary = data.sentence
+		if speech.get("version")==1 and speech.from==item.segment[0] and speech.to==item.segment[1]:
+			cue.features.append({"kind":"utterance","value":speech,"precision":"heard","exposure":0})
 	# A display contributes a recognition marker, never the underlying text.
 	# Attention can suppress it like any other feature before it reaches P11.
 	if data.has("contact") and cue.level >= _p.channels[sense].detail:

@@ -21,7 +21,7 @@ func open(address: Dictionary, storage, rows: Dictionary, content: Dictionary, s
 		rows.clear()
 		rows.merge(previous.seed.duplicate(true))
 		return ""
-	var book: Dictionary = storage.campaign(places.get("id",""))
+	var book: Dictionary = storage.campaign.call(places.get("id",""))
 	if book.has("error"):
 		return book.error
 	var people_here := {}
@@ -38,6 +38,8 @@ func open(address: Dictionary, storage, rows: Dictionary, content: Dictionary, s
 		if record.destination=="place":
 			if record.location!=places.get("location",""):
 				continue
+		elif record.destination=="vehicle":
+			if not content.entities.get("H3",{}).has(record.custodian): continue
 		elif record.destination=="party":
 			if not people_here.has(record.custodian):
 				continue
@@ -54,6 +56,12 @@ func open(address: Dictionary, storage, rows: Dictionary, content: Dictionary, s
 		var interval = content.get("modules",{}).get("E5",{}).get("elapsed",{}).get(id,0)
 		if not interval is int or interval<0:
 			return "invalid_interval/"+id
+		for key in resumed.inscriptions.keys():
+			var entry = resumed.inscriptions[key]
+			if entry is Dictionary:
+				entry.until -= record.at+interval
+				if entry.until<=0:
+					resumed.inscriptions.erase(key)
 		for limits in [state.cooldown,state.patch]:
 			for field in limits.keys():
 				var remaining: int = limits[field]-record.at-interval
@@ -100,6 +108,9 @@ func seal(gear, battle: String, branch: String, proof: Dictionary) -> Dictionary
 		var destination := "unresolved"
 		if item.service.scrap:
 			destination = "retired"
+		elif proof.get("hosts",{}).has(host) and not rows[root].service.scrap:
+			destination = "vehicle"
+			holder = proof.hosts[host]
 		elif holder!="" and not rows[root].service.scrap:
 			destination = "party"
 		elif address.get("location","")!="":
@@ -124,6 +135,6 @@ func seal(gear, battle: String, branch: String, proof: Dictionary) -> Dictionary
 		var owner: Dictionary = gear.facts.read(item.get("owner",""),["identity"],cut).get("facts",{})
 		settlement.items[id] = {"version":1,"revision":_opening.prior[id]+1,"battle":battle,"branch":branch,
 			"at":cut.at,"model":item.model,"catalog":gear.definition(item.model).duplicate(true),"root":root,
-			"location":address.get("location","") if destination=="place" else "","custodian":holder if destination=="party" else "",
+			"location":address.get("location","") if destination=="place" else "","custodian":holder if destination in ["party","vehicle"] else "",
 			"assigned":owner.get("identity",""),"destination":destination,"row":item}
 	return settlement

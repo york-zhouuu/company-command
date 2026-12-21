@@ -86,7 +86,7 @@ func flush() -> bool:
 		return true
 	var start := head - _tail.size() + 1
 	var section := {"first": start, "base": _base, "records": _tail}
-	var key: String = _store.put_chunk(_battle, section)
+	var key: String = _store.put_chunk.call(_battle, section)
 	if key.is_empty():
 		fault = "storage_unavailable"
 		return false
@@ -112,7 +112,7 @@ func _segment(seq: int) -> Dictionary:
 		return {}
 	var meta: Dictionary = _directory[lo]
 	if _cache.get("first") != meta.first:
-		_cache = _store.chunk(_battle, meta.key)
+		_cache = _store.chunk.call(_battle, meta.key)
 		if not _valid_section(_cache, meta):
 			_cache = {}
 			fault = "missing_history"
@@ -182,7 +182,7 @@ func row(id: String, seq: int) -> Dictionary:
 	return data
 
 func _seal_base() -> Dictionary:
-	var key: String = _store.put_chunk(_battle, {"at_seq": head, "rows": entities,
+	var key: String = _store.put_chunk.call(_battle, {"at_seq": head, "rows": entities,
 		"objects": _events, "signals": _stimuli, "members": _effects_by_entry, "versions": _latest, "effects": _keys, "pending": pending})
 	return {} if key.is_empty() else {"key": key, "seq": head}
 
@@ -205,7 +205,7 @@ func resume(saved: Dictionary, through: int) -> String:
 			return "history_gap"
 		if part.last < part.first or part.begin < last_at or part.end > through or part.end < part.begin:
 			return "history_order"
-		if not _store.has_chunk(part.key):
+		if not _store.has_chunk.call(part.key):
 			return "missing_history"
 		prior = part.last
 		last_at = part.end
@@ -214,7 +214,7 @@ func resume(saved: Dictionary, through: int) -> String:
 	if not saved.get("base") is Dictionary or not saved.base.get("seq") is int or saved.base.seq > prior or saved.base.seq < 1:
 		return "invalid_checkpoint"
 	_checkpoint = saved.base.duplicate()
-	var checkpoint_data: Dictionary = _store.chunk(_battle, _checkpoint.get("key", ""))
+	var checkpoint_data: Dictionary = _store.chunk.call(_battle, _checkpoint.get("key", ""))
 	if checkpoint_data.get("at_seq") != _checkpoint.seq:
 		return "invalid_checkpoint"
 	for name in ["rows", "versions", "effects", "pending", "objects", "signals", "members"]:

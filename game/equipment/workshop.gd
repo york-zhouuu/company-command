@@ -75,13 +75,9 @@ func eligible(action: Dictionary, cut: Dictionary) -> bool:
 	if item.placement.get("relation")=="carried" and item.placement.host not in plan.team:
 		return false
 	for actor in plan.team:
-		var row: Dictionary = gear.facts.read(actor,["skills","pose","body_limits","stress_limits"],cut).get("facts",{})
+		var row: Dictionary = gear.facts.read(actor,["pose","body_limits","stress_limits"],cut).get("facts",{})
 		if row.is_empty() or not _near(actor,plan.item,rule.reach,cut):
 			return false
-		if actor==plan.team.front():
-			var required: String = step.get("skill",rule.get("skill",""))
-			if required!="" and required not in row.get("skills",[]):
-				return false
 		if rule.has("poses") and row.get("pose") not in rule.poses:
 			return false
 		for field in ["body_limits","stress_limits"]:
@@ -96,8 +92,11 @@ func eligible(action: Dictionary, cut: Dictionary) -> bool:
 			return false
 		if tool.placement.get("relation")=="carried" and tool.placement.host not in plan.team:
 			return false
-	if step.op=="install" and not _near(plan.team.front(),plan.get("socket",""),rule.reach,cut):
-		return false
+	if step.op=="install":
+		var socket: String = plan.get("socket","")
+		if not _near(plan.team.front(),socket,rule.reach,cut): return false
+		var fixed: Dictionary = gear.facts.read(socket,["kind","hull"],cut).get("facts",{})
+		if fixed.get("kind")=="component" and not fixed.get("hull",{}).get("interface",{}).get("mounted",false): return false
 	return true
 
 func supply(key: String, team: Array, id: String, step: Dictionary, charge: bool, mass: float, cut: Dictionary):

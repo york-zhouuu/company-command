@@ -18,11 +18,19 @@ var _closed = false
 var _deadline = -1
 var _deadlines := {}
 
+# P6 returns only the patches resolved at observation, never the whole component.
+func surface(grant: Dictionary) -> Dictionary:
+	var basis := {"run":_world.run,"seq":grant.seq,"at":grant.at}
+	if not _world.valid_point(basis): return {}
+	var row: Dictionary = _world.row_at(grant.entity,basis)
+	if not row.has("structure") or row.geometry.version!=grant.version: return {}
+	return {"samples":grant.samples.duplicate(),"error":grant.error,"at":grant.at}
+
 func install(world, sites, catalog, restoring: bool) -> String:
-	_kit = sites.generator.kit
+	_kit = sites.kit
 	_world = world
 	_permit = sites.permit
-	var root: Dictionary = sites.generator.adopted
+	var root: Dictionary = sites.origin
 	_fixed = root.loads
 	_generation = sites.revision
 	if root.revision!=_kit.revision:
@@ -40,7 +48,7 @@ func install(world, sites, catalog, restoring: bool) -> String:
 		for row in sites.previous.get("H2",{}).values():
 			if not root.origins.has(row.get("parent_source","")):
 				return "missing_fragment_source"
-	var prior = sites.prior_state()
+	var prior = sites.prior
 	if not restoring and not sites.previous.is_empty():
 		if prior.get("format") not in [1,2] or prior.get("kit")!=_kit.revision or prior.get("revision")!=_generation-1:
 			return "incompatible_campaign_structure"
@@ -54,10 +62,12 @@ func install(world, sites, catalog, restoring: bool) -> String:
 		_work.rates = prior.rates.duplicate(true)
 		for id in _work.rates:
 			_work.since[id] = 0
-		# New personnel and attachments are brought in by E1. Re-establish
+		# New personnel and attachments are brought in by their sources. Re-establish
 		# all current support before the first clock interval.
 	_work.revision = _generation
-	world.register_physics("H2",self,catalog,_kit.data.precision)
+	world.register_physics(self,catalog,_kit.data.precision)
+	if not restoring and not sites.previous.is_empty() and not world.matches(_work.air):
+		return "inconsistent_campaign_flight"
 	return ""
 
 func accepts(action: Dictionary) -> bool:
@@ -369,7 +379,7 @@ func adopt(candidate: Dictionary, reply: Dictionary) -> void:
 	_work.last = reply.effect.duplicate()
 	_initial.clear()
 	if not _bind():
-		_world.collective.fault = "lost_confirmed_support"
+		_world.stop("lost_confirmed_support")
 
 func capture() -> Dictionary:
 	return {"format":4,"kit":_kit.revision,"work":_work.duplicate(true),"initial":_initial.duplicate()}
@@ -382,7 +392,7 @@ func restore(saved: Dictionary) -> bool:
 	for key in ["loads","air","rates","held"]:
 		if not saved.work.get(key) is Dictionary:
 			return false
-	if _world.collective != null and not _world.collective.matches_motion(saved.work.air):
+	if not _world.matches(saved.work.air):
 		return false
 	if not saved.work.air.is_empty() and (saved.format < 4 or saved.work.at != _world.now):
 		return false

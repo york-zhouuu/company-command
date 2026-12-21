@@ -14,15 +14,15 @@ var results := []
 var seen := {}
 var lawful: Callable
 
-func configure(owner: String, world, queue, slots, register: Callable, custody, authority, equipment, catalog) -> String:
+func configure(owner: String, reader, queue, slots, register: Callable, custody, authority, equipment, catalog) -> String:
 	files = custody
 	permits = authority
 	rules = catalog
-	facts = world.access("E3")
+	facts = reader
 	clock = queue.bind("E3.reading" if owner == "B3" else "E3.media",self)
 	if clock == null or facts == null or not register.is_valid():
 		return "E3/missing_reading_input"
-	media = preload("media_operation.gd").new(owner,facts,slots,equipment,files.appointments,register)
+	media = preload("media_operation.gd").new(owner,facts,slots,equipment,register)
 	queue.after_settlement(_advance)
 	paper = equipment
 	return ""
@@ -64,12 +64,12 @@ func close() -> void:
 	clock = null
 
 func accessible(actor: String, term: int, channel: String, piece: Dictionary, now: int) -> bool:
-	return permits.permits(actor,term,channel,"note",now) and rules.channels.has(channel) and paper.held(actor,channel,rules.channels[channel],piece,now)
+	return permits.permits.call(actor,term,channel,"note",now) and rules.channels.has(channel) and paper.held(actor,channel,rules.channels[channel],piece,now)
 
 func quote(actor: String, term: int, ref: String, version: int, part: int, now: int) -> Dictionary:
 	var key := JSON.stringify([actor,term,ref,version,part])
-	var doc: Dictionary = files.resolve(actor,ref,version,now)
-	if not seen.has(key) or not doc.get("quote",false) or not permits.permits(actor,term,doc.channel,"file",now):
+	var doc: Dictionary = files.resolve.call(actor,ref,version,now)
+	if not seen.has(key) or not doc.get("quote",false) or not permits.permits.call(actor,term,doc.channel,"file",now):
 		return {}
 	return {"status":"ok","permit":Vault.identity(),"reference":ref,"version":version,
 		"part":part,"text":doc.parts[part],"until":doc.until}
@@ -80,13 +80,13 @@ func submit(actor: String, term: int, mode: String, args: Dictionary, until: int
 	var parts := []
 	var id := Vault.identity()
 	if mode == "directory":
-		for name in files.list_for(actor,now):
-			if files.header(actor,name,now).channel == channel:
+		for name in files.list_for.call(actor,now):
+			if files.header.call(actor,name,now).channel == channel:
 				parts.append(name)
 		if parts.is_empty():
 			parts.append("")
 	elif mode == "file":
-		var doc: Dictionary = files.resolve(actor,args.reference,args.version,now)
+		var doc: Dictionary = files.resolve.call(actor,args.reference,args.version,now)
 		if doc.is_empty() or doc.kind == "message":
 			return {"status":"unavailable"}
 		channel = doc.channel
@@ -111,14 +111,14 @@ func submit(actor: String, term: int, mode: String, args: Dictionary, until: int
 
 func _valid(row: Dictionary, now: int) -> bool:
 	var purpose := "file" if row.mode in ["file","directory"] else "note"
-	if row.until <= now or not permits.permits(row.actor,row.term,row.channel,purpose,now):
+	if row.until <= now or not permits.permits.call(row.actor,row.term,row.channel,purpose,now):
 		return false
 	if row.args.has("permit") and (not lawful.is_valid() or not lawful.call(row.actor,row.args.permit,now)):
 		return false
 	if row.mode == "file":
-		return not files.resolve(row.actor,row.args.reference,row.args.version,now).is_empty()
+		return not files.resolve.call(row.actor,row.args.reference,row.args.version,now).is_empty()
 	if row.mode == "directory":
-		return row.parts[row.index] == "" or row.parts[row.index] in files.list_for(row.actor,now)
+		return row.parts[row.index] == "" or row.parts[row.index] in files.list_for.call(row.actor,now)
 	if row.mode == "reopen":
 		return accessible(row.actor,row.term,row.channel,row.parts[row.index],now)
 	return true
@@ -180,8 +180,11 @@ func settled(job: Dictionary, result: Dictionary) -> void:
 	else:
 		row.stage = "recognizing"
 		reading[act.contact] = row.id
-		media.display(act.contact,act,{"reference":row.args.get("reference",""),"version":row.args.get("version",0),
-			"part":row.index,"operation":row.id},result.effect)
+		media.display(act.contact,act,_span(row),result.effect)
+
+static func _span(row: Dictionary) -> Dictionary:
+	return {"reference":row.args.get("reference",""),"version":row.args.get("version",0),
+		"part":row.parts[row.index],"operation":row.id,"mode":row.mode,"channel":row.channel}
 
 func _emit(row: Dictionary, result: Dictionary) -> void:
 	results.append({"actor":row.actor,"term":row.term,"operation":row.id,"mode":row.mode,"result":result})
@@ -215,10 +218,10 @@ func _recognize(row: Dictionary, page: Dictionary, now: int) -> void:
 		if piece == "":
 			data.empty = true
 		else:
-			data.merge(files.header(row.actor,piece,now))
+			data.merge(files.header.call(row.actor,piece,now))
 	elif row.mode == "file":
-		var doc: Dictionary = files.resolve(row.actor,row.args.reference,row.args.version,now)
-		data.merge(files.header(row.actor,doc.id,now))
+		var doc: Dictionary = files.resolve.call(row.actor,row.args.reference,row.args.version,now)
+		data.merge(files.header.call(row.actor,doc.id,now))
 		data.part = piece
 		data.text = doc.parts[piece]
 		data.read_at = page.at
@@ -286,11 +289,17 @@ func restore(state: Dictionary) -> bool:
 			return false
 		if not row.get("args") is Dictionary or not row.get("parts") is Array or not row.get("index") is int or row.index < 0 or row.index >= row.parts.size():
 			return false
+		if row.get("mode") not in ["directory","file","reopen","write"]:
+			return false
 		if not lawful.is_valid() and (row.get("mode") not in ["file","directory"] or row.args.has("permit")):
 			return false
 		if row.stage == "operating":
 			var act: Dictionary = operating.get(row.get("active"),{})
-			if act.is_empty() or act.actor != row.get("actor") or act.term != row.get("term") or act.channel != row.get("channel") or act.get("item") != row.get("carrier"):
+			if act.is_empty() or not act.manual or act.op != ("store" if row.mode == "write" else "display"):
+				return false
+			if act.actor != row.get("actor") or act.term != row.get("term") or act.channel != row.get("channel") or act.get("item") != row.get("carrier"):
+				return false
+			if act.op == "display" and (not act.get("contact") is String or act.contact.is_empty()):
 				return false
 			var ticket: Dictionary = jobs.get(act.id,{})
 			if ticket.is_empty() or ticket.data.get("operation") != id or ticket.start != act.start or ticket.due != act.due:
@@ -299,9 +308,15 @@ func restore(state: Dictionary) -> bool:
 		elif row.stage == "recognizing" and id not in reading.values():
 			return false
 	for key in reading:
-		if not media.reading.has(key) or not media.reading[key].get("span") is Dictionary or media.reading[key].span.get("operation") != reading[key]:
+		var ticket: Dictionary = media.reading.get(key,{})
+		if ticket.get("id") != key or not ticket.get("span") is Dictionary or ticket.span.get("operation") != reading[key]:
 			return false
+		# A cancelled operation can still have a sensory receipt in flight.
 		var pending: Dictionary = work.get(reading[key],{})
-		if not pending.is_empty() and (pending.stage != "recognizing" or media.reading[key].op != pending.get("active")):
+		if pending.is_empty():
+			continue
+		if pending.stage != "recognizing" or ticket.get("op") != pending.get("active") or ticket.span != _span(pending):
+			return false
+		if ticket.get("actor") != pending.actor or ticket.get("term") != pending.term:
 			return false
 	return operating.is_empty()

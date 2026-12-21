@@ -5,6 +5,8 @@ var posts := {}
 var directory := {}
 var alive: Callable
 var changes := []
+var _history_at := -1
+var _history := {}
 
 func configure(roster: Dictionary, attendance: Callable) -> String:
 	alive = attendance
@@ -35,6 +37,7 @@ func appoint(actor: String, grant: Dictionary, now: int) -> bool:
 	terms[actor] = term
 	for post in term.get("posts", []):
 		posts[post] = actor
+	_history.clear()
 	changes.append(term.duplicate(true))
 	return true
 
@@ -74,7 +77,13 @@ func rebind(actor: String, post: String, now: int) -> Array:
 			available.append(ref)
 	return available
 
+func held_at(record: Dictionary, at: int) -> bool:
+	return not record.is_empty() and at >= record.grant.since and at <= record.end and at < record.grant.get("until",9223372036854775807)
+
+# Shared read-only by the recovery owners at one checkpoint.
 func history_at(now: int) -> Dictionary:
+	if _history_at == now and not _history.is_empty():
+		return _history
 	var known := {}
 	var current := {}
 	for term in changes:
@@ -92,7 +101,11 @@ func history_at(now: int) -> Dictionary:
 			known[term.actor][prior.term].end = term.since
 		current[term.actor] = term
 		known.get_or_add(term.actor,{})[term.term] = {"grant":term,"end":now}
-	return {"terms":known} if current == terms else {}
+	if current != terms:
+		return {}
+	_history_at = now
+	_history = {"terms":known}
+	return _history
 
 func capture() -> Dictionary:
 	return {"terms": terms.duplicate(true), "posts": posts.duplicate(), "directory": directory.duplicate(true), "changes": changes.duplicate(true)}
@@ -106,5 +119,15 @@ func restore(state: Dictionary) -> bool:
 	terms = state.terms.duplicate(true)
 	posts = state.posts.duplicate()
 	directory = state.directory.duplicate(true)
+	_history.clear()
 	changes = state.changes.duplicate(true)
 	return true
+
+func current_terms() -> Dictionary:
+	return terms.duplicate(true)
+
+func history() -> Array:
+	return changes.duplicate(true)
+
+func deposited(post: String, id: String, at: int) -> bool:
+	return directory.get(post,{}).get(id,0)>at

@@ -1,5 +1,5 @@
 extends RefCounted
-## Immutable material coordinates. Only E1 issues a closure for one use.
+## Immutable material coordinates. Only H1 issues a closure for one use.
 const Solid = preload("solids.gd")
 var _map: Dictionary
 var _kit: Dictionary

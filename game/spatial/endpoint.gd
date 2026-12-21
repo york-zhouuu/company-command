@@ -55,7 +55,7 @@ func _context() -> Dictionary:
 	if ctx.is_empty() or not ctx.point.has("at") or ctx.point.at > _scope.until:
 		revoke()
 		return {}
-	# The trusted E1 approval can expire before its deadline, e.g. incapacity.
+	# The issuing owner approval can expire before its deadline, e.g. incapacity.
 	if _approve.call(_requested.duplicate(true)) != _scope:
 		revoke()
 		return {}

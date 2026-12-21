@@ -12,6 +12,10 @@ var _observed := {}
 var _planned := {}
 var _waiting := {}
 var _blocked := ""
+var _fixed := {}
+
+func vehicle_parts(members: Dictionary) -> void:
+	_fixed = members.duplicate()
 
 func install(queue, reader, measure: Callable, book, devices: Dictionary) -> void:
 	_facts = reader
@@ -31,16 +35,27 @@ func collect_due(cut: Dictionary) -> Dictionary:
 	var groups := []
 	_waiting.clear()
 	for notice in _facts.inbox():
-		if (notice.from!="H2" and not (notice.from=="E3" and notice.data.get("type")=="released_support")) or not _profiles.has(notice.subject):
+		if (notice.from not in ["H2","H3"] and not (notice.from=="E3" and notice.data.get("type")=="released_support")) or (not _profiles.has(notice.subject) and not _fixed.has(notice.subject)):
 			continue
-		if _profiles[notice.subject].get("device",false) and notice.data.type=="mount_lost" and _facts.read(notice.subject,["placement"]).get("facts",{}).get("placement",{}).has("host"):
+		if _profiles.get(notice.subject,{}).get("device",false) and notice.data.type=="mount_lost" and _facts.read(notice.subject,["placement"]).get("facts",{}).get("placement",{}).has("host"):
 			continue
 		var draft = _facts.begin(notice.id,notice.subject,"structural_feedback",cut)
 		draft.acknowledge(notice.id)
 		draft.derive(notice.effect)
 		var start: bool = notice.data.type in ["mount_lost","lost_support","support_failed","released_support","acquisition_lost"]
 		var actor: String = notice.subject
+		if _fixed.has(actor):
+			groups.append(draft)
+			continue
 		var row: Dictionary = draft.read(actor,["placement","mass","carriers","stock","mobility"])
+		if notice.data.type=="seat_loss" and row.placement.get("host")==notice.data.basis.mount:
+			var where: Dictionary = _facts.position(actor,cut)
+			if where.status!="ok": return {"error":"seat_transform"}
+			var origin := {"point":where.pose.point,"basis":where.pose.basis}
+			draft.set_fact(actor,"placement",origin)
+			draft.spatial = {"actor":actor,"target":origin}
+			row.placement = origin
+			start = true
 		if start and not row.placement.has("host") and row.get("carriers",[]).is_empty() and not _jobs.has(actor):
 			if not row.has("mass"):
 				return {"error":"fall_mass/"+actor}
@@ -76,7 +91,7 @@ func limit(job: Dictionary, begin: int, through: int, _plans: Array) -> int:
 	var p: Dictionary = _profiles[actor]
 	var edge := mini(through,begin+maxi(1,floori(US*sqrt(8.0*p.tolerance/p.gravity))))
 	var path := [_sample(job.data,begin),_sample(job.data,edge)]
-	var result: Dictionary = _sweep.call(actor,path)
+	var result: Dictionary = _sweep.call({actor:path},begin,edge)
 	if result.has("error"):
 		_observed[actor] = result
 		return begin
@@ -109,7 +124,13 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 		var hit: Dictionary = hits[index].duplicate(true)
 		var speed: float = (at-job.data.at)/US*_profiles[actor].gravity
 		hit.work = job.data.mass*speed*speed*0.5/hits.size()
-		draft.deliver("E5" if _profiles[actor].get("device",false) else "H4",{"type":"impact","basis":hit,"allocation":job.id,"share":index})
+		var receiver := "E5" if _profiles[actor].get("device",false) else "H4"
+		if _profiles[actor].get("vehicle",false):
+			receiver = "H3"
+			if hit.get("target_kind")=="fixture" and hit.region.has_volume():
+				hit.returned = hit.work*_profiles[actor].transmit
+				hit.work -= hit.returned
+		draft.deliver(receiver,{"type":"impact","basis":hit,"allocation":job.id,"share":index})
 	return {"group":draft,"continue":hits.is_empty()}
 
 func settled(job: Dictionary, reply: Dictionary) -> void:

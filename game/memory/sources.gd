@@ -15,7 +15,7 @@ func bind(actor: String, term: int) -> String:
 	var personal = bind_personal.call(proof,1)
 	var messages = bind_messages.call(proof,1) if term > 0 else null
 	if personal == null or term > 0 and messages == null:
-		return "E1/invalid_personal_binding"
+		return "B3/invalid_personal_binding"
 	ports[actor] = {"term":term,"B1":messages,"B2":personal}
 	return ""
 

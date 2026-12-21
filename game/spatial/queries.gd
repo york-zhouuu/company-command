@@ -1,5 +1,5 @@
 extends RefCounted
-## Installed once per candidate session. Only E1 sees this object.
+## Installed once per candidate session. Only G3 owns this object.
 const Timeline = preload("timeline.gd")
 const Endpoint = preload("endpoint.gd")
 const Review = preload("review.gd")
@@ -78,6 +78,14 @@ func context() -> Dictionary:
 	return {"phase": _phase, "point": _reader.cursor(), "timeline": _timeline,
 		"precision": _precision, "version": RULES}
 
+# Only an opaque local revision crosses into the execution service.
+func local_basis(area: AABB, after := -1, previous := "") -> String:
+	if not _live:
+		return ""
+	if not _timeline.current.changed_near(area,after):
+		return previous
+	return preload("basis.gd").local_scene(_timeline.current,[{"bounds":area}])
+
 func review(point: Dictionary, requests: Array, proposals: Array) -> Dictionary:
 	if _phase != "running" or not synchronize().is_empty() or _timeline.current.point != point:
 		return {}
@@ -97,10 +105,10 @@ func close() -> void:
 	_reader = null
 
 # E3 gets the first actual contact, never the underlying index or room list.
-func body_sweep(actor: String, path: Array) -> Dictionary:
-	if _phase!="running" or not synchronize().is_empty() or _timeline.current.point.at!=path.front().at:
+func body_sweep(paths: Dictionary, begin: int, end: int) -> Dictionary:
+	if _phase!="running" or not synchronize().is_empty() or _timeline.current.point.at!=begin:
 		return {"error":"missing_motion_cut"}
-	return _timeline.body_sweep(actor,path,_precision.meters)
+	return _timeline.body_sweep(paths,begin,end,_precision.meters)
 
 # E3 may ask about a particular reach. Return no intervening object IDs.
 func reachable(actor: String, patient: String, start: Vector3, end: Vector3, reach: float) -> bool:

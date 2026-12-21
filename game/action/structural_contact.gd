@@ -19,7 +19,7 @@ func submit(reference: Array, subject: String, portion: String, target: String, 
 		return {"status":"unavailable"}
 	if not _world.owned_effect(_role,subject,reference) or portion.is_empty():
 		return {"status":"missing_cause"}
-	if not _world.persistable(measure) or not _world.collective.accepts(measure):
+	if not _world.accepts(measure):
 		return {"status":"invalid_measure"}
 	var key = JSON.stringify([reference,subject,portion])
 	var prior = queue.result(key)
@@ -49,8 +49,11 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	part.act_on(data.target,data.measure)
 	return {"group":part}
 
+static func record(owner: String, received := {}) -> Dictionary:
+	return {"version":1,"owner":owner,"received":received.duplicate(true)}
+
 func capture() -> Dictionary:
-	return {"version":1,"owner":_role,"received":_received.duplicate(true)}
+	return record(_role,_received)
 
 func restore(saved: Dictionary) -> bool:
 	if saved.get("version")!=1 or saved.get("owner")!=_role or not saved.get("received") is Dictionary:

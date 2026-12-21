@@ -152,6 +152,44 @@ func take(key: String, serial: int, item: String, at: int, acquired: bool) -> Di
 	_drop(buffer,false)
 	return sample
 
+# A retained reading may already have expired or been displaced from the
+# buffer. Check its origin without consuming it or measuring the world again.
+func recognizes(ticket: Dictionary, row: Dictionary, field: String, action: Dictionary) -> bool:
+	var gear = _owner.get_ref()
+	var effect = ticket.get("effect")
+	if gear == null or not effect is Array or effect.size()!=2 or not effect[0] is int or effect[0] > action.seq:
+		return false
+	var clock: Dictionary = _clocks.get(ticket.get("key"),{})
+	if clock.is_empty() or ticket.get("item") != clock.id:
+		return false
+	var sample: Dictionary = gear.facts.measurement(clock.id,effect,ticket.key)
+	if sample.is_empty() or sample.version != ticket.get("version") or sample.field != field or sample.subscription != row.id or sample.actor != row.actor or sample.term != row.term:
+		return false
+	if sample.at > action.start or sample.until <= action.start or sample.at < row.get("since",0):
+		return false
+	var cut := {"run":gear.facts.cursor().run,"at":action.start,"seq":action.seq}
+	var device: Dictionary = gear.row(clock.id,cut)
+	if device.is_empty() or sample.epoch != device.service.epoch:
+		return false
+	var source: Dictionary = row.get("instruments",{}).get(field,{})
+	if source.is_empty():
+		source = action
+	if source.get("item") != sample.item or source.get("epoch") != sample.epoch:
+		return false
+	var spec: Dictionary = gear.definition(device.model).sensors[clock.name]
+	var retained: bool = sample.retained and spec.get("buffer_bytes",0)>=sample.bytes
+	if ticket.get("retained") != retained:
+		return false
+	if retained:
+		return not ticket.has("instant")
+	var instant = ticket.get("instant")
+	if sample.at != action.start or not instant is Dictionary or instant.size() != 8 or not instant.get("gap") is int or instant.gap < 0:
+		return false
+	for name in ["at","value","unit","precision","error","version"]:
+		if instant.get(name) != sample[name]:
+			return false
+	return instant.get("expires") == sample.until
+
 func capture() -> Dictionary:
 	return {"clocks":_clocks.duplicate(true),"buffers":_buffers.duplicate(true)}
 
@@ -163,7 +201,7 @@ func restore(data: Dictionary) -> bool:
 	for key in _clocks:
 		var row: Dictionary = data.clocks.get(key,{})
 		var buffer: Dictionary = data.buffers.get(key,{})
-		if row.get("id")!=_clocks[key].id or row.get("period")!=_clocks[key].period or row.get("next",-1)<cut.at or not buffer.get("items") is Array:
+		if row.get("name")!=_clocks[key].name or row.get("id")!=_clocks[key].id or row.get("period")!=_clocks[key].period or row.get("next",-1)<cut.at or not buffer.get("items") is Array:
 			return false
 		var current: Dictionary = gear.row(row.id,cut)
 		if row.serial!=current.service.get("sampled",{}).get(row.name,0):
@@ -171,8 +209,16 @@ func restore(data: Dictionary) -> bool:
 		var used := 0
 		var prior := 0
 		for sample in buffer.items:
-			if sample.key!=key or sample.item!=row.id or sample.version<=prior or sample.version>row.serial or sample.at>cut.at:
+			if not sample is Dictionary or not sample.get("effect") is Array or sample.get("key")!=key or sample.get("item")!=row.id:
 				return false
+			var measured: Dictionary = gear.facts.measurement(row.id,sample.effect,key)
+			if measured.is_empty() or measured.version<=prior or measured.version>row.serial or measured.at>cut.at:
+				return false
+			var spec: Dictionary = gear.definition(current.model).sensors[row.name]
+			measured.retained = measured.retained and spec.get("buffer_bytes",0)>=measured.bytes
+			for name in measured:
+				if sample.get(name)!=measured[name]:
+					return false
 			prior = sample.version
 			used += sample.bytes
 		if used!=buffer.bytes:

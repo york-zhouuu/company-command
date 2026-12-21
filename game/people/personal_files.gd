@@ -27,7 +27,7 @@ func configure(settings: Dictionary, source, roster, archive) -> String:
 		var ticket: Dictionary = settings.continuity[person]
 		if campaign == "" or not ticket.has("battle") or not ticket.has("key"):
 			return "missing_continuity_grant"
-		var row: Dictionary = store.chunk(ticket.battle,ticket.key)
+		var row: Dictionary = store.chunk.call(ticket.battle,ticket.key)
 		if row.get("format") != "settled-memory/1" or row.campaign != campaign or row.person != person or not row.get("experiences") is Array:
 			return "foreign_continuity"
 		prior[person] = row.experiences
@@ -130,7 +130,7 @@ func seal(battle: String, survivors: Array) -> Dictionary:
 	for person in continuity:
 		if person not in survivors:
 			continue
-		var key: String = store.put_chunk(battle,continuity[person])
+		var key: String = store.put_chunk.call(battle,continuity[person])
 		if key.is_empty():
 			return {"error":"C2/continuity_write"}
 		tickets[person] = {"battle":battle,"key":key}
@@ -145,3 +145,6 @@ func restore(saved: Dictionary) -> bool:
 			return false
 		set(key,saved[key])
 	return true
+
+func inherited(person: String) -> Array:
+	return prior.get(person,[]).duplicate(true)

@@ -1,0 +1,103 @@
+extends "../runtime/participant.gd"
+const S = preload("../world/schema.gd")
+const Edition = preload("../runtime/edition.gd")
+
+func manifest() -> Dictionary:
+	return {"id":"B2","after":["G3","D2"],
+		"needs":["E2.senses","E2.point","E2.observation","E2.surface","G6.geometry","G6.visibility","D2.feedback","E3.feedback","B1.heard","G3.sync"],
+		"schema":schema,"history":service.history,
+		"import_prior":import_prior,
+		"give":{"profile":[["E3","D1","B3"],_observers.profile],
+			"conscious":[["C2","B3","D1"],conscious],
+			"register":[["B1","E3"],service.bind_reading],
+			"personal":[["B3","C5","D3"],personal,1,true],
+			"patch":[["B3"],service.local_surface],
+			"attendance":[["B3"],actors],
+			"exterior":[["B4"],exterior]}}
+
+var _observers = preload("observers.gd").new()
+var service = preload("service.gd").new()
+var _access := {}
+var _grants = preload("../runtime/credentials.gd").new()
+
+func mount(content: Dictionary) -> String:
+	parts.B2 = service
+	var error: String = _observers.open(take("E2.senses"),content)
+	if error != "": return error
+	error = _observers.bind_geometry(take("G6.geometry"))
+	if error != "": return error
+	_access = take("E2.observation",[_observers.light_at])
+	queue.after_settlement(_observe)
+	return service.install(_reader,queue.bind("B2",service),content.get("modules",{}).get("B2",{}),restoring)
+
+func ready() -> String:
+	return service.connect_owners({"point":ports["E2.point"],"attendance":_observers.attendance,
+		"conditions":_observers.conditions,"windows":_observers.windows,
+		"G3":_observers.observe.bind(_access.observe),"D2":_access.feedback.bind(take("D2.feedback")),
+		"E3":_access.feedback.bind(take("E3.feedback"))})
+
+func _reader(request: Dictionary):
+	var approved = _observers.approve(request)
+	return _access.reader.call(approved) if approved is Dictionary else null
+
+func _observe(cut: Dictionary, serial: int) -> String:
+	var error: String = take("G3.sync")
+	if error == "": error = _observers.refresh()
+	return service.observe_boundary(cut,serial) if error == "" else error
+
+func actors() -> Array:
+	return _observers.attendance().keys()
+
+func conscious(actor: String) -> bool:
+	return _observers.conditions(actor,take("E2.point")).get("awake",false)
+
+func _resolve(proof: Dictionary, caller: String) -> Dictionary:
+	if not running() or not approvals.has(caller): return {}
+	var approved = approvals[caller].call(proof.duplicate(true))
+	if not approved is Dictionary or approved.get("run")!=run or _observers.profile(approved.get("observer","")).is_empty(): return {}
+	return {"actor":approved.observer,"term":approved.get("term",0),"run":run}
+
+func personal(proof: Dictionary, version: int, caller: String):
+	var current := _resolve.bind(proof.duplicate(true),caller)
+	var scope := _resolve(proof,caller)
+	var permit = _grants.issue("B2",caller,version,scope,["personal"],current)
+	if permit == null: return null
+	return service.bind_use(scope.actor,caller,version,func(): return scope.actor if permit.current() else "")
+
+func exterior() -> Dictionary:
+	return service.disclose(take("G6.visibility").rules,take("E2.surface"),take("B1.heard"))
+
+func phase(next: String) -> void:
+	super.phase(next)
+	service.set_phase(next)
+
+func close() -> void:
+	_grants.close()
+	_observers.close()
+	_access.clear()
+	super.close()
+
+func proof(saved: Dictionary) -> Dictionary:
+	var active := {}
+	var streams := {}
+	var state: Dictionary = saved.B2
+	for actor in state.books:
+		var book: Dictionary = state.books[actor]
+		active[actor] = book.active
+		var page: Dictionary = book.B3
+		streams[JSON.stringify([actor,0,"B2"])] = {"cursor":page.cursor,"used":page.offset>0}
+	return {"active":active,"streams":streams,"observations":Edition.receipt(state.exterior.edition)}
+
+func schema() -> Dictionary:
+	return S.grant({"version":2},{"read":[],"personal":true,"senses":S.SIGNALS})
+
+func import_prior(saved: Dictionary, _versions: Dictionary, _storage) -> Dictionary:
+	if saved.owners.get("B2",{}).has("legacy_boundary"): return {}
+	if saved.owners.has("B2"): return saved
+	if saved.agenda.has("round") or saved.owners.has("E3.attention"): return {}
+	saved.owners.B2 = {"legacy_boundary":true}
+	saved.owners["E3.attention"] = {}
+	return saved
+
+func collect() -> void:
+	service.collect()

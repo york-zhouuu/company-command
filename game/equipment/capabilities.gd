@@ -1,7 +1,7 @@
 extends RefCounted
 ## P2. A positive dependency must be grounded in a working, powered part.
 ## No bootstrap by cycles. The projection is rebuilt only on a relevant cut.
-static func link(rows: Dictionary, ready: Dictionary, item: String, need: String) -> bool:
+static func link(rows: Dictionary, ready: Dictionary, item: String, need: String, interfaces: Dictionary) -> bool:
 	var pair := need.split("/",true,1)
 	if pair.size()==1:
 		return ready[item].get(need,false)
@@ -11,6 +11,10 @@ static func link(rows: Dictionary, ready: Dictionary, item: String, need: String
 	var here: Dictionary = rows[item].placement
 	var there: Dictionary = rows[target].placement
 	var joined: bool = there.get("host")==item or here.get("host")==target or (here.has("host") and here.host==there.get("host"))
+	if interfaces.has(item) and interfaces.has(target):
+		var a: Dictionary = interfaces[item]
+		var b: Dictionary = interfaces[target]
+		joined = a.get("vehicle")!=null and a.vehicle==b.get("vehicle") and b.get("part") in a.get("links",[]) and a.get("part") in b.get("links",[])
 	return joined and ready[target].get(pair[1],false)
 
 static func sound(row: Dictionary, rule: Dictionary, name: String, at: int) -> bool:
@@ -33,7 +37,7 @@ static func sound(row: Dictionary, rule: Dictionary, name: String, at: int) -> b
 			return false
 	return true
 
-static func resolve(rows: Dictionary, models: Dictionary, at: int) -> Dictionary:
+static func resolve(rows: Dictionary, models: Dictionary, at: int, interfaces := {}) -> Dictionary:
 	var ready := {}
 	var pending := []
 	for id in rows:
@@ -42,6 +46,8 @@ static func resolve(rows: Dictionary, models: Dictionary, at: int) -> Dictionary
 		ready[id] = {}
 		for name in rule.functions:
 			ready[id][name] = false
+			var fixed: Dictionary = interfaces.get(id,{})
+			if interfaces.has(id) and (not fixed.get("mounted",false) or name in fixed.get("blocked",[])): continue
 			if sound(row,rule,name,at):
 				pending.append([id,name])
 	while not pending.is_empty():
@@ -51,10 +57,10 @@ static func resolve(rows: Dictionary, models: Dictionary, at: int) -> Dictionary
 			var spec: Dictionary = models[rows[id].model].functions[pair[1]]
 			var fulfilled := true
 			for need in spec.get("all",[]):
-				fulfilled = fulfilled and link(rows,ready,id,need)
+				fulfilled = fulfilled and link(rows,ready,id,need,interfaces)
 			var alternative: bool = spec.get("any",[]).is_empty()
 			for need in spec.get("any",[]):
-				alternative = alternative or link(rows,ready,id,need)
+				alternative = alternative or link(rows,ready,id,need,interfaces)
 			if alternative and fulfilled:
 				ready[id][pair[1]] = true
 			else:

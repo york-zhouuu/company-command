@@ -36,7 +36,7 @@ func create(actor: String, term: int, role: String, data: Dictionary, rule: Dict
 		"sent_at":at,"until":mini(at+rule.ttl,data.get("until",at+rule.ttl)),"retain":at+rule.retain,
 		"rights":data.get("rights",["read"]),"units":units(data),"emitted":{},"attempts":[],
 		"origin":actor,"observed":data.get("observed"),"persistent":data.kind == "bulletin"}
-	for field in ["assessment","order","constraints","mark","basis","relation","previous","source","provenance","original","precision","sample","ack","grouping","advance","revision","processor"]:
+	for field in ["sentence_version","assessment","order","constraints","mark","basis","relation","previous","source","provenance","original","precision","sample","ack","grouping","advance","revision","processor"]:
 		if data.has(field):
 			letter[field] = data[field]
 	originals[letter.id] = letter
@@ -48,24 +48,29 @@ func attempt(letter: Dictionary, at: int) -> Dictionary:
 	letter.attempts.append(row.id)
 	return row
 
-func accept(letter: Dictionary, actor: String, term: int, channel: String, unit: int, at: int, recorded: bool) -> Dictionary:
+static func _address(letter: Dictionary, actor: String) -> String:
 	var shared: bool = letter.target.kind == "post" or letter.persistent
-	var key := JSON.stringify([letter.id,target_key(letter.target) if shared else actor])
+	return JSON.stringify([letter.id,target_key(letter.target) if shared else actor])
+
+func accept(letter: Dictionary, actor: String, term: int, task: Dictionary, at: int) -> Dictionary:
+	var unit: int = task.part
+	var key := _address(letter,actor)
 	var item: Dictionary = letter.units[unit]
-	if item.get("until",letter.retain) <= at or (not item.get("audience",[]).is_empty() and actor not in item.audience):
+	if at >= letter.retain or at >= item.get("until",letter.retain) or (not item.get("audience",[]).is_empty() and actor not in item.audience):
 		return {}
 	if not delivered.has(key):
-		var doc := {"id":Vault.identity(),"original":letter.id,"channel":channel,"recipient":actor,
+		var doc := {"id":Vault.identity(),"original":letter.id,"recipient":actor,
 			"target":letter.target,"persistent":letter.persistent,"retain":letter.retain,
 			"rights":letter.rights,"version":letter.version,"kind":letter.kind,"arrived":at,
-			"author":letter.actor,"observed":letter.observed,"parts":{},"recorded":recorded,
-			"count":letter.units.size(),"issuer_term":term}
+			"author":letter.actor,"observed":letter.observed,"parts":{},
+			"count":letter.units.size()}
 		docs[doc.id] = doc
 		delivered[key] = doc.id
 	var doc: Dictionary = docs[delivered[key]]
 	if doc.parts.has(unit):
 		return {}
-	doc.parts[unit] = {"value":item.duplicate(true),"arrived":at,"term":term}
+	doc.parts[unit] = {"value":item.duplicate(true),"arrived":at,"term":term,
+		"recipient":actor,"attempt":task.attempt,"channel":task.channel}
 	return doc
 
 func derived(source: Dictionary, index: int, kind: String, text: String, at: int, retain: int) -> Dictionary:
@@ -74,20 +79,22 @@ func derived(source: Dictionary, index: int, kind: String, text: String, at: int
 	row.kind = kind
 	row.parent = source.id
 	row.retain = mini(retain,source.retain)
-	row.recorded = false
 	row.arrived = at
 	row.parts = {}
 	var piece: Dictionary = source.parts[index].value
-	row.parts[index] = {"value":{"type":kind,"text":text,"audience":piece.get("audience",[]),
+	row.parts[index] = {"attempt":source.parts[index].attempt,"channel":source.parts[index].channel,"value":{"type":kind,"text":text,"audience":piece.get("audience",[]),
 		"until":mini(row.retain,piece.get("until",source.retain))},"arrived":at}
 	docs[row.id] = row
 	return row
 
-func visible(doc: Dictionary, actor: String, part: int, now: int) -> bool:
+static func expiry(doc: Dictionary, part: int) -> int:
+	return mini(doc.retain,doc.parts[part].value.get("until",doc.retain))
+
+static func visible(doc: Dictionary, actor: String, part: int, now: int) -> bool:
 	if not doc.parts.has(part):
 		return false
 	var piece: Dictionary = doc.parts[part].value
-	return now < piece.get("until",doc.retain) and (piece.get("audience",[]).is_empty() or actor in piece.audience)
+	return now < expiry(doc,part) and (piece.get("audience",[]).is_empty() or actor in piece.audience)
 
 func expose(doc: Dictionary, actor: String, term: int) -> String:
 	var personal: Dictionary = seen.get_or_add(individual(actor,term),{})
@@ -157,19 +164,53 @@ func portion(doc: Dictionary, actor: String, term: int, part: int, link: String,
 
 func capture() -> Dictionary:
 	return {"originals":originals,"docs":docs,"refs":refs,"seen":seen,"attempts":attempts,
-		"delivered":delivered,"notices":notices,"reads":reads}
+		"notices":notices,"reads":reads}
 
 func restore(data: Dictionary) -> bool:
 	for field in capture():
 		if not data.get(field) is Dictionary:
 			return false
 		set(field,data[field])
-	for doc in docs.values():
-		if not originals.has(doc.original) or not doc.get("parts") is Dictionary or doc.count != originals[doc.original].units.size():
+	delivered.clear()
+	for id in docs:
+		var doc = docs[id]
+		if not doc is Dictionary or doc.get("id") != id or not originals.get(doc.get("original")) is Dictionary or not doc.get("parts") is Dictionary:
 			return false
-		for part in doc.parts:
-			if not part is int or part < 0 or part >= doc.count:
+		var letter: Dictionary = originals[doc.original]
+		if letter.get("id") != doc.original or not letter.get("units") is Array or doc.get("count") != letter.units.size() or not letter.get("attempts") is Array:
+			return false
+		if doc.parts.is_empty() or not doc.get("recipient") is String or doc.get("target") != letter.get("target") or not letter.get("target") is Dictionary:
+			return false
+		if doc.get("version") != letter.get("version") or doc.get("rights") != letter.get("rights") or doc.get("persistent") != letter.get("persistent"):
+			return false
+		if not doc.has("parent"):
+			if doc.get("retain") != letter.get("retain") or doc.get("kind") != letter.get("kind"):
 				return false
+			var address := _address(letter,doc.recipient)
+			if delivered.has(address):
+				return false
+			delivered[address] = id
+		for part in doc.parts:
+			if not part is int or part < 0 or part >= doc.count or not doc.parts[part] is Dictionary:
+				return false
+			var piece: Dictionary = doc.parts[part]
+			if not piece.get("channel") is String or not piece.get("value") is Dictionary or not piece.value.get("text") is String:
+				return false
+			if not doc.has("parent") and piece.value != letter.units[part]:
+				return false
+			if doc.has("parent"):
+				var parent = docs.get(doc.parent)
+				if not parent is Dictionary or doc.parent == id or parent.get("original") != doc.original or not parent.get("parts") is Dictionary:
+					return false
+				var source = parent.parts.get(part)
+				if not source is Dictionary or source.get("channel") != piece.channel or source.get("attempt") != piece.get("attempt"):
+					return false
+			# A document-wide attempt only proves the unit when unambiguous.
+			if not piece.has("attempt") and letter.attempts.size() == 1 and doc.get("attempt") == letter.attempts.front():
+				piece.attempt = doc.attempt
+			if not piece.get("attempt") is String or piece.attempt not in letter.attempts or not attempts.get(piece.attempt) is Dictionary or attempts[piece.attempt].get("original") != doc.original:
+				return false
+		doc.erase("attempt")
 	for ref in refs.values():
 		if not docs.has(ref.doc):
 			return false

@@ -42,6 +42,12 @@ func restore(state: Dictionary, actions: Dictionary) -> bool:
 	pending = state.pending
 	ready = state.ready
 	for id in ready:
-		if not pending.has(id) or ready[id].id != id:
+		var result = ready[id]
+		var ticket = pending.get(id)
+		if not ticket is Dictionary or ticket.get("id") != id or not result is Dictionary or result.get("id") != id:
+			return false
+		if not result.get("span") is Dictionary or not result.get("at") is int:
+			return false
+		if not result.span.is_empty() and (result.span != ticket.get("span") or not result.has("link")):
 			return false
 	return true

@@ -4,7 +4,7 @@ extends RefCounted
 const Materials = preload("materials.gd")
 const Experience = preload("experience.gd")
 const Vault = preload("../runtime/vault.gd")
-const Journal = preload("../communication/journal.gd")
+const Journal = preload("../runtime/delivery.gd")
 
 static func address(s: Dictionary, use: String) -> String:
 	if use == "changes":

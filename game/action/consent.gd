@@ -1,11 +1,12 @@
 extends RefCounted
+const Deadlines = preload("../core/deadlines.gd")
 ## D1 issues a non-transferable input at actor binding. No request may name its
 ## own signer or carry an "approved" boolean.
 const Data = preload("../world/contract.gd")
 const Track = preload("../world/trajectory.gd")
 var _joint := {}
 # A late result may be the first answer from that signer that we ever see.
-# Keep only the serial until the original appointment can no longer sign.
+# Keep the serial through the appointment, even after a shorter choice expires.
 var _versions := {}
 var _expiry := -1
 var _attending: Callable
@@ -21,17 +22,41 @@ func _init(port, active: Callable, attending: Callable, term_for: Callable) -> v
 	_facts = port
 	_active = active
 
-func bind_decisions(proof: Dictionary, role: String, changed: Callable) -> Dictionary:
+func reservation_authority() -> Dictionary:
+	return {"contribute":contribute,"agreement":agreement,"authorized_scope":authorized_scope,
+		"joint_until":joint_until,"release_motion":release_motion,
+		"term":_term,"wait_version":_wait_version}
+
+func bind_decisions(proof: Dictionary, role: String, changed: Callable, wait: Callable) -> Dictionary:
 	if role not in ["C1","C3"] or not Data.plain(proof):
 		return {}
 	var grant: Dictionary = _attending.call(proof,role)
 	if grant.is_empty():
 		return {}
 	var signer := {"actor":grant.actor,"term":grant.term,"until":grant.until,"role":role,"proof":proof.duplicate(true)}
-	return {"transfer":_respond.bind(signer),"delegate":_delegate.bind(signer),"joint":_choose.bind(signer,changed)}
+	return {"transfer":_respond.bind(signer),"delegate":_delegate.bind(signer),"joint":_choose.bind(signer,changed),
+		"wait_here":_wait_here.bind(signer,wait)}
+
+func _term(actor: String) -> int:
+	return _term_for.call(actor).get("term",0)
+
+func _wait_version(actor: String, action: String, vote: Dictionary) -> bool:
+	return _matches_version("wait",action,actor,vote) and vote.until > 0 and _versions[_version_key("wait",action,actor)].get("wait_until") == vote.until
+
+func _wait_here(action: String, revision: int, until: int, signer: Dictionary, wait: Callable) -> String:
+	if not _current(signer) or not _facts.accepting_input() or action.is_empty() or until < 0 or until >= signer.until:
+		return "unavailable"
+	if not _newer("wait",action,signer,revision):
+		return "obsolete"
+	var vote := {"revision":revision,"term":signer.term,"until":until}
+	var status: String = wait.call(signer.actor,action,vote)
+	if status in ["scheduled","cancelled"]:
+		var serial := _remember("wait",action,signer,revision)
+		serial.wait_until = until
+	return status
 
 func _current(signer: Dictionary) -> bool:
-	if not _active.call() or signer.until <= _facts.cursor().at:
+	if not _active.call() or not Deadlines.before(_facts.cursor().at,signer.until):
 		return false
 	var current: Dictionary = _attending.call(signer.proof,signer.role)
 	if current.get("actor") != signer.actor or current.get("term") != signer.term:
@@ -43,15 +68,22 @@ func _current(signer: Dictionary) -> bool:
 static func _version_key(kind: String, id: String, actor: String) -> String:
 	return JSON.stringify([kind,id,actor])
 
+func _newer(kind: String, id: String, signer: Dictionary, revision: int) -> bool:
+	var last: Dictionary = _versions.get(_version_key(kind,id,signer.actor),{})
+	return revision >= 0 and (last.get("term") != signer.term or revision > last.revision)
+
 func _record(kind: String, id: String, signer: Dictionary, revision: int) -> bool:
-	var key := _version_key(kind,id,signer.actor)
-	var last: Dictionary = _versions.get(key,{})
-	if revision < 0 or (last.get("term") == signer.term and revision <= last.revision):
+	if not _newer(kind,id,signer,revision):
 		return false
+	_remember(kind,id,signer,revision)
+	return true
+
+func _remember(kind: String, id: String, signer: Dictionary, revision: int) -> Dictionary:
+	var key := _version_key(kind,id,signer.actor)
 	var end: int = _term_for.call(signer.actor).get("until",9223372036854775807) - 1
 	_versions[key] = {"term":signer.term,"until":end,"revision":revision}
 	_note_expiry(end)
-	return true
+	return _versions[key]
 
 func _respond(slot: String, permit: String, holder: String, recipient: String, agree: bool, revision: int, signer: Dictionary) -> String:
 	var actor: String = signer.actor
@@ -59,7 +91,7 @@ func _respond(slot: String, permit: String, holder: String, recipient: String, a
 		return "not_authorized"
 	var current: Dictionary = _facts.read(slot, ["reservation"])
 	var grant: Dictionary = current.get("facts", {}).get("reservation", {})
-	if grant.get("token") != permit or grant.holder != holder or grant.until < _facts.cursor().at:
+	if grant.get("token") != permit or grant.holder != holder or not Deadlines.through(_facts.cursor().at,grant.until):
 		return "obsolete"
 	var key := JSON.stringify([slot, permit, holder, recipient])
 	if not _record("transfer",key,signer,revision):
@@ -84,7 +116,7 @@ func contribute(job: Dictionary, grant: Dictionary, point: Dictionary):
 		return null
 	var proof = _facts.begin(job.id, input.slot, "transfer_consent", point)
 	for actor in [grant.holder, input.actor]:
-		if not consent.has(actor) or _facts.cursor().at > consent[actor].until or _term_for.call(actor).get("term") != consent[actor].term:
+		if not consent.has(actor) or not Deadlines.through(_facts.cursor().at,consent[actor].until) or _term_for.call(actor).get("term") != consent[actor].term:
 			return null
 		var duty: Dictionary = proof.read(actor, ["duties"])
 		if not duty.has("duties"):
@@ -96,7 +128,7 @@ func contribute(job: Dictionary, grant: Dictionary, point: Dictionary):
 	proof.require("D2")
 	return proof
 
-# Only an E1-bound decision owner receives this input. A proposal naming
+# Only an authorized decision owner receives this input. A proposal naming
 # an actor cannot issue advance permission on the actor's behalf.
 func _delegate(action: String, revision: int, limits: Dictionary, advance: Dictionary, until: int, signer: Dictionary) -> String:
 	var actor: String = signer.actor
@@ -126,7 +158,7 @@ func authorized_scope(actor: String, action: String, choice: Dictionary, through
 	var base: Dictionary = choice.get("scope", {}).duplicate(true)
 	base.erase("advance")
 	var record: Dictionary = _delegations.get(JSON.stringify([actor, action]), {})
-	if record.is_empty() or maxi(through,_facts.cursor().at) > record.until or record.revision != choice.get("delegation") or _term_for.call(actor).get("term") != record.term:
+	if record.is_empty() or not Deadlines.through(maxi(through,_facts.cursor().at),record.until) or record.revision != choice.get("delegation") or _term_for.call(actor).get("term") != record.term:
 		return base
 	var selected: Dictionary = record.scope.duplicate(true)
 	selected.erase("advance")
@@ -168,7 +200,7 @@ func _choose(id: String, revision: int, until: int, intent: Dictionary, max_risk
 		if not action.is_empty() and action.votes.erase(actor):
 			if action.votes.is_empty():
 				_joint.erase(id)
-			changed.call(id,action.intent)
+			changed.call(id)
 		return "withdrawn"
 	if not _valid_intent(intent) or not _participant(intent,actor):
 		return "invalid_request"
@@ -187,7 +219,7 @@ func _choose(id: String, revision: int, until: int, intent: Dictionary, max_risk
 	action.votes[actor] = {"revision":revision,"term":signer.term,"until":until,"max_risk":max_risk}
 	_joint[id] = action
 	_note_expiry(until)
-	changed.call(id,action.intent)
+	changed.call(id)
 	return "recorded"
 
 # E3 consumes this privately. An individual answer never reveals another vote.
@@ -203,7 +235,7 @@ func agreement(id: String) -> Dictionary:
 			return {}
 		limit = mini(limit,vote.until)
 		risk = minf(risk,vote.max_risk)
-	if limit < _facts.cursor().at:
+	if not Deadlines.through(_facts.cursor().at,limit):
 		return {}
 	return {"intent":action.intent,"until":limit,"risk":risk}
 
@@ -264,7 +296,7 @@ func expire(at: int) -> void:
 			var decisions: Dictionary = book[key].votes if is_same(book,_joint) else book[key]
 			for actor in decisions.keys():
 				var end: int = decisions[actor].until
-				if end < at:
+				if not Deadlines.through(at,end):
 					decisions.erase(actor)
 				else:
 					_note_expiry(end)
@@ -272,7 +304,7 @@ func expire(at: int) -> void:
 				book.erase(key)
 	for table in [_delegations,_versions]:
 		for key in table.keys():
-			if table[key].until < at:
+			if not Deadlines.through(at,table[key].until):
 				table.erase(key)
 			else:
 				_note_expiry(table[key].until)
@@ -339,21 +371,18 @@ func restore(state: Dictionary) -> bool:
 	expire(_facts.cursor().at)
 	return true
 
-# Rescue grants are separate from a signed motion. No transport permission
-# is inferred from a clinical finding, an order, or the patient's silence.
+# Equipment work and rescue each receive their own bound permission checks.
+# Neither a clinical finding nor an order constitutes a motion decision.
 func work_authority() -> Dictionary:
-	return {"grant":_rescue_grant,"active":_rescue_active}
+	return {"grant":_work_grant,"active":_work_active}
 
-func rescue_authority() -> Dictionary:
-	return {"grant":_rescue_grant,"active":_rescue_active}
-
-func _rescue_grant(proof: Dictionary, role: String) -> Dictionary:
+func _work_grant(proof: Dictionary, role: String) -> Dictionary:
 	if role not in ["C1","C3"] or not _active.call() or not Data.plain(proof):
 		return {}
 	return _attending.call(proof,role)
 
-func _rescue_active(actor: String, vote: Dictionary, plan: Dictionary, at: int) -> bool:
-	if vote.get("until",-1)<at or _term_for.call(actor).get("term")!=vote.get("term"):
+func _work_active(actor: String, vote: Dictionary, plan: Dictionary, at: int) -> bool:
+	if not Deadlines.through(at,vote.get("until",-1)) or _term_for.call(actor).get("term")!=vote.get("term"):
 		return false
 	var row: Dictionary = _facts.read(actor,["duties","body_limits"]).get("facts",{})
 	if not row.has("duties") or not preload("../people/sensory_limits.gd").resolve(row).awake:

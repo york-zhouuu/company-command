@@ -6,7 +6,6 @@ const Sampling = preload("sampling.gd")
 const Senses = preload("senses.gd")
 const Attention = preload("attention.gd")
 const Delivery = preload("delivery.gd")
-const Vault = preload("../runtime/vault.gd")
 const FORMAT := "personal-perception/1"
 const ALARM := "observe"
 var _issue: Callable
@@ -15,7 +14,6 @@ var _ports := {}
 var _phase := "preparing"
 var _books := {}
 var _profiles := {}
-var _bindings := {}
 var _readers := {}
 var _last := []
 var _serial := 0
@@ -24,6 +22,14 @@ var _survey
 var _started := false
 var _recognition := {}
 var _legacy := false
+var exterior = preload("exterior.gd").new()
+
+func disclose(settings: Dictionary, basis: Callable, heard: Callable) -> Dictionary:
+	exterior.bind(settings,basis,heard)
+	return {"pull":exterior.publish,"exchanges":exterior.engagements}
+
+func local_surface(actor: String, ref: String, now: int) -> Dictionary:
+	return exterior.patch(actor,ref,now)
 
 func install(issue: Callable, channel, content: Dictionary, _restoring: bool) -> String:
 	if content.get("version", 1) != 1:
@@ -55,8 +61,8 @@ func _refresh(cut: Dictionary) -> String:
 			for channel in _recognition.values():
 				channel.settle(actor,cut,true)
 			_books[actor].active = false
+			exterior.release(actor,cut.at)
 			_books[actor].ended = [cut.seq, cut.at]
-			_bindings.erase(actor)
 			_release(actor)
 			_profiles.erase(actor)
 	for actor in present:
@@ -69,7 +75,6 @@ func _refresh(cut: Dictionary) -> String:
 			var start := cut if _legacy else _cut([grant.seq, grant.since])
 			_books[actor] = _new_book(grant, start)
 		_profiles[actor] = grant.profile
-		_bindings[actor] = {}
 	return ""
 
 func connect_owners(resources: Dictionary) -> String:
@@ -95,8 +100,6 @@ func set_phase(phase: String) -> void:
 	if phase != "running":
 		for actor in _readers.keys():
 			_release(actor)
-	if phase in ["finished", "history", "closed"]:
-		_bindings.clear()
 
 func collect() -> void:
 	if not _started:
@@ -109,14 +112,9 @@ func _plan(at: int) -> String:
 	for actor in _profiles:
 		var next: int = _books[actor].deadline
 		due = next if due == -1 else mini(due, next)
-	if prior.status == "pending":
-		if prior.due == due:
-			return ""
-		_clock.cancel(prior)
-	if due < 0:
-		return ""
-	var ticket: Dictionary = _clock.plan(ALARM, prior.get("generation", 0), maxi(at, due), {})
-	return "" if ticket.status == "scheduled" else "B2/" + ticket.status
+	var edge := maxi(at,due) if due >= 0 else -1
+	var ticket: Dictionary = _clock.revise(ALARM,prior.generation,edge)
+	return "" if ticket.status in ["scheduled","cancelled"] else "B2/" + ticket.status
 
 func prepare(_job: Dictionary, _at: int) -> Dictionary:
 	return {"result": {"status": "due"}}
@@ -151,9 +149,7 @@ func observe_boundary(cut: Dictionary, serial: int) -> String:
 		if reader == null:
 			_readers.erase(actor)
 			return "E1/observer"
-		issue = Inputs.acquire(book, actor, reader, _ports, cut)
-		if issue.is_empty():
-			issue = _gather(actor, reader, book, cut, serial)
+		issue = _gather(actor, reader, book, cut, serial)
 		if not issue.is_empty():
 			return issue
 	var scheduling := _plan(cut.at)
@@ -173,8 +169,14 @@ func _gather(actor: String, reader, book: Dictionary, cut: Dictionary, serial: i
 		return signals.error
 	for item in signals.items:
 		book.contacts[JSON.stringify(item.ref)] = item
+		if item.data.has("sentence") or item.data.has("interrupted"):
+			book.deadline = mini(book.deadline,cut.at)
 	book.cursor = signals.covered
 	if cut.at >= book.deadline:
+		# Take the accumulated bodily experience once per actual observation.
+		var issue := Inputs.acquire(book, actor, reader, _ports, cut)
+		if not issue.is_empty():
+			return issue
 		var result := _resolve(actor, reader, book, cut, serial, p)
 		if not result.is_empty():
 			return result
@@ -204,10 +206,12 @@ func _resolve(actor: String, reader, book: Dictionary, cut: Dictionary, serial: 
 	attention.resolve(senses.cues, cut.at, state.awake)
 	for decision in attention.noticed:
 		Delivery.publish(book, decision)
+		exterior.observe(actor,decision,cut.at)
 		for channel in _recognition.values():
 			channel.noticed(actor,decision)
 	for channel in _recognition.values():
 		channel.settle(actor,cut)
+	exterior.end_interval(actor,cut.at)
 	book.history.append({"round": serial, "start": book.observed, "end": [cut.seq, cut.at],
 		"coverage": _survey.coverage, "gaps": _survey.gaps, "physical": senses.omissions,
 		"missed": attention.missed, "noticed": attention.noticed, "receipts": book.waiting.duplicate(),
@@ -226,22 +230,16 @@ func _resolve(actor: String, reader, book: Dictionary, cut: Dictionary, serial: 
 	return ""
 
 func bind_use(actor: String, role: String, version: int, check: Callable):
-	if not role in ["D3", "B3", "C5"] or not _bindings.has(actor):
-		return null
-	var generation := Vault.identity()
-	if version == Delivery.VERSION:
-		_bindings[actor][role] = generation
-	return Delivery.Port.new(self, actor, role, version, check, generation)
+	if role not in ["D3","B3","C5"] or not _profiles.has(actor): return null
+	return Delivery.Port.new(self,actor,role,version,check)
 
-func _authorized(actor: String, role: String, generation: String) -> Dictionary:
-	if _phase != "running" or _bindings.get(actor, {}).get(role) != generation:
-		return {}
-	return _books[actor]
+func _authorized(actor: String) -> Dictionary:
+	return _books.get(actor,{}) if _phase=="running" and _profiles.has(actor) else {}
 
 func capture() -> Dictionary:
 	var cut := _point()
 	return {"format": FORMAT, "point": [cut.seq, cut.at], "last": _last.duplicate(),
-		"round": _serial, "books": _books.duplicate(true), "started": _started}
+		"exterior":exterior.capture().duplicate(true),"round": _serial, "books": _books.duplicate(true), "started": _started}
 
 func restore(state: Dictionary) -> bool:
 	_legacy = state == {"legacy_boundary": true}
@@ -311,6 +309,7 @@ func _recover(cut: Dictionary) -> bool:
 		return false
 	if timer.status == "pending" and timer.due != due:
 		return false
+	if not exterior.restore(_saved.get("exterior",{})): return false
 	_books = _saved.books.duplicate(true)
 	_last = _saved.last.duplicate()
 	_serial = _saved.round

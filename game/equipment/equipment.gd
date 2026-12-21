@@ -9,12 +9,12 @@ const Device = preload("endpoint.gd")
 const Sensors = preload("instruments.gd")
 const Continuity = preload("continuity.gd")
 const FIELDS = ["kind","model","placement","stock","owner","functions","service","inscriptions","mass","mobility","geometry","socket"]
-var material
 var facts
 var _models := {}
 var _ids := []
 var _last := {}
-var _rates := {}
+var _wear := {}
+var _power := {}
 var _next := -1
 var _work = Workshop.new()
 var _sensors = Sensors.new()
@@ -68,7 +68,15 @@ func deploy(content: Dictionary, address: Dictionary, storage, saved: Dictionary
 	if not rows.is_empty():
 		content.entities.E5 = rows
 	_ids = rows.keys()
-	var enabled := Rules.resolve(rows,_models,0)
+	var anchors: Dictionary = content.entities.get("H3",{})
+	var links := {}
+	for id in rows:
+		var binding: Dictionary = rows[id].placement
+		if binding.get("relation")!="mounted" or not anchors.has(binding.host): continue
+		var socket: Dictionary = anchors[binding.host].hull.get("interface",{})
+		if not socket.get("mounted",false): return "unavailable_mount/"+id
+		links[id] = socket
+	var enabled := Rules.resolve(rows,_models,0,links)
 	for id in rows:
 		rows[id].functions = enabled[id]
 	return ""
@@ -111,7 +119,7 @@ func consumer(role: String) -> Dictionary:
 	if role=="C4":
 		return {"methods":_work.options}
 	if role in ["H3","H5"]:
-		var port := {"capacity":capability}
+		var port := {"capacity":capability.bind(role)}
 		if role=="H5":
 			port.emissions = _work.emissions
 		return port
@@ -133,10 +141,45 @@ func snapshot(cut: Dictionary) -> Dictionary:
 			all[id] = found
 	return all
 
-func capability(id: String, function: String, cut: Dictionary) -> Dictionary:
-	if facts==null or cut!=facts.cursor():
-		return {}
-	return capacity(id,function,cut)
+func capability(id: String, function: String, cut: Dictionary, role: String) -> Dictionary:
+	var result := {"version":2,"item":id,"status":"forbidden"}
+	if role not in ["H3","H5"]: return result
+	if not _ready or facts==null:
+		result.status = "not_ready"
+		return result
+	if cut!=facts.cursor():
+		result.status = "obsolete"
+		return result
+	result.merge({"at":cut.at,"seq":cut.seq,"until":_next})
+	var current := row(id,cut)
+	if current.is_empty() or not _models.has(current.get("model")):
+		result.status = "missing_basis"
+		return result
+	var model: Dictionary = _models[current.model]
+	result.merge({"epoch":current.service.epoch,"revision":current.service.revision})
+	if not model.functions.has(function):
+		result.status = "unsupported"
+		return result
+	var spec: Dictionary = model.functions[function]
+	if role not in spec.get("consumers",["H3","H5"]): return result
+	var mode := Rules.mode(current,model,function,{})
+	if mode.is_empty():
+		result.status = "unavailable"
+		return result
+	result.status = "limited" if mode.quality<1.0 or spec.get("parts",[]).any(func(k):return current.service.patch.get(k,0)>cut.at) else "ok"
+	result.mode = mode
+	return result
+
+func _connections(rows: Dictionary,cut: Dictionary) -> Dictionary:
+	var interfaces := {}
+	for id in rows:
+		var link: Dictionary = rows[id].placement
+		if link.get("relation")!="mounted": continue
+		var host: Dictionary = facts.read(link.host,["kind","hull"],cut).get("facts",{})
+		if host.get("kind") not in ["vehicle","component"]: continue
+		var fixed: Dictionary = host.get("hull",{})
+		interfaces[id] = fixed.get("interface",{}).duplicate(true)
+	return interfaces
 
 func capacity(id: String, function: String, cut: Dictionary, scope := {}) -> Dictionary:
 	if not _ready or not facts.accepting_input() and cut.is_empty():
@@ -150,7 +193,7 @@ func capacity(id: String, function: String, cut: Dictionary, scope := {}) -> Dic
 	return value
 
 func attach_samples(bind: Callable) -> void:
-	var source: Dictionary = bind.call(_sensors.take)
+	var source: Dictionary = bind.call(_sensors.take,_sensors.recognizes)
 	_sensors.connect_source(source.offer,source.binding)
 
 func deliver_samples(_cut: Dictionary, _round: int) -> String:
@@ -160,13 +203,26 @@ func _edge(at: int) -> void:
 	if _next<0 or at<_next:
 		_next = at
 
+func _failure(origin: Dictionary, strength: float) -> int:
+	var at: int = origin.at + maxi(1,ceili((strength-origin.base)*1000000.0/origin.rate))
+	# Use the same rounding as the published damage at the last microsecond.
+	return at-1 if at-1>origin.at and _damage(origin,at-1)>=strength else at
+
+func _damage(origin: Dictionary, at: int) -> float:
+	return origin.base+(at-origin.at)*origin.rate/1000000.0
+
 func _plan(rows: Dictionary, at: int) -> void:
 	_next = -1
-	_rates.clear()
+	var previous := _wear
+	_wear = {}
+	_power.clear()
 	for id in rows:
 		var item: Dictionary = rows[id]
 		var rule: Dictionary = _models[item.model]
 		var state: Dictionary = item.service
+		for entry in item.inscriptions.values():
+			if entry is Dictionary:
+				_edge(entry.until)
 		if state.scrap:
 			continue
 		for table in [state.cooldown,state.patch]:
@@ -180,22 +236,27 @@ func _plan(rows: Dictionary, at: int) -> void:
 			if Rules.active(item,name,fn):
 				power += fn.get("drain",0)
 				use = true
-		var rates := {}
+		var prior: Dictionary = previous.get(id,{})
 		var forces := {}
 		for pressure in state.pressure.values():
 			for part in pressure.weights:
-				forces[part] = forces.get(part,0.0)+pressure.load*pressure.weights[part]
+				var medium: String = pressure.get("medium","pressure")
+				var factor: float = rule.parts[part].get("pressure",0) if medium=="pressure" else rule.parts[part].get("exposure",{}).get(medium,0.0)
+				forces[part] = forces.get(part,0.0)+pressure.load*pressure.weights[part]*factor
 		for key in rule.get("parts",{}):
 			var material_rule: Dictionary = rule.parts[key]
-			var rate: float = forces.get(key,0.0)*material_rule.get("pressure",0)+(material_rule.get("wear",0) if use else 0)
-			var left: float = material_rule.strength-state.damage.get(key,0.0)
-			if rate>0 and left>0:
-				rates[key] = rate
-				_edge(_last[id]+maxi(1,ceili(left*1000000.0/rate)))
+			var rate: float = forces.get(key,0.0)+(material_rule.get("wear",0) if use else 0)
+			var damage: float = state.damage.get(key,0.0)
+			if rate<=0 or damage>=material_rule.strength:
+				continue
+			var origin: Dictionary = prior.get(key,{})
+			if origin.get("rate")!=rate or _damage(origin,_last[id])!=damage:
+				origin = {"rate":rate,"base":damage,"at":_last[id]}
+			_wear.get_or_add(id,{})[key] = origin
+			_edge(_failure(origin,material_rule.strength))
 		if power>0:
+			_power[id] = power
 			_edge(_last[id]+maxi(1,ceili((1000000.0-state.get("residue",0))/power)))
-		if power>0 or not rates.is_empty():
-			_rates[id] = {"power":power,"parts":rates}
 	var sample := _sensors.next_at()
 	if sample>=0:
 		_edge(sample)
@@ -205,18 +266,25 @@ func next_at() -> int:
 
 func _elapsed(id: String, item: Dictionary, at: int) -> void:
 	var elapsed: int = at-_last[id]
-	if elapsed<=0 or not _rates.has(id):
+	if elapsed<=0:
 		return
 	var state: Dictionary = item.service
-	var rate: Dictionary = _rates[id]
-	var energy: int = state.get("residue",0)+elapsed*rate.power
-	state.residue = energy%1000000
-	@warning_ignore("integer_division")
-	var spent: int = energy/1000000
-	if spent>0:
-		Rules.draw(item,mini(spent,item.stock))
-	for zone in rate.parts:
-		state.damage[zone] = state.damage.get(zone,0.0)+elapsed*rate.parts[zone]/1000000.0
+	if _power.has(id):
+		var energy: int = state.get("residue",0)+elapsed*_power[id]
+		state.residue = energy%1000000
+		@warning_ignore("integer_division")
+		var spent: int = energy/1000000
+		if spent>0:
+			Rules.draw(item,mini(spent,item.stock))
+	for zone in _wear.get(id,{}):
+		var origin: Dictionary = _wear[id][zone]
+		var strength: float = _models[item.model].parts[zone].strength
+		var damage := _damage(origin,at)
+		if at>=_failure(origin,strength):
+			damage = maxf(damage,strength)
+		# An action at this cut can already have repaired or struck the part.
+		var change: float = state.damage.get(zone,0.0)-_damage(origin,_last[id])
+		state.damage[zone] = damage+change
 
 # A changed row is proposed once. Mutations made by work, media or
 # protection are already committed when this dependent cut is calculated.
@@ -245,6 +313,10 @@ func collect_due(cut: Dictionary) -> Dictionary:
 			return {"error":"equipment_recipient"}
 	for id in current:
 		_elapsed(id,current[id],cut.at)
+		var entries: Dictionary = current[id].inscriptions
+		for key in entries.keys():
+			if entries[key] is Dictionary and entries[key].until<=cut.at:
+				entries.erase(key)
 	var sampled: Dictionary = _sensors.measure(current,cut)
 	if sampled.has("error"):
 		return sampled
@@ -257,12 +329,13 @@ func collect_due(cut: Dictionary) -> Dictionary:
 		if info.has("error"):
 			return info
 		effects[id] = info
-	var ready := Rules.resolve(current,_models,cut.at)
+	var ready := Rules.resolve(current,_models,cut.at,_connections(current,cut))
 	var groups := []
 	for id in current:
 		var after: Dictionary = current[id]
 		after.functions = ready[id]
 		if prior[id]==after and not notices.has(id) and not sampled.has(id):
+			_last[id] = cut.at
 			continue
 		var part = facts.begin("E5/"+str(cut.seq+1),id,"condition",cut)
 		var changes: Dictionary = effects.get(id,{})
@@ -282,35 +355,38 @@ func collect_due(cut: Dictionary) -> Dictionary:
 					signals.merge(affected.get("signals",{}),true)
 		if not signals.is_empty():
 			part.emit_here(signals,cut.at)
+		for key in prior[id].inscriptions:
+			if not after.inscriptions.has(key):
+				part.set_entry(id,"inscriptions",key,null)
 		write(part,prior[id],after)
 		_staged[part] = {"id":id,"effects":changes,"samples":sampled.get(id,[])}
 		groups.append(part)
 	if groups.is_empty():
-		for id in current:
-			_last[id] = cut.at
 		_plan(current,cut.at)
 	return {"groups":groups,"again":not groups.is_empty()}
 
 func applied(receipts: Dictionary) -> String:
+	var problem := ""
 	for part in receipts:
 		var result: Dictionary = receipts[part]
 		if result.status not in ["applied","already_applied"]:
-			return "equipment/"+result.status
+			problem = "equipment/"+result.status
+			continue
 		var change: Dictionary = _staged[part]
 		_last[change.id] = result.at
 		_exposure.confirm(change.effects,result)
 		_sensors.confirm(change.id,change.samples,result)
-	_staged.clear()
-	for id in _ids:
-		_last[id] = facts.cursor().at
-	_plan(snapshot(facts.cursor()),facts.cursor().at)
-	return ""
+		_staged.erase(part)
+	# Deferred devices still owe the old interval at its original rates.
+	if _staged.is_empty():
+		_plan(snapshot(facts.cursor()),facts.cursor().at)
+	return problem
 
 func seal(battle: String, branch: String, proof: Dictionary) -> Dictionary:
 	return _continuity.seal(self,battle,branch,proof)
 
 func capture() -> Dictionary:
-	return {"version":3,"last":_last.duplicate(),"exposure":_exposure.capture(),"samples":_sensors.capture(),
+	return {"version":3,"last":_last.duplicate(),"wear":_wear.duplicate(true),"exposure":_exposure.capture(),"samples":_sensors.capture(),
 		"campaign":_continuity.capture(),"emissions":_work.capture(),"point":facts.cursor().seq}
 
 func restore(state: Dictionary) -> bool:
@@ -323,8 +399,18 @@ func restore(state: Dictionary) -> bool:
 	_last = state.last.duplicate()
 	if not _sensors.restore(state.samples) or not _work.restore(state.emissions) or not _exposure.restore(state.exposure):
 		return false
+	var saved = state.get("wear",{})
+	if not saved is Dictionary:
+		return false
+	for id in saved:
+		if not _last.has(id) or not saved[id] is Dictionary:
+			return false
+		for origin in saved[id].values():
+			if not origin is Dictionary or not origin.get("at") is int or origin.at<0 or origin.at>_last[id] or not origin.get("base") is float or origin.base<0:
+				return false
+	_wear = saved
 	_plan(snapshot(point),point.at)
-	return true
+	return not state.has("wear") or _wear==saved
 
 func close() -> void:
 	_ready = false
@@ -350,3 +436,12 @@ func closing_rows(cut: Dictionary) -> Dictionary:
 	for id in rows:
 		_elapsed(id,rows[id],cut.at)
 	return rows
+
+func occupied(id: String,cut: Dictionary) -> Dictionary:
+	var original := row(id,cut)
+	if original.is_empty(): return {}
+	var regions := {}
+	var model: Dictionary = _models[original.model]
+	for name in model.get("parts",{}):
+		if model.parts[name].has("region"): regions[name] = model.parts[name].region
+	return regions

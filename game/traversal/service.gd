@@ -93,3 +93,19 @@ func close() -> void:
 	_grants.close()
 func work_position(actor: String, station: String, resources: Array, cut: Dictionary) -> bool:
 	return _assessment.work_position(actor,station,resources,cut)
+
+# Physical vehicle movement uses actual geometry, never a personal map.
+# Re-measure on every accepted interval and include attached bodies.
+func vehicle_motion(paths: Dictionary,start: int,through: int,direction: Vector3,method: Dictionary,sweep: Callable) -> int:
+	if _phase!="running" or _cursor.cursor().at!=start or through<=start: return start
+	var group := {}
+	for id in paths:
+		var samples := preload("../world/trajectory.gd").section(paths[id],start,through)
+		if samples.is_empty(): return start
+		var delta: Vector3 = samples.back().point-samples.front().point
+		if delta.length()>method.speed*(through-start)/1000000.0+method.tolerance: return start
+		if delta.dot(direction)<0: return start
+		group[id] = samples
+	var report: Dictionary = sweep.call(group,start,through)
+	if report.has("error"): return start
+	return through if report.contacts.is_empty() else maxi(start,report.at-1)

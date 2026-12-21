@@ -1,15 +1,13 @@
 extends RefCounted
 ## The inbox is private. T3 requires an observed contact. T4 may be requested
 ## without one. T5 publishes only E3's actual recognized spans.
-const Vault = preload("../runtime/vault.gd")
 const Records = preload("records.gd")
+const Vault = preload("../runtime/vault.gd")
 var _parent: WeakRef
 var host:
 	get: return _parent.get_ref()
 var pending := {}
-var storage := {}
 var permits := {}
-var devices := {}
 var observations := {}
 
 func _init(service) -> void:
@@ -18,51 +16,58 @@ func _init(service) -> void:
 func _guard(actor: String, term: int, doc: Dictionary, use := "read") -> Dictionary:
 	return {"actor":actor,"term":term,"doc":doc.id,"use":use,"until":doc.retain}
 
-func _task(doc: Dictionary, actor: String, term: int, part: int, operation: String) -> Dictionary:
-	var task := {"domain":"reading","stage":operation,"channel":doc.channel,"part":part,"doc":doc.id,
+func _task(doc: Dictionary, actor: String, term: int, part: int, operation: String, channel := "") -> Dictionary:
+	var task := {"domain":"reading","stage":operation,"channel":channel,"part":part,"doc":doc.id,
 		"guard":_guard(actor,term,doc),"until":doc.retain}
 	if part >= 0:
+		task.channel = doc.parts[part].channel
 		task.guard.part = part
-		task.until = mini(doc.retain,doc.parts[part].value.get("until",doc.retain))
+		task.until = Records.expiry(doc,part)
 		task.guard.until = task.until
+	else:
+		task.guard.channel = channel
 	return task
 
-func _capacity(actor: String, channel: String, amount: int) -> String:
-	var s = host
-	var rule: Dictionary = s.catalog.channels[channel]
-	if rule.mode == "courier":
-		return actor
-	var device: Dictionary = s.operations.storage(actor,channel,rule,s.now)
-	if device.is_empty() or device.storage < storage.get(device.item,0) + amount:
-		return ""
-	return device.item
+func _read_op(doc: Dictionary, part: int) -> String:
+	return "play" if part>=0 and not doc.has("parent") and host.catalog.channels[doc.parts[part].channel].mode=="voice" else "display"
+
+# A directory may refer to any permitted part on its channel. Opening,
+# quoting and processing always use the actual part.
+func can_use(actor: String, doc: Dictionary, use := "read", part := -1, channel := "") -> bool:
+	if use not in doc.rights or (doc.target.kind != "post" and doc.recipient != actor and not doc.persistent):
+		return false
+	for index in (doc.parts.keys() if part == -1 else [part]):
+		if not Records.visible(doc,actor,index,host.now):
+			continue
+		var medium: String = doc.parts[index].channel
+		if (channel == "" or channel == medium) and host.authority.receiving(actor,doc.target,medium,host.now,use):
+			return true
+	return false
 
 func _can_access(doc: Dictionary, part: int, actor: String) -> bool:
-	if not host.records.visible(doc,actor,part,host.now):
+	if part<0 or not can_use(actor,doc,"read",part):
 		return false
 	var piece: Dictionary = doc.parts[part]
 	if not piece.has("saved"):
 		return false
-	var rule: Dictionary = host.catalog.channels[doc.channel]
+	var rule: Dictionary = host.catalog.channels[piece.channel]
 	if rule.mode=="courier":
 		return piece.saved==actor
-	var op := "play" if rule.mode=="voice" and not doc.has("parent") else "display"
-	var endpoint: Dictionary = host.operations.device.available(actor,doc.channel,rule,op,host.now)
+	var endpoint: Dictionary = host.operations.device.available(actor,piece.channel,rule,_read_op(doc,part),host.now)
 	return endpoint.get("item")==piece.saved and endpoint.get("epoch")==piece.get("epoch")
 
-func receive(letter: Dictionary, task: Dictionary, actor: String, term: int) -> void:
+func receive(letter: Dictionary, task: Dictionary, doc: Dictionary) -> void:
 	var s = host
 	var channel: String = task.channel
 	var rule: Dictionary = s.catalog.channels[channel]
-	var doc: Dictionary = s.records.accept(letter,actor,term,channel,task.part,s.now,false)
-	if doc.is_empty():
-		return
-	doc.attempt = task.attempt
-	var key := JSON.stringify([letter.id,actor,task.part])
-	s.network.returns[key] = doc.id
+	var actor: String = doc.parts[task.part].recipient
+	var term: int = doc.parts[task.part].term
+	s.arrival(actor,term,letter,task.part,channel)
+	if letter.kind == "mark" and task.part == 0:
+		s.sharing.mark(letter,doc.parts[0])
 	s.network.receipt(letter,actor,task.attempt,channel,"received")
 	if doc.target.kind == "post":
-		s.roster.deposit(doc.target.id,doc.id,doc.retain)
+		s.roster.deposit.call(doc.target.id,doc.id,doc.retain)
 	if rule.mode == "voice":
 		if s.authority.allows(actor,"record",channel,s.now):
 			s.enqueue(_task(doc,actor,term,task.part,"record"),s.now)
@@ -72,36 +77,31 @@ func receive(letter: Dictionary, task: Dictionary, actor: String, term: int) -> 
 	else:
 		s.enqueue(_task(doc,actor,term,task.part,"store"),s.now)
 
-func remind(id: String, actor: String, term: int) -> void:
+func remind(id: String, actor: String, term: int, part: int) -> void:
 	var doc: Dictionary = host.records.docs.get(id,{})
-	if doc.is_empty() or not host.authority.can_use(actor,doc,"read",host.now):
+	if doc.is_empty() or not can_use(actor,doc,"read",part):
 		return
-	var rule: Dictionary = host.catalog.channels[doc.channel]
+	var channel: String = doc.parts[part].channel
+	var rule: Dictionary = host.catalog.channels[channel]
 	if rule.get("effects",{}).has("alert") and host.term_for(actor).get("alerts",true):
-		host.enqueue(_task(doc,actor,term,-1,"alert"),host.now)
+		host.enqueue(_task(doc,actor,term,-1,"alert",channel),host.now)
 
 func _saved(doc: Dictionary, task: Dictionary, action: Dictionary) -> void:
 	var s = host
 	var piece: Dictionary = doc.parts[task.part]
 	var actor: String = task.guard.actor
-	var size: int = piece.value.text.to_utf8_buffer().size()
 	if piece.has("saved"):
 		return
 	var item: String = action.subject
 	piece.saved = item
 	piece.epoch = action.get("epoch",0)
 	piece.extent = action.id
-	piece.bytes = size
-	storage[item] = storage.get(item,0) + size
-	if s.catalog.channels[doc.channel].mode == "voice" and not doc.has("parent"):
-		doc.recorded = true
-	devices.get_or_add(doc.id,[]).append(task.part)
 	s.journal.log_event("stored",s.now,{"document":doc.id,"part":task.part,"item":item})
-	remind(doc.id,actor,task.guard.term)
+	remind(doc.id,actor,task.guard.term,task.part)
 
 func permitted(scope: Dictionary, args: Dictionary, reply: Dictionary) -> bool:
 	var doc: Dictionary = host.records.resolve(args.get("reference",""),scope.actor,scope.term)
-	if doc.is_empty() or args.get("version") != doc.version or not host.authority.can_use(scope.actor,doc,"read",host.now):
+	if doc.is_empty() or args.get("version") != doc.version or not can_use(scope.actor,doc):
 		return false
 	if args.get("use","bookmark") == "bookmark":
 		return true
@@ -121,7 +121,7 @@ func _reference(scope: Dictionary, args: Dictionary, doc: Dictionary) -> Diction
 	guard.part = args.get("part",-1)
 	if not s.valid(guard) or not _can_access(doc,guard.part,scope.actor) or not s.records.progress(doc,scope.actor,scope.term).has(guard.part):
 		return {"status":"unavailable"}
-	guard.until = mini(doc.retain,doc.parts[guard.part].value.get("until",doc.retain))
+	guard.until = Records.expiry(doc,guard.part)
 	var permit := Vault.identity()
 	permits[permit] = guard
 	result.permit = permit
@@ -194,15 +194,16 @@ func input(scope: Dictionary, op: String, args: Dictionary) -> Dictionary:
 	if op == "inspect":
 		return _inspect(scope,args)
 	var doc: Dictionary = s.records.resolve(args.get("reference",""),scope.actor,scope.term)
-	if doc.is_empty() or args.get("version") != doc.version or not s.authority.can_use(scope.actor,doc,"read",s.now):
+	if doc.is_empty() or args.get("version") != doc.version or not can_use(scope.actor,doc):
 		return {"status":"unavailable"}
 	if op == "reference":
 		return _reference(scope,args,doc)
 	if op == "process":
 		var kind: String = args.get("kind","")
-		if kind not in s.catalog.channels[doc.channel].get("processing",[]) or not s.authority.allows(scope.actor,kind,doc.channel,s.now):
-			return {"status":"unavailable"}
 		if not _can_access(doc,args.get("part",-1),scope.actor):
+			return {"status":"unavailable"}
+		var channel: String = doc.parts[args.part].channel
+		if kind not in s.catalog.channels[channel].get("processing",[]) or not s.authority.allows(scope.actor,kind,channel,s.now):
 			return {"status":"unavailable"}
 		s.enqueue(_task(doc,scope.actor,scope.term,args.part,kind),s.now)
 		return {"status":"accepted"}
@@ -214,7 +215,7 @@ func input(scope: Dictionary, op: String, args: Dictionary) -> Dictionary:
 		if _can_access(doc,index,scope.actor) and (args.get("reread",false) or not progress.has(index)):
 			pieces.append(index)
 	pieces.sort()
-	return _begin(scope,args,doc.channel,pieces,doc)
+	return _begin(scope,args,"",pieces,doc)
 
 func _inspect(scope: Dictionary, args: Dictionary) -> Dictionary:
 	var channel: String = args.get("channel","")
@@ -222,10 +223,8 @@ func _inspect(scope: Dictionary, args: Dictionary) -> Dictionary:
 		return {"status":"unavailable"}
 	var items := []
 	for doc in host.records.docs.values():
-		if doc.channel != channel or not host.authority.can_use(scope.actor,doc,"read",host.now):
-			continue
 		for part in doc.parts:
-			if _can_access(doc,part,scope.actor):
+			if doc.parts[part].channel == channel and _can_access(doc,part,scope.actor):
 				items.append(doc.id)
 				break
 	return _begin(scope,args,channel,items,{})
@@ -251,6 +250,13 @@ func _begin(scope: Dictionary, args: Dictionary, channel: String, items: Array, 
 func _next(job: Dictionary) -> void:
 	if job.stopped or job.index >= job.items.size():
 		return
+	var task := _read_task(job)
+	if task.is_empty():
+		job.stopped = true
+		return
+	host.enqueue(task,host.now)
+
+func _read_task(job: Dictionary) -> Dictionary:
 	var directory: bool = job.doc == ""
 	var key: String = job.items[job.index] if directory else job.doc
 	var task: Dictionary
@@ -258,15 +264,67 @@ func _next(job: Dictionary) -> void:
 		task = {"domain":"reading","stage":"display","doc":"","channel":job.channel,
 			"part":-1,"guard":job.guard,"until":job.until}
 	else:
-		var doc: Dictionary = host.records.docs[key]
-		var op := "play" if not directory and doc.recorded else "display"
-		task = _task(doc,job.actor,job.term,-1 if directory else job.items[job.index],op)
+		var doc: Dictionary = host.records.docs.get(key,{})
+		if doc.is_empty() or (not directory and not doc.parts.has(job.items[job.index])):
+			return {}
+		var part: int = -1 if directory else job.items[job.index]
+		task = _task(doc,job.actor,job.term,part,_read_op(doc,part),job.channel)
 	task.read = job.id
 	task.epoch = job.epoch
 	task.until = mini(job.until,task.until)
-	if not directory:
-		task.guard.part = task.part
-	host.enqueue(task,host.now)
+	return task
+
+func operation(task: Dictionary) -> Dictionary:
+	var op: String = task.stage
+	var extra := {}
+	var doc: Dictionary = host.records.docs.get(task.doc,{})
+	if op in ["display","alert"]:
+		extra.effect = op
+	elif op == "play":
+		var part: Dictionary = doc.parts[task.part]
+		extra = {"effect":"speech","speech":part.value.text,"sentence_version":host.records.originals[doc.original].get("sentence_version",0),
+			"utterance":[doc.original,task.part,part.attempt,task.channel],"recording":true}
+	elif op == "store" and host.catalog.channels[task.channel].mode != "courier":
+		extra.record_until = task.until
+		extra.record_bytes = doc.parts[task.part].value.text.to_utf8_buffer().size()
+	return {"actor":task.guard.actor,"op":op,"manual":op in ["play","display"],"extra":extra}
+
+func recognizes(task: Dictionary, action := {}) -> bool:
+	if task.get("stage") not in ["record","store","play","display","alert","summarize","transcribe"] or task.has("recipient"):
+		return false
+	var guard = task.get("guard")
+	if not guard is Dictionary or not guard.get("actor") is String or not guard.get("term") is int or not task.get("part") is int:
+		return false
+	if not action.is_empty() and action.get("term") != guard.term:
+		return false
+	if task.has("read"):
+		var job: Dictionary = host.records.reads.get(task.read,{})
+		if job.get("actor") != guard.actor or job.get("term") != guard.term or not task.get("epoch") is int or not job.get("epoch") is int:
+			return false
+		# A delayed retry predating a resume will be discarded by dispatch.
+		if action.is_empty() and task.epoch < job.epoch:
+			return true
+		if not job.get("items") is Array or not job.get("index") is int or job.index < 0 or job.index >= job.items.size():
+			return false
+		var next := _read_task(job)
+		if next.is_empty():
+			return false
+		for key in next:
+			if task.get(key) != next[key]:
+				return false
+		return true
+	var doc: Dictionary = host.records.docs.get(task.get("doc"),{})
+	if doc.is_empty() or task.stage == "play":
+		return false
+	if task.stage == "display" and (not task.get("live",false) or not doc.has("parent")):
+		return false
+	if task.stage == "alert":
+		if task.part != -1 or not doc.parts.values().any(func(piece): return piece.channel == task.channel):
+			return false
+	elif not doc.parts.has(task.part) or doc.parts[task.part].channel != task.channel:
+		return false
+	var source := _task(doc,guard.actor,guard.term,task.part,task.stage,task.channel)
+	return source.guard == guard and task.until == source.until
 
 func dispatch(task: Dictionary) -> void:
 	var s = host
@@ -284,26 +342,45 @@ func dispatch(task: Dictionary) -> void:
 	if task.has("read") and task.part >= 0 and not _can_access(doc,task.part,actor):
 		failed(task,"unavailable")
 		return
-	var extra := {}
-	if op in ["display","alert"]:
-		if not rule.get("effects",{}).has(op):
-			failed(task,"unavailable")
-			return
-		extra = {"effect":op,"contact":Vault.identity()}
-	elif op == "play":
-		extra = {"effect":"speech","speech":doc.parts[task.part].value.text}
+	if op in ["display","alert"] and not rule.get("effects",{}).has(op):
+		failed(task,"unavailable")
+		return
 	if op in ["record","transcribe","summarize"] and not s.authority.allows(actor,op,task.channel,s.now):
 		return
-	if op == "store" and _capacity(actor,task.channel,doc.parts[task.part].value.text.to_utf8_buffer().size()) == "":
-		failed(task,"storage_full")
-		return
-	if op=="store" and rule.mode!="courier":
-		extra.record_bytes = doc.parts[task.part].value.text.to_utf8_buffer().size()
-	var status: String = s.start(task,actor,op,op in ["play","display"],extra)
+	var status: String = s.start(task)
 	if status == "busy":
 		s.enqueue(task,s.now+rule.retry)
 	elif status != "started":
 		failed(task,status)
+
+func _span(task: Dictionary) -> Dictionary:
+	var doc: Dictionary = host.records.docs.get(task.doc,{})
+	return {"doc":task.doc,"version":doc.get("version"),"part":task.part,"use":task.stage,
+		"channel":task.channel,"read":task.get("read","")}
+
+func matches_displays(tickets: Dictionary) -> bool:
+	var notices: Dictionary = host.records.notices
+	if tickets.size() != notices.size():
+		return false
+	for id in tickets:
+		var task = notices.get(id)
+		var ticket = tickets[id]
+		if not task is Dictionary or task.get("stage") not in ["alert","display"] or not task.get("guard") is Dictionary:
+			return false
+		if not ticket is Dictionary or ticket.get("id") != id or ticket.get("actor") != task.guard.get("actor") or ticket.get("term") != task.guard.get("term"):
+			return false
+		if not task.get("doc") is String or not task.get("part") is int or not host.catalog.channels.has(task.get("channel")):
+			return false
+		if ticket.get("span") != _span(task):
+			return false
+		if task.doc != "" and (task.guard.get("doc") != task.doc or not host.records.docs.has(task.doc)):
+			return false
+		if task.part >= 0:
+			if task.guard.get("part") != task.part or host.records.docs.get(task.doc,{}).get("parts",{}).get(task.part,{}).get("channel") != task.channel:
+				return false
+		elif task.guard.get("channel") != task.channel:
+			return false
+	return true
 
 func completed(task: Dictionary, action: Dictionary, effect: Array) -> void:
 	var s = host
@@ -312,14 +389,13 @@ func completed(task: Dictionary, action: Dictionary, effect: Array) -> void:
 		"store": _saved(doc,task,action)
 		"record": s.enqueue(_task(doc,action.actor,action.term,task.part,"store"),s.now)
 		"display","alert":
-			var span := {"doc":task.doc,"version":doc.get("version"),"part":task.part,"use":task.stage}
-			s.operations.display(action.contact,action,span,effect)
+			s.operations.display(action.contact,action,_span(task),effect)
 			s.records.notices[action.contact] = task
 		"transcribe","summarize": _request_processing(task,action)
 	if task.has("read"):
 		var job: Dictionary = s.records.reads[task.read]
 		if job.index == 0 and task.part >= 0:
-			s.network.receipt(s.records.originals[doc.original],action.actor,doc.attempt,doc.channel,
+			s.network.receipt(s.records.originals[doc.original],action.actor,doc.parts[task.part].attempt,task.channel,
 				"played" if task.stage == "play" else "opened")
 		job.index += 1
 		if job.index == job.items.size():
@@ -365,6 +441,7 @@ func _adopt(page: Dictionary) -> void:
 			piece.source_gaps = doc.gaps
 		if task.get("live",false):
 			piece.temporary = true
+		s.adopt_piece(s.records.originals[doc.original],actor,term,doc,piece,task.guard)
 		s.post(actor,term,"B3","portions",piece,task.guard)
 		var letter: Dictionary = s.records.originals[doc.original]
 		if letter.kind in ["reply","button"] and letter.has("relation"):
@@ -402,10 +479,9 @@ func _answer(scope: Dictionary, op: String, args: Dictionary) -> Dictionary:
 	if not args.get("receipt") is String or args.receipt == "" or args.get("version") != doc.version or args.get("part") != guard.part or not args.get("text") is String or args.text.is_empty() or not args.get("gaps",[]) is Array:
 		return {"status":"missing_basis"}
 	pending.erase(args.request)
-	var rule: Dictionary = s.catalog.channels[doc.channel]
-	if not s.authority.allows(scope.actor,guard.processing,doc.channel,s.now):
-		return {"status":"obsolete"}
-	var keep: bool = rule.get("functions",{}).has("store") and s.authority.allows(scope.actor,"store",doc.channel,s.now)
+	var channel: String = doc.parts[guard.part].channel
+	var rule: Dictionary = s.catalog.channels[channel]
+	var keep: bool = rule.get("functions",{}).has("store") and s.authority.allows(scope.actor,"store",channel,s.now)
 	var child: Dictionary = s.records.derived(doc,guard.part,guard.processing,args.text,s.now,doc.retain if keep else guard.until)
 	child.receipt = args.receipt
 	child.processing = guard.generation
@@ -439,34 +515,37 @@ func update() -> void:
 				continue
 			var ref: Dictionary = s.records.refs[item.handle]
 			var doc: Dictionary = s.records.docs[ref.doc]
-			if s.term_for(ref.actor).get("term") != ref.term or not s.authority.can_use(ref.actor,doc,"read",s.now):
+			if s.term_for(ref.actor).get("term") != ref.term or not can_use(ref.actor,doc):
 				item.revoked = true
 				s.records.refs.erase(item.handle)
 				s.post(ref.actor,ref.term,"B3","withdrawals",{"reference":item.handle,"status":"withdrawn"})
-	for id in devices.keys():
-		var doc: Dictionary = s.records.docs[id]
-		for part in devices[id].duplicate():
-			var row: Dictionary = doc.parts[part]
-			if s.now >= mini(doc.retain,row.value.get("until",doc.retain)):
-				storage[row.saved] -= row.bytes
-				devices[id].erase(part)
-		if devices[id].is_empty():
-			devices.erase(id)
 
 func deadlines() -> Array:
 	var list := []
 	for entry in pending.values() + permits.values():
 		list.append(entry.until)
-	for id in devices:
-		var doc: Dictionary = host.records.docs[id]
-		for index in devices[id]:
-			list.append(mini(doc.retain,doc.parts[index].value.get("until",doc.retain)))
+	for ref in host.records.refs.values():
+		var doc: Dictionary = host.records.docs[ref.doc]
+		for part in doc.parts:
+			list.append(Records.expiry(doc,part))
 	return list
 
 func capture() -> Dictionary:
-	return {"observations":observations,"storage":storage,"pending":pending,"permits":permits,"devices":devices}
+	return {"observations":observations,"pending":pending,"permits":permits}
 
 func restore(data: Dictionary) -> bool:
+	for doc in host.records.docs.values():
+		for index in doc.parts:
+			var piece: Dictionary = doc.parts[index]
+			if not piece.has("saved"):
+				continue
+			if not piece.saved is String or not piece.get("extent") is String or not host.catalog.channels.has(piece.channel):
+				return false
+			if host.catalog.channels[piece.channel].mode == "courier":
+				continue
+			var until := Records.expiry(doc,index)
+			if not host.operations.device.recorded(piece.saved,piece.extent,piece.value.text.to_utf8_buffer().size(),until):
+				return false
 	for key in capture():
 		if not data.get(key) is Dictionary:
 			return false

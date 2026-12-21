@@ -63,18 +63,16 @@ func sample(actor: String, field: String, rule: Dictionary):
 	return null
 
 func stimulus(draft, profile: Dictionary, action: Dictionary, at: int) -> void:
-	var point = position(action.subject)
-	if point == null:
-		draft.error = "missing_position"
-		return
 	var data: Dictionary = profile.get("data",{}).duplicate(true)
 	data.intensity = profile.intensity
 	var start: int = action.start
 	if action.has("speech"):
-		data.words = [{"from":at,"to":at,"text":action.speech}]
+		if action.get("sentence_version")==1:
+			data.sentence = {"from":start,"to":at,"text":action.speech,"version":1,
+				"receipt":action.utterance,"recording":action.get("recording",false)}
 	if action.has("contact"):
 		data.contact = action.contact
 		data.skill = profile.get("skill","")
-	draft.stimulate(action.id,profile.kind,point,profile.radius,data,start,at)
+	draft.emit_interval(action.id,profile.kind,profile.radius,data,start,at)
 	if profile.get("private",false) or action.op == "display":
 		draft.pulses.back().recipient = action.actor

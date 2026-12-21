@@ -15,12 +15,10 @@ func request(point: Dictionary, motion: Dictionary, party: Dictionary, profile: 
 	var req := {"id": JSON.stringify([motion.id, motion.generation, motion.from, motion.to, purpose]),
 		"version": 1, "point": point, "actor": motion.actor, "samples": motion.samples,
 		"participants": motion.get("participants", []), "together": motion.get("together", {}),
-		"others": motion.get("others", {}), "payloads": party.payloads, "exclude": party.exclude}
+		"others": motion.get("others", {}), "exclude": party.exclude}
 	var scope := {"purpose": purpose, "actor": req.actor, "since": point.at, "until": motion.to,
-		"radius": profile.radius, "exclude": req.exclude, "geometries": [],
+		"radius": profile.radius, "exclude": req.exclude,
 		"subjects": req.participants + req.others.keys()}
-	for payload in req.payloads:
-		scope.geometries.append(payload.geometry)
 	if purpose == "clearance":
 		req.merge({"step": profile.step, "distance": profile.distance, "sections": profile.sections})
 	elif purpose != _kind:

@@ -10,10 +10,12 @@ var cut: Dictionary
 var _catalog
 var _scope = {}
 
-func _init(catalog, current: Dictionary, rows: Dictionary, allowed: Dictionary, tolerance: float) -> void:
+func _init(catalog, current: Dictionary, rows: Dictionary, allowed: Dictionary, tolerance: float, view = null) -> void:
 	_catalog = catalog
-	index = Space.new(catalog)
-	index.rows = rows
+	index = view
+	if index == null:
+		index = Space.new(catalog)
+		index.rows = rows
 	cut = current.duplicate()
 	_scope = allowed
 	epsilon = tolerance
@@ -24,29 +26,56 @@ static func bounds(shape: Dictionary) -> AABB:
 		box = box.expand(vertex)
 	return box.grow(shape.radius)
 
-func measure(paths: Dictionary, moving: Array, begin: int, end: int, changed: Dictionary = {}) -> Dictionary:
+func measure(paths: Dictionary, moving: Array, begin: int, end: int, changed: Dictionary = {}, required_paths: Dictionary = {}) -> Dictionary:
 	var result = {"at":end,"point":cut,"purpose":"structure-sweep/1","revision":_catalog.revision(),
 		"coverage":[begin,end],"error_m":epsilon,"contacts":[]}
 	var pieces = {}
+	# Published sweeps use G3's existing links. A private cut uses its own rows.
+	var local_links: bool = index.point.is_empty()
 	for key in moving:
 		if not _scope.has(key) and not _scope.has(changed.get(key,{}).get("parent_source","")):
 			return {"error":"unbound_sweep"}
 	for id in index.rows.keys()+changed.keys():
 		var row: Dictionary = changed.get(id,index.rows.get(id,{}))
+		if local_links:
+			index.attach(id,row)
 		if pieces.has(id) or not row.get("present",true) or not row.get("geometry",{}).get("physical",false):
 			continue
 		var selection = index.moving(id,paths,begin,end,changed)
 		if selection.status!="ok":
 			return {"error":selection.status}
+		# Only forecasts have optional motion. A rejected move leaves the
+		# whole attachment tree with its original local placement.
+		if not required_paths.is_empty():
+			var root: String = id
+			while not root.is_empty() and not paths.has(root):
+				root = index.rows[root].placement.get("host","")
+			if paths.has(root) and not required_paths.has(root):
+				var retained: Dictionary = index.moving(id,required_paths,begin,end,changed)
+				if retained.status!="ok":
+					return {"error":retained.status}
+				selection.parts.append_array(retained.parts)
 		pieces[id] = selection.parts.filter(func(p): return "physical" in p.shape.uses)
+	# A tow translates the two vehicles together. Neither forms a stationary
+	# obstacle for the other. Structural movers still collide with each other.
+	var vehicles := {}
+	var convoy := {}
 	for id in moving:
-		var own: Dictionary = index.subtree([id])
-		if not pieces.has(id):
+		if index.rows.get(id,{}).get("kind") == "vehicle":
+			vehicles[id] = index.subtree([id])
+			convoy.merge(vehicles[id])
+	for id in moving:
+		var own: Dictionary = convoy if vehicles.has(id) else index.subtree([id])
+		var body: Array = pieces.get(id,[])
+		for child in vehicles.get(id,{}):
+			if index.rows[child].kind == "component":
+				body.append_array(pieces.get(child,[]))
+		if body.is_empty():
 			return {"error":"missing_mover"}
 		for other in pieces:
-			if id==other or own.has(other) or (other in moving and other<id):
+			if own.has(other) or (other in moving and other<id):
 				continue
-			for a in pieces[id]:
+			for a in body:
 				for b in pieces[other]:
 					if not a.box.grow(epsilon).intersects(b.box):
 						continue
@@ -70,7 +99,7 @@ func measure(paths: Dictionary, moving: Array, begin: int, end: int, changed: Di
 							result.contacts.clear()
 							result.at = at
 						var region = bounds(x).grow(epsilon).intersection(bounds(y).grow(epsilon))
-						result.contacts.append({"at":at,"a":id,"b":other,"first":a.part,"second":b.part,
+						result.contacts.append({"at":at,"a":id,"b":other,"target_kind":index.rows.get(other,{}).get("kind",""),"first":a.part,"second":b.part,
 							"normal":sep.normal,"region":region,"point":region.get_center(),"gap":sep.gap,
 							"relative":relative*1000000.0/maxi(1,end-begin)})
 	return result
@@ -116,7 +145,7 @@ func loads(rows: Dictionary, members: Dictionary, feet: Dictionary, moved: Dicti
 		var load = roots[id]
 		var weight = {}
 		var footprint = []
-		var stationary: Dictionary = {} if moved.has(id) else contacts_for.call(id)
+		var stationary: Dictionary = {} if load.members.keys().any(func(member): return moved.has(member)) else contacts_for.call(id)
 		if not stationary.is_empty():
 			if null in load.members.values():
 				return {"error":"missing_mass/"+id}
@@ -135,6 +164,12 @@ func loads(rows: Dictionary, members: Dictionary, feet: Dictionary, moved: Dicti
 			var item = index.moving(id,{},cut.at,cut.at,rows)
 			if item.status!="ok":
 				return {"error":item.status}
+			if rows[id].kind=="vehicle":
+				for child in load.members:
+					if rows[child].kind!="component": continue
+					var attached = index.moving(child,{},cut.at,cut.at,rows)
+					if attached.status!="ok": return {"error":attached.status}
+					item.parts.append_array(attached.parts)
 			for shape in item.parts:
 				if "physical" not in shape.shape.uses:
 					continue

@@ -5,10 +5,8 @@ var device
 var view = preload("../world/communication_view.gd").new()
 var active := {}
 var reading := {}
-var _owner: String
 
-func _init(owner: String, reader, slots, equipment, _appointments, register: Callable) -> void:
-	_owner = owner
+func _init(owner: String, reader, slots, equipment, register: Callable) -> void:
 	view.reader = reader
 	resources = slots
 	device = equipment
@@ -21,11 +19,7 @@ func close() -> void:
 	device = null
 	resources = null
 
-func storage(actor: String, channel: String, rule: Dictionary, now: int) -> Dictionary:
-	var item: Dictionary = device.available(actor,channel,rule,"store",now)
-	return {"item":item.item,"storage":item.storage} if item.get("device",false) else {}
-
-func begin(id: String, actor: String, channel: String, rule: Dictionary, op: String, cut: Dictionary, manual: bool, target := {}) -> Dictionary:
+func begin(id: String, actor: String, channel: String, rule: Dictionary, op: String, cut: Dictionary, manual: bool, target := {}, extra := {}) -> Dictionary:
 	if resources == null or id == "" or active.has(id):
 		return {"status":"obsolete"}
 	var grant: Dictionary = device.term(actor,cut.at)
@@ -33,12 +27,15 @@ func begin(id: String, actor: String, channel: String, rule: Dictionary, op: Str
 		return {"status":"unavailable"}
 	if manual and not view.operating(actor,op):
 		return {"status":"interrupted"}
-	var action: Dictionary = device.available(actor,channel,rule,op,cut.at,target)
+	var action: Dictionary = device.available(actor,channel,rule,op,cut.at,target,extra.get("record_bytes",0))
+	if action.has("status"):
+		return action
 	if action.is_empty():
 		return {"status":"unavailable"}
 	action.merge({"id":id,"actor":actor,"term":grant.term,
 		"channel":channel,"op":op,"start":cut.at,"seq":cut.seq,"due":cut.at + action.duration,"manual":manual})
-	if not resources.reserve(action,rule,_owner):
+	action.merge(extra)
+	if not resources.reserve.call(action,rule):
 		return {"status":"busy"}
 	active[id] = action
 	return {"status":"started","action":action}
@@ -64,9 +61,22 @@ func contribute(draft, action: Dictionary, rule: Dictionary, at: int) -> bool:
 		view.stimulus(draft,rule.effects[action.effect],action,at)
 	return true
 
+func interrupted_sound(action: Dictionary, until: int, rule: Dictionary):
+	if not action.has("speech") or until<=action.start: return null
+	var cut := {"run":view.reader.cursor().run,"at":action.start,"seq":action.seq}
+	var fragment: Dictionary = action.duplicate(true)
+	fragment.erase("speech")
+	fragment.erase("utterance")
+	var group = view.reader.begin(action.id,action.subject,"interrupted_speech",cut)
+	var profile: Dictionary = rule.effects.speech.duplicate(true)
+	profile.data = profile.get("data",{}).duplicate(true)
+	profile.data.interrupted = true
+	view.stimulus(group,profile,fragment,until)
+	return group
+
 func finish(id: String) -> void:
 	if active.erase(id):
-		resources.release(id,_owner)
+		resources.release.call(id)
 
 func display(token: String, action: Dictionary, span: Dictionary, effect: Array) -> void:
 	var ticket := {"id":token,"actor":action.actor,"term":action.term,"op":action.id,
@@ -88,11 +98,11 @@ func collect() -> Array:
 	return pages
 
 func capture() -> Dictionary:
-	return {"actions":active,"resources":resources.capture(_owner),"reading":reading,
-		"completed":{},"recognition":recognition.capture()}
+	return {"actions":active,"resources":resources.capture.call(),"reading":reading,
+		"recognition":recognition.capture()}
 
 func restore(saved: Dictionary, channels: Dictionary) -> bool:
-	for field in ["actions","resources","reading","completed","recognition"]:
+	for field in ["actions","resources","reading","recognition"]:
 		if not saved.get(field) is Dictionary:
 			return false
 	for id in saved.actions:
@@ -101,9 +111,9 @@ func restore(saved: Dictionary, channels: Dictionary) -> bool:
 			return false
 		if not channels.has(action.get("channel")) or not device.recognizes(action,channels[action.channel]):
 			return false
-	if not saved.completed.is_empty() or not recognition.restore(saved.recognition,saved.reading):
+	if saved.get("completed",{}) != {} or not recognition.restore(saved.recognition,saved.reading):
 		return false
-	if not resources.restore(saved.resources,saved.actions,channels,_owner):
+	if not resources.restore.call(saved.resources,saved.actions,channels):
 		return false
 	active = saved.actions
 	reading = saved.reading

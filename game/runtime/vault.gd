@@ -1,6 +1,7 @@
 extends RefCounted
 ## X2. Immutable chunks are shared by saved branches. Only the manifest is replaced.
-const FORMAT := "company-command/session/2"
+const PRIOR := "company-command/session/2"
+const FORMAT := "company-command/session/3"
 const ROOT := "user://world-segments/"
 const CHUNK := "company-command/chunk/2"
 
@@ -58,7 +59,7 @@ func load_slot(path: String) -> Dictionary:
 	if not path.simplify_path().begins_with("user://"):
 		return {}
 	var envelope := _load(path)
-	if envelope.get("format") != FORMAT:
+	if envelope.get("format") not in [PRIOR,FORMAT]:
 		return {}
 	return envelope.get("session", {})
 
@@ -85,7 +86,7 @@ func place(address: Dictionary) -> Dictionary:
 		return {"error":"unreadable_location"}
 	return state
 
-# E1 finishes and switches sessions on the main thread, without yielding.
+# X2 publishes one complete revision on the main thread.
 const CAMPAIGNS := "user://campaign-registers/"
 
 func campaign(id: String) -> Dictionary:
@@ -108,6 +109,9 @@ func commit_campaign(place_state: Dictionary, health: Dictionary, equipment: Dic
 	var book := campaign(id)
 	if book.has("error"):
 		return book.error
+	var previous: Dictionary = book.get("conclusions",{}).get(equipment.proof.branch,{})
+	if not previous.is_empty():
+		return "" if previous == equipment.proof else "conclusion_conflict"
 	if not place_state.is_empty():
 		var last := place(place_state.address)
 		if last.has("error") or last.get("revision",0)!=place_state.revision:
@@ -123,6 +127,13 @@ func commit_campaign(place_state: Dictionary, health: Dictionary, equipment: Dic
 	var proof: Dictionary = equipment.proof
 	if proof.version!=1 or proof.address!=place_state.get("address",{}):
 		return "foreign_conclusion"
+	var fleet: Dictionary = book.get_or_add("vehicles",{})
+	for root in equipment.get("vehicles",{}):
+		var hull: Dictionary = equipment.vehicles[root]
+		if hull.branch!=proof.branch or hull.at!=proof.at or hull.seq!=proof.seq or proof.get("vehicles",{}).get(root,{}).get("destination")!=hull.destination:
+			return "unconfirmed_vehicle"
+		if fleet.get(root,{}).get("revision",0)+1!=hull.revision: return "vehicle_revision_conflict"
+		fleet[root] = hull
 	var originals: Dictionary = book.get_or_add("equipment",{})
 	for key in equipment.items:
 		var item: Dictionary = equipment.items[key]
@@ -137,3 +148,21 @@ func commit_campaign(place_state: Dictionary, health: Dictionary, equipment: Dic
 	book.get_or_add("conclusions",{})[proof.branch] = proof
 	var status := _write(CAMPAIGNS+id.sha256_text(),book)
 	return "" if status==OK else "campaign_write/"+error_string(status)
+
+# No participant receives the slot, campaign writer or unrestricted campaign book.
+func scope(owner: String) -> Dictionary:
+	match owner:
+		"E2": return {"chunk":chunk,"put_chunk":put_chunk,"has_chunk":has_chunk}
+		"C2": return {"chunk":chunk,"put_chunk":put_chunk,"campaign":_section.bind("people")}
+		"H1": return {"place":place}
+		"H3": return {"campaign":_section.bind("vehicles")}
+		"E5": return {"campaign":_section.bind("equipment")}
+	return {}
+
+func _section(id: String, name: String) -> Dictionary:
+	var book := campaign(id)
+	if book.has("error"): return book
+	return {name:book.get(name,{})}
+
+func legacy_scope() -> Dictionary:
+	return {"chunk":chunk}

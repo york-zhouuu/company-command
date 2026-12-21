@@ -8,11 +8,42 @@ func _init(provider, appointments) -> void:
 	_directory = appointments
 
 func term(actor: String, at: int) -> Dictionary:
-	return _directory.active(actor,at) if _gear.get_ref()!=null else {}
+	return _directory.active.call(actor,at) if _gear.get_ref()!=null else {}
 
-func available(actor: String, channel: String, rule: Dictionary, op: String, now: int, target := {}) -> Dictionary:
+func available(actor: String, channel: String, rule: Dictionary, op: String, now: int, target := {}, required := 0) -> Dictionary:
 	var service = _gear.get_ref()
-	var grant := term(actor,now)
+	if service == null:
+		return {}
+	return _resolve(actor,channel,rule,op,service.facts.cursor(),term(actor,now),target,required)
+
+# Restore the original choice, including a degraded mode. Current damage or
+# reassignment may interrupt execution later, but cannot replace that choice.
+func recognizes(action: Dictionary, rule: Dictionary) -> bool:
+	var service = _gear.get_ref()
+	if not action.get("actor") is String or not action.get("channel") is String or not action.get("op") is String:
+		return false
+	if service == null or not action.get("seq") is int or not action.get("start") is int or not action.get("term") is int or not action.get("manual") is bool or not action.get("recipient",{}) is Dictionary:
+		return false
+	var current: Dictionary = service.facts.cursor()
+	var cut := {"run":current.run,"seq":action.seq,"at":action.start}
+	var record: Dictionary = _directory.history_at.call(current.at).get("terms",{}).get(action.actor,{}).get(action.term,{})
+	if not _directory.held_at.call(record,action.start):
+		return false
+	if service.facts.read(action.actor,["placement"],cut).get("status") != "present":
+		return false
+	var original := _resolve(action.actor,action.channel,rule,action.op,cut,record.grant,action.get("recipient",{}))
+	if original.is_empty() or action.get("due") != action.start + original.duration:
+		return false
+	# The next equipment wake is local to the current clock, not the use.
+	original.erase("until")
+	for key in original:
+		if action.get(key) != original[key]:
+			return false
+	return original.device or (not action.has("item") and not action.has("resources"))
+
+func _resolve(actor: String, channel: String, rule: Dictionary, op: String, cut: Dictionary, grant: Dictionary, target: Dictionary, required := 0) -> Dictionary:
+	var service = _gear.get_ref()
+	var now: int = cut.at
 	var fn: String = rule.get("functions",{}).get(op,"")
 	if grant.is_empty() or service==null:
 		return {}
@@ -22,10 +53,9 @@ func available(actor: String, channel: String, rule: Dictionary, op: String, now
 		return {}
 	var binding: Dictionary = grant.get("devices",{}).get(channel,{})
 	var host: String = binding.get("host",actor)
-	var cut: Dictionary = service.facts.cursor()
 	var item: String = binding.get("item","")
 	if binding.has("socket"):
-		var attached: Array = service.facts.read(binding.socket,["members"]).get("facts",{}).get("members",[])
+		var attached: Array = service.facts.read(binding.socket,["members"],cut).get("facts",{}).get("members",[])
 		item = ""
 		for candidate in attached:
 			var installed: Dictionary = service.row(candidate,cut)
@@ -43,15 +73,20 @@ func available(actor: String, channel: String, rule: Dictionary, op: String, now
 				return {}
 			anchor = mount.placement.host
 	if host!=actor and not binding.get("remote",false):
-		var person: Dictionary = service.facts.read(actor,["placement"]).get("facts",{})
-		if person.get("placement",{}).get("host")!=host:
-			return {}
+		var person: Dictionary = service.facts.read(actor,["placement"],cut).get("facts",{})
+		var seat: String = person.get("placement",{}).get("host","")
+		if seat!=host:
+			var station: Dictionary = service.facts.read(seat,["kind","placement","hull"],cut).get("facts",{})
+			if station.get("kind")!="component" or station.placement.get("host")!=host or not station.hull.get("usable",false): return {}
+			if binding.get("station")!=seat: return {}
 	var permit: Dictionary = row.service.get("backup",{}).get(fn,{})
 	if target.is_empty() or permit.get("target")!=target or permit.get("actor")!=actor or permit.get("term")!=grant.term or permit.get("until",0)<=now or permit.get("channel")!=channel or permit.get("epoch")!=row.service.epoch:
 		permit = {}
 	var use: Dictionary = service.capacity(item,fn,cut,permit)
 	if use.is_empty():
 		return {}
+	if required>0 and not _fits(row,use,now,required,false):
+		return {"status":"storage_full"}
 	use.duration = maxi(rule.duration,use.duration)
 	use.since = now
 	var boundary: int = grant.get("until",-1)
@@ -69,7 +104,29 @@ func held(actor: String, channel: String, rule: Dictionary, piece: Dictionary, n
 	if not action.has("item") or piece.get("carrier")!=action.item:
 		return false
 	var gear = _gear.get_ref()
-	return gear.row(action.item,gear.facts.cursor()).inscriptions.has(piece.extent)
+	return gear.row(action.item,gear.facts.cursor()).inscriptions.get(piece.extent) is int
+
+# A recorded communication has a release time. Personal notes do not.
+func recorded(item: String, extent: String, count: int, until: int) -> bool:
+	var gear = _gear.get_ref()
+	var cut: Dictionary = gear.facts.cursor()
+	var entry = gear.row(item,cut).get("inscriptions",{}).get(extent)
+	if cut.at>=until or count==0:
+		return entry == null
+	return entry is Dictionary and entry.bytes == count and entry.until == until
+
+# Start and commit can see different device contents.
+func _fits(row: Dictionary, use: Dictionary, at: int, count: int, note: bool) -> bool:
+	var model: Dictionary = _gear.get_ref().definition(row.model)
+	var remaining: int = model.functions[use.function].get("note_bytes",use.storage) if note else use.storage
+	if model.has("bytes"):
+		remaining = mini(remaining,model.bytes)
+	for entry in row.inscriptions.values():
+		if entry is int:
+			remaining -= entry
+		elif entry.until>at:
+			remaining -= entry.bytes
+	return remaining>=count
 
 func contribute(group, action: Dictionary, count := 0) -> bool:
 	if not action.device:
@@ -88,16 +145,12 @@ func contribute(group, action: Dictionary, count := 0) -> bool:
 		allowance.remaining -= action.cost
 		allowance.time -= action.duration
 	if count>0:
-		var model: Dictionary = provider.definition(row.model)
-		var spec: Dictionary = model.functions[action.function]
-		var remaining: int = spec.get("storage",action.storage) if action.has("record_bytes") else spec.get("note_bytes",action.storage)
-		if model.has("bytes"):
-			remaining = mini(remaining,model.bytes)
-		for size in row.inscriptions.values():
-			remaining -= size
-		if remaining<count:
+		if not _fits(row,action,action.due,count,not action.has("record_bytes")):
 			return false
-		part.set_entry(action.item,"inscriptions",action.id,count)
+		if action.has("record_bytes"):
+			part.set_entry(action.item,"inscriptions",action.id,{"bytes":count,"until":action.record_until})
+		else:
+			part.set_entry(action.item,"inscriptions",action.id,count)
 	if action.cooldown>0:
 		after.service.cooldown[action.function] = action.due+action.cooldown
 	var charge := preload("capabilities.gd").draw(after,action.cost)
@@ -106,6 +159,7 @@ func contribute(group, action: Dictionary, count := 0) -> bool:
 	group.include(part)
 	group.require("E5")
 	return true
+
 func linked(item: String, epoch: int, endpoint: Dictionary) -> bool:
 	var service = _gear.get_ref()
 	if service==null or not endpoint.has("item"):

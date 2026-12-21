@@ -22,6 +22,26 @@ func record(actor: String, job: Dictionary, form: String, start: int, point: Dic
 		"form": form, "data": detail.duplicate(true)}
 	if _rows.has(key):
 		return "duplicate" if _rows[key].item == item else "conflict"
+	# Only extend unissued, continuous work in the same observation window.
+	# The serial and original key remain stable until B2 takes the row.
+	if form in ["motion","effort","assisted","waiting"]:
+		for prior in _pending.get(actor,{}):
+			var prior_row: Dictionary = _rows[prior]
+			var last: Dictionary = prior_row.item
+			if prior_row.request != job.id or prior_row.generation != job.generation or prior_row.get("issued",false):
+				continue
+			if last.form != form or last.to != start or last.root != item.root:
+				continue
+			if form == "motion":
+				if last.data.finished:
+					continue
+				item.data.distance += last.data.distance
+			elif last.data != item.data:
+				continue
+			item.from = last.from
+			prior_row.get_or_add("first_end",last.to)
+			prior_row.item = item
+			return "pending"
 	var serial: int = _next.get(actor, 0) + 1
 	_next[actor] = serial
 	var row := {"item": item, "state": "pending", "request": job.id, "generation": job.generation, "serial": serial}
@@ -37,6 +57,7 @@ func _take(actor: String, since: int, count: int) -> Array:
 	for key in _pending.get(actor, {}):
 		var item: Dictionary = _rows[key].item
 		if item.from >= since:
+			_rows[key].issued = true
 			result.append(key)
 			if result.size() == count:
 				break
@@ -51,6 +72,7 @@ func _respond(key: String, status: String) -> String:
 	if not status in ACCEPTED and not status in RETURNED:
 		return "invalid_receipt"
 	row.state = status
+	row.erase("issued")
 	_pending[row.item.actor].erase(key)
 	return status
 
@@ -78,7 +100,10 @@ func restore(saved: Dictionary, facts) -> bool:
 			return false
 		if not item.get("from") is int or not item.get("to") is int or item.from < 0 or item.to < item.from:
 			return false
-		if key != JSON.stringify([row.request, row.generation, item.actor, item.form, item.from, item.to]):
+		var end = row.get("first_end",item.to)
+		if not end is int or end < item.from or end > item.to:
+			return false
+		if key != JSON.stringify([row.request, row.generation, item.actor, item.form, item.from, end]):
 			return false
 		if row.get("serial") != serials.get(item.actor, 0) + 1:
 			return false

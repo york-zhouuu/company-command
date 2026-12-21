@@ -19,7 +19,7 @@ func _reference(book: Dictionary, args: Dictionary, use: String, now: int) -> Di
 		if not file_available.call(book.actor,ref,known.version,now):
 			return {}
 		return {"status":"ok","reference":ref,"version":known.version,"until":known.until}
-	return physical.quote(book.actor,book.term,ref,known.version,args.get("part",-1),now)
+	return physical.quote.call(book.actor,book.term,ref,known.version,args.get("part",-1),now)
 
 func submit(book: Dictionary, s: Dictionary, op: String, args: Dictionary, now: int) -> Dictionary:
 	var owner := Materials.key(s)
@@ -109,7 +109,7 @@ func submit(book: Dictionary, s: Dictionary, op: String, args: Dictionary, now: 
 	if external:
 		reply = sources.message(book.actor,mode,data)
 	else:
-		reply = physical.submit(book.actor,book.term,mode,data,until)
+		reply = physical.submit.call(book.actor,book.term,mode,data,until)
 	if reply.status != "accepted":
 		return reply
 	var row := {"id":reply.operation,"mode":mode,"status":"reading","results":[],"provider":"B1" if external else "E3",
@@ -128,7 +128,7 @@ func stop(book: Dictionary, row: Dictionary, now: int) -> void:
 	if row.provider == "B1":
 		sources.message(book.actor,"stop",{"id":Vault.identity(),"operation":row.id})
 	else:
-		physical.cancel(row.id,book.actor,row.term)
+		physical.cancel.call(row.id,book.actor,row.term)
 	row.status = "stopped"
 	row.elapsed = now-row.at
 
@@ -172,7 +172,7 @@ func refresh(book: Dictionary, now: int, schedule: Callable) -> void:
 	for note in book.notes.values():
 		if note.closed:
 			continue
-		var valid: bool = note.term == book.term and note.parts.all(func(piece): return physical.accessible(book.actor,book.term,note.channel,piece,now))
+		var valid: bool = note.term == book.term and note.parts.all(func(piece): return physical.accessible.call(book.actor,book.term,note.channel,piece,now))
 		if not valid and not note.get("lost",false):
 			note.lost = true
 			var affected := []

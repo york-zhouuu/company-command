@@ -1,4 +1,5 @@
 extends RefCounted
+const Deadlines = preload("../core/deadlines.gd")
 ## Only personal values enter a packet. The dependency map never travels
 ## to a model, and no spatial operation acquires a world reader.
 const Vault = preload("../runtime/vault.gd")
@@ -8,8 +9,6 @@ static func key(s: Dictionary) -> String:
 	return JSON.stringify([s.term,s.role,s.post,s.purpose,s.work,s.generation])
 
 static func permits(s: Dictionary, row: Dictionary) -> bool:
-	if s.role == "B4":
-		return row.kind in ["B2","B1","notice","D1"] and not row.restricted
 	return s.role in ["C1","C3"]
 
 static func matches(book: Dictionary, s: Dictionary, packet: Dictionary) -> bool:
@@ -25,7 +24,7 @@ static func check(book: Dictionary, s: Dictionary, packet: Dictionary, now: int)
 	if not matches(book,s,packet):
 		return {"status":"unavailable"}
 	var view: Dictionary = packet.view
-	if now >= view.until or packet.get("closed",false):
+	if not Deadlines.before(now,view.until) or packet.get("closed",false):
 		return {"status":"expired"}
 	var changed := []
 	for id in packet.versions:
@@ -84,7 +83,7 @@ static func describe(item: Dictionary) -> String:
 static func build(book: Dictionary, s: Dictionary, args: Dictionary, p: Dictionary, now: int) -> Dictionary:
 	var until := mini(mini(s.until,now+p.lifetime),args.get("until",s.until))
 	var room := mini(p.budget,args.get("budget",p.budget))
-	if until <= now or room <= 0:
+	if not Deadlines.before(now,until) or room <= 0:
 		return {"status":"invalid_range"}
 	var owner := key(s)
 	var work: Dictionary = book.work.get(owner,{})
