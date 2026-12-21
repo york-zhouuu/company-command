@@ -1,0 +1,110 @@
+extends RefCounted
+## C2. A term is a deployment-specific grant. A post can temporarily have no holder.
+var terms := {}
+var posts := {}
+var directory := {}
+var alive: Callable
+var changes := []
+
+func configure(roster: Dictionary, attendance: Callable) -> String:
+	alive = attendance
+	for actor in roster:
+		if not roster[actor] is Dictionary or not appoint(actor, roster[actor], 0):
+			return "invalid_appointment/" + str(actor)
+	return ""
+
+func appoint(actor: String, grant: Dictionary, now: int) -> bool:
+	var old: Dictionary = terms.get(actor, {})
+	if not grant.get("term") is int or grant.term <= old.get("term", 0) or grant.get("until", now + 1) <= now:
+		return false
+	for field in ["posts","groups","rights","channels","contacts","fields"]:
+		if not grant.get(field, []) is Array:
+			return false
+	if not grant.get("devices", {}) is Dictionary:
+		return false
+	for post in grant.get("posts", []):
+		var current: String = holder(post, now)
+		if current != "" and current != actor:
+			return false
+	for post in old.get("posts", []):
+		if posts.get(post) == actor:
+			posts.erase(post)
+	var term := grant.duplicate(true)
+	term.actor = actor
+	term.since = now
+	terms[actor] = term
+	for post in term.get("posts", []):
+		posts[post] = actor
+	changes.append(term.duplicate(true))
+	return true
+
+func active(actor: String, now: int) -> Dictionary:
+	var term: Dictionary = terms.get(actor, {})
+	if term.is_empty() or now >= term.get("until", now + 1) or not alive.call(actor):
+		return {}
+	return term
+
+func holder(post: String, now: int) -> String:
+	var actor: String = posts.get(post, "")
+	return actor if not active(actor, now).is_empty() else ""
+
+func audience(target: Dictionary, now: int) -> Array:
+	var who: String = target.id
+	match target.kind:
+		"person": return [who] if not active(who, now).is_empty() else []
+		"post": return [holder(who, now)]
+		"group":
+			var members := []
+			for actor in terms:
+				if who in active(actor, now).get("groups", []):
+					members.append(actor)
+			members.sort()
+			return members
+	return []
+
+func deposit(post: String, ref: String, expiry: int) -> void:
+	directory.get_or_add(post, {})[ref] = expiry
+
+func rebind(actor: String, post: String, now: int) -> Array:
+	if holder(post, now) != actor:
+		return []
+	var available := []
+	for ref in directory.get(post, {}):
+		if directory[post][ref] > now:
+			available.append(ref)
+	return available
+
+func history_at(now: int) -> Dictionary:
+	var known := {}
+	var current := {}
+	for term in changes:
+		if not term is Dictionary or not term.get("actor") is String or not term.get("term") is int or not term.get("since") is int:
+			return {}
+		for field in ["posts","groups","rights","channels","contacts","fields"]:
+			if not term.get(field,[]) is Array:
+				return {}
+		var prior: Dictionary = current.get(term.actor,{})
+		if term.term <= prior.get("term",0) or term.since < prior.get("since",0) or term.since > now:
+			return {}
+		if not term.get("until",term.since + 1) is int or term.get("until",term.since + 1) <= term.since:
+			return {}
+		if not prior.is_empty():
+			known[term.actor][prior.term].end = term.since
+		current[term.actor] = term
+		known.get_or_add(term.actor,{})[term.term] = {"grant":term,"end":now}
+	return {"terms":known} if current == terms else {}
+
+func capture() -> Dictionary:
+	return {"terms": terms.duplicate(true), "posts": posts.duplicate(), "directory": directory.duplicate(true), "changes": changes.duplicate(true)}
+
+func restore(state: Dictionary) -> bool:
+	if not state.get("terms") is Dictionary or not state.get("posts") is Dictionary or not state.get("directory") is Dictionary or not state.get("changes") is Array:
+		return false
+	for post in state.posts:
+		if not post in state.terms.get(state.posts[post], {}).get("posts", []):
+			return false
+	terms = state.terms.duplicate(true)
+	posts = state.posts.duplicate()
+	directory = state.directory.duplicate(true)
+	changes = state.changes.duplicate(true)
+	return true

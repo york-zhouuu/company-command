@@ -1,8 +1,9 @@
 config_version=5
 [application]
-config/name="车站 · 连队指挥"
-run/main_scene="res://bridges.tscn"
+config/name="连队指挥"
 config/features=PackedStringArray("4.4", "GL Compatibility")
+[autoload]
+Battle="*res://runtime/battle.gd"
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=800

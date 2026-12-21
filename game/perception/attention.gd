@@ -1,0 +1,199 @@
+extends RefCounted
+## Time and resources here are personal. There is no input for allegiance,
+## mission value, AI preferences or arrival order.
+var _p: Dictionary
+var _state: Dictionary
+var noticed := []
+var missed := []
+
+func _init(profile: Dictionary, state: Dictionary) -> void:
+	_p = profile
+	_state = state
+
+func _drop(cue: Dictionary, reason: String) -> void:
+	missed.append({"at": cue.to, "proof": cue.proof, "reason": reason})
+
+func _mask(cues: Array) -> Array:
+	var result := []
+	for cue in cues:
+		if not cue.sense in ["sound", "vibration"]:
+			result.append(cue)
+			continue
+		var noise := 0.0
+		var indistinct := false
+		for other in cues:
+			if is_same(other, cue) or other.sense != cue.sense or other.to < cue.from or other.from > cue.to:
+				continue
+			noise += other.level
+			if cue.region == other.region and other.level * _p.mask_ratio >= cue.level:
+				indistinct = true
+		if noise > cue.level * _p.mask_ratio:
+			_drop(cue, "masked")
+			continue
+		var audible: Dictionary = cue.duplicate(true)
+		if noise >= cue.level / _p.mask_ratio:
+			audible.features.clear()
+		if indistinct:
+			audible.features.clear()
+			audible.source = "mixed"
+			audible.cause = []
+			audible.location = {}
+		result.append(audible)
+	return result
+
+func _pool(cues: Array) -> Array:
+	var groups := {}
+	for cue in _mask(cues):
+		var key := JSON.stringify([cue.sense, cue.region])
+		# Samples at the same resolution are one impression. Never reveal
+		# object counts from pieces or traces that cannot be separated.
+		var prior: Dictionary = groups.get(key, {})
+		if prior.is_empty():
+			cue.track = key
+			cue.duration = cue.to - cue.from
+			groups[key] = cue
+			continue
+		var overlap := maxi(0, mini(prior.to, cue.to) - maxi(prior.from, cue.from))
+		prior.duration += maxi(0, cue.to - cue.from - overlap)
+		prior.from = mini(prior.from, cue.from)
+		prior.to = maxi(prior.to, cue.to)
+		prior.level = maxf(prior.level, cue.level)
+		prior.load = maxf(prior.load, cue.load)
+		if cue.source == "mixed" or prior.source == "mixed":
+			prior.source = "mixed"
+			prior.cause = []
+			prior.location = {}
+			prior.features.clear()
+		else:
+			for part in cue.features:
+				if not prior.features.has(part):
+					prior.features.append(part)
+		if cue.source == "direct" and prior.source == "direct" and prior.proof[0] == "surface" and cue.proof[0] == "surface" and prior.proof[1] != cue.proof[1]:
+			prior.features = prior.features.filter(func(detail): return cue.features.has(detail))
+			prior.erase("patch")
+			prior.source = "mixed"
+		if prior.cause != cue.cause and not prior.cause.is_empty():
+			prior.cause = []
+		if prior.experience.is_empty() or cue.experience == "shock":
+			prior.experience = cue.experience
+		if prior.source == "direct" and cue.has("patch"):
+			prior.patch = cue.patch
+		prior.get_or_add("related", []).append(cue.proof)
+	return groups.values()
+
+func _rank(cue: Dictionary) -> void:
+	var held: Dictionary = _state.held.get(cue.track, {})
+	var duration: int = held.get("duration", 0) if held.get("until", -1) >= cue.from else 0
+	cue.invested = duration + cue.duration
+	cue.cost = _p.channels[cue.sense].cost
+	cue.sudden = cue.original[0] == cue.from and cue.level >= _p.capture and held.get("level", 0) < _p.capture
+	cue.priority = 3 if cue.sudden else (2 if duration > 0 else (1 if cue.focus.get("sense") == cue.sense else 0))
+	cue.score = [cue.priority, cue.level, duration, cue.alignment]
+
+static func _before(a: Dictionary, b: Dictionary) -> bool:
+	for i in a.score.size():
+		if a.score[i] != b.score[i]:
+			return a.score[i] > b.score[i]
+	return false
+
+func resolve(cues: Array, now: int, awake: bool) -> void:
+	# A sudden sound may take the rest of an utterance, never its past.
+	# Split at physical onsets, offsets and recovery, independent of paging.
+	var events := {}
+	for cue in cues:
+		events.get_or_add(cue.from, []).append(cue)
+		events.get_or_add(cue.to + 1, [])
+		if cue.level >= _p.capture:
+			events.get_or_add(cue.to + _p.hold + _p.recovery, [])
+	if _state.recover > 0:
+		events.get_or_add(_state.recover, [])
+	var edges := events.keys()
+	edges.sort()
+	var active := []
+	for i in range(1, edges.size()):
+		var left: int = edges[i - 1]
+		var right: int = edges[i] - 1
+		active = active.filter(func(c): return c.to >= left)
+		active.append_array(events[left])
+		if active.is_empty():
+			continue
+		var portion := []
+		for cue in active:
+			var slice: Dictionary = cue.duplicate(true)
+			slice.from = left
+			slice.to = right
+			slice.original = [cue.from, cue.to]
+			if slice.features.any(func(f): return f.has("end")):
+				slice.features = slice.features.filter(func(f): return not f.has("end") or f.end >= left and f.end <= right)
+			portion.append(slice)
+		_compete(portion, now)
+	if not awake:
+		_state.held.clear()
+		_state.recover = 0
+	else:
+		for track in _state.held.keys():
+			if _state.held[track].until < now:
+				_state.held.erase(track)
+
+func _compete(cues: Array, now: int) -> void:
+	var contenders := []
+	for cue in _pool(cues):
+		_rank(cue)
+		if cue.sense in cue.focus.get("ignore", []) and not cue.sudden:
+			_drop(cue, "ignored")
+			continue
+		contenders.append(cue)
+	contenders.sort_custom(_before)
+	var available: float = _p.capacity
+	var held := {}
+	var i := 0
+	while i < contenders.size():
+		var j := i + 1
+		var first: Dictionary = contenders[i]
+		var cost: float = first.cost
+		while j < contenders.size() and contenders[j].score == first.score:
+			cost += contenders[j].cost
+			j += 1
+		var burden: float = first.load
+		for index in range(i + 1, j):
+			burden = maxf(burden, contenders[index].load)
+		var budget: float = available if first.sudden else available / (1.0 + burden)
+		if first.sudden:
+			_state.recover = maxi(_state.recover, first.original[1] + _p.hold + _p.recovery)
+		for n in range(i, j):
+			var cue: Dictionary = contenders[n]
+			if cue.level < _p.capture and cue.from < _state.recover:
+				_drop(cue, "attention_shift")
+				continue
+			if budget < cost:
+				_drop(cue, "competition")
+				continue
+			held[cue.track] = {"duration": cue.invested, "until": cue.to + _p.hold, "level": cue.level}
+			var integration: int = _p.channels[cue.sense].integration
+			if cue.level < _p.capture and cue.invested < integration:
+				_drop(cue, "short_exposure")
+				continue
+			var details := []
+			var contacts := []
+			for feature in cue.features:
+				if feature.exposure <= cue.invested and (not feature.has("start") or cue.to - cue.invested <= feature.start):
+					if feature.kind == "contact_marker":
+						contacts.append(feature.value)
+						continue
+					var resolved: Dictionary = feature.duplicate(true)
+					resolved.erase("exposure")
+					resolved.erase("end")
+					resolved.erase("start")
+					details.append(resolved)
+			if cue.has("patch") and cue.patch.samples.size() >= 2 and cue.invested >= integration:
+				details.append({"kind": "clear_sightlines", "value": cue.patch.samples, "precision": "sampled_only"})
+			var material := {"from": cue.from, "to": cue.to, "formed": cue.to, "available": now, "sense": cue.sense, "source": cue.source,
+				"location": cue.location, "features": details, "limits": ["sampled_only"] if not details.is_empty() else ["unresolved"], "resolution": "impression" if details.is_empty() else "partial"}
+			noticed.append({"contacts":contacts,"contact": cue.get("contact", cue.original), "material": material, "proof": cue.proof, "related": cue.get("related", []),
+				"cause": cue.cause, "experience": cue.experience, "degree": "strong" if cue.level >= _p.capture else "felt"})
+			available -= cue.cost
+		i = j
+	for key in _state.held:
+		if not held.has(key) and _state.held[key].until >= now:
+			held[key] = _state.held[key]
+	_state.held = held

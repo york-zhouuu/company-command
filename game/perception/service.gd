@@ -1,0 +1,335 @@
+extends RefCounted
+## B2. Only the settlement callback can open observations. The agenda job
+## is a deadline, not a world mutation or a decision on behalf of an actor.
+const Inputs = preload("inputs.gd")
+const Sampling = preload("sampling.gd")
+const Senses = preload("senses.gd")
+const Attention = preload("attention.gd")
+const Delivery = preload("delivery.gd")
+const Vault = preload("../runtime/vault.gd")
+const FORMAT := "personal-perception/1"
+const ALARM := "observe"
+var _issue: Callable
+var _clock
+var _ports := {}
+var _phase := "preparing"
+var _books := {}
+var _profiles := {}
+var _bindings := {}
+var _readers := {}
+var _last := []
+var _serial := 0
+var _saved := {}
+var _survey
+var _started := false
+var _recognition := {}
+var _legacy := false
+
+func install(issue: Callable, channel, content: Dictionary, _restoring: bool) -> String:
+	if content.get("version", 1) != 1:
+		return "unsupported_version"
+	_issue = issue
+	_clock = channel
+	return ""
+
+func bind_reading(channel, owner: String) -> void:
+	_recognition[owner] = channel
+
+func _point() -> Dictionary:
+	return _ports.point.call()
+
+func _cut(pair: Array) -> Dictionary:
+	return {"run": _point().run, "seq": pair[0], "at": pair[1]}
+
+func _new_book(grant: Dictionary, start: Dictionary) -> Dictionary:
+	return {"entry": start.seq, "since": start.at, "profile": grant.key, "revision": grant.revision,
+		"active": true, "cursor": [start.seq, start.at], "observed": [start.seq, start.at],
+		"deadline": start.at, "closed_before": start.at, "attention": {"held": {}, "recover": 0},
+		"receipts": {}, "waiting": [], "contacts": {}, "links": {}, "experiences": {},
+		"B3": Delivery.stream(), "C5": Delivery.stream(), "history": []}
+
+func _refresh(cut: Dictionary) -> String:
+	var present: Dictionary = _ports.attendance.call()
+	for actor in _profiles.keys():
+		if not present.has(actor):
+			for channel in _recognition.values():
+				channel.settle(actor,cut,true)
+			_books[actor].active = false
+			_books[actor].ended = [cut.seq, cut.at]
+			_bindings.erase(actor)
+			_release(actor)
+			_profiles.erase(actor)
+	for actor in present:
+		if _profiles.has(actor):
+			continue
+		var grant: Dictionary = present[actor]
+		if _books.has(actor) and not _books[actor].active:
+			return "C2/reused_attendance"
+		if not _books.has(actor):
+			var start := cut if _legacy else _cut([grant.seq, grant.since])
+			_books[actor] = _new_book(grant, start)
+		_profiles[actor] = grant.profile
+		_bindings[actor] = {}
+	return ""
+
+func connect_owners(resources: Dictionary) -> String:
+	_ports = resources
+	var cut := _point()
+	if not _saved.is_empty():
+		if not _recover(cut):
+			return "B2/incompatible_checkpoint"
+		_saved.clear()
+	else:
+		_last = [cut.seq, cut.at]
+	return _refresh(cut)
+
+func _release(actor: String) -> void:
+	if _readers.has(actor):
+		_readers[actor].revoke()
+		_readers.erase(actor)
+
+func set_phase(phase: String) -> void:
+	_phase = phase
+	if phase != "running" and _survey != null:
+		_survey.cancel()
+	if phase != "running":
+		for actor in _readers.keys():
+			_release(actor)
+	if phase in ["finished", "history", "closed"]:
+		_bindings.clear()
+
+func collect() -> void:
+	if not _started:
+		_started = true
+		_plan(_point().at)
+
+func _plan(at: int) -> String:
+	var prior: Dictionary = _clock.result(ALARM)
+	var due := -1
+	for actor in _profiles:
+		var next: int = _books[actor].deadline
+		due = next if due == -1 else mini(due, next)
+	if prior.status == "pending":
+		if prior.due == due:
+			return ""
+		_clock.cancel(prior)
+	if due < 0:
+		return ""
+	var ticket: Dictionary = _clock.plan(ALARM, prior.get("generation", 0), maxi(at, due), {})
+	return "" if ticket.status == "scheduled" else "B2/" + ticket.status
+
+func prepare(_job: Dictionary, _at: int) -> Dictionary:
+	return {"result": {"status": "due"}}
+
+func observe_boundary(cut: Dictionary, serial: int) -> String:
+	if _phase != "running" or serial == _serial and _last == [cut.seq, cut.at]:
+		return ""
+	var issue := _refresh(cut)
+	if not issue.is_empty():
+		return issue
+	for actor in _profiles:
+		var book: Dictionary = _books[actor]
+		if book.get("round", -1) == serial:
+			continue
+		# A mid-window focus change can expire before the original alarm.
+		var current: Dictionary = _ports.conditions.call(actor, cut)
+		if current.status != "ok":
+			return "E2/" + current.status
+		if book.get("awake", true) != current.awake:
+			book.deadline = cut.at
+		book.awake = current.awake
+		if current.focus.has("until"):
+			book.deadline = mini(book.deadline, current.focus.until)
+		if not _readers.has(actor):
+			_readers[actor] = _issue.call({"actor": actor})
+			if _readers[actor] != null:
+				var held := Inputs.contacts(_readers[actor], _profiles[actor], _cut(book.observed), _cut(book.cursor))
+				if held.has("error"):
+					_release(actor)
+					return held.error
+		var reader = _readers[actor]
+		if reader == null:
+			_readers.erase(actor)
+			return "E1/observer"
+		issue = Inputs.acquire(book, actor, reader, _ports, cut)
+		if issue.is_empty():
+			issue = _gather(actor, reader, book, cut, serial)
+		if not issue.is_empty():
+			return issue
+	var scheduling := _plan(cut.at)
+	if not scheduling.is_empty():
+		return scheduling
+	_last = [cut.seq, cut.at]
+	_serial = serial
+	_legacy = false
+	return ""
+
+func _gather(actor: String, reader, book: Dictionary, cut: Dictionary, serial: int) -> String:
+	var p: Dictionary = _profiles[actor]
+	# Re-enter an open exposure interval on its original basis. The reader's
+	# permission to use a reference is transient, never part of a checkpoint.
+	var signals := Inputs.contacts(reader, p, _cut(book.cursor), cut)
+	if signals.has("error"):
+		return signals.error
+	for item in signals.items:
+		book.contacts[JSON.stringify(item.ref)] = item
+	book.cursor = signals.covered
+	if cut.at >= book.deadline:
+		var result := _resolve(actor, reader, book, cut, serial, p)
+		if not result.is_empty():
+			return result
+		reader.release_stimuli(cut.seq)
+	book.round = serial
+	return ""
+
+func _resolve(actor: String, reader, book: Dictionary, cut: Dictionary, serial: int, p: Dictionary) -> String:
+	var state: Dictionary = _ports.conditions.call(actor, cut)
+	if state.status != "ok":
+		return "E2/" + state.status
+	_survey = Sampling.new(_issue, _ports, actor, p)
+	var senses = Senses.new(actor, p, _ports, _survey)
+	var feedback := []
+	for key in book.waiting:
+		feedback.append(book.receipts[key].item)
+	var receipts := {}
+	senses.feedback(feedback, cut.run, receipts)
+	senses.vision(_survey.vision(_cut(book.observed), cut))
+	senses.signals(reader, book.contacts.values(), receipts, book.closed_before)
+	if not _survey.fault.is_empty() or not senses.fault.is_empty():
+		var reason: String = _survey.fault if not _survey.fault.is_empty() else senses.fault
+		_survey.cancel()
+		_survey = null
+		return reason
+	var attention = Attention.new(p, book.attention)
+	attention.resolve(senses.cues, cut.at, state.awake)
+	for decision in attention.noticed:
+		Delivery.publish(book, decision)
+		for channel in _recognition.values():
+			channel.noticed(actor,decision)
+	for channel in _recognition.values():
+		channel.settle(actor,cut)
+	book.history.append({"round": serial, "start": book.observed, "end": [cut.seq, cut.at],
+		"coverage": _survey.coverage, "gaps": _survey.gaps, "physical": senses.omissions,
+		"missed": attention.missed, "noticed": attention.noticed, "receipts": book.waiting.duplicate(),
+		"contacts": book.contacts.values().map(func(item): return {"ref": item.ref, "root": item.root, "effect": item.effect, "branch": item.branch, "segment": item.segment, "contacts": item.contacts}), "attention": book.attention.duplicate(true)})
+	_survey = null
+	book.waiting.clear()
+	book.contacts.clear()
+	book.observed = [cut.seq, cut.at]
+	book.closed_before = cut.at
+	book.deadline = cut.at + p.period
+	var release: int = state.focus.get("until", 0)
+	if release > cut.at:
+		book.deadline = mini(book.deadline, release)
+	if book.attention.recover > cut.at:
+		book.deadline = mini(book.deadline, book.attention.recover)
+	return ""
+
+func bind_use(actor: String, role: String, version: int, check: Callable):
+	if not role in ["D3", "B3", "C5"] or not _bindings.has(actor):
+		return null
+	var generation := Vault.identity()
+	if version == Delivery.VERSION:
+		_bindings[actor][role] = generation
+	return Delivery.Port.new(self, actor, role, version, check, generation)
+
+func _authorized(actor: String, role: String, generation: String) -> Dictionary:
+	if _phase != "running" or _bindings.get(actor, {}).get(role) != generation:
+		return {}
+	return _books[actor]
+
+func capture() -> Dictionary:
+	var cut := _point()
+	return {"format": FORMAT, "point": [cut.seq, cut.at], "last": _last.duplicate(),
+		"round": _serial, "books": _books.duplicate(true), "started": _started}
+
+func restore(state: Dictionary) -> bool:
+	_legacy = state == {"legacy_boundary": true}
+	if _legacy:
+		return true
+	if state.get("format") != FORMAT or not state.get("books") is Dictionary:
+		return false
+	_saved = state.duplicate(true)
+	return true
+
+func _recover(cut: Dictionary) -> bool:
+	if _saved.get("point") != [cut.seq, cut.at] or not _saved.get("round") is int or not _saved.get("started") is bool:
+		return false
+	if not _valid_cut(_saved.get("last"), cut):
+		return false
+	var grants: Dictionary = _ports.attendance.call()
+	var due := -1
+	for actor in grants:
+		if not _saved.books.get(actor) is Dictionary:
+			return false
+	for actor in _saved.books:
+		var book: Dictionary = _saved.books[actor]
+		if book.get("active") != grants.has(actor) or not _valid_cut(book.get("cursor"), cut) or not _valid_cut(book.get("observed"), cut):
+			return false
+		for field in ["contacts", "receipts", "links", "experiences", "attention", "B3", "C5"]:
+			if not book.get(field) is Dictionary:
+				return false
+		if not book.get("history") is Array or not book.get("waiting") is Array:
+			return false
+		if not Delivery.valid(book.B3, cut.at) or not Delivery.valid(book.C5, cut.at):
+			return false
+		for key in book.waiting:
+			if not book.receipts.has(key) or book.receipts[key].state != "accepted":
+				return false
+		if not book.get("since") is int or not book.get("entry") is int or not book.get("closed_before") is int or not book.get("deadline") is int:
+			return false
+		if not book.attention.get("held") is Dictionary or not book.attention.get("recover") is int:
+			return false
+		if not book.active:
+			continue
+		var grant: Dictionary = grants[actor]
+		if book.get("profile") != grant.key or book.get("revision") != grant.revision or book.since < grant.since or book.entry < grant.seq:
+			return false
+		if book.deadline < cut.at or book.closed_before != book.observed[1] or book.observed[0] > book.cursor[0]:
+			return false
+		var reader = _issue.call({"actor": actor})
+		if reader == null:
+			return false
+		if _ports.windows.call(actor, _cut(book.observed), _cut(book.cursor)).is_empty() or _ports.conditions.call(actor, _cut(book.cursor)).status != "ok":
+			reader.revoke()
+			return false
+		var page := Inputs.contacts(reader, grant.profile, _cut(book.observed), _cut(book.cursor))
+		reader.revoke()
+		if page.has("error") or page.items.size() != book.contacts.size():
+			return false
+		for item in page.items:
+			var ref := JSON.stringify(item.ref)
+			if not book.contacts.has(ref):
+				return false
+			var prior: Dictionary = book.contacts[ref]
+			prior.published.run = cut.run
+			if prior != item:
+				return false
+		due = book.deadline if due == -1 else mini(due, book.deadline)
+	var timer: Dictionary = _clock.result(ALARM)
+	if _saved.started and (timer.status == "pending") != (due != -1):
+		return false
+	if timer.status == "pending" and timer.due != due:
+		return false
+	_books = _saved.books.duplicate(true)
+	_last = _saved.last.duplicate()
+	_serial = _saved.round
+	_started = _saved.started
+	return true
+
+static func _valid_cut(pair, cut: Dictionary) -> bool:
+	return pair is Array and pair.size() == 2 and pair[0] is int and pair[1] is int and pair[0] >= 1 and pair[0] <= cut.seq and pair[1] >= 0 and pair[1] <= cut.at
+
+func history() -> Dictionary:
+	if not _phase in ["finished", "history"]:
+		return {"status": "forbidden"}
+	return {"status": "ok", "format": FORMAT, "people": _books.duplicate(true)}
+
+func close() -> void:
+	set_phase("closed")
+	_ports.clear()
+	_recognition.clear()
+	_profiles.clear()
+	_books.clear()
+	_issue = Callable()
+	_clock = null

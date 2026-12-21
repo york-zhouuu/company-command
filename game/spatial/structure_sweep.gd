@@ -1,0 +1,176 @@
+extends RefCounted
+## Private G3 work area for one E2 physical cut. It never joins the public
+## spatial timeline. The same convex queries also measure carried shapes.
+const Space = preload("index.gd")
+const Contacts = preload("contacts.gd")
+const Geo = preload("geometry.gd")
+var index
+var epsilon: float
+var cut: Dictionary
+var _catalog
+var _scope = {}
+
+func _init(catalog, current: Dictionary, rows: Dictionary, allowed: Dictionary, tolerance: float) -> void:
+	_catalog = catalog
+	index = Space.new(catalog)
+	index.rows = rows
+	cut = current.duplicate()
+	_scope = allowed
+	epsilon = tolerance
+
+static func bounds(shape: Dictionary) -> AABB:
+	var box = AABB(shape.points[0],Vector3.ZERO)
+	for vertex in shape.points:
+		box = box.expand(vertex)
+	return box.grow(shape.radius)
+
+func measure(paths: Dictionary, moving: Array, begin: int, end: int, changed: Dictionary = {}) -> Dictionary:
+	var result = {"at":end,"point":cut,"purpose":"structure-sweep/1","revision":_catalog.revision(),
+		"coverage":[begin,end],"error_m":epsilon,"contacts":[]}
+	var pieces = {}
+	for key in moving:
+		if not _scope.has(key) and not _scope.has(changed.get(key,{}).get("parent_source","")):
+			return {"error":"unbound_sweep"}
+	for id in index.rows.keys()+changed.keys():
+		var row: Dictionary = changed.get(id,index.rows.get(id,{}))
+		if pieces.has(id) or not row.get("present",true) or not row.get("geometry",{}).get("physical",false):
+			continue
+		var selection = index.moving(id,paths,begin,end,changed)
+		if selection.status!="ok":
+			return {"error":selection.status}
+		pieces[id] = selection.parts.filter(func(p): return "physical" in p.shape.uses)
+	for id in moving:
+		var own: Dictionary = index.subtree([id])
+		if not pieces.has(id):
+			return {"error":"missing_mover"}
+		for other in pieces:
+			if id==other or own.has(other) or (other in moving and other<id):
+				continue
+			for a in pieces[id]:
+				for b in pieces[other]:
+					if not a.box.grow(epsilon).intersects(b.box):
+						continue
+					var report = Contacts.new(a,b,begin,end,{"meters":epsilon,"micros":1}).trace()
+					if not report.missing.is_empty():
+						return {"error":"incomplete_structure_sweep"}
+					for hit in report.contacts:
+						var at = maxi(begin+1,hit.enter) if begin<end else begin
+						if at>result.at:
+							continue
+						var u = float(at-begin)/maxi(1,end-begin)
+						var x = Geo.sample(a,u)
+						var y = Geo.sample(b,u)
+						var sep = Geo.separate(x,y)
+						var relative = (a.finish.origin-a.start.origin)-(b.finish.origin-b.start.origin)
+						if hit.enter<=begin and relative.dot(sep.normal)>=0 and a.turn+b.turn==0 and begin<end:
+							continue
+						if hit.state=="uncertain" and sep.gap>epsilon:
+							continue
+						if at<result.at:
+							result.contacts.clear()
+							result.at = at
+						var region = bounds(x).grow(epsilon).intersection(bounds(y).grow(epsilon))
+						result.contacts.append({"at":at,"a":id,"b":other,"first":a.part,"second":b.part,
+							"normal":sep.normal,"region":region,"point":region.get_center(),"gap":sep.gap,
+							"relative":relative*1000000.0/maxi(1,end-begin)})
+	return result
+
+# One external mass per physical root. Use the material footprint of its
+# actual lowest solid, or E4's measured contact samples for the same span.
+func loads(rows: Dictionary, members: Dictionary, feet: Dictionary, moved: Dictionary, contacts_for: Callable) -> Dictionary:
+	var roots = {}
+	for id in rows:
+		var row: Dictionary = rows[id]
+		if not row.get("present",false) or row.has("structure") or row.kind=="terrain":
+			continue
+		var root: String = id
+		var seen = {}
+		while rows.has(root) and rows[root].placement.has("host"):
+			if seen.has(root):
+				return {"error":"attachment_cycle"}
+			seen[root] = true
+			root = rows[root].placement.host
+		if not rows.has(root):
+			return {"error":"unbound_load"}
+		var load = roots.get_or_add(root,{"members":{},"mass":0.0,"shares":{},"kind":rows[root].kind})
+		load.members[id] = row.get("mass")
+		load.mass += row.get("mass",0.0)+row.get("mobility",{}).get("stock_mass",0.0)*row.get("stock",0.0)
+	# A suspended person's whole attachment tree is carried. Each real
+	# support bears its fraction, including the patient's equipment.
+	for id in roots.keys():
+		var carriers: Array = rows[id].get("carriers",[])
+		if carriers.is_empty():
+			continue
+		var carried: Dictionary = roots[id]
+		if null in carried.members.values():
+			return {"error":"missing_carried_mass"}
+		for actor in carriers:
+			if not roots.has(actor) or not rows[actor].get("carriers",[]).is_empty():
+				return {"error":"invalid_carrier"}
+			roots[actor].mass += carried.mass/carriers.size()
+			for key in carried.members:
+				roots[actor].members[key] = carried.members[key]/float(carriers.size())
+		roots.erase(id)
+	var out = {}
+	for id in roots:
+		var load = roots[id]
+		var weight = {}
+		var footprint = []
+		var stationary: Dictionary = {} if moved.has(id) else contacts_for.call(id)
+		if not stationary.is_empty():
+			if null in load.members.values():
+				return {"error":"missing_mass/"+id}
+			load.shares = stationary.shares
+			load.footprint = stationary.footprint
+			out[id] = load
+			continue
+		if members.has(id):
+			weight[id] = 1.0
+		elif feet.has(id):
+			for sample in feet[id]:
+				if members.has(sample.part):
+					weight[sample.part] = weight.get(sample.part,0.0)+1.0
+					footprint.append(sample.duplicate(true))
+		else:
+			var item = index.moving(id,{},cut.at,cut.at,rows)
+			if item.status!="ok":
+				return {"error":item.status}
+			for shape in item.parts:
+				if "physical" not in shape.shape.uses:
+					continue
+				var body = Geo.sample(shape,0.0)
+				var base = bounds(body)
+				for key in members:
+					var member = members[key]
+					if member.get("moving",false) or member.pieces.is_empty():
+						continue
+					var outer: AABB = member.frame*member.bounds
+					if not outer.grow(epsilon).intersects(base):
+						continue
+					var face_set = index.moving(key,{},cut.at,cut.at,rows)
+					if face_set.status!="ok":
+						return {"error":face_set.status}
+					for face in face_set.parts:
+						if not face.box.grow(epsilon).intersects(base):
+							continue
+						var surface = Geo.sample(face,0.0)
+						var separation = Geo.separate(body,surface)
+						if absf(separation.gap)>epsilon or separation.normal.y<=0:
+							continue
+						var patch = base.grow(epsilon).intersection(bounds(surface))
+						var area = patch.size.x*patch.size.z
+						if area>0:
+							weight[key] = weight.get(key,0.0)+area
+							footprint.append({"part":key,"point":patch.get_center(),"area":area})
+		if weight.is_empty():
+			continue
+		if null in load.members.values():
+			return {"error":"missing_mass/"+id}
+		var total = 0.0
+		for amount in weight.values():
+			total += amount
+		for key in weight:
+			load.shares[key] = weight[key]/total
+		load.footprint = footprint
+		out[id] = load
+	return {"loads":out}

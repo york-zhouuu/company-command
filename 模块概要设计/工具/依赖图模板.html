@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>开发分期与模块依赖 · 41 个模块概要设计</title>
+<title>开发分期与模块依赖 · 42 个模块概要设计</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#162b39;--text:#324b5a;--muted:#546b77;--line:#d6e0e3;--back:#f3f6f5;--blue:#205cbc;--g:#087667;--gold:#84560b}
@@ -256,9 +256,9 @@ function roadmap(focus){
   root.innerHTML='<div class="progress-title"><div><h1>开发进度与分期 <span class="plan-sub">'+P.length+' 期 · '+keys.length+' 个模块</span></h1>'+
   '<p class="lead"><strong>已完成 '+count(done)+' 项 · 未完成 '+(keys.length-count(done))+' 项</strong>　只有绿色代表整模块通过。点击模块查看已实现范围和缺口。</p></div>'+
   '<a href="../游戏架构图谱.html#progress" class="btn prime">分层架构图 ↗</a></div>'+
-  filterBar('<small>点期次看验收场景，点模块看进度与依赖</small>')+
-  '<div class="plan-board"><div class="stage-grid plan-head"><div>期次与目标</div><div>主线模块<small>本期优先开发</small></div><div>配套模块<small>随主线接入或复核</small></div></div><div id="stages"></div></div>'+
-  '<p class="howto">期次表示重点验证顺序。完成数包含该期所有主线和配套模块。阶段记录仅证明当时验过的范围。<a href="../game/战斗验收/联合复核/README.md">双桥联合复核 ↗</a></p>';
+  filterBar('<small>点期次看模块协作，点模块看进度与依赖</small>')+
+  '<div class="plan-board"><div class="stage-grid plan-head"><div>期次与目标</div><div>主线模块<small>本期优先开发</small></div><div>配套模块<small>随主线接入</small></div></div><div id="stages"></div></div>'+
+  '<p class="howto">期次表示开发顺序。完成数包含主线和配套模块。点击模块查看实际接入情况和实现入口。</p>';
   const opened=new Set(focus>=0?[focus]:[]);
   wireFilters(match=>{
     $('stages').innerHTML=P.map((p,i)=>{
@@ -271,7 +271,7 @@ function roadmap(focus){
       return '<section id="stage-'+i+'" class="stage '+css+'"><div class="stage-grid">'+
       '<button class="phase-button" data-index="'+i+'" aria-expanded="'+opened.has(i)+'" aria-controls="case-'+i+'"><span class="phase-name"><span class="phase-num">'+esc(p.label)+'</span>'+esc(p.name)+badge+'</span><span class="goal">'+esc(p.goal)+'</span></button>'+
       cells(core,'主线模块','primary')+(p.support.length?cells(support,'配套模块','support'):'<div class="proof">'+link(p.record)+'</div>')+
-      '</div><div class="case-note" id="case-'+i+'" '+(opened.has(i)?'':'hidden')+'><strong>验收场景</strong><p>'+esc(p.case)+'</p><a href="#all-'+(i+1)+'">在全景中定位本期 ↗</a></div></section>'
+      '</div><div class="case-note" id="case-'+i+'" '+(opened.has(i)?'':'hidden')+'><strong>模块协作</strong><p>'+esc(p.case)+'</p><a href="#all-'+(i+1)+'">在全景中定位本期 ↗</a></div></section>'
     }).join('');
     for(const b of root.querySelectorAll('.phase-button'))b.onclick=()=>{
       const i=+b.dataset.index;
@@ -286,7 +286,9 @@ function progressInfo(k){
   const scope=(title,value,cls)=>value?'<section class="'+cls+'"><h3>'+title+'</h3><p>'+esc(value)+'</p></section>':'';
   return '<div class="phase-info"><a href="#phase-'+(m.phase+1)+'">← '+esc(p.label+' · '+p.name)+'</a><span class="muted">'+(m.role==='main'?'主线模块':'配套模块')+(m.state===done?'':' · 未完成')+'</span><a href="#all">模块全景</a></div>'+
     '<div class="progress-note '+tone(m.state)+'">'+statusMark(m.state)+link(m.ref)+(m.state===done && m.ref.url!==p.record?.url?link(p.record):'')+
-    '<div class="progress-split">'+scope('已实现',m.implemented,'done')+scope(m.state===todo?'待开发内容':'还需实现或验证',m.remaining,m.state===part?'part':'todo')+'</div></div>'
+    (m.usage?link({title:'接入记录',url:m.usage.url}):'')+
+    '<div class="progress-split">'+scope('已实现',m.implemented,'done')+scope(m.state===todo?'待开发内容':'本模块还缺什么',m.remaining,m.state===part?'part':'todo')+
+    scope('已接入的用途',m.usage?.adopted,'pending')+scope('待接入的用途与责任方',m.usage?.pending,'todo')+'</div></div>'
 }
 function all(focus){
   const phases='<select id="phaseFilter" aria-label="按期次筛选"><option value="-1">所有期次</option>'+P.map((p,i)=>'<option value="'+i+'">'+esc(p.label+' · '+p.name)+'</option>').join('')+'</select>';
@@ -324,7 +326,7 @@ let m=M[k], ins=flow(k,1), outs=flow(k,0), issues=list(k);
 let outsList=[...new Set(outs.map(f=>f[2]))];
 let idx=keys.indexOf(k);
 root.innerHTML='<div class="row top"><div><h1>'+esc(title(k))+'</h1><p class="lead"><strong>设计职责　</strong>'+esc(m.purpose)+'</p></div><div class="tools"><a class="btn" href="#'+keys[(idx+keys.length-1)%keys.length]+'" aria-label="上一模块">←</a><select id="chooser" class="detailselect" aria-label="切换模块">'+opts+'</select><a class="btn" href="#'+keys[(idx+1)%keys.length]+'" aria-label="下一模块">→</a></div></div>'+
-progressInfo(k)+'<section class="panel check"><div class="row"><h3>改动示例　'+esc(m.change)+'</h3><small>选择路径中的模块可继续追踪</small></div><div class="route">'+m.path.map(v=>pill(v,k)).join(' → ')+'</div><p><b>要复查</b>'+esc(m.expect)+'</p><p><b>应保持</b>'+esc(m.stable)+'</p></section>'+
+progressInfo(k)+'<section class="panel check"><div class="row"><h3>改动示例　'+esc(m.change)+'</h3><small>选择路径中的模块可继续追踪</small></div><div class="route">'+m.path.map(v=>pill(v,k)).join(' → ')+'</div><p><b>玩法约束</b>'+esc(m.expect)+'</p><p><b>应保持</b>'+esc(m.stable)+'</p></section>'+
 '<div class="toolbar row"><div class="tools"><label for="scope">查看关系</label><select id="scope"><option value="">全部交付</option><option value="live">排除存档与恢复</option><option value="存取">仅存档与恢复</option></select><select id="what" aria-label="按产物筛选直接使用方"><option value="">全部产物的使用方</option>'+outsList.map((t,i)=>'<option value="'+(i+1)+'">'+esc(t)+'</option>').join('')+'</select></div><small>上游交给本模块 → 本模块交给下游</small></div>'+
 '<div id="trace" aria-live="polite"></div><div class="board"><div class="side" id="up"></div><section class="mid"><div class="sidehead">谁可以修改<span>'+k+'</span></div><div class="block"><h3>本模块负责确认</h3><p>'+esc(m.write)+'</p></div><div class="block warn"><h3>不能替别人改</h3><p>'+esc(m.deny)+'</p></div><div class="block"><h3>直接关系</h3><p>'+ids(k,1).size+' 个上游模块　'+ids(k,0).size+' 个下游模块</p><small>按编号去重，含存取，不计外部。选择一种产物可缩小右侧范围。修改后先核对使用方，若其输出也变，再沿对应产物继续追查。</small></div>'+
 (issues.length?'<div class="block"><h3>相关评审项</h3>'+issues.map(r=>'<a class="q" href="#'+r[0]+'">'+r[0]+' · '+esc(r[1])+'　'+esc(r[3])+' ↗</a>').join('')+'</div>':'')+'</section><div class="side down" id="down"></div></div>';
@@ -363,7 +365,7 @@ const count=t=>R.filter(r=>r[1]===t).length
 root.innerHTML='<div class="top"><h1>模块边界，哪些已经说清？</h1><p class="lead">'+count('已确认')+' 项原则已确认，'+count('建议')+' 项设计建议。'+(count('待确认')?count('待确认')+' 项待确认。':'当前没有待确认项。')+'点击编号查看涉及的模块。<a href="模块概要设计.md#待讨论清单">阅读详细评估 ↗</a></p></div>'+
 '<div class="tools">'+['全部','待确认','建议','已确认'].filter(v=>v==='全部'||count(v)).map((v,i)=>'<button data-sel="'+v+'" class="'+(i?'':'on')+'">'+v+'</button>').join('')+'</div><div class="reviews" id="cards"></div>';
 function show(t){
-$('cards').innerHTML=R.filter(r=>t==='全部'||r[1]===t||r[2]===t).map(([num,type,pri,tit,codes,risk,rule,question])=>'<section id="item'+num+'" class="review '+(active===num?'chosen':'')+'"><div class="flex"><span class="num">'+num+'</span><span class="flag '+(type==='已确认'?'confirmed':type==='建议'?'later':'')+'">'+esc(type)+' · '+esc(pri)+'</span></div><h2>'+esc(tit)+'</h2><div>'+codes.split(' ').map(k=>pill(k)).join('')+'</div><p>'+esc(risk)+'</p><p class="temp"><b>模块分工　</b>'+esc(rule)+'</p><p class="rec"><b>'+(type==='已确认'?'验收重点':'建议')+'　</b>'+esc(question)+'</p></section>').join('')
+$('cards').innerHTML=R.filter(r=>t==='全部'||r[1]===t||r[2]===t).map(([num,type,pri,tit,codes,risk,rule,question])=>'<section id="item'+num+'" class="review '+(active===num?'chosen':'')+'"><div class="flex"><span class="num">'+num+'</span><span class="flag '+(type==='已确认'?'confirmed':type==='建议'?'later':'')+'">'+esc(type)+' · '+esc(pri)+'</span></div><h2>'+esc(tit)+'</h2><div>'+codes.split(' ').map(k=>pill(k)).join('')+'</div><p>'+esc(risk)+'</p><p class="temp"><b>模块分工　</b>'+esc(rule)+'</p><p class="rec"><b>'+(type==='已确认'?'设计取舍':'建议')+'　</b>'+esc(question)+'</p></section>').join('')
 }
 show('全部');for(let btn of root.querySelectorAll('button'))btn.onclick=()=>{for(let b of root.querySelectorAll('button'))b.classList.toggle('on',b===btn);show(btn.dataset.sel)};
 if(active) $('item'+active).scrollIntoView({block:'center'})
