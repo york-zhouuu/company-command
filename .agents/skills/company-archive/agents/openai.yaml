@@ -1,0 +1,3 @@
+interface:
+  display_name: "连队指挥 · 归档"
+  short_description: "按正式交付依据合并主规格，更新双向交接并归档指定变更"

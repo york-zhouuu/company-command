@@ -1,0 +1,3 @@
+interface:
+  display_name: "连队指挥 · 提案"
+  short_description: "分析已有依赖，编写正式规格与详细设计，拆分任务并组织独立审阅"

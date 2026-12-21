@@ -1,0 +1,71 @@
+name: company-command
+version: 1
+description: 连队指挥正式游戏变更。先识别实际依赖，按用途设计、分组交付并独立审阅。
+artifacts:
+  - id: impact
+    generates: impact.md
+    description: 既有承诺、实际依赖、变更影响与并行分工
+    template: impact.md
+    requires: []
+    instruction: |
+      从实际消费方和正式入口查到提供、写入、恢复和反馈。对照主规格、双向交接和在途变更，
+      区分应保留的行为、需删除的实现和已有缺口。只认领本次范围，标明基线和并行归属。
+  - id: proposal
+    generates: proposal.md
+    description: 产品目标、完整范围、受影响能力与用户取舍
+    template: proposal.md
+    requires: [impact]
+    instruction: |
+      用产品语言说明变化与不变的体验。列新增、修改、退出或沿用的能力及规格位置。
+      区分修复和规则调整，说明独立完成条件与后续消费方。判定是否为大型公共架构变更。
+  - id: design
+    generates: design.md
+    description: 概要设计、可选方案及决策依据
+    template: design.md
+    requires: [impact, proposal]
+    instruction: |
+      画清生产、消费、唯一决定权与反馈。大型公共架构到此先与用户讨论方向。
+      未取得方向决定时停止生成后续文档，不用占位文件推进。已明确的取舍直接引用。
+  - id: specs
+    generates: "specs/**/*.md"
+    description: 按能力给出正式规格增量或已有条款引用
+    template: spec.md
+    requires: [proposal, design]
+    instruction: |
+      按提案能力逐一对照。真实增量写在 specs/<capability>/spec.md，沿用项目十项模板与
+      OpenSpec 增量格式。MODIFIED 保留完整有效条款。场景只描述正式玩法的条件与后果。
+      完全沿用正式规格时只在 specs/依据.md 指向现行条款，说明适用性和本次偏离位置。
+      不用无内容的增量凑文件数。一个 glob 命中不能证明所有能力已经覆盖。
+  - id: detailed-design
+    generates: detailed-design.md
+    description: 逐用途的依赖、时序、权限、状态、恢复和替换
+    template: detailed-design.md
+    requires: [impact, proposal, design]
+    instruction: |
+      所有游戏变更均写。按实际影响展开详细设计，引用原方条款。逐项区分入口已连接、
+      数据已恢复和操作可用的时机，与首次使用对齐。涉及的附件逐份登记相对路径。
+  - id: tasks
+    generates: tasks.md
+    description: 以完整结果分组，逐项认领开发与真实接入
+    template: tasks.md
+    requires: [impact, proposal, design, specs, detailed-design]
+    instruction: |
+      先消除详细设计与规格之间的矛盾。使用顶格的 - [ ] N.M 记录可单独判定的职责。
+      标清前置、原方、条款、交接、完成依据和共同切换范围。重要组标出审阅范围。
+      未开发下游另表登记。禁止预勾、把审阅次数或后续消费方当成本次实现任务。
+  - id: review
+    generates: review.md
+    description: 独立设计审阅、用户决定、后续分组及交付审阅记录
+    template: review.md
+    requires: [impact, proposal, design, specs, detailed-design, tasks]
+    instruction: |
+      由主 Agent 按 company-review 委派独立只读审阅并据实记录来源、范围、版本、发现和处置。
+      未取得独立结论时记录待审及原因。正式提案向用户汇报设计取舍，记录实际答复。
+      分组和整体审阅在开发后按实追加。不能由生成文件、勾选任务或作者自评推出通过。
+apply:
+  requires: [impact, proposal, design, specs, detailed-design, tasks, review]
+  tracks: tasks.md
+  instruction: |
+    按 .agents/skills/company-apply/SKILL.md 执行。读取所有 contextFiles 和列名附件，
+    对照当前依赖、用户授权和 review.md 中适用的独立设计结论。缺项、过期、阻塞不可放行。
+    按完整能力分组。架构变化先退回设计。重要组和整体交付分别独立审阅。

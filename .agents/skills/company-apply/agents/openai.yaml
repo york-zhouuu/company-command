@@ -1,0 +1,3 @@
+interface:
+  display_name: "连队指挥 · 开发"
+  short_description: "依据已确认的设计按组开发，处理架构变化并组织重要组与交付审阅"

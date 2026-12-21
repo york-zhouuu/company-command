@@ -1,0 +1,10 @@
+# 新游戏变更默认使用仓库内的流程。已有变更沿用各自 .openspec.yaml。
+# 独立模型与美术研究新建变更时显式选择 --schema spec-driven。
+schema: company-command
+context: |
+  在本仓库先读 AGENTS.md、HudaMarkdown.md。以下仅适用于独立游戏开发。
+  按 游戏架构图谱-模块与规格对照.md 的提案、十项规格和交付规范工作。
+  按 模块概要设计/跨模块交接.md 双向查找交付，查看在途变更和实际入口。
+  仓库 .agents/skills 下的 company-propose、company-apply、company-review、
+  company-archive 分别负责提案、开发、独立审阅和归档。文件状态仅表示进度。
+  除非用户本次主动指定，不安排或进行游戏测试。独立研究沿用原流程。
