@@ -73,42 +73,81 @@ func collect_due(cut: Dictionary) -> Dictionary:
 			continue
 		_pending[proposal.group] = proposal
 		result.groups.append(proposal.group)
+		result.again = true
 	return result
 
-func _physical(id: String, state: Dictionary, rule: Dictionary, message: Dictionary, basis: Dictionary, ledger: Dictionary, key: String) -> Dictionary:
+# Plan all coverage from the delivered cut before applying any injury.
+func layer_demands(actor: String, cut: Dictionary) -> Dictionary:
+	# The equipment owner receives only per-zone amounts and their evidence.
+	var impacts := []
+	for letter in _port.inbox():
+		if letter.subject==actor and letter.data.type=="impact":
+			impacts.append(letter)
+	if impacts.is_empty():
+		return {"demands":{}}
+	var profile: String = _book.bindings[actor]
+	return _contacts(actor,impacts,_kit.bodies[profile],cut,true)
+
+func _contacts(id: String, notices: Array, profile: Dictionary, cut: Dictionary, amounts_only := false) -> Dictionary:
+	var demands := {}
+	var inputs := {}
+	for letter in notices:
+		var proof: Dictionary = _port.delivered(letter.id)
+		if proof.get("letter")!=letter or letter.at!=cut.at:
+			return {"error":"missing_delivery/"+id}
+		var data: Dictionary = letter.data
+		if data.type!="impact":
+			continue
+		var basis: Dictionary = data.basis
+		if basis.has("processed") or not basis.get("normal") is Vector3 or basis.get("work",-1)<0:
+			return {"error":"invalid_contact"}
+		var key := _key(id,letter)
+		if inputs.has(key) and inputs[key]!=data:
+			return {"error":"conflicting_share"}
+		inputs[key] = data
+		if _shares.has(key) or demands.has(key):
+			continue
+		var weights := Contact.coverage(_port,id,proof.cut,basis,profile)
+		if weights.is_empty():
+			return {"error":"unmapped_contact/"+id}
+		var portions := {}
+		for zone in weights:
+			portions[zone] = weights[zone]*basis.work
+		demands[key] = {"cut":proof.cut,"point":basis.point,"portions":portions,"coverage":data.get("coverage",{})}
+	return {"demands":demands} if amounts_only else _gear.protect.call(id,demands,cut)
+
+func _key(actor: String, message: Dictionary) -> String:
+	var input: Dictionary = message.data
+	return JSON.stringify([actor,input.get("allocation",message.effect),input.get("share",message.branch)])
+
+func _physical(id: String, state: Dictionary, rule: Dictionary, message: Dictionary, basis: Dictionary, responses: Dictionary, key: String) -> Dictionary:
 	var input: Dictionary = message.data
 	var hit: Dictionary = input.get("basis",{})
 	if input.type in ["lost_support","support_failed","acquisition_lost"]:
 		return {"status":"control"}
-	if input.type=="pressure" and input.get("basis",{}).get("change")=="end":
-		var last: Dictionary = state.pressure.get(hit.part,{})
-		if last.get("since")!=hit.from:
-			return {"error":"pressure_gap"}
-		state.pressure.erase(hit.part)
-		return {"status":"released"}
-	var weights := Contact.coverage(_port,id,basis,hit,rule)
-	if weights.is_empty():
-		return {"error":"unmapped_contact/"+id}
-	var portions := {}
 	if input.type=="pressure":
-		if hit.change=="change" and state.pressure.get(hit.part,{}).get("since")!=hit.from:
+		var last: Dictionary = state.pressure.get(hit.part,{})
+		if hit.change in ["change","end"] and last.get("since")!=hit.from:
 			return {"error":"pressure_gap"}
+		if hit.change=="end":
+			state.pressure.erase(hit.part)
+			return {"status":"released"}
+		var weights := Contact.coverage(_port,id,basis,hit,rule)
+		if weights.is_empty():
+			return {"error":"unmapped_contact/"+id}
+		var loads := {}
 		for zone in weights:
-			portions[zone] = weights[zone]*hit.load
-		state.pressure[hit.part] = {"since":message.at,"loads":portions,"source":key}
+			loads[zone] = weights[zone]*hit.load
+		state.pressure[hit.part] = {"since":message.at,"loads":loads,"source":key}
 		return {"status":"loaded","areas":weights.keys()}
-	if input.type!="impact" or not hit.get("normal") is Vector3 or hit.get("work",-1)<0:
-		return {"error":"missing_contact"}
-	for zone in weights:
-		portions[zone] = hit.work*weights[zone]
-	var shield: Dictionary = _gear.layers(id,basis,portions,hit.get("processed",[]),ledger)
-	if shield.has("error"):
-		return shield
-	var local := Body.hit(state,rule,portions,key)
-	var exits: bool = hit.get("exit") is Vector3 and local.remaining>0
-	return {"status":"absorbed" if local.used==0 else "contact","used":local.used+shield.used,
-		"processed":shield.processed,"remaining":local.remaining if exits else 0.0,
-		"stopped":0.0 if exits else local.remaining,"exit":hit.exit if exits else null,"areas":local.affected.keys()}
+	if not responses.has(key):
+		return {"error":"unallocated_input"}
+	var applied: Dictionary = responses[key]
+	var local := Body.hit(state,rule,applied.portions,key)
+	var continued: bool = hit.get("exit") is Vector3 and local.remaining>0 and input.has("parent")
+	return {"status":"contact" if local.used>0 else "absorbed","used":local.used+applied.used,
+		"processed":applied.processed,"remaining":local.remaining if continued else 0.0,
+		"stopped":0.0 if continued else local.remaining,"exit":hit.exit if continued else null,"areas":local.affected.keys()}
 
 func _combine(id: String, notices: Array, cut: Dictionary) -> Dictionary:
 	var draft = _port.begin("H4/"+str(cut.seq+1),id,"body",cut)
@@ -119,7 +158,10 @@ func _combine(id: String, notices: Array, cut: Dictionary) -> Dictionary:
 	var profile: Dictionary = _kit.bodies[state.profile]
 	var prior: Dictionary = row.body_limits.physical
 	Body.advance(state,profile,cut.at)
-	var ledger := {}
+	var armor := _contacts(id,notices,profile,cut)
+	if armor.has("error"):
+		return armor
+	var issues := {}
 	var results := {}
 	var causes := []
 	var aid := []
@@ -133,7 +175,7 @@ func _combine(id: String, notices: Array, cut: Dictionary) -> Dictionary:
 		var source: Dictionary = notice.data
 		if source.get("corrects","")!="":
 			amended.append(source.corrects)
-		var key := JSON.stringify([id,source.get("allocation",notice.effect),source.get("share",notice.branch)])
+		var key := _key(id,notice)
 		var reply: Dictionary = results.get(key,_shares.get(key,{}))
 		if not reply.is_empty():
 			if reply.input!=source or reply.owner!=notice.from:
@@ -144,9 +186,14 @@ func _combine(id: String, notices: Array, cut: Dictionary) -> Dictionary:
 				aid.append(source)
 				local = {"status":"achieved"}
 			else:
-				local = _physical(id,state,profile,notice,evidence.cut,ledger,key)
+				local = _physical(id,state,profile,notice,evidence.cut,armor.results,key)
 			if local.has("error"):
 				return local
+			if local.get("remaining",0)>0:
+				issues[key] = {"amount":local.remaining,"unit":source.unit,"kind":source.kind,"until":source.until,"exit":local.exit,"delegate":notice.from}
+				local.slot = key
+			if source.has("parent"):
+				local.merge({"share":source.share,"at":cut.at,"point":source.basis.point,"unit":source.unit,"version":state.revision})
 			areas.append_array(local.get("areas",[]))
 			local.erase("areas")
 			var link := {"corrects":source.get("corrects",""),"effect":notice.effect,"root":notice.root,"branch":notice.branch,"at":notice.at,"share":key}
@@ -167,7 +214,8 @@ func _combine(id: String, notices: Array, cut: Dictionary) -> Dictionary:
 	draft.set_entry(id,"body_limits","physical",limits)
 	draft.record = {"revision":state.revision,"at":cut.at,"sources":causes,"prior":row.injuries.revision,
 		"from":row.injuries.at,"outcome":reports}
-	_gear.contribute(draft,ledger,cut)
+	draft.record.issues = issues
+	_gear.apply.call(draft,armor.ledger,cut)
 	if not amended.is_empty() or limits.blocks!=prior.blocks or limits.sensory.dead!=prior.sensory.dead or limits.sensory.conscious!=prior.sensory.conscious:
 		for role in ["C2","D1","D3","D4"]:
 			var publication := {"corrects":amended,"type":"capacity","revision":state.revision,"at":cut.at,

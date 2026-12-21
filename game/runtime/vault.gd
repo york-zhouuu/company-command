@@ -99,11 +99,11 @@ func campaign(id: String) -> Dictionary:
 
 # The site revision and the independent person revisions share a single
 # atomic replace. A branch never overwrites a later attendance elsewhere.
-func commit_campaign(place_state: Dictionary, health: Dictionary) -> String:
+func commit_campaign(place_state: Dictionary, health: Dictionary, equipment: Dictionary) -> String:
 	var id: String = place_state.get("address",{}).get("id",health.get("id",""))
 	if id.is_empty():
 		return ""
-	if health.get("id",id)!=id:
+	if health.get("id",id)!=id or equipment.get("id")!=id:
 		return "foreign_campaign"
 	var book := campaign(id)
 	if book.has("error"):
@@ -120,5 +120,20 @@ func commit_campaign(place_state: Dictionary, health: Dictionary) -> String:
 		if book.people.get(person,{}).get("revision",0)+1!=entry.revision:
 			return "attendance_revision_conflict"
 		book.people[person] = entry
+	var proof: Dictionary = equipment.proof
+	if proof.version!=1 or proof.address!=place_state.get("address",{}):
+		return "foreign_conclusion"
+	var originals: Dictionary = book.get_or_add("equipment",{})
+	for key in equipment.items:
+		var item: Dictionary = equipment.items[key]
+		if item.battle!=proof.battle or item.branch!=proof.branch or item.at!=proof.at:
+			return "unconfirmed_original"
+		if originals.get(key,{}).get("revision",0)+1!=item.revision:
+			return "equipment_revision_conflict"
+		originals[key] = item
+	for person in health.get("people",{}).values():
+		if person.battle!=proof.battle or person.branch!=proof.branch:
+			return "foreign_attendance"
+	book.get_or_add("conclusions",{})[proof.branch] = proof
 	var status := _write(CAMPAIGNS+id.sha256_text(),book)
 	return "" if status==OK else "campaign_write/"+error_string(status)

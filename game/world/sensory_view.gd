@@ -2,7 +2,7 @@ extends RefCounted
 ## E2. Only E1 holds this projection. Surface lookups are driven by certified
 ## G3 hits, never by an entity or part chosen by the consumer.
 const Limits = preload("../people/sensory_limits.gd")
-const Aids = preload("../equipment/sensory_aids.gd")
+const Aids = preload("../equipment/capabilities.gd")
 var _world
 var _catalog
 var _models: Dictionary

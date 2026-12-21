@@ -121,15 +121,15 @@ func attach(world) -> String:
 func capture() -> Dictionary:
 	return {"address":address,"revision":revision,"kit":_frozen,"origin":generator.adopted}
 
-func commit(world, evolution: Dictionary, health: Dictionary) -> String:
+func commit(world, evolution: Dictionary, health: Dictionary, equipment: Dictionary) -> String:
 	if address.is_empty():
-		return _store.commit_campaign({},health)
+		return _store.commit_campaign({},health,equipment)
 	var bundle = capture()
 	bundle.sources = world.export_origins(["H1","H2"])
 	if not bundle.sources.has("H1"):
 		return "unconfirmed_location"
 	bundle.evolution = evolution
-	return _store.commit_campaign(bundle,health)
+	return _store.commit_campaign(bundle,health,equipment)
 
 func prior_state() -> Dictionary:
 	return _prior.duplicate(true)

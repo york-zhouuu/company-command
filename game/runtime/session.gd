@@ -5,6 +5,7 @@ const Vault = preload("vault.gd")
 const Agenda = preload("agenda.gd")
 const World = preload("../world/world.gd")
 const Contracts = preload("contracts.gd")
+const EquipmentCheckpoint = preload("equipment_checkpoint.gd")
 const Installation = preload("installation.gd")
 const Data = preload("../world/contract.gd")
 
@@ -65,6 +66,10 @@ func start(content: Dictionary, saved: Dictionary = {}, historical := false) -> 
 		saved = preload("personnel_checkpoint.gd").empty_upgrade(saved,_store)
 		if saved.is_empty():
 			return "H4/missing_personnel_history"
+	if not saved.is_empty() and saved.get("versions",{}).get("E5")==2:
+		saved = EquipmentCheckpoint.migrate(saved,_store)
+		if saved.is_empty():
+			return "E5/missing_lossless_history"
 	_pending_save = saved
 	if not saved.is_empty() and saved.get("versions",{}).get("H2")==2:
 		var converted = _sites.migrate_unoccupied(saved,_catalog.rules.versions)
@@ -94,10 +99,17 @@ func progress(amount: int) -> String:
 	_agenda = Agenda.new(_world, run)
 	if saved.is_empty():
 		issue = _sites.initial(content.entities)
-		if issue == "":
-			issue = _world.establish(content.entities)
+		if issue!="":
+			return issue
+	elif saved.get("content") != _content:
+		return "incompatible_content"
+	issue = _modules.deploy_equipment(content,_sites.address,_store,saved)
+	if issue!="":
+		return "E5/"+issue
+	if saved.is_empty():
+		issue = _world.establish(content.entities)
 	else:
-		if saved.get("versions") != _catalog.rules.versions or saved.get("content") != content:
+		if saved.get("versions") != _catalog.rules.versions:
 			return "incompatible_versions"
 		if not saved.get("clock") is Dictionary or not saved.get("world") is Dictionary or not saved.get("agenda") is Dictionary or not saved.get("owners") is Dictionary:
 			return "incomplete_checkpoint"
@@ -109,6 +121,8 @@ func progress(amount: int) -> String:
 		_loaded = saved.clock.duplicate()
 	if not issue.is_empty():
 		return issue
+	if not EquipmentCheckpoint.compatible(content,_world):
+		return "E5/incompatible_opening"
 	issue = _sites.attach(_world)
 	if issue != "":
 		return "H1/" + issue
@@ -118,6 +132,8 @@ func progress(amount: int) -> String:
 	if not issue.is_empty():
 		return issue
 	if not saved.is_empty():
+		if not EquipmentCheckpoint.consistent(saved,_world):
+			return "E5/inconsistent_history"
 		if not preload("personnel_checkpoint.gd").same_boundary(saved,_world):
 			return "H4/inconsistent_history"
 		if not preload("communication_checkpoint.gd").consistent(saved,_world):
@@ -211,13 +227,20 @@ func finish() -> String:
 		pause()
 	if not _agenda.fault.is_empty() or _world.now != _clock.now:
 		return "unsettled_location"
+	var proof: Dictionary = preload("settlement.gd").conclude(_world,battle,branch,_sites.address,
+		_modules.attendance.actors,_content.get("modules",{}).get("D4",{}),_catalog.rules.versions)
+	if proof.has("error"):
+		return proof.error
+	var equipment: Dictionary = _modules.seal_equipment(battle,branch,proof)
+	if equipment.has("error"):
+		return equipment.error
 	var memory_issue: String = _modules.seal_memory(battle)
 	if memory_issue != "":
 		return memory_issue
 	var medical: Dictionary = _modules.seal_attendance()
 	if medical.has("error"):
 		return medical.error
-	var failure: String = _sites.commit(_world,_modules.site_evolution(),medical)
+	var failure: String = _sites.commit(_world,_modules.site_evolution(),medical,equipment)
 	if failure != "":
 		return failure
 	_agenda.close()

@@ -45,7 +45,7 @@ func lost(id: String, kind: String, reason: String, details: Dictionary) -> void
 	if receiver!=null:
 		notify(id,receiver,message)
 
-func _delta(key: String, row: Dictionary, parent: String) -> void:
+func _delta(key: String, row: Dictionary, parent: String, sampled := false) -> void:
 	if not current.has(key):
 		row.parent_source = parent
 		result.births[key] = row
@@ -54,22 +54,22 @@ func _delta(key: String, row: Dictionary, parent: String) -> void:
 		for field in ["structure","geometry","placement","support","passage"]:
 			if row.has(field) and current[key].get(field)!=row[field]:
 				result.edits.get_or_add(key,{})[field] = row[field]
-	if result.births.has(key) or result.edits.has(key):
+	if not sampled and (result.births.has(key) or result.edits.has(key)):
 		for role in ["D3","D4"]:
 			notify(key,role,{"type":"structural_change","target":key,"source":parent,
 				"supported":row.get("support",{}).get("active"),"opening":row.get("passage",{}).get("open"),
 				"at":_at,"version":row.geometry.version,"prior":current.get(key,{}).get("geometry",{}).get("version")})
 
-func publish(parts: Dictionary, graph: Dictionary, source: Callable) -> void:
+func publish(parts: Dictionary, graph: Dictionary, source: Callable, sampled: Dictionary) -> void:
 	var changed = {}
 	for id in parts:
 		var p = parts[id]
 		var before = current.get(id,{}).get("structure",{})
-		if before!=p:
+		if before!=p and not sampled.has(id):
 			p.revision += 1
 			changed[p.source] = true
 		var shape = Blueprint.fixture(p,graph,kit)
-		_delta(id,shape,p.source)
+		_delta(id,shape,p.source,sampled.has(id))
 	for key in changed:
 		var blueprint = source.call("original",key,{}).member
 		if blueprint.sides.size()<2:

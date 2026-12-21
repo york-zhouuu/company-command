@@ -91,3 +91,5 @@ func close() -> void:
 	_personal.clear()
 	_clearance = Callable()
 	_grants.close()
+func work_position(actor: String, station: String, resources: Array, cut: Dictionary) -> bool:
+	return _assessment.work_position(actor,station,resources,cut)

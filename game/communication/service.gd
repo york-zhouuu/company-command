@@ -7,7 +7,7 @@ const FORMAT := "battle-message-delivery/1"
 var catalog
 var roster
 var authority = preload("../action/communication_authority.gd").new()
-var view
+var view = preload("../world/communication_view.gd").new()
 var operations
 var records = Records.new()
 var journal = Journal.new()
@@ -33,9 +33,11 @@ func _init(appointments, channels) -> void:
 func input_for(role: String) -> Callable:
 	return ports.for_owner(role) if ports != null and ports.authorized(role) else Callable()
 
-func configure(content: Dictionary, media, issuers: Dictionary, restoring: bool) -> String:
-	operations = media
-	view = media.view
+func configure(content: Dictionary, slots, equipment, recognize: Callable, issuers: Dictionary, restoring: bool) -> String:
+	if facts == null or clock == null or not recognize.is_valid():
+		return "B1/missing_input"
+	view.reader = facts
+	operations = preload("../action/media_operation.gd").new("B1",facts,slots,equipment,roster,recognize)
 	var modules: Dictionary = content.get("modules",{})
 	if modules.get("B1",{}).get("version",1) != 1:
 		return "B1/version"
@@ -55,6 +57,21 @@ func configure(content: Dictionary, media, issuers: Dictionary, restoring: bool)
 	reading = preload("access.gd").new(self)
 	sharing = preload("sharing.gd").new(self)
 	return sharing.configure(modules.get("E1",{}).get("subscriptions",[]),restoring)
+
+# Internal B1 facts for U10. Read-only and directional, with the same
+# physical checks as real work. No transmission, occupancy or feedback.
+func contact_window(actor: String, channel: String, op: String, target: Dictionary) -> Dictionary:
+	var rule: Dictionary = catalog.channels.get(channel,{})
+	if rule.is_empty() or op not in ["send","relay","receive","sample"] or phase!="running":
+		return {}
+	var actual: Dictionary = operations.device.available(actor,channel,rule,op,now,target)
+	if actual.is_empty():
+		return {}
+	return {"at":now,"seq":facts.cursor().seq,"until":actual.get("until",-1),"term":term_for(actor).term,
+		"epoch":actual.get("epoch",0),"mode":actual.get("mode",rule.mode),"precision":actual.get("precision",0)}
+
+func bind_instruments(take: Callable) -> Dictionary:
+	return sharing.connect_instruments(take)
 
 func term_for(actor: String) -> Dictionary:
 	return roster.active(actor,now)
@@ -82,7 +99,7 @@ func request(scope: Dictionary, op: String, args: Dictionary, token: String) -> 
 		return {"status":"ok","references":allowed}
 	if not args.get("id") is String or args.id.is_empty() or not args.get("generation",1) is int:
 		return {"status":"invalid_request"}
-	var key := JSON.stringify([scope.actor,scope.term,scope.owner,scope.post,op,args.id,args.get("generation",1),args.get("revision") if op == "delegate" else null])
+	var key := Journal.request_key(scope,op,args)
 	var prior: Dictionary = journal.requests.get(key,{})
 	if not prior.is_empty():
 		if prior.args != args:
@@ -91,7 +108,7 @@ func request(scope: Dictionary, op: String, args: Dictionary, token: String) -> 
 			return {"status":"unavailable"}
 		return prior.reply
 	var reply := _act(scope,op,args)
-	journal.requests[key] = {"args":args,"reply":reply,"at":now}
+	journal.record_request(key,scope,op,args,reply,now)
 	journal.log_event("request",now,{"key":key,"status":reply.status})
 	_wake(now)
 	return reply
@@ -177,7 +194,7 @@ func _claim() -> void:
 func start(task: Dictionary, actor: String, op: String, manual: bool, extra: Dictionary = {}) -> String:
 	var rule: Dictionary = catalog.channels[task.channel]
 	var id := Vault.identity()
-	var launch: Dictionary = operations.begin(id,actor,task.channel,rule,op,facts.cursor(),manual)
+	var launch: Dictionary = operations.begin(id,actor,task.channel,rule,op,facts.cursor(),manual,task.get("recipient",{}))
 	if launch.status != "started":
 		return launch.status
 	var action: Dictionary = launch.action
@@ -292,26 +309,47 @@ func advance(cut: Dictionary, _round: int) -> String:
 			waiting.append(task)
 		else:
 			_owner(task).dispatch(task)
+	var wake := _next_wake()
+	if wake >= 0:
+		_wake(wake)
+	return fault
+
+func _next_wake() -> int:
 	var wake := -1
 	for task in waiting:
 		var edge := mini(task.due,task.until)
 		if wake < 0 or edge < wake:
 			wake = edge
 	for edge in reading.deadlines() + sharing.deadlines() + network.deadlines():
-		if edge > cut.at and (wake < 0 or edge < wake):
+		if edge > now and (wake < 0 or edge < wake):
 			wake = edge
 	for term in roster.terms.values():
 		if term.has("until") and term.until > now and (wake < 0 or term.until < wake):
 			wake = term.until
-	if wake >= 0:
-		_wake(wake)
-	return fault
+	return wake
+
+func _alarm_consistent() -> bool:
+	if not started:
+		return alarm.is_empty() and now == 0 and working.is_empty() and waiting.is_empty()
+	var due := _next_wake()
+	for edge in sharing.deadlines():
+		if edge < now:
+			return false
+		if edge == now:
+			due = now
+	if alarm.is_empty():
+		return due < 0
+	var ticket: Dictionary = clock.result(alarm)
+	# A new request can already have requested an earlier wake.
+	return ticket.status == "pending" and ticket.due >= now and (due < 0 or ticket.due <= due)
 
 func close() -> void:
 	phase = "closed"
 	if ports != null:
 		ports.close()
 	roster.alive = Callable()
+	if operations != null:
+		operations.close()
 	operations = null
 	view = null
 	facts = null
@@ -339,7 +377,7 @@ func restore(saved: Dictionary) -> bool:
 	var state := saved.duplicate(true)
 	if not roster.restore(state.appointments) or not records.restore(state.records) or not journal.restore(state.journal,cut.at):
 		return false
-	if not operations.restore(state.execution) or not network.restore(state.network) or not reading.restore(state.reading) or not sharing.restore(state.sharing):
+	if not operations.restore(state.execution,catalog.channels) or not network.restore(state.network) or not reading.restore(state.reading) or not sharing.restore(state.sharing):
 		return false
 	authority.standing = state.standing
 	started = state.started
@@ -348,28 +386,33 @@ func restore(saved: Dictionary) -> bool:
 	waiting = state.waiting
 	working = state.working
 	claims = state.claims
-	for id in operations.active:
-		if working.get(id,{}).get("action") != operations.active[id]:
+	for id in state.execution.actions:
+		if not working.get(id) is Dictionary or working[id].get("action") != state.execution.actions[id]:
 			return false
 	for id in working:
-		if not working[id].has("effect") and not operations.active.has(id):
+		var entry = working[id]
+		if not entry is Dictionary or not entry.get("task") is Dictionary or not entry.get("action") is Dictionary:
+			return false
+		if entry.action.get("id") != id or entry.has("effect") == state.execution.actions.has(id):
+			return false
+		if entry.task.get("domain") == "sharing" and (entry.action.get("op") != "sample" or entry.task.get("guard") != {"actor":entry.action.get("actor"),"term":entry.action.get("term")}):
 			return false
 	for row in waiting:
-		if not catalog.channels.has(row.channel) or row.due < now or not row.domain in ["reading","network","sharing"]:
+		if not row is Dictionary or not row.get("due") is int or row.due < now:
 			return false
 	for row in waiting + working.values().map(func(entry): return entry.task):
-		if not catalog.channels.has(row.get("channel")):
+		if not catalog.channels.has(row.get("channel")) or row.get("domain") not in ["reading","network","sharing"]:
 			return false
 		if row.domain == "reading" and (row.doc != "" and not records.docs.has(row.doc) or row.has("read") and not records.reads.has(row.read)):
 			return false
-		if row.domain == "network" and not records.attempts.has(row.attempt):
+		if row.domain == "network" and not network.recognizes(row):
 			return false
-		if row.domain == "sharing" and not sharing.subscriptions.has(row.subscription):
+		if row.domain == "sharing" and not sharing.recognizes(row):
 			return false
-	for id in operations.reading:
+	for id in state.execution.reading:
 		if not records.notices.has(id):
 			return false
-	return true
+	return _alarm_consistent()
 
 func history() -> Dictionary:
 	if not phase in ["finished","history"]:

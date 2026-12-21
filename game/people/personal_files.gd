@@ -106,10 +106,16 @@ func header(actor: String, id: String, now: int) -> Dictionary:
 		"label":row.get("label",row.kind),"until":row.until,"source":"C2"}
 
 func resolve(actor: String, ref: String, version: int, now: int) -> Dictionary:
+	return _lookup(actor,ref,version,now).duplicate(true)
+
+func available(actor: String, ref: String, version: int, now: int) -> bool:
+	return not _lookup(actor,ref,version,now).is_empty()
+
+func _lookup(actor: String, ref: String, version: int, now: int) -> Dictionary:
 	for id in list_for(actor,now):
 		var entry := header(actor,id,now)
 		if entry.reference == ref and entry.version == version:
-			return documents[id].duplicate(true)
+			return documents[id]
 	return {}
 
 func transfer(person: String, decision: String, entries: Array) -> bool:

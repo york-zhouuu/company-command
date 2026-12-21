@@ -15,6 +15,24 @@ var relations
 var _log
 var _rules
 var _policy: Dictionary
+var _partition: WeakRef
+var _split_ports := {}
+
+func bind_partition(owner) -> void:
+	if not running and _partition==null:
+		_partition = weakref(owner)
+
+func partition_access(owner, role: String, targets: Array, at: int):
+	if _partition==null or _partition.get_ref()!=owner:
+		return null
+	var port = access(role,{"ids":targets,"until":at})
+	if port!=null:
+		_split_ports[port.get_instance_id()] = true
+	return port
+
+func partitioned(port) -> bool:
+	return _split_ports.has(port.get_instance_id()) and issued(port)
+
 var _issued := {}
 var _open := false
 var _spatial_review: Callable
@@ -138,6 +156,7 @@ func subject_present(id: String) -> bool:
 
 func release(id: int) -> void:
 	_issued.erase(id)
+	_split_ports.erase(id)
 
 func issued(port) -> bool:
 	var binding = _issued.get(port.get_instance_id())
@@ -418,3 +437,21 @@ func derived_from(source: String, cut: Dictionary) -> Array:
 		if row.present and row.get("parent_source","")==source:
 			out.append(id)
 	return out
+# W15. Read an immutable offer from exactly one issuer in the confirmed
+# group. Caller-declared branches, amounts or processed layers confer no rights.
+func entitlement(reference: Array, slot: String, role: String) -> Dictionary:
+	var result := {}
+	var entry: Dictionary = _log.effect(reference)
+	for part in entry.get("intent",[]):
+		var offer: Dictionary = part.get("record",{}).get("issues",{}).get(slot,{})
+		if offer.is_empty():
+			continue
+		if not result.is_empty() or not _policy.get(part.owner,{}).get("issue",false) or offer.get("delegate")!=role:
+			return {}
+		if offer.get("amount",0)<=0 or offer.get("unit","")=="" or offer.get("kind","")=="" or not offer.get("until") is int:
+			return {}
+		if offer.has("coverage") and part.owner!="E5" and not part.record.has("parent"):
+			return {}
+		result = offer.duplicate(true)
+		result.subject = part.subject
+	return result

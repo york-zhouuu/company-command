@@ -37,42 +37,71 @@ static func offset(part: Dictionary, dt: float, kit: Dictionary) -> Dictionary:
 		v += dv
 	return {"frame":frame,"velocity":v}
 
-static func predict(flying: Dictionary, start: int, end: int, kit: Dictionary) -> Dictionary:
-	var result = {"start":start,"at":end,"paths":{},"final":{}}
-	if end<=start:
+# One physical interval per moving piece. Other owners may sample it, but
+# only its own endpoint or a real interaction can start another interval.
+static func interval(p: Dictionary, start: int, kit: Dictionary) -> Dictionary:
+	var seconds := sqrt(8.0 * kit.precision / kit.gravity)
+	var extent: AABB = Solid.extent(p.pieces)
+	var floor_time := INF
+	if p.has("pivot"):
+		seconds = minf(seconds,kit.precision/maxf(p.velocity.length(),kit.rest_speed))
+	else:
+		var height := maxf(0.0,(p.frame*extent).position.y - p.base)
+		var vy: float = p.velocity.y
+		floor_time = (vy + sqrt(vy*vy + 2.0*kit.gravity*height))/kit.gravity
+		if floor_time <= 0:
+			# A sliding body already on the floor must make time progress.
+			floor_time = sqrt(2.0*kit.precision/kit.gravity)
+	var span := maxi(1,ceili(minf(seconds,floor_time)*US))
+	var finish := offset(p,span/US,kit)
+	var ground := floor_time <= span/US
+	if p.has("pivot") and finish.velocity.y < 0 and (finish.frame*extent).position.y <= p.base:
+		# Locate the first ground crossing of this short hinge arc in µs.
+		var low := 0
+		while span-low > 1:
+			var mid := low + ((span-low) >> 1)
+			var state := offset(p,mid/US,kit)
+			if (state.frame*extent).position.y <= p.base:
+				span = mid
+				finish = state
+			else:
+				low = mid
+		ground = true
+	return {"start":start,"due":start+span,"ground":ground,"frame":p.frame,
+		"velocity":p.velocity,"finish":finish.frame,"speed":finish.velocity}
+
+# Use the same short chord and rotation interpolation as the G3 sweep.
+static func sample(leg: Dictionary, at: int) -> Dictionary:
+	if at == leg.start:
+		return {"frame":leg.frame,"velocity":leg.velocity}
+	if at == leg.due:
+		return {"frame":leg.finish,"velocity":leg.speed}
+	var u := float(at-leg.start)/float(leg.due-leg.start)
+	return {"frame":Transform3D(leg.frame.basis.slerp(leg.finish.basis,u),
+		leg.frame.origin.lerp(leg.finish.origin,u)),"velocity":leg.velocity.lerp(leg.speed,u)}
+
+static func predict(air: Dictionary, start: int, end: int) -> Dictionary:
+	var result := {"start":start,"at":end,"paths":{},"final":{},"arrivals":{}}
+	if end <= start:
 		return result
-	for id in flying:
-		var member: Dictionary = flying[id]
-		var after = offset(member,(end-start)/US,kit)
+	for id in air:
+		var leg: Dictionary = air[id]
+		var before: Transform3D = sample(leg,start).frame
+		var after := sample(leg,end)
 		result.final[id] = after
-		result.paths[id] = [{"at":start,"point":member.frame.origin,"basis":member.frame.basis},
+		result.paths[id] = [{"at":start,"point":before.origin,"basis":before.basis},
 			{"at":end,"point":after.frame.origin,"basis":after.frame.basis}]
+		if end == leg.due:
+			result.arrivals[id] = leg.ground
 	return result
 
-static func bound(flying: Dictionary, start: int, end: int, kit: Dictionary) -> int:
-	var stop = end
-	for p in flying.values():
-		var distance = kit.precision
-		var speed = p.velocity.length()
-		var time = sqrt(8.0*distance/kit.gravity)
-		if p.has("pivot"):
-			time = minf(time, distance/maxf(speed,kit.rest_speed))
-		else:
-			var bottom: float = (p.frame*Solid.extent(p.pieces)).position.y
-			var h = maxf(0.0,bottom-p.base)
-			var vy: float = p.velocity.y
-			time = minf(time,(vy+sqrt(vy*vy+2*kit.gravity*h))/kit.gravity)
-			if h<=distance and vy<=0:
-				time = sqrt(2.0*distance/kit.gravity)
-		stop = mini(stop,start+maxi(1,ceili(time*US)))
-	return stop
-
 static func apply_flight(parts: Dictionary, flight: Dictionary, proof: Dictionary, kit: Dictionary) -> Dictionary:
-	var out = {"impacts":{},"strikes":{},"signals":{}}
+	var out = {"impacts":{},"strikes":{},"signals":{},"contacts":{}}
 	var collisions = {}
 	for id in flight.final:
 		parts[id].merge(flight.final[id],true)
-		out.signals[id] = "travel"
+		if flight.arrivals.has(id):
+			out.signals[id] = "travel"
 	for hit in proof.get("contacts",[]):
 		collisions.get_or_add(hit.a,{})[hit.b] = hit
 		if flight.final.has(hit.b):
@@ -83,8 +112,8 @@ static func apply_flight(parts: Dictionary, flight: Dictionary, proof: Dictionar
 			collisions.get_or_add(hit.b,{})[hit.a] = reverse
 	for id in flight.final:
 		var p: Dictionary = parts[id]
-		var box: AABB = p.frame*Solid.extent(p.pieces)
-		if box.position.y<=p.base+kit.precision and p.velocity.y<0:
+		if flight.arrivals.get(id,false) and p.velocity.y < 0:
+			var box: AABB = p.frame*Solid.extent(p.pieces)
 			p.frame.origin.y += p.base-box.position.y
 			var pt = box.get_center()
 			pt.y = p.base
@@ -106,6 +135,9 @@ static func apply_flight(parts: Dictionary, flight: Dictionary, proof: Dictionar
 			var speed = maxf(0,-original.dot(n))
 			if speed<=0:
 				continue
+			out.contacts[id] = true
+			if parts.has(other):
+				out.contacts[other] = true
 			weights[other] = speed*speed
 			total += weights[other]
 			v -= minf(0,v.dot(n))*n

@@ -8,6 +8,7 @@ const Consent = preload("../action/consent.gd")
 const Reservations = preload("../action/reservations.gd")
 const Occupancy = preload("../action/occupancy.gd")
 const Equipment = preload("../equipment/equipment.gd")
+var _gear = Equipment.new()
 const Lifecycle = preload("lifecycle.gd")
 const VehicleEffect = preload("../structures/vehicle_transit.gd")
 const Destruction = preload("../structures/destruction.gd")
@@ -30,7 +31,7 @@ var _observation = ObservationAccess.new()
 var _subscriptions := {}
 var _communication_approvers := {}
 var _memory_approvers := {}
-var _media_owners := {}
+var _registration_error := ""
 var _appointments = preload("../people/appointments.gd").new()
 var archive_store
 var _authorizers := {}
@@ -60,9 +61,19 @@ static func _new_spatial():
 
 # E1 installs only trusted approvers. A consumer receives a role-bound
 # issuer, never the service, the global reader or authority to select a role.
+func _register_approval(approvals: Dictionary, role: String, approve: Callable) -> void:
+	if _active or not _registration_error.is_empty():
+		return
+	if role.is_empty() or approvals.has(role) or not approve.is_valid():
+		_registration_error = "invalid_approval/" + role
+		return
+	approvals[role] = approve
+
 func install_spatial(role: String, approve: Callable) -> void:
-	if not _active and role != "B2" and Spatial.PURPOSES.has(role):
-		_spatial_approvals[role] = approve
+	if role != "B2" and Spatial.PURPOSES.has(role):
+		_register_approval(_spatial_approvals,role,approve)
+	elif not _active:
+		_registration_error = "invalid_spatial_use/" + role
 
 func _spatial_port(request: Dictionary, role: String):
 	if not _active or not _spatial_approvals.has(role):
@@ -117,8 +128,19 @@ func _install_memory(content: Dictionary, appointments, channels) -> String:
 	if not problem.is_empty():
 		return "C2/"+problem
 	var auth = preload("../action/personal_authority.gd").new(appointments)
-	var physical = preload("../action/reading_work.gd").new()
-	physical.configure(_world,_queue,_media("B3"),files,auth,_members.E5,channels)
+	var physical
+	var owners := ["B3"]
+	if "E3.media" in _subscriptions.get("C2",[]):
+		owners.append("C2")
+	for owner in owners:
+		var work = preload("../action/reading_work.gd").new()
+		problem = work.configure(owner,_world,_queue,_members.D2.media,_members.B2.bind_reading,files,auth,_gear.endpoint(files.appointments),channels)
+		if not problem.is_empty():
+			return problem
+		if owner == "B3":
+			physical = work
+		else:
+			_members["E3.media"] = work
 	var memory = preload("../memory/service.gd").new()
 	_members.B3 = memory
 	var issuers := _authorizers.duplicate()
@@ -131,8 +153,7 @@ func _install_memory(content: Dictionary, appointments, channels) -> String:
 		"personal":_bind_personal.bind("B3"),"messages":_members.B1.input_for("B3")})
 
 func install_memory(role: String, approve: Callable) -> void:
-	if not _active and approve.is_valid():
-		_memory_approvers[role] = approve
+	_register_approval(_memory_approvers,role,approve)
 
 func memory_input(role: String) -> Callable:
 	if _active and _memory_approvers.has(role):
@@ -149,6 +170,9 @@ func _visible_structure(request: Dictionary) -> Dictionary:
 	if not grant is Dictionary or grant.get("run")!=_world.run or not grant.get("ids") is Array or grant.get("until",-1)<_world.now or not grant.get("seq") is int:
 		return {"status":"forbidden"}
 	return _world.structural_history(grant.seq,grant.ids,grant.get("precision")=="surface",false)
+
+func seal_equipment(battle: String, branch: String, proof: Dictionary) -> Dictionary:
+	return _gear.seal(battle,branch,proof)
 
 func seal_attendance() -> Dictionary:
 	return _members.H4.seal()
@@ -194,26 +218,21 @@ func _port(scope: Dictionary, role: String):
 		return reader
 	return _world.access(role, scope)
 
-# Each custodian receives only its own E3 operation and recognition queue.
-# D2 arbitrates shared use of the physical device across these queues.
-func _media(owner: String):
-	var reader = _world.access("B1" if owner == "B1" else "E3")
-	var operation = preload("../action/media_operation.gd").new(reader,_members.D2.media,
-		_members.E5,_appointments,_members.B2.bind_reading.bind(owner))
-	_media_owners[owner] = operation
-	return operation
+func deploy_equipment(content: Dictionary, address: Dictionary, store, saved: Dictionary) -> String:
+	return _gear.deploy(content,address,store,saved)
 
 func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
+	if not _registration_error.is_empty():
+		return _registration_error
 	_world = world
 	_queue = queue
 	_active = true
 	_members.G6 = catalog
 	_members.D1 = Consent.new(world.access("D1"), _running, _decision_grant, _term_for)
+	queue.on_boundary(_members.D1.expire)
 	_attach("E1", Lifecycle.new())
-	_attach("E5", Equipment.new())
-	var problem: String = _members.E5.configure(content.get("equipment", {}), content.entities.get("E5", {}))
-	if not problem.is_empty():
-		return problem
+	_members.E5 = _gear
+	var problem := ""
 	problem = _observation.open(world, content)
 	if not problem.is_empty():
 		return problem
@@ -225,9 +244,7 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 	_members.D2.authority = _members.D1
 	_attach("E3", Occupancy.new())
 	_members.E3.permits = _members.D2
-	_members.D2.building_contact = sites.permit.contact.bind("D2")
-	_members.E3.building_contact = sites.permit.contact.bind("E3")
-	problem = _members.E3.configure(content.get("modules", {}).get("E3", {}).get("methods", {}))
+	problem = _members.E3.configure(content.get("modules", {}).get("E3", {}).get("methods", {}),_members.D1.agreement)
 	if not problem.is_empty():
 		return "E3/" + problem
 	if not factories.has("H3"):
@@ -240,22 +257,28 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 		impact.channel = queue.bind("C5", impact)
 		_members.C5 = impact
 	for role in factories:
-		if _members.has(role):
-			return "duplicate_owner/" + role
 		var participant = factories[role].call()
+		if not participant is Object or not participant.has_method("install") or not participant.has_method("capture") or not participant.has_method("restore"):
+			return "invalid_owner/" + role
 		_members[role] = participant
+		var channel = queue.bind(role,participant)
+		if channel == null:
+			return "duplicate_owner/" + role
 		if role == "G3":
 			_personal = PersonalAccess.new(world, participant)
 			_personal.light_at = _observation.light_at
-		var error: String = participant.install(_port.bind(role), queue.bind(role, participant), content.get("modules", {}).get(role, {}), restoring)
+		var error: String = participant.install(_port.bind(role), channel, content.get("modules", {}).get(role, {}), restoring)
 		if not error.is_empty():
 			return role + "/" + error
+	problem = _gear.install(world.access("E5"),queue,_members.G3.reachable,_members.G3.device_measure)
+	if problem!="":
+		return problem
 	var channels = preload("../resources/communication_catalog.gd").new()
 	_attach("B1", preload("../communication/service.gd").new(_appointments,channels))
 	_authorizers.B3 = _memory_approval
 	var issuers := _authorizers.duplicate()
 	issuers.merge(_communication_approvers,true)
-	problem = _members.B1.configure(content,_media("B1"),issuers,restoring)
+	problem = _members.B1.configure(content,_members.D2.media,_gear.endpoint(_appointments),_members.B2.bind_reading,issuers,restoring)
 	if not problem.is_empty():
 		return problem
 	problem = _observation.bind_geometry(_members.G6)
@@ -263,6 +286,9 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 		return problem
 	queue.on_boundary(_members.E4.update_time)
 	queue.after_settlement(_settled)
+	queue.after_settlement(_members.E3.continue_joint)
+	_gear.attach_samples(_members.B1.bind_instruments)
+	queue.after_settlement(_gear.deliver_samples)
 	queue.after_settlement(_members.B1.advance)
 	problem = _install_memory(content,_appointments,channels)
 	if not problem.is_empty():
@@ -281,17 +307,25 @@ func assemble(world, queue, content: Dictionary, restoring: bool) -> String:
 	problem = _members.H4.install(attendance,world.access("H4",{"ids":people}),medical,queue)
 	if problem!="":
 		return "H4/"+problem
+	_gear.bind_layers(_members.H4.layer_demands)
 	var falling = preload("../action/falling.gd").new()
 	_members["E3.gravity"] = falling
-	falling.install(queue,world.access("E3",{"ids":people}),_members.G3.body_sweep,attendance)
+	var equipment_bodies: Dictionary = _gear.falling_profiles()
+	falling.install(queue,world.access("E3",{"ids":people+equipment_bodies.keys()}),_members.G3.body_sweep,attendance,equipment_bodies)
+	var jobs = preload("../action/equipment_work.gd").new()
+	_members["E3.equipment"] = jobs
+	jobs.install(world.access("E3"),queue,_members.D1.work_authority(),_members.D2.assistance(),_gear.fieldwork(),_members.E4.work_position)
 	var rescue = preload("../action/rescue.gd").new()
 	_members["E3.rescue"] = rescue
 	rescue.install(world.access("E3"),queue,attendance.medical,_members.H4.care_part,medical.supply,
 		_members.D1.rescue_authority(),_members.D2.assistance(),_members.H2.constraints,_members.G3.reachable)
+	var portions = preload("../world/portions.gd").new()
+	_members["E2.portions"] = portions
+	var routes := {}
 	for producer in ["E3","E5","H3","H5"]:
-		if producer=="H5" and not factories.has(producer):
-			continue
-		_members[producer+".personnel"] = preload("../health/transfer.gd").new(world,queue,producer,_members.H4.receipt)
+		if _members.has(producer):
+			routes[producer] = ["H4","E5"]
+	portions.install(world,queue,routes,{"H4":{"kind":"person","read":_members.H4.receipt},"E5":{"kind":"device","read":_gear.layer_receipt}})
 	for producer in ["E3","E5","H3"]:
 		var contact = preload("../action/structural_contact.gd").new(world,queue,producer)
 		_members[producer+".material"] = contact
@@ -313,17 +347,25 @@ func connect_owners() -> String:
 				resources.point = _world.cursor
 			for provider in _subscriptions.get(role, []):
 				if provider == "E3.media":
-					if role != "C2" or _media_owners.has(role):
+					if role != "C2" or not _members.has(provider):
 						return "invalid_reading_use/" + role
-					resources[provider] = _media(role)
+					resources[provider] = _members[provider].file_access()
 					continue
 				if not _members.has(provider):
 					return "missing_owner/" + provider
+				if provider=="E3.equipment" and role in ["C1","C3"]:
+					resources[provider] = _members[provider].input_for.bind(role)
+					continue
 				if provider=="E3.rescue" and role in ["C1","C3"]:
 					resources[provider] = _members["E3.rescue"].input_for.bind(role)
 					continue
-				if provider=="H4" and _members.has(role+".personnel"):
-					resources.H4 = _members[role+".personnel"].port()
+				if provider in ["H4","E2.portions"] and role in ["H3","H5"]:
+					resources[provider] = _members["E2.portions"].for_owner(role)
+					continue
+				if provider=="E5":
+					if role not in ["C4","H3","H5"]:
+						return "unauthorized_equipment_use/"+role
+					resources.E5 = _gear.consumer(role)
 					continue
 				if provider=="H4" and role=="C4":
 					resources.H4 = attendance.medical.options
@@ -332,7 +374,7 @@ func connect_owners() -> String:
 					resources.H2 = _visible_structure
 					continue
 				if provider=="H2":
-					if not role in ["E3","E5","H3"]:
+					if role != "H3":
 						return "invalid_material_producer"
 					var endpoint = _members[role+".material"]
 					resources.H2 = endpoint.port()
@@ -350,7 +392,7 @@ func connect_owners() -> String:
 					resources.B1 = issue_port
 					continue
 				if provider == "B2":
-					if not role in ["B3", "C5", "D3"]:
+					if not role in ["C5", "D3"]:
 						return "invalid_perception_use/" + role
 					resources.B2 = _bind_personal.bind(role)
 					continue
@@ -366,7 +408,7 @@ func connect_owners() -> String:
 						resources[provider] = _personal.feedback.bind(_members[provider].feedback)
 					continue
 				if provider == "D1" and role in ["C1", "C3"]:
-					resources.D1 = _members.D1.bind_decisions.bind(role)
+					resources.D1 = _members.D1.bind_decisions.bind(role,_members.E3.joint_changed)
 					continue
 				if provider == "E4":
 					if role != "C4":
@@ -414,7 +456,7 @@ func _decision_grant(proof: Dictionary, role: String) -> Dictionary:
 	var current := _term_for(actor)
 	if current.is_empty() or not _conscious(actor) or _observation.profile(actor).is_empty() or approval.get("term") != current.term:
 		return {}
-	if approval.get("run",_world.run) != _world.run or not approval.get("until",0) is int:
+	if approval.get("run",_world.run) != _world.run or not approval.get("until",0) is int or not approval.get("known",[]) is Array:
 		return {}
 	var limit := mini(approval.get("until",9223372036854775807),current.get("until",9223372036854775807))
 	if limit <= _world.now:
@@ -451,8 +493,20 @@ func _focus(id: String, intent: Dictionary, prior: int, actor: String, proof: Di
 	return _members["E3.attention"].direct(actor, id, intent, prior)
 
 func install_owner(role: String, factory: Callable, authorize: Callable, consumes: Array = []) -> void:
-	if factories.has(role) or _active:
+	if _active or not _registration_error.is_empty():
 		return
+	if factories.has(role) or role in ["E1","E5","G6","D1","D2","E3","H2","H4","B1","B3"]:
+		_registration_error = "duplicate_owner/" + role
+		return
+	if role.is_empty() or role.contains(".") or not factory.is_valid() or not authorize.is_valid():
+		_registration_error = "invalid_owner/" + role
+		return
+	var uses := {}
+	for provider in consumes:
+		if not provider is String or provider.is_empty() or uses.has(provider):
+			_registration_error = "invalid_subscription/" + role
+			return
+		uses[provider] = true
 	_authorizers[role] = authorize
 	factories[role] = factory
 	_subscriptions[role] = consumes.duplicate()
@@ -460,8 +514,7 @@ func install_owner(role: String, factory: Callable, authorize: Callable, consume
 # Built-in owners and future factories use the same proof check. No
 # registration by map data, runtime commands or loaded state.
 func install_communication(role: String, approve: Callable) -> void:
-	if not _active and approve.is_valid():
-		_communication_approvers[role] = approve
+	_register_approval(_communication_approvers,role,approve)
 
 func communication_input(role: String) -> Callable:
 	if _active and _communication_approvers.has(role):
@@ -495,9 +548,6 @@ func activate() -> void:
 
 func close() -> void:
 	_active = false
-	for operation in _media_owners.values():
-		operation.close()
-	_media_owners.clear()
 	_observation.close()
 	if _personal != null:
 		_personal.close()

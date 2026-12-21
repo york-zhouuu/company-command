@@ -120,6 +120,16 @@ class Channel:
 			return 0
 		return queue.notify_owner(_owner, ticket, condition, source)
 
+	# Recovery must reconcile missing as well as extra owner work.
+	func pending_work() -> Dictionary:
+		var queue = _agenda.get_ref()
+		var own := {}
+		if queue != null:
+			for job in queue._jobs.values():
+				if job.owner == _owner:
+					own[job.id] = job.duplicate(true)
+		return own
+
 	func result(id: String) -> Dictionary:
 		var queue = _agenda.get_ref()
 		if queue == null:
@@ -195,19 +205,18 @@ func _boundary(ceiling: int) -> int:
 	if edge == _point or (_world.collective!=null and _world.collective.due(_point)):
 		return _point
 	var plans := []
+	var by_owner := {}
 	for job in _jobs.values():
 		if job.continuous:
-			plans.append(job.duplicate(true))
+			var plan: Dictionary = job.duplicate(true)
+			plans.append(plan)
+			by_owner.get_or_add(job.owner,[]).append(plan)
 	# A shorter common window changes every participating curve. Only
 	# contributions based on the final interval can be published together.
 	while edge > _point:
 		var through := edge
 		for job in plans:
-			var peers := []
-			for other in plans:
-				if other.owner == job.owner:
-					peers.append(other)
-			var stop: int = _owners[job.owner].limit(job, _point, through, peers)
+			var stop: int = _owners[job.owner].limit(job, _point, through, by_owner[job.owner])
 			if stop >= _point and stop <= through:
 				edge = mini(edge, stop)
 			if stop == _point:
@@ -260,7 +269,9 @@ func _round(at: int, keys: Array) -> void:
 	# successors. Keep the exact proposal, including the original travel span.
 	for key in keys:
 		var plan: Dictionary = drafted[key]
-		if plan.has("group") and receipts[plan.group].get("deferred",false):
+		# Read-only conclusions can also depend on the final placement.
+		var pending_world: bool = plan.has("group") and receipts[plan.group].get("deferred",false)
+		if pending_world or (plan.get("after_physics",false) and _physical_fault()):
 			_deferred[key] = plan
 			_jobs[key] = pending[key]
 	_preparing = false
@@ -353,6 +364,8 @@ func recover(saved: Dictionary, at: int) -> bool:
 			return false
 	for key in saved.jobs:
 		var job: Dictionary = saved.jobs[key]
+		if not job.get("owner") is String or not job.get("id") is String or key != _key(job.owner,job.id) or not job.get("data") is Dictionary:
+			return false
 		if not _owners.has(job.owner) or job.generation != saved.generation.get(key) or job.start > at:
 			return false
 		if job.due != -1 and job.due < at:

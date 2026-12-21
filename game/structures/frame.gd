@@ -39,6 +39,11 @@ static func _joint(src: String, dst: String, patch: Dictionary, parts: Dictionar
 		"axis":patch.axis,"layers":patch.layers,"area":patch.area}
 
 static func graph(parts: Dictionary, kit: Dictionary, loads := {}) -> Dictionary:
+	var result := connections(parts,kit)
+	result.balance = Balance.solve(result.nodes,result.joints,loads,kit.mass_step)
+	return result
+
+static func connections(parts: Dictionary, kit: Dictionary) -> Dictionary:
 	var nodes = {}
 	var joints = []
 	var neighbors = {}
@@ -86,5 +91,4 @@ static func graph(parts: Dictionary, kit: Dictionary, loads := {}) -> Dictionary
 						joints.append(_joint(a,b,patch,parts,nodes,kit))
 					if (horizontal and bonded) or (not horizontal and patch.sign > 0):
 						joints.append(_joint(b,a,patch,parts,nodes,kit))
-	var result = Balance.solve(nodes,joints,loads,kit.mass_step)
-	return {"nodes":nodes,"joints":joints,"neighbors":neighbors,"joins":surfaces,"balance":result}
+	return {"nodes":nodes,"joints":joints,"neighbors":neighbors,"joins":surfaces}

@@ -49,21 +49,14 @@ static func consistent(saved: Dictionary) -> bool:
 		if not upstream.has(key) or upstream[key] != progress[key] and pending.get(key,{}).get("next") != upstream[key]:
 			return false
 	var physical: Dictionary = state.get("physical",{}).get("work",{})
-	var tracked := {}
 	for row in physical.values():
 		var task: Dictionary = people.get(row.actor,{}).get("reading",{}).get(row.id,{})
 		if task.get("term") != row.term or task.get("provider") != "E3":
 			return false
-		if row.stage == "operating":
-			tracked[row.active] = row.id
 	var alarm: String = state.get("schedule",{}).get("alarm","")
 	for job in saved.agenda.jobs.values():
 		if job.owner == "B3":
 			if alarm != job.id or not job.data.get("deadline",false):
 				return false
 			alarm = ""
-		if job.owner == "E3.reading":
-			if not tracked.has(job.id) or tracked[job.id] != job.data.get("operation"):
-				return false
-			tracked.erase(job.id)
-	return tracked.is_empty() and alarm.is_empty()
+	return alarm.is_empty()

@@ -74,6 +74,26 @@ func rebind(actor: String, post: String, now: int) -> Array:
 			available.append(ref)
 	return available
 
+func history_at(now: int) -> Dictionary:
+	var known := {}
+	var current := {}
+	for term in changes:
+		if not term is Dictionary or not term.get("actor") is String or not term.get("term") is int or not term.get("since") is int:
+			return {}
+		for field in ["posts","groups","rights","channels","contacts","fields"]:
+			if not term.get(field,[]) is Array:
+				return {}
+		var prior: Dictionary = current.get(term.actor,{})
+		if term.term <= prior.get("term",0) or term.since < prior.get("since",0) or term.since > now:
+			return {}
+		if not term.get("until",term.since + 1) is int or term.get("until",term.since + 1) <= term.since:
+			return {}
+		if not prior.is_empty():
+			known[term.actor][prior.term].end = term.since
+		current[term.actor] = term
+		known.get_or_add(term.actor,{})[term.term] = {"grant":term,"end":now}
+	return {"terms":known} if current == terms else {}
+
 func capture() -> Dictionary:
 	return {"terms": terms.duplicate(true), "posts": posts.duplicate(), "directory": directory.duplicate(true), "changes": changes.duplicate(true)}
 

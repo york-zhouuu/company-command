@@ -11,7 +11,6 @@ var _kit
 var _permit
 var _fixed = {}
 var _work = {"at":0,"rates":{},"since":{},"air":{},"loads":{},"held":{},"revision":0,"last":[]}
-var _flying = {}
 var _initial = {}
 var _world
 var _generation = 0
@@ -43,10 +42,15 @@ func install(world, sites, catalog, restoring: bool) -> String:
 				return "missing_fragment_source"
 	var prior = sites.prior_state()
 	if not restoring and not sites.previous.is_empty():
-		if prior.get("format")!=1 or prior.get("kit")!=_kit.revision or prior.get("revision")!=_generation-1:
+		if prior.get("format") not in [1,2] or prior.get("kit")!=_kit.revision or prior.get("revision")!=_generation-1:
 			return "incompatible_campaign_structure"
 		_work.revision = prior.revision
-		_work.air = prior.air.duplicate()
+		if not prior.get("air") is Dictionary or (prior.format == 1 and not prior.air.is_empty()):
+			return "missing_campaign_flight"
+		_work.air = prior.air.duplicate(true)
+		for id in _work.air:
+			if not _valid_interval(id,_work.air[id],0):
+				return "inconsistent_campaign_flight"
 		_work.rates = prior.rates.duplicate(true)
 		for id in _work.rates:
 			_work.since[id] = 0
@@ -60,14 +64,18 @@ func accepts(action: Dictionary) -> bool:
 	return Fracture.accepts(action)
 
 func due(at: int) -> bool:
-	return not _initial.is_empty() or (not _flying.is_empty() and at>_work.at) or (_deadline>=0 and at>=_deadline)
+	return not _initial.is_empty() or (not _work.air.is_empty() and at>_work.at) or (_deadline>=0 and at>=_deadline)
 
-func affected(at: int, changed: Dictionary) -> Dictionary:
+func affected(at: int) -> Dictionary:
 	var selected = _initial.duplicate()
 	if _deadline >= 0 and at >= _deadline:
 		for id in _deadlines:
 			if at >= _deadlines[id]:
 				selected[id] = true
+	return selected
+
+func support_candidates(changed: Dictionary) -> Dictionary:
+	var selected := {}
 	for id in _work.held:
 		for surface in _work.held[id]:
 			if changed.has(surface):
@@ -102,15 +110,37 @@ func include_loads(now: Dictionary, seeds: Dictionary, changed: Dictionary, samp
 
 func forecast(cut: Dictionary, through: int) -> Dictionary:
 	var stop = mini(through,_deadline) if _deadline>=0 else through
-	if _flying.is_empty():
+	if _work.air.is_empty():
 		return {"at":stop}
-	stop = Dynamics.bound(_flying,cut.at,stop,_kit.data)
-	return Dynamics.predict(_flying,cut.at,stop,_kit.data)
+	for leg in _work.air.values():
+		stop = mini(stop,leg.due)
+	return Dynamics.predict(_work.air,cut.at,stop)
 
 func travel(at: int) -> Dictionary:
-	return Dynamics.predict(_flying,_work.at,at,_kit.data)
+	return Dynamics.predict(_work.air,_work.at,at)
 
+# Use the load paths before cutting. An opening can need other fragments of
+# the same source for its projection without sharing any of their wear.
 func _age(parts: Dictionary, affected_ids: Dictionary, at: int, out) -> void:
+	if affected_ids.is_empty() or not parts.keys().any(func(id): return _work.rates.has(id)):
+		return
+	var links := {}
+	for joint in Frame.connections(parts,_kit.data).joints:
+		links.get_or_add(joint.a,[]).append(joint.b)
+		links.get_or_add(joint.b,[]).append(joint.a)
+	for load in _work.loads.values():
+		var supports: Array = load.shares.keys()
+		if supports.size() < 2 or not parts.has(supports.front()):
+			continue
+		for other in supports.slice(1):
+			links.get_or_add(supports.front(),[]).append(other)
+			links.get_or_add(other,[]).append(supports.front())
+	var queue := affected_ids.keys()
+	while not queue.is_empty():
+		for other in links.get(queue.pop_back(),[]):
+			if not affected_ids.has(other):
+				affected_ids[other] = true
+				queue.append(other)
 	for id in _work.rates:
 		if not affected_ids.has(id) or not parts.has(id):
 			continue
@@ -125,7 +155,7 @@ func _age(parts: Dictionary, affected_ids: Dictionary, at: int, out) -> void:
 			Dynamics.release(p,Vector3.ZERO)
 			out.stimulus(p,"break",p.frame*Solid.extent(p.pieces).get_center(),at)
 
-func _cut(inputs: Array, parts: Dictionary, incident: Dictionary, cutter, out) -> String:
+func _cut(inputs: Array, parts: Dictionary, incident: Dictionary, cutter, out, affected_ids: Dictionary) -> String:
 	var requests = incident.impacts.duplicate(true)
 	var impulses = {}
 	for packet in inputs:
@@ -142,10 +172,7 @@ func _cut(inputs: Array, parts: Dictionary, incident: Dictionary, cutter, out) -
 			out.result.responses.get_or_add(packet.source.event,[]).append({"id":packet.id,"status":"contact"})
 		else:
 			requests.get_or_add(packet.target,[]).append(packet)
-	for id in impulses:
-		var p = parts[id]
-		var mass = Frame.describe(p,_kit.data).mass
-		Dynamics.release(p,p.get("velocity",Vector3.ZERO)+impulses[id]/mass)
+	var cuts := {}
 	for id in requests:
 		var p = parts[id]
 		var cut = cutter.apply(p,requests[id])
@@ -157,8 +184,20 @@ func _cut(inputs: Array, parts: Dictionary, incident: Dictionary, cutter, out) -
 			if receipt.source.has("event"):
 				out.result.responses.get_or_add(receipt.source.event,[]).append({"id":key,
 					"remaining":receipt.remaining,"exit":receipt.get("exit"),"spent":receipt.spent,"lost":receipt.lost})
-		if not cut.changed:
-			continue
+		if cut.changed:
+			cuts[id] = cut
+			affected_ids[id] = true
+	affected_ids.merge(incident.contacts)
+	for id in impulses:
+		affected_ids[id] = true
+	_age(parts,affected_ids,out.result.record.at,out)
+	for id in impulses:
+		var p = parts[id]
+		var mass = Frame.describe(p,_kit.data).mass
+		Dynamics.release(p,p.get("velocity",Vector3.ZERO)+impulses[id]/mass)
+	for id in cuts:
+		var p = parts[id]
+		var cut = cuts[id]
 		out.result.record.removed_mass[id] = cut.lost_mass
 		var islands = cutter.split(p,cut.pieces,out.stamp)
 		if not islands.has(id):
@@ -189,15 +228,14 @@ func evaluate(cut: Dictionary, rows: Dictionary, packets: Array, loads: Dictiona
 	var query = _permit.material_use(cut,sources.keys())
 	var solver = Stability.new(_kit.data,_fixed)
 	var cutter = Fracture.new(_kit,query)
-	_age(parts,affected_ids,cut.at,out)
 	var incident = Dynamics.apply_flight(parts,flight,proof,_kit.data)
 	for key in incident.signals:
 		var p = parts[key]
-		out.stimulus(p,incident.signals[key],p.frame*Solid.extent(p.pieces).get_center(),flight.start)
+		out.stimulus(p,incident.signals[key],p.frame*Solid.extent(p.pieces).get_center(),cut.at)
 	for id in incident.strikes:
 		for hit in incident.strikes[id]:
 			out.lost(id,hit.kind,"impact",hit)
-	var issue = _cut(packets,parts,incident,cutter,out)
+	var issue = _cut(packets,parts,incident,cutter,out,affected_ids)
 	if issue!="":
 		return {"error":issue}
 	var previous = {}
@@ -249,35 +287,62 @@ func evaluate(cut: Dictionary, rows: Dictionary, packets: Array, loads: Dictiona
 		var prior: Dictionary = _work.loads[root]
 		if prior.shares.keys().any(func(k): return broken.has(k) or parts.get(k,{}).get('moving',false)) and _world.subject_present(root):
 			out.lost(root,prior.kind,"support_failed",{"from":_work.at,"to":cut.at})
-	out.publish(parts,final.graph,query)
 	out.result.record.measures = {"from":_work.at,"to":cut.at,"loads":loads,"applied":combined,
 		"remaining":final.graph.balance.remaining,"allocation":final.graph.balance.allocation,
 		"excess":final.graph.balance.excess,"failures":broken.keys(),"contributors":origins}
 	var next = _work.duplicate(true)
+	var sampled := {}
 	next.at = cut.at
 	for id in parts:
 		var part = parts[id]
-		next.rates.erase(id)
-		next.since.erase(id)
 		next.held.erase(id)
 		next.air.erase(id)
-		if final.rates.has(id):
-			next.rates[id] = final.rates[id]
-			next.since[id] = cut.at if affected_ids.has(id) else _work.since.get(id,cut.at)
-			if not _work.rates.has(id):
-				out.stimulus(part,"strain",part.frame*Solid.extent(part.pieces).get_center(),cut.at)
+		if affected_ids.has(id) or not _work.rates.has(id):
+			next.rates.erase(id)
+			next.since.erase(id)
+			if final.rates.has(id):
+				next.rates[id] = final.rates[id]
+				next.since[id] = cut.at
+				if not _work.rates.has(id):
+					out.stimulus(part,"strain",part.frame*Solid.extent(part.pieces).get_center(),cut.at)
 		if part.get("moving",false):
-			next.air[id] = true
+			var prior: Dictionary = _work.air.get(id,{})
+			var before: Dictionary = rows.get(id,{}).get("structure",{})
+			var expected: Dictionary = flight.final.get(id,before)
+			var ongoing: bool = not prior.is_empty() and cut.at < prior.due and not incident.contacts.has(id)
+			var unchanged: bool = part.pieces == before.get("pieces") and part.get("pivot") == before.get("pivot")
+			if ongoing and unchanged and part.frame == expected.get("frame") and part.velocity == expected.get("velocity"):
+				next.air[id] = prior
+				sampled[id] = true
+			else:
+				next.air[id] = Dynamics.interval(part,cut.at,_kit.data)
+				if not incident.signals.has(id):
+					out.stimulus(part,"travel",part.frame*Solid.extent(part.pieces).get_center(),cut.at)
 		preload("pressure.gd").redistribute(id,part,_work.held.get(id,{}),next.held,cut.at,_kit.data,out)
 	for root in next.loads.keys():
 		if next.loads[root].shares.keys().any(func(k): return parts.has(k)):
 			next.loads.erase(root)
 	next.loads.merge(final.loads,true)
+	out.publish(parts,final.graph,query,sampled)
 	out.result.next = next
 	return out.result
 
+func _valid_interval(id: String, leg, at: int) -> bool:
+	if not leg is Dictionary or not leg.get("start") is int or not leg.get("due") is int or leg.start > at or leg.due <= at:
+		return false
+	if not leg.get("frame") is Transform3D or not leg.get("velocity") is Vector3 or not leg.frame.is_finite() or not leg.velocity.is_finite():
+		return false
+	var p: Dictionary = _world.row_at(id,_world.cursor()).get("structure",{}).duplicate()
+	if not p.get("moving",false):
+		return false
+	var current: Dictionary = Dynamics.sample(leg,at) if leg.get("finish") is Transform3D and leg.get("speed") is Vector3 else {}
+	if p.frame != current.get("frame") or p.velocity != current.get("velocity"):
+		return false
+	p.frame = leg.frame
+	p.velocity = leg.velocity
+	return Dynamics.interval(p,leg.start,_kit.data) == leg
+
 func _bind() -> bool:
-	_flying.clear()
 	_deadline = -1
 	_deadlines.clear()
 	for id in _work.air.keys()+_work.rates.keys():
@@ -288,7 +353,8 @@ func _bind() -> bool:
 		if _work.air.has(id):
 			if not p.get("moving",false):
 				return false
-			_flying[id] = p.duplicate(true)
+			if _work.air[id].due <= _work.at:
+				return false
 		if _work.rates.has(id):
 			var rate = _work.rates[id]
 			if not (rate is float or rate is int) or not is_finite(rate) or rate<=0 or not _work.since.get(id) is int or _work.since[id]<0 or _work.since[id]>_work.at:
@@ -306,15 +372,22 @@ func adopt(candidate: Dictionary, reply: Dictionary) -> void:
 		_world.collective.fault = "lost_confirmed_support"
 
 func capture() -> Dictionary:
-	return {"format":3,"kit":_kit.revision,"work":_work.duplicate(true),"initial":_initial.duplicate()}
+	return {"format":4,"kit":_kit.revision,"work":_work.duplicate(true),"initial":_initial.duplicate()}
 
 func restore(saved: Dictionary) -> bool:
-	if saved.get("format") not in [1,2,3] or saved.get("kit")!=_kit.revision or not saved.get("work") is Dictionary:
+	if saved.get("format") not in [1,2,3,4] or saved.get("kit")!=_kit.revision or not saved.get("work") is Dictionary:
 		return false
 	if not saved.get("initial") is Dictionary or not saved.work.get("at") is int or not saved.work.get("revision") is int:
 		return false
 	for key in ["loads","air","rates","held"]:
 		if not saved.work.get(key) is Dictionary:
+			return false
+	if _world.collective != null and not _world.collective.matches_motion(saved.work.air):
+		return false
+	if not saved.work.air.is_empty() and (saved.format < 4 or saved.work.at != _world.now):
+		return false
+	for id in saved.work.air:
+		if not id is String or not _valid_interval(id,saved.work.air[id],saved.work.at):
 			return false
 	if saved.format < 3 and not saved.work.held.is_empty():
 		return false
@@ -341,7 +414,11 @@ func campaign() -> Dictionary:
 	var pending = {}
 	for id in _work.rates:
 		pending[id] = (_world.now-_work.since[id])*_work.rates[id]/Dynamics.US
-	return {"format":1,"kit":_kit.revision,"revision":_generation,"air":_work.air.duplicate(),"rates":_work.rates.duplicate(),"accrued":pending}
+	var air: Dictionary = _work.air.duplicate(true)
+	for leg in air.values():
+		leg.start -= _world.now
+		leg.due -= _world.now
+	return {"format":2,"kit":_kit.revision,"revision":_generation,"air":air,"rates":_work.rates.duplicate(),"accrued":pending}
 
 func constraints(id: String) -> Array:
 	var normals = []
@@ -354,4 +431,3 @@ func close() -> void:
 	_closed = true
 	_permit = null
 	_world = null
-	_flying.clear()

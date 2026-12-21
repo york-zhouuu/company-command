@@ -1,165 +1,352 @@
-extends "../runtime/work.gd"
+extends RefCounted
+## E5 authoritative business rules. All changes, including derived operating
+## conditions, go through E2. No owner is given this object as its input.
+const Rules = preload("capabilities.gd")
+const Catalogue = preload("../resources/equipment_catalog.gd")
+const Exposure = preload("exposure.gd")
+const Workshop = preload("workshop.gd")
+const Device = preload("endpoint.gd")
+const Sensors = preload("instruments.gd")
+const Continuity = preload("continuity.gd")
+const FIELDS = ["kind","model","placement","stock","owner","functions","service","inscriptions","mass","mobility","geometry","socket"]
 var material
-## E5 owns the meaning of a device. A definition is immutable for this session.
+var facts
 var _models := {}
+var _ids := []
+var _last := {}
+var _rates := {}
+var _next := -1
+var _work = Workshop.new()
+var _sensors = Sensors.new()
+var _exposure = Exposure.new()
+var _continuity = Continuity.new()
+var _staged := {}
+var _layer_demands: Callable
+var _ready := false
 
 static func declaration() -> Dictionary:
-	return {"version": 2, "fields": {
-		"model": {"type": TYPE_STRING, "writers": []},
-		"functions": {"type": TYPE_DICTIONARY, "indexed": true},
-		"stock": {"type": TYPE_INT, "minimum": 0},
-		"owner": {"type": TYPE_STRING},
-		"inscriptions": {"type": TYPE_DICTIONARY, "indexed":true},
-		"service": {"type": TYPE_DICTIONARY}},
-		"relations": {"mounted": {"writer": "E5", "fits": _mount, "capacity": _one},
-			"carried": {"writer": "E5", "fits": _carried}}}
+	return {"version":3,"fields":{
+		"model":{"type":TYPE_STRING,"writers":[]},
+		"owner":{"type":TYPE_STRING},"inscriptions":{"type":TYPE_DICTIONARY,"indexed":true},
+		"functions":{"type":TYPE_DICTIONARY},"stock":{"type":TYPE_INT,"minimum":0,"consistent":balanced},
+		"service":{"type":TYPE_DICTIONARY,"consistent":balanced}},
+		"relations":{"mounted":{"writer":"E5","capacity":slots,"fits":mount},
+		"carried":{"writer":"E5","fits":carry}}}
 
-static func _mount(item: Dictionary, slot: Dictionary) -> bool:
-	return item.has("model") and slot.get("socket", []).has(item.model)
+static func balanced(row: Dictionary) -> bool:
+	if row.get("kind")!="device" or not row.has("service"):
+		return false
+	var total := 0
+	for amount in row.service.lots.values():
+		if not amount is int or amount<0:
+			return false
+		total += amount
+	return total==row.stock
 
-static func _one(_slot: Dictionary) -> int:
+static func slots(_host: Dictionary) -> int:
 	return 1
 
-static func _carried(item: Dictionary, carrier: Dictionary) -> bool:
-	return item.has("model") and carrier.has("identity")
+static func mount(device: Dictionary, host: Dictionary) -> bool:
+	return device.has("model") and device.model in host.get("socket",[])
 
-func configure(models: Dictionary, definitions: Dictionary) -> String:
-	for id in definitions:
-		var row: Dictionary = definitions[id]
-		var model: Dictionary = models.get(row.get("model", ""), {})
-		if not model.has("functions") or not row.has("functions"):
-			return "unknown_model"
-		if model.has("protection"):
-			var layer: Dictionary = model.protection
-			if not layer.get("zones") is Array or not layer.get("order") is int or not model.functions.has(layer.get("function")) or layer.get("capacity",0)<=0 or layer.get("fraction",0)<=0 or layer.fraction>1:
-				return "invalid_protection"
-		for name in model.functions:
-			if not row.functions.get(name) is bool:
-				return "missing_function"
-			var operation: Dictionary = model.functions[name]
-			if operation.get("cost", 0) < 0 or operation.get("duration", 0) < 0:
-				return "invalid_operation"
-		for recipe in model.get("maintenance", {}).values():
-			for step in recipe:
-				if step.duration <= 0 or step.get("count", 0) < 0:
-					return "invalid_step"
-	_models = models.duplicate(true)
+static func carry(device: Dictionary, host: Dictionary) -> bool:
+	return device.has("model") and host.has("identity")
+
+# Called after H1 resolves its physical anchors, before E2 accepts any entity.
+func deploy(content: Dictionary, address: Dictionary, storage, saved: Dictionary) -> String:
+	_models = content.get("equipment",{}).duplicate(true)
+	var issue := Catalogue.freeze(_models)
+	if issue!="":
+		return issue
+	var rows: Dictionary = content.entities.get("E5",{})
+	issue = _continuity.open(address,storage,rows,content,saved)
+	if issue!="":
+		return issue
+	issue = Catalogue.deploy(_models,rows)
+	if issue!="":
+		return issue
+	if not rows.is_empty():
+		content.entities.E5 = rows
+	_ids = rows.keys()
+	var enabled := Rules.resolve(rows,_models,0)
+	for id in rows:
+		rows[id].functions = enabled[id]
 	return ""
 
-func medical():
-	return preload("medical_use.gd").new(facts,_models)
-
-func damage(id: String, item: String, function: String, source: int, at: int, effect: Array = []) -> Dictionary:
-	return submit(id, at, {"op": "damage", "item": item, "function": function, "cause": source, "effect": effect})
-
-func attach(id: String, item: String, destination: Dictionary, at: int, replaced := "", displaced_to := {}) -> Dictionary:
-	return submit(id, at, {"op": "attach", "item": item, "destination": destination,
-		"replaced": replaced, "displaced_to": displaced_to})
-
-func hand_over(id: String, item: String, owner: String, destination: Dictionary, at: int) -> Dictionary:
-	return submit(id, at, {"op": "handover", "item": item, "destination": destination, "owner": owner})
-
-func maintenance(id: String, item: String, actor: String, function: String, material: String) -> Dictionary:
-	var row: Dictionary = facts.read(item, ["model", "service"]).get("facts", {})
-	var progress: Dictionary = row.get("service", {})
-	var step: int = progress.get(function, 0)
-	var recipe: Array = _models.get(row.get("model", ""), {}).get("maintenance", {}).get(function, [])
-	if step >= recipe.size():
-		return {"status": "missing_recipe"}
-	return submit(id, facts.cursor().at + recipe[step].duration, {"op": "repair", "item": item, "actor": actor,
-		"function": function, "material": material, "stage": step})
-
-func _repair(draft, task: Dictionary, row: Dictionary) -> String:
-	var recipe: Array = _models[row.model].maintenance[task.function]
-	var step: Dictionary = recipe[task.stage]
-	var actor: Dictionary = draft.read(task.actor, ["skills", "body_limits", "stress_limits"])
-	if not actor.get("skills", []).has(step.skill):
-		return "missing_skill"
-	for field in ["body_limits", "stress_limits"]:
-		for limit in actor.get(field, {}).values():
-			if limit.get("blocks", []).has("service"):
-				return "unable_to_repair"
-	if row.placement.get("host") != task.actor:
-		return "not_held"
-	var count: int = step.get("count", 0)
-	if count > 0:
-		var part: Dictionary = draft.read(task.material, ["stock", "model", "placement"])
-		if part.get("model") != step.material or part.placement.get("host") != task.actor or part.stock < count:
-			return "missing_material"
-		draft.set_fact(task.material, "stock", part.stock - count)
-	var progress: Dictionary = row.get("service", {})
-	if task.stage + 1 == recipe.size():
-		progress.erase(task.function)
-		draft.set_entry(task.item, "functions", task.function, true)
-	else:
-		progress[task.function] = task.stage + 1
-	draft.set_fact(task.item, "service", progress)
+func install(reader, agenda, reach: Callable, sample: Callable) -> String:
+	facts = reader
+	_work.install(self,reach)
+	_exposure.install(self)
+	_sensors.install(self,sample)
+	var current := snapshot(facts.cursor())
+	if current.size()!=_ids.size():
+		return "E5/missing_deployment"
+	var point: Dictionary = facts.cursor()
+	for id in current:
+		if not balanced(current[id]):
+			return "E5/inconsistent_item"
+		_last[id] = point.at
+		_sensors.start(id,current[id],point.at)
+	_plan(current,point.at)
+	agenda.before_observation(self)
+	_ready = true
 	return ""
 
-func prepare(job: Dictionary, _at: int) -> Dictionary:
-	var task: Dictionary = job.data
-	var draft = facts.begin(job.id, task.item, task.op, basis(job), task.get("function", ""))
-	if task.op == "damage":
-		if draft.read_entry(task.item, "functions", task.function) == null:
-			return reject("missing_function")
-		draft.consequence(task.cause, task.effect)
-		var operation_profile := operation(task.item, task.function)
-		draft.emit_here(operation_profile.get("damage_stimuli", {}), _at)
-		draft.set_entry(task.item, "functions", task.function, false)
-	elif task.op == "repair":
-		var row: Dictionary = draft.read(task.item, ["model", "placement", "service"])
-		if not row.has("model") or draft.read_entry(task.item, "functions", task.function) != false:
-			return reject("not_damaged")
-		var issue := _repair(draft, task, row)
-		if not issue.is_empty():
-			return reject(issue)
-	else:
-		var device: Dictionary = draft.read(task.item, ["model", "placement", "geometry"])
-		if not device.has("model"):
-			return reject("missing_device")
-		if task.destination.has("host"):
-			draft.read(task.destination.host, ["members", "socket", "identity"])
-		if task.op == "handover":
-			if not draft.read(task.owner, ["identity"]).has("identity"):
-				return reject("missing_owner")
-			draft.set_fact(task.item, "owner", task.owner)
-		elif not task.replaced.is_empty():
-			var old: Dictionary = draft.read(task.replaced, ["placement", "model"])
-			if old.get("placement", {}).get("host") != task.destination.get("host"):
-				return reject("wrong_component")
-			draft.set_fact(task.replaced, "placement", task.displaced_to)
-		draft.set_fact(task.item, "placement", task.destination)
-		if device.get("geometry", {}).get("physical", false):
-			draft.spatial = {"item": task.item, "from": device.placement, "target": task.destination}
-	return {"group": draft}
+func endpoint(directory):
+	return Device.new(self,directory)
 
-func operation(item: String, function: String) -> Dictionary:
-	var row: Dictionary = facts.read(item, ["model"]).get("facts", {})
-	return _models.get(row.get("model", ""), {}).get("functions", {}).get(function, {}).duplicate(true)
+func bind_layers(demands: Callable) -> void:
+	_layer_demands = demands
 
-func complete(job: Dictionary, point: Dictionary, at: int):
-	return perform(job,point,at,"B1")
+func layer_receipt(subject: String, allocation: String, share: String, owner: String) -> Dictionary:
+	return _exposure.receipt(subject,allocation,share,owner) if _ready else {"status":"obsolete"}
 
-func perform(job: Dictionary, point: Dictionary, at: int, partner: String):
-	if partner not in ["B1","E3"]:
-		return null
-	var task: Dictionary = job.data
-	var contribution = facts.begin(job.id, task.item, "operate", point, task.function)
-	var row: Dictionary = contribution.read(task.item, ["model", "placement"])
-	var act: Dictionary = _models.get(row.get("model", ""), {}).get("functions", {}).get(task.function, {})
-	if contribution.read_entry(task.item, "functions", task.function) != true or not act.has("duration"):
-		return null
-	if point.at + act.duration > at or row.placement.get("host") != task.host:
-		return null
-	var current = facts.begin(job.id, task.item, "consumption", facts.cursor(), task.function)
-	var stock: Dictionary = current.read(task.item, ["stock"])
-	var cost: int = act.get("cost", 0)
-	if stock.get("stock", 0) < cost:
-		return null
-	if cost > 0:
-		current.set_fact(task.item, "stock", stock.stock - cost)
-	if act.has("stimuli"):
-		current.emit_here(act.stimuli, at)
-	contribution.require(partner)
-	current.require(partner)
-	return [contribution, current]
+func medical() -> Dictionary:
+	return {"protect":_exposure.protect,"apply":_exposure.apply_layers,"supply":_work.supply}
+
+func fieldwork() -> Dictionary:
+	return {"method":_work.method,"step":_work.perform,"can":_work.eligible,"reserve":_work.resources,"confirm":_work.acknowledge}
+
+func consumer(role: String) -> Dictionary:
+	if role=="C4":
+		return {"methods":_work.options}
+	if role in ["H3","H5"]:
+		var port := {"capacity":capability}
+		if role=="H5":
+			port.emissions = _work.emissions
+		return port
+	return {}
+
+func definition(model: String) -> Dictionary:
+	return _models[model]
+
+func row(id: String, cut: Dictionary) -> Dictionary:
+	if id not in _ids or facts==null:
+		return {}
+	return facts.read(id,FIELDS,cut).get("facts",{})
+
+func snapshot(cut: Dictionary) -> Dictionary:
+	var all := {}
+	for id in _ids:
+		var found := row(id,cut)
+		if not found.is_empty():
+			all[id] = found
+	return all
+
+func capability(id: String, function: String, cut: Dictionary) -> Dictionary:
+	if facts==null or cut!=facts.cursor():
+		return {}
+	return capacity(id,function,cut)
+
+func capacity(id: String, function: String, cut: Dictionary, scope := {}) -> Dictionary:
+	if not _ready or not facts.accepting_input() and cut.is_empty():
+		return {}
+	var current := row(id,cut)
+	if current.is_empty():
+		return {}
+	var value := Rules.mode(current,_models[current.model],function,scope)
+	if not value.is_empty():
+		value.merge({"item":id,"revision":current.service.revision,"at":cut.at,"seq":cut.seq,"until":_next})
+	return value
+
+func attach_samples(bind: Callable) -> void:
+	var source: Dictionary = bind.call(_sensors.take)
+	_sensors.connect_source(source.offer,source.binding)
+
+func deliver_samples(_cut: Dictionary, _round: int) -> String:
+	return _sensors.publish()
+
+func _edge(at: int) -> void:
+	if _next<0 or at<_next:
+		_next = at
+
+func _plan(rows: Dictionary, at: int) -> void:
+	_next = -1
+	_rates.clear()
+	for id in rows:
+		var item: Dictionary = rows[id]
+		var rule: Dictionary = _models[item.model]
+		var state: Dictionary = item.service
+		if state.scrap:
+			continue
+		for table in [state.cooldown,state.patch]:
+			for limit in table.values():
+				if limit>at:
+					_edge(limit)
+		var power := 0
+		var use := false
+		for name in rule.functions:
+			var fn: Dictionary = rule.functions[name]
+			if Rules.active(item,name,fn):
+				power += fn.get("drain",0)
+				use = true
+		var rates := {}
+		var forces := {}
+		for pressure in state.pressure.values():
+			for part in pressure.weights:
+				forces[part] = forces.get(part,0.0)+pressure.load*pressure.weights[part]
+		for key in rule.get("parts",{}):
+			var material_rule: Dictionary = rule.parts[key]
+			var rate: float = forces.get(key,0.0)*material_rule.get("pressure",0)+(material_rule.get("wear",0) if use else 0)
+			var left: float = material_rule.strength-state.damage.get(key,0.0)
+			if rate>0 and left>0:
+				rates[key] = rate
+				_edge(_last[id]+maxi(1,ceili(left*1000000.0/rate)))
+		if power>0:
+			_edge(_last[id]+maxi(1,ceili((1000000.0-state.get("residue",0))/power)))
+		if power>0 or not rates.is_empty():
+			_rates[id] = {"power":power,"parts":rates}
+	var sample := _sensors.next_at()
+	if sample>=0:
+		_edge(sample)
+
+func next_at() -> int:
+	return _next
+
+func _elapsed(id: String, item: Dictionary, at: int) -> void:
+	var elapsed: int = at-_last[id]
+	if elapsed<=0 or not _rates.has(id):
+		return
+	var state: Dictionary = item.service
+	var rate: Dictionary = _rates[id]
+	var energy: int = state.get("residue",0)+elapsed*rate.power
+	state.residue = energy%1000000
+	@warning_ignore("integer_division")
+	var spent: int = energy/1000000
+	if spent>0:
+		Rules.draw(item,mini(spent,item.stock))
+	for zone in rate.parts:
+		state.damage[zone] = state.damage.get(zone,0.0)+elapsed*rate.parts[zone]/1000000.0
+
+# A changed row is proposed once. Mutations made by work, media or
+# protection are already committed when this dependent cut is calculated.
+func write(part, before: Dictionary, after: Dictionary) -> void:
+	var id: String = part.subject
+	for field in ["placement","stock","functions","owner","geometry"]:
+		if after.has(field) and after[field]!=before.get(field):
+			part.set_fact(id,field,after[field])
+	if (after.placement!=before.placement or after.geometry!=before.geometry) and (before.geometry.get("physical",false) or after.geometry.get("physical",false)):
+		part.spatial = {"item":id,"from":before.placement,"target":after.placement}
+	if after.placement!=before.placement:
+		after.service.epoch += 1
+		after.service.erase("backup")
+	if after.service!=before.service or not part.edits.is_empty():
+		after.service.revision += 1
+		part.set_fact(id,"service",after.service)
+
+func collect_due(cut: Dictionary) -> Dictionary:
+	_staged.clear()
+	var current := snapshot(cut)
+	var prior := current.duplicate(true)
+	var notices := {}
+	for letter in facts.inbox():
+		notices.get_or_add(letter.subject,[]).append(letter)
+		if not current.has(letter.subject):
+			return {"error":"equipment_recipient"}
+	for id in current:
+		_elapsed(id,current[id],cut.at)
+	var sampled: Dictionary = _sensors.measure(current,cut)
+	if sampled.has("error"):
+		return sampled
+	var effects := {}
+	var limits: Dictionary = _exposure.divide(notices,cut,_layer_demands)
+	if limits.has("error"):
+		return limits
+	for id in notices:
+		var info: Dictionary = _exposure.receive(id,current[id],notices[id],cut,limits.direct)
+		if info.has("error"):
+			return info
+		effects[id] = info
+	var ready := Rules.resolve(current,_models,cut.at)
+	var groups := []
+	for id in current:
+		var after: Dictionary = current[id]
+		after.functions = ready[id]
+		if prior[id]==after and not notices.has(id) and not sampled.has(id):
+			continue
+		var part = facts.begin("E5/"+str(cut.seq+1),id,"condition",cut)
+		var changes: Dictionary = effects.get(id,{})
+		part.record = changes.get("record",{}).duplicate(true)
+		for letter in notices.get(id,[]):
+			part.acknowledge(letter.id)
+			part.cause(letter.seq)
+		if sampled.has(id):
+			part.record.measurements = sampled[id]
+		var signals := {}
+		if prior[id].functions!=after.functions:
+			signals.merge(_models[after.model].get("signals",{}))
+		for zone in after.service.damage:
+			if after.service.damage[zone]>prior[id].service.damage.get(zone,0):
+				var affected: Dictionary = _models[after.model].parts[zone]
+				if prior[id].service.damage.get(zone,0)<affected.strength and after.service.damage[zone]>=affected.strength:
+					signals.merge(affected.get("signals",{}),true)
+		if not signals.is_empty():
+			part.emit_here(signals,cut.at)
+		write(part,prior[id],after)
+		_staged[part] = {"id":id,"effects":changes,"samples":sampled.get(id,[])}
+		groups.append(part)
+	if groups.is_empty():
+		for id in current:
+			_last[id] = cut.at
+		_plan(current,cut.at)
+	return {"groups":groups,"again":not groups.is_empty()}
+
+func applied(receipts: Dictionary) -> String:
+	for part in receipts:
+		var result: Dictionary = receipts[part]
+		if result.status not in ["applied","already_applied"]:
+			return "equipment/"+result.status
+		var change: Dictionary = _staged[part]
+		_last[change.id] = result.at
+		_exposure.confirm(change.effects,result)
+		_sensors.confirm(change.id,change.samples,result)
+	_staged.clear()
+	for id in _ids:
+		_last[id] = facts.cursor().at
+	_plan(snapshot(facts.cursor()),facts.cursor().at)
+	return ""
+
+func seal(battle: String, branch: String, proof: Dictionary) -> Dictionary:
+	return _continuity.seal(self,battle,branch,proof)
+
+func capture() -> Dictionary:
+	return {"version":3,"last":_last.duplicate(),"exposure":_exposure.capture(),"samples":_sensors.capture(),
+		"campaign":_continuity.capture(),"emissions":_work.capture(),"point":facts.cursor().seq}
+
+func restore(state: Dictionary) -> bool:
+	var point: Dictionary = facts.cursor()
+	if state.get("version")!=3 or state.get("point")!=point.seq or state.get("campaign")!=_continuity.capture():
+		return false
+	for id in _ids:
+		if state.last.get(id,-1)<0 or state.last[id]>point.at:
+			return false
+	_last = state.last.duplicate()
+	if not _sensors.restore(state.samples) or not _work.restore(state.emissions) or not _exposure.restore(state.exposure):
+		return false
+	_plan(snapshot(point),point.at)
+	return true
+
+func close() -> void:
+	_ready = false
+	_layer_demands = Callable()
+	_staged.clear()
+	facts = null
+	_work = null
+	_sensors = null
+	_exposure = null
+func catalogue_entry(model: String) -> Dictionary:
+	return _models.get(model,{})
+
+func falling_profiles() -> Dictionary:
+	var result := {}
+	for id in _ids:
+		var item := row(id,facts.cursor())
+		if item.get("geometry",{}).get("physical",false):
+			var rule: Dictionary = _models[item.model]
+			result[id] = {"device":true,"gravity":rule.get("gravity",9.81),"tolerance":rule.get("tolerance",0.01)}
+	return result
+func closing_rows(cut: Dictionary) -> Dictionary:
+	var rows := snapshot(cut)
+	for id in rows:
+		_elapsed(id,rows[id],cut.at)
+	return rows

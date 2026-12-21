@@ -42,11 +42,11 @@
 
 ## 从选择到行动
 
-**联合行动的本人决定。** 由 E1 按出勤和任期签发，见[本人决定与持续行动](../runtime/README.md#本人决定与持续行动)。D2 的通路评估可以描述队形，获准预留本身不能移动任何人。E3 每次向 E4 请求共同运动时都要先取得 D2 核对的有效范围。E4 使用现场条件确定能走到哪里。人员不得作为独立散件装入 `cargo`。普通入离座申请不能自填 `passive` 或 `suspended` 绕过人员条件。被搬运的伤员由救助动作按真实承担关系交付，随车或受力造成的位移另依实际挂接或碰撞处理。
+**联合行动的本人决定。** 由 E1 按出勤和任期签发，见[本人决定与持续行动](../runtime/README.md#本人决定与持续行动)。D2 的通路评估可以描述队形，获准预留本身不能移动任何人。E3 每次向 E4 请求共同运动时都要先取得 D2 核对的有效范围。E4 的运动入口以 `joint_duration` 按同名方法、队形、实际距离和成员间距给出微秒时长，可叠加方法的 `action_time`（微秒），原地操作也需要正时长。缺条件或超过局部范围返回 0。E3 据此安排联合入离座。E4 在不同宿主下把间距换算到世界空间，使用现场条件确定能走到哪里。人员不得作为独立散件装入 `cargo`。普通入离座申请不能自填 `passive` 或 `suspended` 绕过人员条件。被搬运的伤员由救助动作按真实承担关系交付，随车或受力造成的位移另依实际挂接或碰撞处理。
 
-个人端给出路线依据、方向和限制。现场端只接受当下可定位的动作。D2 和 E3 提供 method、formation、direction、resource、from、to、samples 及有效授权。共同成员用 participants 和 together 提交同一时段的实际轨迹。独立搬运物用 cargo 提供 id 和相对主体的 local 变换。当前交接点必须与实物一致。换宿主时两边终点的世界变换必须吻合。
+个人端给出路线依据、方向和限制。现场端只接受当下可定位的动作。D2 和 E3 提供 method、formation、direction、resource、from、to、samples 及有效授权。E3 用 participants 和 together 向 E4 交同一时段的成员轨迹。D1 只收意图、协作范围、个人风险上限及期限。入离座的细分路段和起步改期由引擎处理，不能要求角色签署时间点。独立搬运物用 cargo 提供 id 和相对主体的 local 变换。当前交接点必须与实物一致。换宿主时两边终点的世界变换必须吻合。
 
-**改道权限**　已选方法内的 gates 给各时刻可辨识的候选落脚点。cells 给已定位的凸区域、房间、宿主和范围。路径逐段限制在区域内，起终点不移动。跨房间默认返回原决策角色。C1、C3 经 D1 的角色绑定签发入口提前登记 action、revision、limits、advance、until。choice 用 action 和 delegation 引用。D1 比对原范围并去掉调用方自填的授权。原 scope 和 variation 必须保持 goal、method、party、constraints、entry、exit。额外房间须在原 known 及授权 rooms 内，出入口已知且可定位，delay、risk 均在上限内。过期或换代不能继承。D2 仍须独立授权。详见[许可](../action/consent.gd)和[局部路径](corridor.gd)。
+**改道权限**　已选方法内的 gates 给各时刻可辨识的候选落脚点。cells 给已定位的凸区域、房间、宿主和范围。路径逐段限制在区域内，起终点不移动。跨房间默认返回原决策角色。C1、C3 经 D1 的角色绑定签发入口提前登记 action、revision、limits、advance、until。choice 用 action 和 delegation 引用。D1 比对原范围并去掉调用方自填的授权。原 scope 和 variation 必须保持 goal、method、party、constraints、entry、exit。额外房间须在原 known 及授权 rooms 内，出入口已知且可定位，delay、risk 均在上限内。换任、过期或被更新的授权不能继承。引擎更换调度票据不改变本人的授权修订。D2 仍须独立授权。详见[许可](../action/consent.gd)和[局部路径](corridor.gd)。
 
 **通行与提交**　[现场输入](projection.gd)按精确截面领取。[几何请求](geometry.gd)合并同一请求各页，只对完整覆盖的实际曲线采纳 hold。末页有缺口时，[现场计算](attempt.gd)重新求证原范围内更短的连续段。共同参与者有单独的支承测量。先判实际能到的范围，再处理后续限制。[条件计算](conditions.gd)对同刻限制保留原因，不按对象顺序分配资源。
 

@@ -121,3 +121,22 @@ func reachable(actor: String, patient: String, start: Vector3, end: Vector3, rea
 			if not hit.is_empty() and hit.enter<1 and hit.exit>0:
 				return false
 	return true
+# An instrument only receives its measured count, never a list of identities.
+func device_measure(id: String, cut: Dictionary, pose: Dictionary, spec: Dictionary) -> Dictionary:
+	if _phase!="running" or not synchronize().is_empty() or _timeline.current.point!=cut:
+		return {}
+	var view = _timeline.current
+	var radius: float = spec.range
+	var count := 0
+	var attached: Dictionary = view.subtree([id])
+	var origin: Vector3 = pose.point+pose.basis*spec.get("offset",Vector3.ZERO)
+	var forward: Vector3 = -pose.basis.z.normalized()
+	for target in view.nearby(AABB(origin-Vector3.ONE*radius,Vector3.ONE*radius*2.0)):
+		if attached.has(target) or view.rows[target].kind not in spec.kinds:
+			continue
+		var center: Vector3 = view.bounds[target].get_center()
+		if forward.dot(origin.direction_to(center))<spec.get("cosine",-1.0):
+			continue
+		if reachable(id,target,origin,center,radius):
+			count += 1
+	return {"value":count}

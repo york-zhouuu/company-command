@@ -37,6 +37,10 @@ static func configure(content: Dictionary) -> String:
 				return key + "/" + name
 		if profile.distance > profile.radius or profile.reach > profile.distance:
 			return key + "/range"
+		if profile.has("max_spacing") and (span(profile.max_spacing).is_empty() or profile.max_spacing is Array):
+			return key + "/max_spacing"
+		if profile.has("action_time") and span(profile.action_time).is_empty():
+			return key + "/action_time"
 		if profile.has("speed") and (span(profile.speed).is_empty() or span(profile.speed)[0] <= 0):
 			return key + "/speed"
 	return ""

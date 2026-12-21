@@ -3,6 +3,7 @@ const Vault = preload("../runtime/vault.gd")
 const Materials = preload("materials.gd")
 const Experience = preload("experience.gd")
 var physical
+var file_available: Callable
 var sources
 var catalog
 
@@ -14,9 +15,9 @@ func _reference(book: Dictionary, args: Dictionary, use: String, now: int) -> Di
 	if known.provider == "B1":
 		return sources.message(book.actor,"reference",{"id":Vault.identity(),"reference":ref,"version":known.version,
 			"part":args.get("part",-1),"use":use})
-	if physical.files.resolve(book.actor,ref,known.version,now).is_empty():
-		return {}
 	if use == "bookmark":
+		if not file_available.call(book.actor,ref,known.version,now):
+			return {}
 		return {"status":"ok","reference":ref,"version":known.version,"until":known.until}
 	return physical.quote(book.actor,book.term,ref,known.version,args.get("part",-1),now)
 
@@ -166,7 +167,7 @@ func receive(book: Dictionary, operation: String, data: Dictionary, provider: St
 func refresh(book: Dictionary, now: int, schedule: Callable) -> void:
 	for ref in book.known.keys():
 		var known: Dictionary = book.known[ref]
-		if known.term != book.term or known.provider == "C2" and physical.files.resolve(book.actor,ref,known.version,now).is_empty():
+		if known.term != book.term or known.provider == "C2" and not file_available.call(book.actor,ref,known.version,now):
 			Experience.revoke(book,ref,now)
 	for note in book.notes.values():
 		if note.closed:

@@ -45,7 +45,7 @@ func build(extensions: Dictionary) -> String:
 	policy.D1.read.append("body_limits")
 	policy.D1.receive = true
 	policy.H4.deliver.append_array(["D1","H4"])
-	policy.E3.read.append_array(["skills","mass","carriers"])
+	policy.E3.read.append_array(["skills","mass","carriers","stock","mobility"])
 	policy.E3.write.append("carriers")
 	policy.E3.deliver.append("E3")
 	for emitter in ["E3","H3","E5"]:
@@ -68,7 +68,7 @@ func build(extensions: Dictionary) -> String:
 	entries.B1 = {"version": 3}
 	entries.B3 = {"version":1}
 	policy.B1.read.append_array(["identity","environment","body_limits","stress_limits"])
-	policy.E5.read.append("inscriptions")
+	policy.E5.read.append_array(["inscriptions","mass","mobility","hull"])
 	policy.E5.write.append("inscriptions")
 	entries.merge({"E3": E3.declaration(), "D2": D2.declaration(), "E5": E5.declaration()})
 	entries.E3.fields.carriers = {"type":TYPE_ARRAY}
@@ -85,6 +85,16 @@ func build(extensions: Dictionary) -> String:
 			return "duplicate_authority"
 		policy[role] = extensions[role].policy
 		entries[role] = extensions[role].declaration
+	for producer in ["E3","E5","H3","H4","H5"]:
+		if policy.has(producer):
+			policy[producer].issue = true
+			if producer in ["H3","H5"]:
+				policy[producer].propose = true
+				if not policy[producer].get_or_add("read",[]).has("kind"):
+					policy[producer].read.append("kind")
+			for receiver in ["E5","H4"]:
+				if not policy[producer].get_or_add("deliver",[]).has(receiver):
+					policy[producer].deliver.append(receiver)
 	for role in entries:
 		var issue: String = rules.declare(role, entries[role], policy)
 		if not issue.is_empty():

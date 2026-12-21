@@ -2,7 +2,7 @@ extends RefCounted
 ## E3 owns the time and physical progress of C2 file access and personal notes.
 const Vault = preload("../runtime/vault.gd")
 var media
-var paper = preload("../equipment/notebook.gd").new()
+var paper
 var permits
 var files
 var rules
@@ -14,21 +14,52 @@ var results := []
 var seen := {}
 var lawful: Callable
 
-func configure(world, queue, operator, custody, authority, equipment, catalog) -> void:
+func configure(owner: String, world, queue, slots, register: Callable, custody, authority, equipment, catalog) -> String:
 	files = custody
 	permits = authority
-	media = operator
 	rules = catalog
 	facts = world.access("E3")
-	clock = queue.bind("E3.reading",self)
-	paper.equipment = equipment
-	paper.directory = files.appointments
+	clock = queue.bind("E3.reading" if owner == "B3" else "E3.media",self)
+	if clock == null or facts == null or not register.is_valid():
+		return "E3/missing_reading_input"
+	media = preload("media_operation.gd").new(owner,facts,slots,equipment,files.appointments,register)
+	queue.after_settlement(_advance)
+	paper = equipment
+	return ""
+
+func bind_permits(check: Callable) -> void:
+	lawful = check
+
+# The C2 custodian has its own work list. No note writing or device control.
+func file_access() -> Dictionary:
+	return {"submit":_read_file,"cancel":cancel,"take":take_results}
+
+func _read_file(actor: String, term: int, mode: String, args: Dictionary, until: int) -> Dictionary:
+	if facts == null or not facts.accepting_input():
+		return {"status":"obsolete"}
+	if mode not in ["directory","file"] or args.has("permit") or not args.get("channel","") is String:
+		return {"status":"forbidden"}
+	if mode == "file" and (not args.get("reference") is String or not args.get("version") is int or not args.get("parts",[]) is Array or not args.get("reread",false) is bool):
+		return {"status":"unavailable"}
+	var request := {"channel":args.get("channel","")}
+	if mode == "file":
+		request = {"reference":args.reference,"version":args.version,"reread":args.get("reread",false)}
+		if args.has("parts"):
+			if not args.parts.all(func(part): return part is int and part >= 0):
+				return {"status":"unavailable"}
+			request.parts = args.parts.duplicate()
+	return submit(actor,term,mode,request,until)
 
 func close() -> void:
+	if media != null:
+		media.close()
 	media = null
+	work.clear()
+	results.clear()
+	files = null
+	permits = null
 	lawful = Callable()
-	paper.equipment = null
-	paper.directory = null
+	paper = null
 	facts = null
 	clock = null
 
@@ -82,7 +113,7 @@ func _valid(row: Dictionary, now: int) -> bool:
 	var purpose := "file" if row.mode in ["file","directory"] else "note"
 	if row.until <= now or not permits.permits(row.actor,row.term,row.channel,purpose,now):
 		return false
-	if row.args.has("permit") and not lawful.call(row.actor,row.args.permit,now):
+	if row.args.has("permit") and (not lawful.is_valid() or not lawful.call(row.actor,row.args.permit,now)):
 		return false
 	if row.mode == "file":
 		return not files.resolve(row.actor,row.args.reference,row.args.version,now).is_empty()
@@ -168,7 +199,7 @@ func _next(row: Dictionary) -> void:
 
 func cancel(id: String, actor: String, term: int) -> bool:
 	var row: Dictionary = work.get(id,{})
-	if row.get("actor") != actor or row.term != term:
+	if facts == null or not facts.accepting_input() or row.is_empty() or row.get("actor") != actor or row.term != term:
 		return false
 	if row.stage == "operating":
 		if clock.cancel(clock.result(row.active)) != "cancelled":
@@ -203,11 +234,11 @@ func _recognize(row: Dictionary, page: Dictionary, now: int) -> void:
 		data.source = "note"
 	_emit(row,data)
 
-func collect(now: int) -> Array:
+func _advance(cut: Dictionary, _serial: int) -> String:
+	var now: int = cut.at
 	for page in media.collect():
 		var row: Dictionary = work.get(reading.get(page.id,""),{})
 		reading.erase(page.id)
-		media.completed.erase(page.id)
 		if row.is_empty():
 			continue
 		if not _valid(row,now):
@@ -223,6 +254,11 @@ func collect(now: int) -> Array:
 			_end(row,"interrupted")
 		elif row.stage == "operating" and not media.eligible(media.active[row.active],rules.channels[row.channel],now):
 			cancel(row.id,row.actor,row.term)
+	return ""
+
+func take_results() -> Array:
+	if facts == null or not facts.accepting_input():
+		return []
 	var out := results
 	results = []
 	return out
@@ -231,19 +267,41 @@ func capture() -> Dictionary:
 	return {"work":work,"results":results,"reading":reading,"media":media.capture(),"seen":seen}
 
 func restore(state: Dictionary) -> bool:
-	if not state.get("results") is Array or not state.get("media") is Dictionary or not media.restore(state.media):
+	if not state.get("results") is Array or not state.get("media") is Dictionary or not media.restore(state.media,rules.channels):
 		return false
 	for key in ["work","reading","seen"]:
 		if not state.get(key) is Dictionary:
 			return false
 		set(key,state[key])
 	results = state.results
-	for row in work.values():
-		if row.index < 0 or row.index >= row.parts.size():
+	var operating := media.active.duplicate()
+	var jobs: Dictionary = clock.pending_work()
+	if jobs.size() != operating.size():
+		return false
+	if reading.size() != media.reading.size():
+		return false
+	for id in work:
+		var row = work[id]
+		if not row is Dictionary or row.get("id") != id or row.get("stage") not in ["operating","recognizing","ready"]:
 			return false
-		if row.stage == "operating" and (not media.active.has(row.active) or clock.result(row.active).status != "pending"):
+		if not row.get("args") is Dictionary or not row.get("parts") is Array or not row.get("index") is int or row.index < 0 or row.index >= row.parts.size():
+			return false
+		if not lawful.is_valid() and (row.get("mode") not in ["file","directory"] or row.args.has("permit")):
+			return false
+		if row.stage == "operating":
+			var act: Dictionary = operating.get(row.get("active"),{})
+			if act.is_empty() or act.actor != row.get("actor") or act.term != row.get("term") or act.channel != row.get("channel") or act.get("item") != row.get("carrier"):
+				return false
+			var ticket: Dictionary = jobs.get(act.id,{})
+			if ticket.is_empty() or ticket.data.get("operation") != id or ticket.start != act.start or ticket.due != act.due:
+				return false
+			operating.erase(act.id)
+		elif row.stage == "recognizing" and id not in reading.values():
 			return false
 	for key in reading:
-		if not media.reading.has(key):
+		if not media.reading.has(key) or not media.reading[key].get("span") is Dictionary or media.reading[key].span.get("operation") != reading[key]:
 			return false
-	return true
+		var pending: Dictionary = work.get(reading[key],{})
+		if not pending.is_empty() and (pending.stage != "recognizing" or media.reading[key].op != pending.get("active")):
+			return false
+	return operating.is_empty()

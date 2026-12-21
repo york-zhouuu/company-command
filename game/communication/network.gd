@@ -128,7 +128,7 @@ func permitted(task: Dictionary) -> bool:
 				return false
 		if letter.has("original") and not s.reading.redistributable(letter):
 			return false
-		if letter.has("sample") and not s.sharing.active(letter.sample):
+		if letter.has("sample") and not s.sharing.may_send(letter.sample):
 			return false
 		if letter.has("ack"):
 			return s.authority.allows(letter.actor,"receipt",task.channel,s.now)
@@ -187,6 +187,7 @@ func dispatch(task: Dictionary) -> void:
 	var manual: bool = (op == "send" and not letter.has("sample") and not letter.has("ack")) or rule.mode == "courier"
 	if rule.mode == "courier" and op == "receive":
 		extra.handover = task.from
+	task.recipient = _letter(task).target.duplicate(true)
 	var output: String = s.start(task,actor,op,manual,extra)
 	if output == "busy":
 		_release(task)
@@ -240,6 +241,33 @@ func _deposit(task: Dictionary, emission: Dictionary) -> void:
 	deposits[id] = {"task":task.duplicate(true),"post":letter.target.id,"emission":emission}
 	host.roster.deposit(letter.target.id,id,task.until)
 	_event(task,"awaiting_holder")
+
+func connected(row: Dictionary) -> bool:
+	var s = host
+	if s.contact_window(row.actor,row.channel,"send",row.target).is_empty():
+		return false
+	var rule: Dictionary = s.catalog.channels[row.channel]
+	for receiver in s.roster.audience(row.target,s.now):
+		if receiver=="" or not s.authority.receiving(receiver,row.target,row.channel,s.now):
+			continue
+		for path in rule.get("routes",[[]]):
+			if receiver in path or row.actor in path:
+				continue
+			var hops: Array = path.duplicate()
+			hops.append(receiver)
+			var origin: String = row.actor
+			var open := true
+			for hop in hops:
+				if s.view.link(rule,origin,hop).is_empty() or s.contact_window(hop,row.channel,"receive",row.target).is_empty():
+					open = false
+					break
+				if hop!=receiver and (not s.authority.allows(hop,"relay",row.channel,s.now) or s.contact_window(hop,row.channel,"relay",row.target).is_empty()):
+					open = false
+					break
+				origin = hop
+			if open:
+				return true
+	return false
 
 func _route(task: Dictionary, actor: String, emission: Dictionary) -> void:
 	var rule: Dictionary = host.catalog.channels[task.channel]
@@ -354,11 +382,57 @@ func _receive(letter: Dictionary, task: Dictionary, actor: String, term: int) ->
 			s.post(actor,term,parent.role,"returned",{"attempt":ack.attempt,"event":ack.event,"at":ack.at,"device":ack.device})
 		return
 	if letter.has("sample"):
-		s.sharing.arrive(letter.sample,actor,term)
+		returns[key] = {"term":term,"at":s.now,"attempt":task.attempt,"actor":actor,"original":letter.id}
+		s.sharing.arrive(letter,actor,term)
 		return
 	if letter.kind == "mark" and task.part == 0:
 		s.sharing.mark(letter,actor,term)
 	s.reading.receive(letter,task,actor,term)
+
+# Telemetry has one transport unit. A source record alone proves no arrival.
+func received_sample(id: String, actor: String, term: int, at: int) -> Dictionary:
+	var letter: Dictionary = host.records.originals.get(id,{})
+	var received = returns.get(JSON.stringify([id,actor,0]))
+	if not received is Dictionary or received.get("term") != term or received.get("at") != at or received.get("actor") != actor or received.get("original") != id:
+		return {}
+	if letter.get("id") != id or not letter.get("sample") is Dictionary or not letter.get("until") is int or at >= letter.until:
+		return {}
+	var attempt: Dictionary = host.records.attempts.get(received.get("attempt"),{})
+	if attempt.get("original") != id or attempt.get("id") != received.get("attempt") or not letter.get("attempts") is Array or received.attempt not in letter.attempts:
+		return {}
+	var emitted = letter.get("emitted",{})
+	if not emitted is Dictionary or not emitted.get(0) is Array:
+		return {}
+	for event in emitted[0]:
+		if event is Dictionary and event.get("at") is int and letter.sent_at <= event.at and event.at <= at and event.get("term") == letter.term and event.get("actor") == letter.actor:
+			return letter.sample
+	return {}
+
+# Reconcile live fields in both directions. A missing newest sample cannot
+# be silently replaced by an older, also delivered observation.
+func samples_match(latest: Dictionary, subscriptions: Dictionary) -> bool:
+	for key in returns:
+		var receipt = returns[key]
+		if receipt is String:
+			continue
+		if not receipt is Dictionary or not receipt.get("original") is String or not receipt.get("actor") is String or not receipt.get("term") is int or not receipt.get("at") is int:
+			return false
+		if key != JSON.stringify([receipt.original,receipt.actor,0]) or receipt.at > host.now:
+			return false
+		var sample := received_sample(receipt.original,receipt.actor,receipt.term,receipt.at)
+		if sample.is_empty():
+			return false
+		var row: Dictionary = subscriptions[sample.subscription]
+		if row.revoked or row.until <= host.now or host.term_for(receipt.actor).get("term") != receipt.term or not host.authority.receiving(receipt.actor,row.target,row.channel,host.now):
+			continue
+		for field in sample.fields:
+			var held: Dictionary = latest.get(JSON.stringify([receipt.actor,receipt.term,row.id,field]),{}).get("sample",{})
+			var value: Dictionary = sample.fields[field]
+			if value.get("expires",row.until)<=host.now:
+				continue
+			if held.is_empty() or held.at < value.at or (held.at == value.at and held.version < value.version):
+				return false
+	return true
 
 func receipt(letter: Dictionary, actor: String, attempt: String, channel: String, event: String) -> void:
 	var s = host
@@ -421,12 +495,31 @@ func deadlines() -> Array:
 func capture() -> Dictionary:
 	return {"slots":slots,"deposits":deposits,"en_route":en_route,"returns":returns}
 
+func recognizes(task) -> bool:
+	if not task is Dictionary or not host.catalog.channels.has(task.get("channel")):
+		return false
+	var attempt: Dictionary = host.records.attempts.get(task.get("attempt"),{})
+	if attempt.is_empty() or attempt.get("id") != task.attempt:
+		return false
+	var letter: Dictionary = host.records.originals[attempt.original]
+	if not letter.get("attempts") is Array or task.attempt not in letter.attempts or not letter.get("units") is Array:
+		return false
+	if not task.get("part") is int or task.part < 0 or task.part >= letter.units.size():
+		return false
+	return not letter.has("sample") or (task.channel == letter.get("channel") and task.get("until") == letter.get("until"))
+
 func restore(data: Dictionary) -> bool:
 	for key in capture():
 		if not data.get(key) is Dictionary:
 			return false
 		set(key,data[key])
 	for job in en_route.values():
-		if not host.records.attempts.has(job.attempt) or not host.catalog.channels.has(job.channel):
+		if not recognizes(job):
+			return false
+	for row in deposits.values():
+		if not row is Dictionary or not recognizes(row.get("task")) or not row.get("emission") is Dictionary:
+			return false
+		var letter := _letter(row.task)
+		if not letter.get("target") is Dictionary or letter.target.get("kind") != "post" or letter.target.get("id") != row.get("post"):
 			return false
 	return true

@@ -174,6 +174,6 @@ func restore(data: Dictionary) -> bool:
 		if not docs.has(ref.doc):
 			return false
 	for attempt_row in attempts.values():
-		if not originals.has(attempt_row.original):
+		if not attempt_row is Dictionary or not originals.get(attempt_row.get("original")) is Dictionary:
 			return false
 	return true

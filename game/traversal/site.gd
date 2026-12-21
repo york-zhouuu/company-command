@@ -72,6 +72,16 @@ func _valid(motion: Dictionary) -> bool:
 			return false
 	return true
 
+# Use the same movement rate, formation and reach as the actual local sweep.
+func joint_duration(method: String, formation: String, distance: float, spacing: float) -> int:
+	var profile: Dictionary = _methods.get(method,{})
+	if profile.is_empty() or formation not in profile.formations or distance > profile.distance or spacing > profile.get("max_spacing",profile.reach):
+		return 0
+	var time := Rules.duration(profile,{},{"distance":distance,"action_time":profile.get("action_time",0)},[])
+	if time.is_empty() or time.back() <= 0:
+		return 0
+	return ceili(time.back())
+
 func dispatch(cut: Dictionary, motion: Dictionary, peers: Array) -> Dictionary:
 	if _phase != "running":
 		return {"status": "paused" if _phase == "paused" else "obsolete"}
@@ -193,6 +203,9 @@ class Port:
 class Motion extends Port:
 	func _init(book) -> void:
 		super(book)
+	func joint_duration(method: String, formation: String, distance: float, spacing: float) -> int:
+		return _book.joint_duration(method,formation,distance,spacing)
+
 	func travel(cut: Dictionary, motion: Dictionary, plans: Array) -> Dictionary:
 		return _book.dispatch(cut, motion, plans)
 
@@ -201,3 +214,24 @@ class Assessment extends Port:
 		super(book)
 	func assess(cut: Dictionary, application: Dictionary) -> Dictionary:
 		return _book.dispatch(cut, application, [])
+# Current physical work position. No personal route or remote station facts
+# are returned to E3. Its reach check is separately measured by G3.
+func work_position(actor: String, station: String, resources: Array, cut: Dictionary) -> bool:
+	if _phase!="running" or _cursor.cursor()!=cut:
+		return false
+	var projection = preload("projection.gd").new(_issue,_grants,cut)
+	var ids := [actor]
+	if station!="":
+		ids.append(station)
+	if not projection.load_rows(ids,["placement","passage","support","body_limits","stress_limits"]):
+		return false
+	var person: Dictionary = projection.rows[actor]
+	for field in ["body_limits","stress_limits"]:
+		for limit in person.get(field,{}).values():
+			for blocked in limit.get("blocks",[]):
+				if blocked in resources:
+					return false
+	if station=="":
+		return true
+	var site: Dictionary = projection.rows[station]
+	return site.get("support",{}).get("active",true) and site.get("passage",{}).get("open",true)

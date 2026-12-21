@@ -26,8 +26,6 @@ static func empty_upgrade(saved: Dictionary, store) -> Dictionary:
 	next.owners["C2.attendance"] = {"active":{},"actors":{},"prior":{}}
 	next.owners["E3.rescue"] = {"version":1,"serial":0,"actions":{},"releases":{}}
 	next.owners["E3.gravity"] = {}
-	for owner in ["E3","H3","E5"]:
-		next.owners[owner+".personnel"] = {}
 	return next
 
 static func same_boundary(saved: Dictionary, world) -> bool:

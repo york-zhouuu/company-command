@@ -43,7 +43,8 @@ func configure(modules: Dictionary, issuers: Dictionary, access: Dictionary) -> 
 		return "G6/"+issue
 	reading.catalog = catalog
 	reading.sources = sources
-	reading.physical.lawful = _lawful
+	reading.physical.bind_permits(_lawful)
+	reading.file_available = files.available
 	ports = preload("../runtime/memory_access.gd").new(self,point.call().run,issuers)
 	processing_available = ports.for_owner("X3").is_valid()
 	return _attend(time())
@@ -150,7 +151,7 @@ func advance(cut: Dictionary, serial: int) -> String:
 				material.merge({"change":felt.change,"at":felt.at,"family":felt.id})
 				Experience.add(book,"feeling",material,cut.at,catalog)
 			_deadline(delivery.due)
-	for item in reading.physical.collect(cut.at):
+	for item in reading.physical.take_results():
 		var book: Dictionary = people.get(item.actor,{})
 		if book.get("active",false) and book.term == item.term:
 			reading.receive(book,item.operation,item.result,"E3",cut.at)

@@ -113,6 +113,8 @@ func _prepare_part(group, part, staged: Dictionary) -> String:
 	var transient: bool = not part.pulses.is_empty() and not part.sources.is_empty() and part.edits.is_empty() and part.entries.is_empty() and part.letters.is_empty()
 	if not transient and not _owned(group, part, part.subject) and not part.births.has(part.subject) and not (group==_physical and group.births.has(part.subject)) and part.acks.is_empty():
 		return "missing_subject"
+	if part.record.has("issues") and not _world.partitioned(part.port) and role not in ["E5","H4"]:
+		return "unissued_quantity"
 	if not part.correction.is_empty():
 		var original: Dictionary = _log.lookup(part.correction)
 		if original.is_empty() or not original.result.owners.has(role) or not part.sources.has(original.seq):
@@ -233,6 +235,9 @@ func _prepare_part(group, part, staged: Dictionary) -> String:
 		pulse.branch = [staged.part, i]
 		staged.pulses.append(pulse)
 	for letter in part.letters:
+		if letter.data.get("type")=="impact" and (letter.data.has("parent") or letter.data.has("coverage") or role in ["H3","H5","E5"]):
+			if not _world.partitioned(part.port):
+				return "missing_allocation"
 		if not _rules.routes[role].has(letter.recipient):
 			return "forbidden_delivery"
 		var id := JSON.stringify([group.key, role, letter.recipient, staged.mail.size()])
@@ -287,8 +292,16 @@ func _prepare(group) -> String:
 		var issue := _prepare_part(group, part, staged)
 		if not issue.is_empty():
 			return issue
-	if staged.entries.is_empty() and staged.patch.is_empty() and staged.pulses.is_empty() and staged.mail.is_empty() and staged.ack.is_empty() and group!=_physical and not bundle.any(func(item): return not item.contacts.is_empty()):
+	if not (_world.partitioned(group.port) and not group.record.get("issues",{}).is_empty()) and staged.entries.is_empty() and staged.patch.is_empty() and staged.pulses.is_empty() and staged.mail.is_empty() and staged.ack.is_empty() and group!=_physical and not bundle.any(func(item): return not item.contacts.is_empty()):
 		return "empty_effect"
+	for id in staged.patch:
+		for field in staged.patch[id]:
+			var constraint: Callable = _rules.fields.get(field,{}).get("consistent",Callable())
+			if constraint.is_valid():
+				var projected: Dictionary = _log.entities.get(id,{}).duplicate()
+				projected.merge(staged.patch[id],true)
+				if not constraint.call(projected):
+					return "inconsistent_quantity"
 	var relation_error: String = _world.relations.stage(staged, _log.entities)
 	if not relation_error.is_empty():
 		return relation_error
@@ -302,22 +315,30 @@ func _prepare(group) -> String:
 # A failed material draft has no claims. Keep every contribution linked to
 # the unresolved bodies together, including indirect readers of their work.
 func _defer_cut(reason: String, prior: Dictionary) -> void:
-	_world.collective.defer_cut(reason)
+	var affected: Dictionary = _world.collective.defer_cut(reason)
 	_changes.erase(_physical)
 	_answers.erase(_physical)
 	_physical = null
 	_joint = {}
 	var linked := {}
-	var affected := {}
 	var held := {}
 	for group in _changes:
 		if prior.has(group):
 			continue
 		var batch: Dictionary = _changes[group]
 		var ids := {}
+		for id in batch.patch:
+			ids[id] = true
+		# Anchored stimuli resolve in the final world frame. A reparenting
+		# anywhere along this chain also writes one of these placements.
+		for pulse in batch.pulses:
+			var anchor: String = pulse.get("anchor","")
+			while not anchor.is_empty():
+				ids[anchor] = true
+				anchor = _log.entities.get(anchor,{}).get("placement",{}).get("host","")
 		for part in batch.intent:
 			ids[part.subject] = true
-			for id in part.dependencies.keys() + part.edits.keys() + part.entries.keys():
+			for id in part.dependencies.keys() + part.entries.keys():
 				ids[id] = true
 			for request in part.acquisitions:
 				ids[request.subject] = true

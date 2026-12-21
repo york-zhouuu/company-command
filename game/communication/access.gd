@@ -32,7 +32,7 @@ func _capacity(actor: String, channel: String, amount: int) -> String:
 	var rule: Dictionary = s.catalog.channels[channel]
 	if rule.mode == "courier":
 		return actor
-	var device: Dictionary = s.operations.device.available(actor,channel,rule,"store",s.now)
+	var device: Dictionary = s.operations.storage(actor,channel,rule,s.now)
 	if device.is_empty() or device.storage < storage.get(device.item,0) + amount:
 		return ""
 	return device.item
@@ -43,8 +43,12 @@ func _can_access(doc: Dictionary, part: int, actor: String) -> bool:
 	var piece: Dictionary = doc.parts[part]
 	if not piece.has("saved"):
 		return false
-	var endpoint: Dictionary = host.term_for(actor).get("devices",{}).get(doc.channel,{})
-	return piece.saved == actor or piece.saved == endpoint.get("item") or doc.target.kind == "post" or doc.persistent
+	var rule: Dictionary = host.catalog.channels[doc.channel]
+	if rule.mode=="courier":
+		return piece.saved==actor
+	var op := "play" if rule.mode=="voice" and not doc.has("parent") else "display"
+	var endpoint: Dictionary = host.operations.device.available(actor,doc.channel,rule,op,host.now)
+	return endpoint.get("item")==piece.saved and endpoint.get("epoch")==piece.get("epoch")
 
 func receive(letter: Dictionary, task: Dictionary, actor: String, term: int) -> void:
 	var s = host
@@ -85,6 +89,8 @@ func _saved(doc: Dictionary, task: Dictionary, action: Dictionary) -> void:
 		return
 	var item: String = action.subject
 	piece.saved = item
+	piece.epoch = action.get("epoch",0)
+	piece.extent = action.id
 	piece.bytes = size
 	storage[item] = storage.get(item,0) + size
 	if s.catalog.channels[doc.channel].mode == "voice" and not doc.has("parent"):
@@ -291,6 +297,8 @@ func dispatch(task: Dictionary) -> void:
 	if op == "store" and _capacity(actor,task.channel,doc.parts[task.part].value.text.to_utf8_buffer().size()) == "":
 		failed(task,"storage_full")
 		return
+	if op=="store" and rule.mode!="courier":
+		extra.record_bytes = doc.parts[task.part].value.text.to_utf8_buffer().size()
 	var status: String = s.start(task,actor,op,op in ["play","display"],extra)
 	if status == "busy":
 		s.enqueue(task,s.now+rule.retry)
@@ -414,7 +422,6 @@ func update() -> void:
 	var s = host
 	for page in s.operations.collect():
 		_adopt(page)
-		s.operations.completed.erase(page.id)
 	for key in observations.keys():
 		if not s.valid(observations[key].guard):
 			observations.erase(key)

@@ -1,5 +1,4 @@
 extends "../runtime/work.gd"
-var building_contact: Callable
 ## D2. Physical use and tickets have independent histories.
 const Feedback = preload("personal_feedback.gd")
 var feedback = Feedback.new("D2")
@@ -33,16 +32,17 @@ func withdraw(id: String, slot: String, token: String, actor: String) -> Diction
 
 # A rejected reservation has no sensory meaning. Only E3's interruption
 # of an actual, authorized approach can establish this opportunity to wait.
-func interrupted(progress: Dictionary, point: Dictionary) -> void:
+func interrupted(progress: Dictionary, point: Dictionary) -> bool:
 	var actor: String = progress.actor
 	var permit: Dictionary = facts.read(progress.slot, ["reservation"]).get("facts", {}).get("reservation", {})
 	if permit.get("token") != progress.token or permit.get("holder") != actor or point.at > permit.until:
-		return
+		return false
 	if not facts.confirmed(actor, progress):
-		return
+		return false
 	feedback.record(actor, progress, "blocked", point.at, point, progress)
 	_stops[actor] = {"effect": progress.effect.duplicate(), "root": progress.root.duplicate(),
 		"seq": point.seq, "to": point.at, "slot": progress.slot, "token": progress.token, "until": permit.until}
+	return true
 
 # Waiting is a chosen use of an unredeemed permit. It lasts only while
 # the person stays there. No permission failure schedules it automatically.
@@ -77,7 +77,7 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	if task.op == "wait":
 		if not _holding(task.actor, task.stop):
 			return reject("obsolete")
-		return {"result": {"status": "applied", "at": at}, "continue": at < job.due}
+		return {"result": {"status": "applied", "at": at}, "continue": at < job.due, "after_physics": true}
 	var point: Dictionary = facts.cursor() if task.op == "expire" else basis(job)
 	var draft = facts.begin(job.id, task.slot, task.op, point)
 	var row: Dictionary = draft.read(task.slot, ["reservation", "capacity", "members", "passage"])
@@ -120,6 +120,10 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 		var request: Dictionary = task.approach.duplicate(true)
 		if request.has("passive") or request.has("suspended"):
 			return reject("invalid_approach")
+		if not request.get("participants",[]).is_empty() and request.has("action"):
+			var agreement: Dictionary = authority.agreement(request.action)
+			if agreement.is_empty() or agreement.until < grant.until or agreement.intent.actor != task.actor or agreement.intent.slot != task.slot:
+				return reject("consent_required")
 		var scope := movement_scope(task.actor, request, grant.until)
 		request.merge({"id": job.id, "actor": task.actor, "resource": task.slot, "version": 1,
 			"generation": job.generation, "until": grant.until, "authorization": draft.key, "scope": scope}, true)
@@ -175,29 +179,37 @@ func redeem(id: String, actor: String, slot: String, token: String, point: Dicti
 func movement_scope(actor: String, choice: Dictionary, through: int) -> Dictionary:
 	return authority.authorized_scope(actor, choice.get("action", ""), choice, through)
 
-func motion_permission(id: String, generation: int, task: Dictionary, at: int) -> Dictionary:
+func motion_permission(id: String, task: Dictionary, at: int, risk: float) -> Dictionary:
+	if task.choice.has("passive") or task.choice.has("suspended") or not task.choice.get("participants",[]) is Array:
+		return {"status":"invalid_permission"}
 	for actor in [task.actor]+task.choice.get("participants",[]):
+		if not actor is String or actor.is_empty():
+			return {"status":"invalid_permission"}
 		if media.busy(actor,"move"):
 			return {"status":"busy"}
-		var row: Dictionary = facts.read(actor,["body_limits","stress_limits"]).get("facts",{})
-		if not preload("../people/sensory_limits.gd").resolve(row).awake:
+		var row: Dictionary = facts.read(actor,["identity","body_limits","stress_limits"]).get("facts",{})
+		if not row.has("identity") or not preload("../people/sensory_limits.gd").resolve(row).awake:
 			return {"status":"interrupted"}
 	var grant := {"token":id,"until":task.samples.back().at}
 	if task.enter:
 		grant = _permission(task.actor,task.slot,task.token,task.choice,at)
 		if grant.is_empty():
 			return {"status":"obsolete_permit"}
-	var limit: int = authority.joint_until(id,generation,task,grant.until)
+	var frame := Transform3D.IDENTITY
+	if not task.enter and not task.choice.get("participants",[]).is_empty():
+		var location: Dictionary = facts.position(task.slot,facts.cursor())
+		if location.status != "ok":
+			return {"status":"missing_basis"}
+		frame = Transform3D(location.pose.basis,location.pose.point)
+	var limit: int = authority.joint_until(id,task,risk,grant.until,frame)
 	if limit < at:
 		return {"status":"consent_required"}
 	return {"status":"permitted","token":grant.token,"until":limit}
 
-func release_motion(id: String, generation: int) -> void:
-	authority.release_motion(id,generation)
+func release_motion(id: String) -> void:
+	authority.release_motion(id)
 
 func _permission(actor: String, slot: String, token: String, choice: Dictionary, at: int) -> Dictionary:
-	if media.busy(actor,"move") or choice.has("passive"):
-		return {}
 	var grant: Dictionary = facts.read(slot, ["reservation"]).get("facts", {}).get("reservation", {})
 	if grant.get("token") != token or grant.get("holder") != actor or grant.until < at:
 		return {}
@@ -232,4 +244,4 @@ func close() -> void:
 	passage = null
 
 func assistance() -> Dictionary:
-	return {"claim":media.claim,"release":media.release,"redeem":redeem,"scope":movement_scope}
+	return {"claim":media.claim,"release":media.release.bind(""),"redeem":redeem,"scope":movement_scope}

@@ -13,10 +13,11 @@ var _planned := {}
 var _waiting := {}
 var _blocked := ""
 
-func install(queue, reader, measure: Callable, book) -> void:
+func install(queue, reader, measure: Callable, book, devices: Dictionary) -> void:
 	_facts = reader
 	_channel = queue.bind("E3.gravity",self)
 	_sweep = measure
+	_profiles.merge(devices)
 	for actor in book.actors:
 		_profiles[actor] = book.medical.bodies[book.bindings[actor]]
 	queue.before_observation(self)
@@ -32,16 +33,18 @@ func collect_due(cut: Dictionary) -> Dictionary:
 	for notice in _facts.inbox():
 		if (notice.from!="H2" and not (notice.from=="E3" and notice.data.get("type")=="released_support")) or not _profiles.has(notice.subject):
 			continue
+		if _profiles[notice.subject].get("device",false) and notice.data.type=="mount_lost" and _facts.read(notice.subject,["placement"]).get("facts",{}).get("placement",{}).has("host"):
+			continue
 		var draft = _facts.begin(notice.id,notice.subject,"structural_feedback",cut)
 		draft.acknowledge(notice.id)
 		draft.derive(notice.effect)
-		var start: bool = notice.data.type in ["lost_support","support_failed","released_support","acquisition_lost"]
+		var start: bool = notice.data.type in ["mount_lost","lost_support","support_failed","released_support","acquisition_lost"]
 		var actor: String = notice.subject
-		var row: Dictionary = draft.read(actor,["placement","mass","carriers"])
+		var row: Dictionary = draft.read(actor,["placement","mass","carriers","stock","mobility"])
 		if start and not row.placement.has("host") and row.get("carriers",[]).is_empty() and not _jobs.has(actor):
 			if not row.has("mass"):
 				return {"error":"fall_mass/"+actor}
-			_waiting[draft] = {"actor":actor,"at":cut.at,"origin":row.placement,"mass":row.mass,
+			_waiting[draft] = {"actor":actor,"at":cut.at,"origin":row.placement,"mass":row.mass+row.get("mobility",{}).get("stock_mass",0.0)*row.get("stock",0),
 				"cause":notice.effect,"id":notice.id}
 		groups.append(draft)
 	return {"groups":groups}
@@ -106,7 +109,7 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 		var hit: Dictionary = hits[index].duplicate(true)
 		var speed: float = (at-job.data.at)/US*_profiles[actor].gravity
 		hit.work = job.data.mass*speed*speed*0.5/hits.size()
-		draft.deliver("H4",{"type":"impact","basis":hit,"allocation":job.id,"share":index})
+		draft.deliver("E5" if _profiles[actor].get("device",false) else "H4",{"type":"impact","basis":hit,"allocation":job.id,"share":index})
 	return {"group":draft,"continue":hits.is_empty()}
 
 func settled(job: Dictionary, reply: Dictionary) -> void:

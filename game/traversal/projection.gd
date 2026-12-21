@@ -32,6 +32,18 @@ func load_rows(ids: Array, fields: Array) -> bool:
 	_grants.release("facts", port)
 	return fault.is_empty()
 
+func _world_point(knot: Dictionary) -> Vector3:
+	var point: Vector3 = knot.point
+	var host: String = knot.host
+	while not host.is_empty():
+		if not rows.get(host,{}).has("placement"):
+			fault = "missing_basis"
+			return Vector3.ZERO
+		var place: Dictionary = rows[host].placement
+		point = place.get("basis",Basis.IDENTITY)*point + place.point
+		host = place.get("host","")
+	return point
+
 func group(motion: Dictionary, profile: Dictionary) -> Dictionary:
 	var roots: Array = [motion.actor] + motion.get("participants", [])
 	var todo := roots.duplicate()
@@ -172,9 +184,15 @@ func group(motion: Dictionary, profile: Dictionary) -> Dictionary:
 			for knot in motion.samples + path:
 				var a := Track.interpolate(motion.samples, knot.at)
 				var b := Track.interpolate(path, knot.at)
+				var first: Vector3 = a.point
+				var second: Vector3 = b.point
 				if a.get("host") != b.get("host"):
-					fault = "missing_basis"
-					return {}
-				if a.point.distance_to(b.point) > profile.max_spacing:
+					if a.has("host"):
+						first = _world_point(a)
+					if b.has("host"):
+						second = _world_point(b)
+					if not fault.is_empty():
+						return {}
+				if first.distance_to(second) > profile.max_spacing:
 					blocks.append("move")
 	return party
