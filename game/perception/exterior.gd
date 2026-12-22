@@ -8,17 +8,23 @@ var encounters := {}
 var _flashes := {}
 var rules := {}
 var resolve: Callable
-var hearing: Callable
 var edition = preload("../runtime/edition.gd").new()
 
-func bind(settings: Dictionary, basis: Callable, heard: Callable) -> void:
+func bind(settings: Dictionary, basis: Callable) -> void:
 	rules = settings
 	resolve = basis
-	hearing = heard
+
+func close() -> void:
+	resolve = Callable()
+	rules = {}
+	windows = {}
+	surfaces = {}
+	personal = {}
+	encounters = {}
+	_flashes.clear()
 
 func observe(actor: String, decision: Dictionary, now: int) -> void:
 	var m: Dictionary = decision.material
-	if not decision.heard.is_empty(): hearing.call(actor,decision.heard,now)
 	if m.sense=="body" or decision.proof.is_empty(): return
 	var evidence: Dictionary = resolve.call(actor,decision.proof,m,decision.exposed,rules)
 	if evidence.is_empty(): return

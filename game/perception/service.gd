@@ -24,8 +24,7 @@ var _recognition := {}
 var _legacy := false
 var exterior = preload("exterior.gd").new()
 
-func disclose(settings: Dictionary, basis: Callable, heard: Callable) -> Dictionary:
-	exterior.bind(settings,basis,heard)
+func external_readers() -> Dictionary:
 	return {"pull":exterior.publish,"exchanges":exterior.engagements}
 
 func local_surface(actor: String, ref: String, now: int) -> Dictionary:
@@ -77,7 +76,8 @@ func _refresh(cut: Dictionary) -> String:
 		_profiles[actor] = grant.profile
 	return ""
 
-func connect_owners(resources: Dictionary) -> String:
+func connect_owners(settings: Dictionary, surface: Callable, resources: Dictionary) -> String:
+	exterior.bind(settings,surface)
 	_ports = resources
 	var cut := _point()
 	if not _saved.is_empty():
@@ -206,6 +206,8 @@ func _resolve(actor: String, reader, book: Dictionary, cut: Dictionary, serial: 
 	attention.resolve(senses.cues, cut.at, state.awake)
 	for decision in attention.noticed:
 		Delivery.publish(book, decision)
+		if not decision.heard.is_empty():
+			_ports.heard.call(actor,decision.heard,cut.at)
 		exterior.observe(actor,decision,cut.at)
 		for channel in _recognition.values():
 			channel.noticed(actor,decision)
@@ -327,6 +329,7 @@ func history() -> Dictionary:
 func close() -> void:
 	set_phase("closed")
 	_ports.clear()
+	exterior.close()
 	_recognition.clear()
 	_profiles.clear()
 	_books.clear()

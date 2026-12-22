@@ -13,7 +13,7 @@ func manifest() -> Dictionary:
 			"personal":[["B3","C5","D3"],personal,1,true],
 			"patch":[["B3"],service.local_surface],
 			"attendance":[["B3"],actors],
-			"exterior":[["B4"],exterior]}}
+			"exterior":[["B4"],service.external_readers]}}
 
 var _observers = preload("observers.gd").new()
 var service = preload("service.gd").new()
@@ -31,7 +31,15 @@ func mount(content: Dictionary) -> String:
 	return service.install(_reader,queue.bind("B2",service),content.get("modules",{}).get("B2",{}),restoring)
 
 func ready() -> String:
-	return service.connect_owners({"point":ports["E2.point"],"attendance":_observers.attendance,
+	# B1 is mounted after B2. Bind its receipt before restoring any window.
+	var settings: Dictionary = take("G6.visibility")
+	var surface: Callable = take("E2.surface")
+	var heard: Callable = take("B1.heard")
+	if not settings.get("rules") is Dictionary or settings.rules.is_empty():
+		return "B2/missing_visibility_rules"
+	if not surface.is_valid(): return "B2/missing_surface"
+	if not heard.is_valid(): return "B2/missing_receipt"
+	return service.connect_owners(settings.rules,surface,{"heard":heard,"point":ports["E2.point"],"attendance":_observers.attendance,
 		"conditions":_observers.conditions,"windows":_observers.windows,
 		"G3":_observers.observe.bind(_access.observe),"D2":_access.feedback.bind(take("D2.feedback")),
 		"E3":_access.feedback.bind(take("E3.feedback"))})
@@ -63,9 +71,6 @@ func personal(proof: Dictionary, version: int, caller: String):
 	var permit = _grants.issue("B2",caller,version,scope,["personal"],current)
 	if permit == null: return null
 	return service.bind_use(scope.actor,caller,version,func(): return scope.actor if permit.current() else "")
-
-func exterior() -> Dictionary:
-	return service.disclose(take("G6.visibility").rules,take("E2.surface"),take("B1.heard"))
 
 func phase(next: String) -> void:
 	super.phase(next)
