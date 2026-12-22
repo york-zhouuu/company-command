@@ -20,6 +20,8 @@ func record(actor: String, job: Dictionary, form: String, start: int, point: Dic
 	var item := {"actor": actor, "from": start, "to": point.at, "seq": point.seq,
 		"root": proof.root.duplicate(), "effect": proof.effect.duplicate(),
 		"form": form, "data": detail.duplicate(true)}
+	if job.get("trace",{}).has(actor):
+		item.trace = job.trace[actor].duplicate(true)
 	if _rows.has(key):
 		return "duplicate" if _rows[key].item == item else "conflict"
 	# Only extend unissued, continuous work in the same observation window.
@@ -30,6 +32,7 @@ func record(actor: String, job: Dictionary, form: String, start: int, point: Dic
 			var last: Dictionary = prior_row.item
 			if prior_row.request != job.id or prior_row.generation != job.generation or prior_row.get("issued",false):
 				continue
+			if last.get("trace")!=item.get("trace"): continue
 			if last.form != form or last.to != start or last.root != item.root:
 				continue
 			if form == "motion":
@@ -180,3 +183,8 @@ class Port:
 			_offered.erase(receipt)
 			_last[receipt] = result
 		return result
+
+static func proves(saved: Dictionary, request: Dictionary) -> bool:
+	for row in saved.rows.values():
+		if row.item.actor==request.actor and row.item.get("trace")==request.trace and row.state in ACCEPTED: return true
+	return false

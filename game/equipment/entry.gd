@@ -3,7 +3,7 @@ const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
 	return {"id":"E5","after":["B2","H2","C2"],
-		"needs":["G6.device_coverage","E1.address","E2.read","E2.evidence","C2.roster","G3.reach","G3.device","H4.layers","B1.instruments","E3.vehicle_inputs","H3.verify_loads","H2.verify_loads"],
+		"needs":["D1.action_proof","D1.backup","G6.device_coverage","E1.address","E2.read","E2.evidence","C2.roster","G3.reach","G3.device","H4.layers","B1.instruments","E3.vehicle_inputs","H3.verify_loads","H2.verify_loads"],
 		"schema":schema,"register":"equipment","seal":seal,"deploy_after":["H3"],
 		"import_prior":import_prior,
 		"give":{"receipt":[["E2"],gear.layer_receipt],
@@ -47,7 +47,9 @@ func vehicle_supply(id: String,revision: int,index: int,key: String,cut: Diction
 	return gear.vehicle_supply(mandate,key,cut)
 
 func endpoint():
-	return gear.endpoint(take("C2.roster"))
+	var port = gear.endpoint(take("C2.roster"))
+	port.backup = ports["D1.backup"]
+	return port
 
 func seal(proof_data: Dictionary) -> Dictionary:
 	return gear.seal(battle,branch,proof_data)
@@ -60,6 +62,8 @@ func reconcile(_records: Dictionary,point: Dictionary) -> String:
 	var buildings := {}
 	var rows: Dictionary = gear.snapshot(point)
 	for id in rows:
+		for permit in rows[id].service.get("backup",{}).values():
+			if not take("D1.action_proof",[point,permit]): return "backup_authorization"
 		var active: Dictionary = rows[id].service.pressure
 		for part in active:
 			var bucket: Dictionary = vehicles if part is String and part.begins_with("[\"H3\",") else buildings

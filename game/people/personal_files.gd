@@ -54,6 +54,12 @@ func publish(input: Dictionary, now: int) -> bool:
 			return false
 	elif not input.get("parts") is Array or input.parts.is_empty() or not input.parts.all(func(p): return p is String and p != ""):
 		return false
+	for index in input.get("appointments",{}):
+		if not index is int or index<0 or index>=input.get("parts",[]).size(): return false
+		var ref: Dictionary = input.appointments[index]
+		var selected: Dictionary = appointments.terms.get(ref.get("actor"),{})
+		if selected.is_empty() or selected.term!=ref.get("term") or ref.get("post") not in selected.get("posts",[]): return false
+		if now<selected.since or now>=selected.get("until",9223372036854775807): return false
 	for index in input.get("maps",{}):
 		if not index is int or index < 0 or index >= input.get("parts",[]).size():
 			return false
@@ -70,6 +76,11 @@ func publish(input: Dictionary, now: int) -> bool:
 			if detail.kind == "area" and (not feature.get("bounds") is AABB or not feature.get("anchors") is Array or not feature.has("frame") or not feature.has("floor")):
 				return false
 	var item := input.duplicate(true)
+	for proof in item.get("appointments",{}).values():
+		var issued: Dictionary = appointments.terms[proof.actor]
+		proof.since = issued.since
+		proof.until = mini(item.until,issued.get("until",item.until))
+		proof.index = appointments.changes.rfind(issued)
 	item.since = now
 	item.key = Vault.identity()
 	documents[input.id] = item

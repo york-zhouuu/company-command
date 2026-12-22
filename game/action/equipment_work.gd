@@ -1,4 +1,7 @@
 extends RefCounted
+var view: Callable
+var cost: Dictionary
+var physical: Callable
 ## E3. One decision may cover many physical steps. Every active participant
 ## independently approves its scope. Waiting never advances physical work.
 const Values = preload("../world/contract.gd")
@@ -29,7 +32,6 @@ func install(facts, queue, rights: Dictionary, uses: Dictionary, service: Dictio
 	_service = service
 	_reach = space
 	queue.before_observation(self)
-	queue.after_settlement(_advance)
 
 func input_for(proof: Dictionary, role: String) -> Callable:
 	var grant: Dictionary = _rights.grant.call(proof,role)
@@ -37,133 +39,132 @@ func input_for(proof: Dictionary, role: String) -> Callable:
 		return Callable()
 	return choose.bind(proof.duplicate(true),role,grant.actor,grant.term)
 
-func choose(op: String, id: String, revision: int, plan: Dictionary, proof: Dictionary, role: String, actor: String, term: int) -> Dictionary:
-	if _closed or not _facts.accepting_input() or id=="" or revision<1 or not Values.plain(plan):
-		return {"status":"obsolete"}
-	var current: Dictionary = _rights.grant.call(proof,role)
-	if current.get("actor")!=actor or current.term!=term:
-		return {"status":"expired"}
+func _ref(id: String) -> String:
+	return _owner+"/"+id
+
+func choose(op: String, id: String, revision: int, request: Dictionary, proof: Dictionary, role: String, actor: String, term: int) -> Dictionary:
+	if _closed or not _facts.accepting_input() or id=="" or revision<1 or not Values.plain(request): return {"status":"obsolete"}
+	var grant: Dictionary = _rights.grant.call(proof,role)
+	if grant.get("actor")!=actor or grant.term!=term: return {"status":"expired"}
 	var job: Dictionary = _work.get(id,{})
-	var cut: Dictionary = _facts.cursor()
+	var ref := _ref(id)
+	if op not in ["progress","support"]:
+		var prior: String = _rights.prior.call(ref,revision,op,request,grant)
+		if prior!="": return {"status":prior}
+	var member: bool = _rights.owner.call(ref,actor,term)
 	if op in ["progress","pause","cancel","decline"]:
-		if job.is_empty() or revision!=job.revision or actor not in job.plan.team: return {"status":"unknown"}
-		var vote: Dictionary = job.votes.get(actor,{})
-		if vote.is_empty():
-			var invitation := {"kind":"work_invitation","owner":_owner,"id":id,"revision":revision,"plan":job.plan}
-			if op!="decline" or job.status!="waiting" or job.plan.until<=cut.at or invitation not in current.known:
-				return {"status":"unknown"}
-			_stop(job,"declined")
-			return {"status":"declined"}
-		if vote.term!=term or not _rights.active.call(actor,vote,job.plan,cut.at): return {"status":"unknown"}
-		if op!="progress" and job.status in ["waiting","working","paused","ready"]:
-			_stop(job,"paused" if op=="pause" else "cancelled")
-		return _visible(job)
-	if op not in ["agree","resume","take_over"] or not plan.get("team") is Array or actor not in plan.team:
-		return {"status":"invalid_choice"}
-	if not plan.get("until") is int or plan.until<=cut.at or not plan.get("budget") is int or plan.budget<0 or plan.get("risk",-1)<0:
-		return {"status":"invalid_scope"}
-	for member in plan.team:
-		if plan.team.count(member)!=1 or (member!=actor and member not in current.known):
-			return {"status":"unknown_participant"}
-	for item in [plan.get("item")]+plan.get("tools",{}).values()+plan.get("materials",{}).values():
-		if item not in current.known:
-			return {"status":"unknown_object"}
-	for field in ["socket","station","tractor"]:
-		if plan.has(field) and plan[field] not in current.known:
-			return {"status":"unknown_object"}
-	if not plan.get("operators",{}) is Dictionary or (plan.has("operator") and plan.operator not in plan.team):
-		return {"status":"unknown_operator"}
-	for member in plan.get("operators",{}).values():
-		if member not in plan.team: return {"status":"unknown_operator"}
-	if plan.has("recipient") and plan.recipient not in plan.team:
-		return {"status":"missing_recipient"}
-	if not plan.get("method") is String or not plan.get("item") is String:
-		return {"status":"incomplete"}
-	if _owner=="E3.vehicle":
-		if not current.known.any(func(record):return record is Dictionary and record.get("kind")=="vehicle" and record.get("version")==1 and record.get("actor")==actor and record.get("term")==term and record.get("item")==plan.item and record.get("until",-1)>cut.at and plan.method in record.get("methods",[])):
-			return {"status":"unknown_method"}
-		if not job.is_empty():
-			var prior: Dictionary = job.votes.get(actor,{})
-			var member: bool = prior.get("term")==term and _rights.active.call(actor,prior,job.plan,cut.at)
-			var invite := {"kind":"work_invitation","owner":_owner,"id":id,"revision":revision,"plan":plan}
-			if op=="take_over": invite.previous = job.revision
-			if not member and invite not in current.known: return {"status":"unknown"}
-			if not member and op!="take_over" and (revision!=job.revision or plan!=job.plan or actor not in job.plan.team): return {"status":"unknown"}
+		if op=="cancel" and not member:
+			return {"status":_rights.submit.call(_family(),ref,revision,{},{},proof,role,op)}
+		if job.is_empty(): return {"status":"unknown"}
+		if op=="decline":
+			var refusal: String = _rights.decline.call(ref,job.plan,request.get("invitation"),revision,grant)
+			if refusal=="withdrawn" and job.status!="completed": _stop(job,"declined")
+			return {"status":refusal}
+		if not member: return {"status":"unknown"}
+		if op=="pause":
+			if not _rights.suspend.call(ref,actor,term,revision,job.plan,op): return {"status":"obsolete"}
+			_stop(job,"paused")
+			return {"status":"recorded"}
+		if op=="progress":
+			var position: Dictionary = _rights.trace.call(ref,actor,term)
+			if position.is_empty(): return {"status":"unknown"}
+			return {"status":"recorded","observations":view.call(actor,term,position.filter,position.after)}
+		var answer: String = _rights.submit.call(_family(),ref,revision,{},{},proof,role,op)
+		if actor in job.plan.team and answer=="withdrawn" and job.status!="completed":
+			_stop(job,"cancelled")
+		return {"status":answer}
+	if op not in ["agree","resume","take_over"]: return {"status":"unknown_operation"}
+	var plan: Dictionary = request.get("plan",{})
+	var choice: Dictionary = request.get("choice",{})
+	var version: int = plan.get("revision",1)
+	if not plan.get("item") is String or not plan.get("model") is String or not plan.get("method") is String: return {"status":"incomplete"}
+	if not job.is_empty():
+		if not member and (not choice.get("reply",false) or not _rights.invited.call(ref,plan,choice.get("invitation"),grant)): return {"status":"invitation_required"}
+		if job.status=="completed" or version<job.revision or job.plan.item!=plan.item: return {"status":"obsolete"}
+		if version==job.revision and job.plan!=plan: return {"status":"conflict"}
+		if version>job.revision and (op=="agree" or job.status=="working"): return {"status":"changed_work"}
 	if plan.has("backup"):
 		var permit: Dictionary = plan.backup
-		if not permit.get("target") is Dictionary or not permit.get("channel") is String or not permit.get("modes") is Array or not permit.get("until") is int or permit.until<=cut.at or permit.get("time",-1)<0 or permit.get("remaining",-1)<0 or permit.get("risk",-1)<0:
-			return {"status":"invalid_authorization"}
+		if not permit.get("target") is Dictionary or not permit.get("channel") is String or not permit.get("modes") is Array or not permit.get("until") is int or permit.until<=_facts.cursor().at or permit.get("time",-1)<0 or permit.get("remaining",-1)<0 or permit.get("risk",-1)<0: return {"status":"invalid_authorization"}
+	var result: String = _rights.submit.call(_family(),ref,revision,plan,choice,proof,role,op)
+	if result!="recorded": return {"status":result}
 	if job.is_empty():
-		if op!="agree":
-			return {"status":"obsolete"}
-		job = {"id":id,"revision":revision,"plan":plan.duplicate(true),"votes":{},"status":"waiting","elapsed":0,"spent":0,"log":[]}
+		job = {"id":id,"elapsed":0,"spent":0,"log":[],"attempt":0,"status":"waiting"}
 		_work[id] = job
-	elif job.revision!=revision:
-		if revision<job.revision or op=="agree" or job.status not in ["interrupted","paused","waiting","expired","busy"]:
-			return {"status":"obsolete"}
-		if job.plan.item!=plan.item or job.plan.method!=plan.method or (plan.team!=job.plan.team and op!="take_over"):
-			return {"status":"changed_assignment"}
-		if op=="take_over" or job.plan.get("tools")!=plan.get("tools") or (_owner=="E3.vehicle" and job.plan!=plan):
-			job.elapsed = 0
-		job.merge({"revision":revision,"plan":plan.duplicate(true),"votes":{},"status":"waiting"},true)
-	elif job.plan!=plan:
-		return {"status":"conflict"}
-	elif job.status!="waiting":
-		if job.votes.get(actor,{}).get("term")!=term or not _rights.active.call(actor,job.votes[actor],job.plan,cut.at): return {"status":"unknown"}
-		return _visible(job)
-	job.votes[actor] = {"term":term,"until":mini(plan.until,current.until)}
-	if job.votes.size()==plan.team.size():
-		job.status = "ready"
-	return _visible(job)
+	if job.get("revision")!=version:
+		if job.has("plan"):
+			_uses.cancel_claim.call(_token(job))
+			for field in ["team","method","tools","direction","frame","station","operator","operators"]:
+				if job.plan.get(field)!=plan.get(field): job.elapsed = 0
+		job.merge({"revision":version,"plan":plan.duplicate(true),"status":"waiting"},true)
+	if op in ["resume","take_over"] and job.status!="working": job.status = "waiting"
+	return {"status":result,"revision":version}
 
-static func _visible(job: Dictionary) -> Dictionary:
-	return {"status":job.status,"revision":job.revision,"completed":job.log.size(),"elapsed":job.elapsed}
+func _family() -> String:
+	return "vehicle" if _motion.is_valid() else "equipment"
 
 func _token(job: Dictionary) -> String:
 	return JSON.stringify([_owner,job.id,job.revision])
 
 func _step_input(job: Dictionary) -> Dictionary:
-	if _owner!="E3.vehicle": return job
 	var view := {}
-	for key in ["id","revision","plan","rule","epoch","index","spent"]:
+	for key in ["id","revision","epoch","index"]:
 		view[key] = job[key]
+	view.plan = {}
+	for key in ["item","model","team","method","station","operator","operators","tools","materials","socket","recipient","tractor","destination","version","direction","frame"]:
+		if job.plan.has(key): view.plan[key] = job.plan[key]
+	if job.plan.has("backup"): view.plan.backup = true
+	view.rule = job.rule.duplicate()
+	view.rule.steps = {job.index:job.rule.steps[job.index]}
+	view.step_count = job.rule.steps.size()
+	if job.has("backup_authority"): view.backup_authority = job.backup_authority
 	return view.duplicate(true)
 
+func _method(plan: Dictionary, cut: Dictionary) -> Dictionary:
+	var info: Dictionary = _service.method.call(plan,cut)
+	if info.is_empty() or _owner!="E3.equipment": return info
+	info.rule.operator = plan.get("operators",{}).get(info.index,plan.get("operator",plan.team.front()))
+	return info
+
 func _valid(job: Dictionary, cut: Dictionary) -> bool:
-	var step: Dictionary = job.rule.steps[job.index]
+	if job.has("expense") and not cost.current.call(job.expense): return false
 	var operator: String = job.rule.get("operator",job.plan.team.front())
-	var skill: String = step.get("skill",job.rule.get("skill",""))
-	if skill != "" and skill not in _facts.read(operator,["skills"],cut).get("facts",{}).get("skills",[]):
-		return false
+	var scope: Dictionary = _rights.step.call(_ref(job.id),job.plan,job.index,cut.at)
+	if scope.is_empty() or not scope.appointments.has(operator): return false
+	if operator!=job.plan.get("operators",{}).get(job.index,job.plan.get("operator",job.plan.team.front())): return false
+	if job.plan.has("backup"):
+		job.backup_authority = _rights.backup.call(_ref(job.id),operator,job.plan)
+		if job.backup_authority.is_empty(): return false
 	for actor in job.plan.team:
-		if not _rights.active.call(actor,job.votes.get(actor,{}),job.plan,cut.at):
-			return false
 		var resources: Array = job.rule.get("resources",[]).duplicate()
 		if actor==operator:
-			for item in job.rule.get("mounted",[]): resources.append_array(item.mode.resources)
+			resources.append_array(job.rule.steps[job.index].get("resources",[]))
+			if _owner=="E3.vehicle":
+				for item in job.rule.get("mounted",[]): resources.append_array(item.mode.resources)
 		if not _reach.call(actor,job.plan.get("station",""),resources,cut):
 			return false
-	_issuing = job
 	var input := _step_input(job)
 	if _owner=="E3.vehicle":
 		input.anchors = {}
 		for actor in job.plan.team: input.anchors[actor] = _facts.position(actor,cut)
 	var result = _service.can.call(input,cut)
-	_issuing = {}
 	if _owner!="E3.vehicle": return result
 	if result.status!="ok":
 		job.failure = {"step":job.index,"at":cut.at,"reason":result.status}
 		return false
 	job.erase("failure")
-	return true
+	return physical.call(job.plan.team,_physical_items(job),cut)
 
 # Only the synchronous, already reserved step can supply an equipment mandate.
 func inputs(id: String,revision: int,index: int,key: String,cut: Dictionary) -> Dictionary:
 	if _closed or _owner!="E3.vehicle" or _issuing.is_empty() or cut!=_facts.cursor(): return {}
 	var job := _issuing
 	if job.id!=id or job.revision!=revision or job.index!=index: return {}
-	if key!=("" if _contribution==null else _contribution.key): return {}
-	var step: Dictionary = job.rule.steps[index]
+	if _contribution==null or _contribution.key!=key or not job.has("lease"): return {}
+	return {"team":job.plan.team.duplicate(),"uses":_physical_items(job),"include":_include.bind(key,_mandate)}
+
+func _physical_items(job: Dictionary) -> Array:
+	var step: Dictionary = job.rule.steps[job.index]
 	var uses: Array = job.rule.mounted.duplicate(true)
 	for role in ["tool","material"]:
 		if not step.has(role): continue
@@ -171,7 +172,7 @@ func inputs(id: String,revision: int,index: int,key: String,cut: Dictionary) -> 
 		var item: String = job.plan.get(role+"s",{}).get(purpose,"")
 		uses.append({"id":item,"purpose":purpose,"cost":step.get("cost",0) if role=="tool" else step.get("quantity",1),
 			"mass":step.get("load",0.0) if role=="tool" else 0.0})
-	return {"team":job.plan.team.duplicate(),"uses":uses,"include":_include.bind(key,_mandate)}
+	return uses
 
 func _include(part,key: String,serial: int) -> void:
 	if serial==_mandate and _contribution!=null and _contribution.key==key: _contribution.include(part)
@@ -184,7 +185,7 @@ func _stop(job: Dictionary, state: String) -> void:
 			job.elapsed = mini(step.duration-1,job.elapsed+maxi(0,_facts.cursor().at-job.start))
 		else:
 			job.elapsed = 0
-	_uses.release.call(_token(job))
+	_finish(job,0)
 	job.status = state
 
 func _start(job: Dictionary, cut: Dictionary) -> void:
@@ -193,11 +194,10 @@ func _start(job: Dictionary, cut: Dictionary) -> void:
 		return
 	var duration: int = job.rule.steps[job.index].duration
 	var due: int = cut.at+duration-job.elapsed
-	for vote in job.votes.values():
-		if due>vote.until:
-			_stop(job,"expired")
-			return
-	var key := JSON.stringify([job.id,job.revision,job.index,job.log.size()])
+	if due>job.until:
+		_stop(job,"expired")
+		return
+	var key := JSON.stringify([job.id,job.revision,job.index,job.attempt])
 	if _owner=="E3.vehicle": key = _owner+"/"+key
 	var state := {"job":job.id}
 	if _motion.is_valid():
@@ -212,57 +212,107 @@ func _start(job: Dictionary, cut: Dictionary) -> void:
 		return
 	job.merge({"ticket":ticket,"start":cut.at,"status":"working","due":due},true)
 
-# Batch simultaneous, incompatible requests before requesting D2 occupancy.
-func _advance(cut: Dictionary, _round: int) -> String:
-	var claims := {}
-	var requests := {}
+func _keys(job: Dictionary) -> Array:
+	return _service.reserve.call(job.plan,job.rule,job.index)
+
+func _finish(job: Dictionary, paid: int, effect := []) -> void:
+	_uses.cancel_claim.call(_token(job))
+	if not job.has("lease"): return
+	var actual := {}
+	for actor in job.plan.team:
+		actual[actor] = job.measures.duplicate() if actor==job.operator and paid>0 else {}
+		actual[actor].us = maxi(0,_facts.cursor().at-job.started)
+		if actor==job.operator: actual[actor].charge = paid
+	cost.settle.call(job.expense,actual,effect)
+	_uses.release.call(_token(job),job.lease)
+	job.erase("lease")
+	job.erase("expense")
+
+func _receive(granted: bool, generation: int, job: Dictionary, quote: Dictionary) -> String:
+	if job.status!="claiming": return "returned"
+	if not granted or not cost.hold.call(quote):
+		job.status = "blocked"
+		_wait_for_release(job)
+		return "returned"
+	job.started = _facts.cursor().at
+	job.lease = generation
+	job.expense = quote.attempt
+	_start(job,_facts.cursor())
+	return "accepted" if job.status=="working" else "returned"
+
+func collect(cut: Dictionary) -> void:
 	for job in _work.values():
+		if _rights.pause.call(_ref(job.id),job.plan.team):
+			if job.status in ["working","ready","waiting","blocked"]: _stop(job,"conditional_pause")
+			continue
+		if job.status=="conditional_pause": job.status = "waiting"
 		if job.status=="working":
+			if not _valid(job,cut): _stop(job,"interrupted")
+			continue
+		if job.status in ["waiting","ready","blocked"]:
+			var before: int = _rights.start_before.call(_ref(job.id),job.plan)
+			job.latest = mini(job.get("latest",before),before) if job.status=="blocked" else before
+			if cut.at>=job.latest:
+				_stop(job,"expired")
+				continue
+		if job.status=="blocked":
 			if not _valid(job,cut):
-				_stop(job,"interrupted")
+				_uses.cancel_claim.call(_token(job))
+				job.status = "waiting"
 			continue
-		if job.status not in ["ready","waiting"]:
-			continue
-		if job.plan.until<=cut.at or job.votes.values().any(func(v):return v.until<=cut.at):
-			_stop(job,"expired")
-			continue
-		if job.status=="waiting":
-			continue
-		var info: Dictionary = _service.method.call(job.plan,cut)
-		if info.is_empty() or info.rule.get("risk",0)>job.plan.risk:
-			_stop(job,"interrupted")
+		if job.status not in ["waiting","ready"]: continue
+		var info: Dictionary = _method(job.plan,cut)
+		if info.is_empty() or info.get("model",job.plan.model)!=job.plan.model:
+			job.status = "waiting"
 			continue
 		if job.get("index",info.index)!=info.index or job.get("epoch",info.epoch)!=info.epoch or job.get("rule",info.rule)!=info.rule:
 			job.elapsed = 0
 		job.merge(info,true)
-		job.budget = job.plan.budget
-		var keys: Array = _service.reserve.call(job.plan,job.rule)
-		requests[job.id] = keys
-		for key in keys:
-			claims.get_or_add(key,{})[job.id] = true
-	for id in requests:
-		var job: Dictionary = _work[id]
-		if requests[id].any(func(k):return claims[k].size()>1) or not _uses.claim.call(_token(job),requests[id]):
-			_stop(job,"busy")
-		else:
-			_start(job,cut)
-	return ""
+		var scope: Dictionary = _rights.step.call(_ref(job.id),job.plan,job.index,cut.at)
+		if scope.is_empty():
+			job.status = "waiting"
+			continue
+		job.until = scope.until
+		var step: Dictionary = job.rule.steps[job.index]
+		var duration: int = step.duration-job.elapsed
+		job.latest = mini(scope.start_before,job.until-duration+1)
+		if cut.at>=job.latest:
+			_stop(job,"expired")
+			continue
+		if not _valid(job,cut):
+			job.status = "waiting"
+			continue
+		var amounts: Dictionary = _service.step_basis.call(_step_input(job),cut)
+		if amounts.is_empty():
+			job.status = "waiting"
+			continue
+		job.operator = job.rule.get("operator",job.plan.team.front())
+		var needs := {}
+		job.measures = amounts
+		for actor in job.plan.team:
+			needs[actor] = amounts.duplicate() if actor==job.operator else {}
+			needs[actor].us = duration
+		job.attempt += 1
+		var attempt := JSON.stringify([_ref(job.id),job.revision,job.index,job.attempt])
+		var quote: Dictionary = cost.quote.call(_ref(job.id),job.plan,job.index,attempt,needs)
+		if quote.is_empty():
+			job.status = "waiting"
+			continue
+		job.status = "claiming"
+		var eligible := func(): return job.status=="claiming" and _valid(job,_facts.cursor())
+		_uses.request.call(_token(job),_keys(job),eligible,_receive.bind(job,quote),quote)
 
 func next_at() -> int:
 	var edge := -1
 	for job in _work.values():
-		if job.status=="ready":
-			return _facts.cursor().at
-		if job.status=="waiting":
-			var until: int = job.plan.until
-			for vote in job.votes.values():
-				until = mini(until,vote.until)
-			edge = until if edge<0 else mini(edge,until)
+		if job.status not in ["waiting","blocked","ready"]: continue
+		var until: int = mini(job.plan.until,job.get("latest",job.plan.until))
+		edge = until if edge<0 else mini(edge,until)
 	return edge
 
 func collect_due(cut: Dictionary) -> Dictionary:
-	if next_at()>=0 and next_at()<=cut.at:
-		_advance(cut,0)
+	for job in _work.values():
+		if job.status in ["waiting","blocked","ready"] and mini(job.plan.until,job.get("latest",job.plan.until))<=cut.at: _stop(job,"expired")
 	return {}
 
 func prepare(ticket: Dictionary, at: int) -> Dictionary:
@@ -272,7 +322,7 @@ func prepare(ticket: Dictionary, at: int) -> Dictionary:
 		return {"result":{"status":"interrupted","reason":job.get("failure",{}).get("reason","conditions_changed")}}
 	var moving: bool = ticket.data.has("paths")
 	var draft = _facts.begin(ticket.id,job.rule.get("operator",job.plan.team.front()),"vehicle_step" if _owner=="E3.vehicle" else "equipment_step",cut,str(at) if moving else "")
-	draft.record = {"actor":draft.subject,"team":job.plan.team.duplicate(),"method":job.plan.method,"step":job.index,"from":ticket.start if moving else job.start,"to":at}
+	draft.record = {"work":_ref(job.id),"expense":job.expense,"actor":draft.subject,"team":job.plan.team.duplicate(),"method":job.plan.method,"step":job.index,"from":ticket.start if moving else job.start,"to":at}
 	if ticket.data.has("paths"):
 		if at<=ticket.start: return {"result":{"status":"blocked"}}
 		var motion: Dictionary = Travel.move(_facts,ticket,at,draft,cut)
@@ -281,11 +331,14 @@ func prepare(ticket: Dictionary, at: int) -> Dictionary:
 		# condition stops further work, not the movement already completed.
 		if not _valid(job,cut):
 			draft.record.end = true
+			draft.record.stopped = true
 			_prepared[ticket.id] = {"stopped":true}
 			return {"group":draft}
 		if at<job.due:
 			_prepared[ticket.id] = {"moving":true}
 			return {"group":draft,"continue":true}
+	if _service.step_basis.call(_step_input(job),cut)!=job.measures:
+		return {"result":{"status":"changed_inputs"}}
 	_issuing = job
 	_mandate += 1
 	_contribution = draft
@@ -297,12 +350,22 @@ func prepare(ticket: Dictionary, at: int) -> Dictionary:
 			draft.record.outward = "rescue"
 			draft.record.active = [draft.subject]
 	else:
-		contribution = _service.step.call(job,draft,cut)
+		var current := _step_input(job)
+		contribution = _service.step.call(current,draft.key,_include.bind(draft.key,_mandate),cut)
+		if contribution.get("status")=="submitted":
+			draft.require("E5")
+			if contribution.has("contact"): draft.feedback(contribution.contact,cut.at)
 	_contribution = null
 	_issuing = {}
 	if contribution.status!="submitted":
 		job.failure = {"step":job.index,"at":at,"reason":contribution.status}
 		return {"result":contribution}
+	draft.record.debit = contribution.cost
+	for actor in job.plan.team:
+		var effort = _facts.begin(draft.key,actor,"work_contact",cut)
+		effort.feedback({"sensation":"effort","intensity":job.rule.steps[job.index].get("effort",1.0),
+			"action_trace":{"action":_ref(job.id),"outcome":"effort","step":job.index,"version":job.revision,"attempt":job.attempt}},at)
+		draft.include(effort)
 	_prepared[ticket.id] = contribution
 	return {"group":draft}
 
@@ -314,6 +377,7 @@ func settled(ticket: Dictionary, reply: Dictionary) -> void:
 		_stop(job,"interrupted")
 		return
 	if outcome.has("stopped") or reply.get("physical",{}).has("stopped"):
+		job.get_or_add("stops",[]).append(reply.effect)
 		# The position is real. The removed E5/H3 contributions are not.
 		_stop(job,"interrupted")
 		job.elapsed = 0
@@ -322,15 +386,17 @@ func settled(ticket: Dictionary, reply: Dictionary) -> void:
 		return
 	if outcome.has("moving"): return
 	if _service.has("confirm"): _service.confirm.call(outcome.emission,reply)
-	job.log.append(reply.effect)
+	_finish(job,outcome.cost,reply.effect)
+	job.log.append({"effect":reply.effect,"step":job.index,"charge":outcome.cost})
 	job.spent += outcome.cost
 	job.elapsed = 0
 	job.epoch = outcome.epoch
 	job.index += 1
 	job.status = "ready"
-	_uses.release.call(_token(job))
+	job.erase("latest")
 	if job.index==job.rule.steps.size():
 		job.status = "completed"
+		_rights.stop.call(_ref(job.id))
 
 func requires_movement(ticket: Dictionary) -> bool:
 	var job: Dictionary = _work.get(ticket.data.job,{})
@@ -372,24 +438,23 @@ func capture() -> Dictionary:
 	for job in jobs.values():
 		if job.has("ticket"):
 			job.ticket.erase("run")
-	return {"version":2 if _owner=="E3.vehicle" else 1,"jobs":jobs}
+	return {"version":3,"jobs":jobs}
 
 func restore(state: Dictionary) -> bool:
-	if state.get("version") not in [1,2] or not state.get("jobs") is Dictionary: return false
-	if state.version==2 and _owner!="E3.vehicle": return false
-	if state.version==1 and _owner=="E3.vehicle" and not state.jobs.is_empty():
-		return false
+	if not state.get("jobs") is Dictionary: return false
+	if state.get("version")!=3 and not state.jobs.is_empty(): return false
 	_work = state.jobs.duplicate(true)
 	for job in _work.values():
+		if job.status=="blocked": _wait_for_release(job)
 		if job.status=="working":
 			var actual: Dictionary = _agenda.result(job.ticket.id)
 			if actual.status!="pending" or actual.generation!=job.ticket.generation or actual.due!=job.due:
 				return false
 			job.ticket = actual
-			var info: Dictionary = _service.method.call(job.plan,_facts.cursor())
+			var info: Dictionary = _method(job.plan,_facts.cursor())
 			if info.get("rule")!=job.rule or info.get("index")!=job.index or info.get("epoch")!=job.epoch:
 				return false
-			if not _uses.claim.call(_token(job),_service.reserve.call(job.plan,job.rule)):
+			if not _uses.recover.call(_token(job),_keys(job),job.get("lease",0)):
 				return false
 	return true
 
@@ -401,3 +466,13 @@ func close() -> void:
 	_motion = Callable()
 	_reach = Callable()
 	_facts = null
+
+func _wait_for_release(job: Dictionary) -> void:
+	var notify := func():
+		if job.status=="blocked": job.status = "waiting"
+	_uses.listen.call(_token(job),_keys(job),notify)
+
+func action_stage(id: String, actor: String) -> Dictionary:
+	var work: Dictionary = _work.get(id,{})
+	if not work.has("index") or actor not in work.plan.team or work.status in ["completed","cancelled","expired","paused"]: return {}
+	return {"step":work.index,"support":false}

@@ -81,11 +81,14 @@ func _commit(event: Dictionary) -> void:
 			if part.owner!="E3": continue
 			var action: Dictionary = part.get("record",{})
 			if action.get("outward") not in ["motion","rescue","fire"]: continue
+			var stopped: bool = effect.get("physical",{}).has("stopped")
+			var finish: int = mini(event.at,action.to)
+			if finish<action.from: continue
 			var performers: Array = action.get("active",action.get("participants",[part.subject]))
 			for actor in performers:
-				_acts[actor] = {"action":action.outward,"from":action.from,"to":action.to,"ended":action.get("end",true)}
+				_acts[actor] = {"action":action.outward,"from":action.from,"to":finish,"ended":stopped or action.get("end",true)}
 			if action.get("carried",false) and action.recipient not in performers:
-				_acts[action.recipient] = {"action":"carried","from":action.from,"to":action.to,"ended":action.get("end",true)}
+				_acts[action.recipient] = {"action":"carried","from":action.from,"to":finish,"ended":stopped or action.get("end",true)}
 
 func outward(scope: Dictionary, links: Dictionary, cut: Dictionary, step: float, window: int) -> Dictionary:
 	while _through<cut.seq:

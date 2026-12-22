@@ -36,9 +36,18 @@ func create(actor: String, term: int, role: String, data: Dictionary, rule: Dict
 		"sent_at":at,"until":mini(at+rule.ttl,data.get("until",at+rule.ttl)),"retain":at+rule.retain,
 		"rights":data.get("rights",["read"]),"units":units(data),"emitted":{},"attempts":[],
 		"origin":actor,"observed":data.get("observed"),"persistent":data.kind == "bulletin"}
-	for field in ["sentence_version","assessment","order","constraints","mark","basis","relation","previous","source","provenance","original","precision","sample","ack","grouping","advance","revision","processor"]:
+	for field in ["sentence_version","assessment","order","constraints","mark","basis","relation","previous","source","provenance","original","precision","sample","ack","grouping","revision","processor"]:
 		if data.has(field):
 			letter[field] = data[field]
+	if data.has("judgement") and data.kind in ["report","request"] and not data.has("original"):
+		var j := {}
+		for key in ["part","action","step","version","risk"]:
+			if data.judgement.has(key): j[key] = data.judgement[key]
+		if j.size()==5 and j.part is int and j.part>=0 and j.part<data.parts.size() and j.action is String and j.step is int and j.version is int and (j.risk is int or j.risk is float) and is_finite(j.risk) and j.risk>=0:
+			j.actor = actor
+			j.term = term
+			j.until = letter.until
+			letter.judgement = j
 	originals[letter.id] = letter
 	return letter
 
@@ -132,6 +141,9 @@ func portion(doc: Dictionary, actor: String, term: int, part: int, link: String,
 	var read := progress(doc,actor,term)
 	var message: Dictionary = originals[doc.original]
 	result.sent_at = message.sent_at
+	result.channel = doc.parts[part].channel
+	if not doc.has("parent") and message.get("judgement",{}).get("part")==part and doc.parts[part].value==message.units[part]:
+		result.judgement = message.judgement.duplicate(true)
 	# Only the custodian and B3 see this correlation key. Never export it as evidence.
 	result.family = message.get("original",message.id)
 	if message.kind == "mark" and part == 0 and message.has("mark"):

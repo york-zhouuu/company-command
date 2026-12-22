@@ -1,5 +1,7 @@
 extends RefCounted
-## E3. Independent votes bind an immutable plan. A patient's presence
+var view: Callable
+var cost: Dictionary
+## E3. D1 supplies the current scope of each active contributor. A patient's presence
 ## never authorizes an active step. E3 records work, H4 determines effects.
 const Data = preload("../world/contract.gd")
 const Motion = preload("rescue_motion.gd")
@@ -9,6 +11,7 @@ var _clock
 var _catalog
 var _care: Callable
 var _supply: Callable
+var available: Callable
 var _authority: Dictionary
 var _uses: Dictionary
 var _reach: Callable
@@ -40,103 +43,90 @@ func input_for(proof: Dictionary, role: String) -> Callable:
 		return Callable()
 	return _input.bind(proof.duplicate(true),role,grant.actor,grant.term)
 
-func _input(op: String, id: String, revision: int, plan: Dictionary, proof: Dictionary, role: String, actor: String, term: int) -> Dictionary:
+func _input(op: String, id: String, revision: int, request: Dictionary, proof: Dictionary, role: String, actor: String, term: int) -> Dictionary:
 	if _closed or not _facts.accepting_input():
 		return {"status":"unavailable"}
 	var grant: Dictionary = _authority.grant.call(proof,role)
-	if grant.get("actor")!=actor or grant.get("term")!=term or id.is_empty() or revision<1 or not Data.plain(plan):
+	if grant.get("actor")!=actor or grant.get("term")!=term or id.is_empty() or revision<1 or not Data.plain(request):
 		return {"status":"forbidden"}
 	var action: Dictionary = _actions.get(id,{})
-	if op in ["agree","resume","handover"]:
-		if not action.is_empty() and _releases.has(_token(action)):
-			return {"status":"releasing"}
-		var team: Array = plan.get("team",[])
-		var rule: Dictionary = _catalog.methods.get(plan.get("method"),{})
-		if rule.is_empty() or plan.get("version")!=_catalog.version or not plan.get("zone") is String or not plan.get("until") is int or plan.until<=_facts.cursor().at:
-			return {"status":"invalid_plan"}
-		if actor not in team or team.size()<rule.people or not plan.get("patient") is String:
-			return {"status":"not_participant"}
-		for member in team+[plan.patient]:
-			if not member is String or team.count(member)>1 or (member!=actor and member not in grant.known):
-				return {"status":"unconfirmed_participant"}
-		if plan.has("examiner") and plan.examiner not in team:
-			return {"status":"unconfirmed_examiner"}
-		if plan.has("receiver") and plan.receiver not in team:
-			return {"status":"unconfirmed_receiver"}
-		for item in plan.get("tools",{}).values():
-			if item not in grant.known:
-				return {"status":"unknown_equipment"}
-		for field in ["obstacle","slot"]:
-			if plan.has(field) and plan[field] not in grant.known:
-				return {"status":"unknown_object"}
-		if action.get("status")=="supported":
-			# A blocked transfer is still a real load. Personnel replacement
-			# is a separate joint action. Do not rewrite carriers from a list.
-			if op!="resume" or revision<=action.revision or team!=action.team: return _progress(action)
-			var expected: Dictionary = action.plan.duplicate(true)
-			expected.until = plan.until
-			if _step(action).op=="move":
-				if not plan.has("motion"): return {"status":"missing_motion"}
-				expected.motion = plan.motion
-			if expected!=plan: return {"status":"changed_work"}
-			var offer: Dictionary = action.get("continuation",{})
-			if offer.is_empty() or revision>offer.revision:
-				offer = {"revision":revision,"plan":plan.duplicate(true),"votes":{}}
-				action.continuation = offer
-			elif offer.revision!=revision or offer.plan!=plan:
-				return {"status":"conflict"}
-			offer.votes[actor] = {"term":term,"until":mini(grant.until,plan.until)}
-			if offer.votes.size()==team.size():
-				var candidate := action.duplicate(true)
-				candidate.plan = offer.plan.duplicate(true)
-				candidate.votes = offer.votes.duplicate(true)
-				candidate.revision = revision
-				candidate.claim = _token(action)
-				if not _eligible(candidate,_facts.cursor()): return {"status":"interrupted"}
-				candidate.erase("continuation")
-				_actions[id] = candidate
-				candidate.status = "working"
-				_schedule(candidate,"perform",_facts.cursor().at+_step(candidate).duration)
-				return _progress(candidate)
-			return _progress(action)
-		if action.is_empty():
-			if op!="agree":
-				return {"status":"obsolete"}
-			action = {"id":id,"index":0,"log":[],"spent":{},"elapsed":0}
-			_actions[id] = action
-		elif revision!=action.revision:
-			if revision<action.revision or action.status not in ["paused","interrupted","waiting"] or op=="agree":
-				return {"status":"obsolete"}
-			if action.method!=plan.method or action.patient!=plan.patient or action.zone!=plan.zone:
-				return {"status":"changed_work"}
-			if action.team!=team and (op!="handover" or not rule.get("transferable",false)):
-				return {"status":"new_team_required"}
-			if action.team!=team and not rule.get("shared_progress",false):
-				action.elapsed = 0
-		elif plan!=action.plan:
-			return {"status":"conflict"}
-		elif action.status!="waiting":
-			return _progress(action)
-		if action.get("revision")!=revision:
-			action.merge({"revision":revision,"plan":plan.duplicate(true),"team":team.duplicate(),"zone":plan.zone,
-				"method":plan.method,"patient":plan.patient,"votes":{},"status":"waiting"},true)
-		action.votes[actor] = {"term":term,"until":mini(grant.until,plan.until)}
-		if action.votes.size()==action.team.size():
-			_start(action)
-		return _progress(action)
-	if action.is_empty() or actor not in action.team or revision!=action.revision:
-		return {"status":"unknown"}
-	if op=="cancel" and action.status=="supported":
-		_stop(action,"cancelled")
-	if op in ["pause","cancel"] and action.status in ["waiting","working","holding","paused","interrupted"]:
-		_stop(action,"paused" if op=="pause" else "cancelled")
-	return _progress(action)
-
-func _progress(action: Dictionary) -> Dictionary:
-	var elapsed: int = action.elapsed
-	if action.status=="working" and action.phase=="perform":
-		elapsed += _facts.cursor().at-action.began
-	return {"status":action.status,"revision":action.revision,"step":action.index,"elapsed":elapsed,"completed":action.log.size()}
+	var ref := "rescue/"+id
+	if op!="progress":
+		var intent := "pause_hold" if op=="pause" and action.get("carrying",false) else op
+		var prior: String = _authority.prior.call(ref,revision,intent,request,grant)
+		if prior!="": return {"status":prior}
+	var member: bool = _authority.owner.call(ref,actor,term)
+	if op=="cancel" and not member:
+		return {"status":_authority.submit.call("rescue",ref,revision,{},{},proof,role,op)}
+	if op=="decline":
+		if action.is_empty(): return {"status":"unknown"}
+		var invited: Dictionary = action.get("exchange",action.plan)
+		var response: String = _authority.decline.call(ref,invited,request.get("invitation"),revision,grant)
+		if response=="withdrawn":
+			if action.status=="exchanging":
+				_stop(action,"interrupted")
+			elif action.has("exchange"):
+				_uses.cancel_claim.call(_token(action))
+				action.erase("exchange")
+				action.erase("exchange_end")
+			elif action.status!="completed": _stop(action,"declined")
+		return {"status":response}
+	if op=="support":
+		if not member or not action.get("carrying",false) or actor not in action.team: return {"status":"unknown"}
+		if request.get("revision")!=action.revision or not _authority.suspend.call(ref,actor,term,revision,action.plan,"support"): return {"status":"obsolete"}
+		_stop(action,"paused")
+		return {"status":"recorded"}
+	if op in ["progress","pause","cancel","release"]:
+		if action.is_empty() or not member: return {"status":"unknown"}
+		if op=="progress":
+			var position: Dictionary = _authority.trace.call(ref,actor,term)
+			if position.is_empty(): return {"status":"unknown"}
+			return {"status":"recorded","observations":view.call(actor,term,position.filter,position.after)}
+		if op=="pause":
+			var mode := "pause_hold" if action.get("carrying",false) else "pause"
+			if not _authority.suspend.call(ref,actor,term,revision,action.plan,mode): return {"status":"obsolete"}
+			_stop(action,"paused")
+			return {"status":"recorded"}
+		var result: String = _authority.submit.call("rescue",ref,revision,{},{},proof,role,op)
+		if result=="withdrawn" and actor in action.team and action.status!="completed": _stop(action,"cancelled")
+		return {"status":result}
+	if op not in ["agree","resume","handover"]: return {"status":"invalid_operation"}
+	var plan: Dictionary = request.get("plan",{})
+	var choice: Dictionary = request.get("choice",{})
+	var rule: Dictionary = _catalog.methods.get(plan.get("method"),{})
+	if rule.is_empty() or not plan.get("zone") is String or not plan.get("patient") is String: return {"status":"invalid_plan"}
+	var version: int = plan.get("revision",1)
+	if not action.is_empty():
+		if not member and (not choice.get("reply",false) or not _authority.invited.call(ref,plan,choice.get("invitation"),grant)): return {"status":"invitation_required"}
+		if action.status=="completed" or version<action.revision or _releases.has(_token(action)): return {"status":"obsolete"}
+		if version==action.revision and action.plan!=plan: return {"status":"conflict"}
+		if version!=action.revision:
+			if action.status in ["working","holding"] or action.patient!=plan.patient or action.zone!=plan.zone or action.method!=plan.method: return {"status":"changed_work"}
+			if plan.team!=action.team and (op!="handover" or not rule.get("transferable",false)): return {"status":"handover_required"}
+			if action.get("carrying",false):
+				if action.status!="supported" or (plan.team!=action.team and op!="handover"): return {"status":"handover_required"}
+				if action.get("exchange",plan)!=plan: return {"status":"conflict"}
+				# A new seat cannot silently transfer a device still bearing the load.
+				var step := _step(action)
+				if plan.team==action.team and step.has("tool") and (not action.spent.has(action.index) or step.get("retain_tool",false)):
+					if plan.get("tools",{}).get(step.tool)!=action.plan.tools[step.tool]: return {"status":"changed_support"}
+	var outcome: String = _authority.submit.call("rescue",ref,revision,plan,choice,proof,role,op)
+	if outcome!="recorded": return {"status":outcome}
+	if action.get("carrying",false) and version!=action.revision:
+		action.exchange = plan.duplicate(true)
+		return {"status":"recorded","revision":version}
+	if action.is_empty():
+		action = {"id":id,"index":0,"log":[],"spent":{},"elapsed":0,"attempt":0,"status":"waiting"}
+		_actions[id] = action
+	if action.get("revision")!=version:
+		if action.has("plan"):
+			if action.team!=plan.team and not rule.get("shared_progress",false): action.elapsed = 0
+			_return_seat(action)
+			if action.has("lease"): action.claim = _token(action)
+		action.merge({"revision":version,"plan":plan.duplicate(true),"team":plan.team.duplicate(),"zone":plan.zone,
+			"method":plan.method,"patient":plan.patient,"status":"waiting"},true)
+	if op=="resume" and action.status in ["paused","interrupted","supported"]: action.status = "waiting"
+	return {"status":"recorded","revision":version}
 
 func _step(action: Dictionary) -> Dictionary:
 	return _catalog.methods[action.method].steps[action.index]
@@ -144,35 +134,184 @@ func _step(action: Dictionary) -> Dictionary:
 func _token(action: Dictionary) -> String:
 	return action.get("claim",JSON.stringify(["rescue",action.id,action.revision]))
 
-func _claim(action: Dictionary) -> bool:
+func _keys(action: Dictionary) -> Array:
 	var rule: Dictionary = _catalog.methods[action.method]
+	var step := _step(action)
 	var keys := [[action.patient,"aid",action.zone]]
 	for actor in action.team:
-		for item in rule.resources:
-			keys.append([actor,item])
-	for tool in action.plan.get("tools",{}).values():
-		keys.append(["device",tool])
-	if rule.has("movement") or rule.get("transfer",false):
-		for id in action.team+[action.patient]:
-			keys.append([id,"move"])
+		for item in rule.resources+step.get("resources",[]): keys.append([actor,item])
+	if step.has("tool") and (not action.spent.has(action.index) or step.get("retain_tool",false)):
+		keys.append(["device",action.plan.tools[step.tool]])
+	if step.op in ["move","load","unload","support"]:
+		for id in action.team+[action.patient]: keys.append([id,"move"])
 		keys.append([action.patient,"support"])
-	for field in ["slot","position"]:
-		if action.plan.has(field):
-			keys.append(["place",action.plan[field]])
-	return _uses.claim.call(_token(action),keys)
+	if action.plan.has("slot") and step.op in ["load","unload"]: keys.append(["place",action.plan.slot])
+	var exclusive := []
+	# A tool consumed at the start and retained until the end keeps its
+	# original lease throughout this step, including across restoration.
+	if step.has("tool") and step.get("cost",0)>0 and (step.get("retain_tool",false) or not action.spent.has(action.index)):
+		exclusive.append(["device",action.plan.tools[step.tool]])
+	if action.plan.has("slot"): exclusive.append(["place",action.plan.slot])
+	return preload("../resources/action_methods.gd").demands(keys,rule,step,exclusive)
 
-func _start(action: Dictionary) -> void:
-	if action.votes.values().any(func(v): return v.until<=_facts.cursor().at):
+# A stationary team supports the casualty, not the destination. The place
+# is claimed with the next transfer, even when the same seat is proposed.
+func _support_keys(action: Dictionary) -> Array:
+	return _keys(action).filter(func(item): return (item.key if item is Dictionary else item)[0]!="place")
+
+func _retain_support(action: Dictionary) -> void:
+	action.held = _support_keys(action)
+	_uses.narrow.call(_token(action),action.lease,action.held)
+
+func _return_seat(action: Dictionary) -> void:
+	if action.has("seat"):
+		action.erase("seat_basis")
+		_uses.withdraw.call("return/"+action.seat,action.plan.slot,action.seat,action.patient)
+		action.erase("seat")
+	if action.has("reservation"):
+		var response: Dictionary = _uses.result.call(action.reservation)
+		if response.status=="applied": _uses.withdraw.call("return/"+response.token,action.plan.slot,response.token,action.patient)
+		elif response.status=="pending": _uses.cancel.call(response)
+		action.erase("reservation")
+
+func _seat(action: Dictionary, cut: Dictionary, step: Dictionary, budget: Dictionary) -> bool:
+	if action.has("seat"):
+		var seat: Dictionary = _facts.read(action.plan.slot,["reservation"],cut)
+		var saved: Dictionary = seat.get("facts",{}).get("reservation",{})
+		if saved.get("token")==action.seat and saved.until>=cut.at+step.duration: return true
+		_return_seat(action)
+		action.denial = "expired" if saved.get("until",-1)<cut.at else "obsolete_permit"
+	if action.has("reservation"):
+		var result: Dictionary = _uses.result.call(action.reservation)
+		if result.status=="pending": return false
+		action.erase("reservation")
+		if result.status=="reconsider": return _seat(action,cut,step,budget)
+		if result.status!="applied":
+			_seat_failed(action,result.status)
+			return false
+		action.seat = result.token
+		action.seat_basis = {"effect":result.effect,"until":result.granted_until}
+		return true
+	var task := {"plan":action.plan,"team":action.team,"patient":action.patient}
+	if not Motion.handling(task,step,_facts,cut,cut.at+step.duration): return false
+	var paths: Dictionary = task.paths
+	var actor: String = action.team.front()
+	var lead: Array = paths[actor]
+	paths.erase(actor)
+	var rule: Dictionary = _catalog.methods[action.method]
+	var approach := {"from":cut.at,"to":cut.at+step.duration,"formation":step.formation,"direction":step.direction,
+		"samples":lead,"participants":paths.keys(),"together":paths,"passive":action.patient,"suspended":action.patient,
+		"method":rule.movement,"assistance":{"helpers":action.team,"patient":action.patient,"reach":rule.reach,
+			"origin":rule.get("origin",Vector3.ZERO),"contact":rule.get("contact",Vector3.ZERO)}}
+	var key := JSON.stringify(["load",action.id,action.revision,action.index,action.attempt])
+	var ticket: Dictionary = _uses.reserve.call(key,"rescue/"+action.id,action.plan,action.index,approach,budget,action.spent.get(action.index,[]))
+	if ticket.status=="scheduled": action.reservation = key
+	else: _seat_failed(action,ticket.status)
+	return false
+
+func _seat_failed(action: Dictionary, reason: String) -> void:
+	action.denial = reason
+	if reason not in ["occupied","reserved","busy","missing_basis","obsolete_permit"]:
 		_stop(action,"interrupted")
-		return
-	if not _claim(action):
-		action.status = "waiting"
-		return
+
+func collect(cut: Dictionary) -> void:
+	for action in _actions.values():
+		if _authority.pause.call("rescue/"+action.id,action.team):
+			if action.status in ["working","waiting","blocked"]:
+				_stop(action,"paused")
+				action.conditional_pause = true
+			continue
+		if action.erase("conditional_pause") and action.status in ["paused","supported"]: action.status = "waiting"
+		if action.status=="supported" and action.has("exchange"):
+			if action.team==action.exchange.team:
+				var next: Dictionary = _authority.step.call("rescue/"+action.id,action.exchange,action.index,cut.at)
+				if not next.is_empty():
+					_return_seat(action)
+					action.claim = _token(action)
+					action.plan = action.exchange
+					action.revision = action.plan.revision
+					_authority.adopt.call("rescue/"+action.id,action.plan)
+					action.until = next.until
+					action.erase("exchange")
+					action.status = "waiting"
+			else: _offer_exchange(action,cut)
+			if action.status!="waiting": continue
+		if action.status in ["waiting","blocked"]:
+			var before: int = _authority.start_before.call("rescue/"+action.id,action.plan)
+			action.latest = mini(action.get("latest",before),before) if action.status=="blocked" else before
+			if cut.at>=action.latest:
+				_stop(action,"expired")
+				continue
+		if action.status=="blocked":
+			if not _eligible(action,cut):
+				_uses.cancel_claim.call(_token(action))
+				action.status = "waiting"
+			continue
+		if action.status!="waiting": continue
+		var step := _step(action)
+		var ref: String = "rescue/"+action.id
+		var scope: Dictionary = _authority.step.call(ref,action.plan,action.index,cut.at)
+		if scope.is_empty():
+			if action.get("carrying",false) or action.plan.until<=cut.at: _stop(action,"interrupted")
+			continue
+		var duration: int = step.duration-action.elapsed+step.get("hold",0)
+		action.until = scope.until
+		action.latest = mini(scope.start_before,scope.until-duration+1)
+		if action.latest<=cut.at:
+			_stop(action,"expired")
+			continue
+		if not _eligible(action,cut): continue
+		var needs := {}
+		action.operator = action.plan.get("operators",{}).get(action.index,action.plan.get("operator",action.team.front()))
+		for actor in action.team:
+			needs[actor] = {"us":duration,"charge":step.get("cost",0) if actor==action.operator and not action.spent.has(action.index) else 0}
+		if step.has("tool"): needs[action.operator]["tool/"+step.tool] = needs[action.operator].charge
+		action.attempt += 1
+		var attempt := JSON.stringify([ref,action.revision,action.index,action.attempt])
+		var quote: Dictionary = cost.quote.call(ref,action.plan,action.index,attempt,needs)
+		if quote.is_empty():
+			_return_seat(action)
+			_stop(action,"interrupted")
+			continue
+		if step.op=="load" and not _seat(action,cut,step,quote): continue
+		action.status = "claiming"
+		var eligible := func(): return action.status=="claiming" and _eligible(action,_facts.cursor())
+		_uses.request.call(_token(action),_keys(action),eligible,_receive.bind(action,quote),quote)
+
+func _receive(granted: bool, generation: int, action: Dictionary, quote: Dictionary) -> String:
+	if action.status!="claiming": return "returned"
+	if not granted or not cost.hold.call(quote):
+		action.status = "blocked"
+		_wait_for_release(action)
+		return "returned"
+	action.lease = generation
+	action.held = _keys(action)
+	action.expense = quote.attempt
+	action.started = _facts.cursor().at
 	action.status = "working"
-	_schedule(action,"open",_facts.cursor().at)
+	if action.get("carrying",false): _schedule(action,"perform",action.started+_step(action).duration)
+	else: _schedule(action,"open",action.started)
+	return "accepted" if action.status=="working" else "returned"
+
+func _finish(action: Dictionary, success: bool, release := true, effect := []) -> void:
+	if action.has("expense"):
+		var actual := {}
+		var step := _step(action)
+		for actor in action.team:
+			var seconds: int = mini(step.duration+step.get("hold",0),_facts.cursor().at-action.started)
+			actual[actor] = {"us":seconds,"charge":step.get("cost",0) if actor==action.operator and (action.get("charged",false) or (success and not action.spent.has(action.index))) else 0}
+		if step.has("tool"): actual[action.operator]["tool/"+step.tool] = actual[action.operator].charge
+		var paid: Array = action.spent.get(action.index,effect) if action.get("charged",false) else effect
+		cost.settle.call(action.expense,actual,paid)
+		action.erase("expense")
+		action.erase("charged")
+	if release and action.has("lease"):
+		_uses.release.call(_token(action),action.lease)
+		action.erase("lease")
+		action.erase("held")
 
 func _schedule(action: Dictionary, phase: String, due: int) -> void:
-	var id := JSON.stringify([action.id,action.revision,action.index,phase])
+	var id := JSON.stringify([action.id,action.revision,action.index,phase,action.attempt])
 	action.phase = phase
 	action.began = _facts.cursor().at
 	var step := _step(action)
@@ -182,7 +321,7 @@ func _schedule(action: Dictionary, phase: String, due: int) -> void:
 		if not Motion.handling(task,step,_facts,_facts.cursor(),due):
 			_stop(action,"interrupted")
 			return
-	elif moving and not Motion.establish(action.plan,task,_catalog.methods[action.method],action.began,due):
+	elif moving and not Motion.establish(action.plan,task,_catalog.methods[action.method],action.began,due,_facts):
 		_stop(action,"interrupted")
 		return
 	var ticket: Dictionary = _clock.plan(id,0,due,task,moving)
@@ -192,6 +331,8 @@ func _schedule(action: Dictionary, phase: String, due: int) -> void:
 	action.ticket = id
 
 func _stop(action: Dictionary, reason: String) -> void:
+	_uses.cancel_claim.call(_token(action))
+	if action.status=="exchanging": _end_exchange(action,false)
 	if action.has("ticket"):
 		var ticket: Dictionary = _clock.result(action.ticket)
 		if ticket.status=="pending":
@@ -204,19 +345,26 @@ func _stop(action: Dictionary, reason: String) -> void:
 			action.elapsed += _facts.cursor().at-action.began
 		else:
 			action.elapsed = 0
-	if action.get("carrying",false) and reason in ["paused","interrupted"] and action.votes.values().all(func(v): return v.until>_facts.cursor().at) and _eligible(action,_facts.cursor()):
+	if action.get("carrying",false) and reason in ["paused","interrupted"] and action.until>_facts.cursor().at and _eligible(action,_facts.cursor(),true):
+		_finish(action,false,false)
+		_retain_support(action)
+		action.erase("latest")
 		action.status = "supported"
 		return
 	action.erase("continuation")
 	if action.get("carrying",false) or action.status=="holding":
 		_releases[_token(action)] = action.duplicate(true)
 		action.carrying = false
-	_uses.release.call(_token(action))
+	_finish(action,false)
+	_return_seat(action)
 	action.status = reason
-	action.votes.clear()
 
-func _eligible(action: Dictionary, point: Dictionary) -> bool:
+func _eligible(action: Dictionary, point: Dictionary, supporting := false) -> bool:
 	var rule: Dictionary = _catalog.methods[action.method]
+	if supporting:
+		if not _authority.support.call("rescue/"+action.id,action.plan,action.index,point.at): return false
+	elif action.has("expense") and not cost.current.call(action.expense): return false
+	elif _authority.step.call("rescue/"+action.id,action.plan,action.index,point.at).is_empty(): return false
 	var patient: Dictionary = _facts.position(action.patient,point)
 	if patient.status!="ok":
 		return false
@@ -225,15 +373,12 @@ func _eligible(action: Dictionary, point: Dictionary) -> bool:
 		return false
 	var step := _step(action)
 	for actor in action.team:
-		if not _authority.active.call(actor,action.votes.get(actor,{}),action.plan,point.at):
-			return false
-		var row: Dictionary = _facts.read(actor,["skills","body_limits","stress_limits"],point).get("facts",{})
-		if rule.has("skill") and rule.skill not in row.get("skills",[]):
-			return false
+		var row: Dictionary = _facts.read(actor,["body_limits","stress_limits"],point).get("facts",{})
+		if row.is_empty() and _facts.position(actor,point).status!="ok": return false
 		for name in ["body_limits","stress_limits"]:
 			for item in row.get(name,{}).values():
 				for block in item.get("blocks",[]):
-					if block in rule.resources or block in ["rescue",action.method]:
+					if block in rule.resources or block in step.get("resources",[]) or block in ["rescue",action.method]:
 						return false
 		if actor!=action.patient:
 			var where: Dictionary = _facts.position(actor,point)
@@ -246,13 +391,13 @@ func _eligible(action: Dictionary, point: Dictionary) -> bool:
 	if step.has("tool") and (not action.spent.has(action.index) or step.get("retain_tool",false)):
 		var tool: String = action.plan.get("tools",{}).get(step.tool,"")
 		var mass: float = _facts.read(action.patient,["mass"],point).get("facts",{}).get("mass",0.0) if step.op in ["move","load","unload"] else 0.0
-		if _supply.call(_token(action),action.team,tool,step,false,mass,point)==null:
+		if not available.call(action.team,tool,step,not action.spent.has(action.index),mass,point):
 			return false
 	return true
 
 func requires_movement(job: Dictionary) -> bool:
 	var action: Dictionary = _actions.get(job.data.id,{})
-	return action.get("phase")=="perform" and _step(action).op in ["move","load","unload"]
+	return action.get("status")=="working" and action.get("phase")=="perform" and _step(action).op in ["move","load","unload"]
 
 func reservation_valid(job: Dictionary) -> bool:
 	var action: Dictionary = _actions.get(job.data.id,{})
@@ -278,7 +423,19 @@ func reservation_valid(job: Dictionary) -> bool:
 				if preload("../world/trajectory.gd").placement(path.back())!=desired: return false
 			elif preload("../world/trajectory.gd").placement(path.front())!=actual.placement: return false
 		return true
-	return Motion.establish(action.plan,task,_catalog.methods[action.method],action.began,job.due) and task==job.data
+	if job.data.plan!=action.plan or job.data.team!=action.team or job.data.patient!=action.patient: return false
+	if job.due!=action.began+_step(action).duration: return false
+	var starts := {}
+	for id in action.team+[action.patient]:
+		var path: Array = job.data.get("paths",{}).get(id,[])
+		if not Motion.Track.valid(path) or path.front().at!=action.began or path.back().at!=job.due: return false
+		starts[id] = Motion.Track.placement(path.front())
+		var here := Motion.Track.interpolate(path,_facts.cursor().at)
+		if _facts.read(id,["placement"]).get("facts",{}).get("placement")!=Motion.Track.placement(here): return false
+	var destination := Motion.target(action.plan,_facts,_facts.cursor())
+	if destination.is_empty(): return false
+	var expected := Motion.translated(action.plan,starts,starts[action.patient].point,destination.point,_catalog.methods[action.method].reach,action.began,job.due)
+	return not expected.is_empty() and job.data.paths==expected
 
 func physical_paths(job: Dictionary) -> Dictionary:
 	return Motion.paths(job.data)
@@ -297,6 +454,8 @@ func _lift(action: Dictionary, step: Dictionary, draft, point: Dictionary) -> bo
 	if Motion.target(plan,_facts,point).is_empty(): return false
 	var transfer = _facts.begin(draft.key,action.patient,"lift",point)
 	if step.op=="unload":
+		draft.read(plan.slot,["kind","capacity","hull","placement"])
+		if _uses.admission.call(plan.slot,false,point)!="ok": return false
 		if plan.target.has("host") or row.placement.get("host")!=plan.slot or row.placement.get("relation")!="occupant": return false
 		var prior: Dictionary = _facts.position(action.patient,point)
 		if prior.status!="ok": return false
@@ -317,10 +476,12 @@ func _transfer(action: Dictionary, step: Dictionary, draft, point: Dictionary) -
 	var plan: Dictionary = action.plan
 	if not action.get("carrying",false): return false
 	if step.op=="load":
-		var permit = _uses.redeem.call(draft.key,action.patient,plan.slot,plan.get("token",""),point)
-		if permit==null: return false
+		var permit = _uses.redeem.call(draft.key,action.patient,plan.slot,action.get("seat",""),point,{"id":"rescue/"+action.id,"version":action.revision,"step":action.index,"team":action.team})
+		if permit.status!="ok":
+			action.denial = permit.status
+			return false
 		draft.require("D2")
-		draft.include(permit)
+		draft.include(permit.part)
 	else:
 		var release = _facts.begin(draft.key,action.patient,"lower",point)
 		release.deliver("E3",{"type":"released_support"})
@@ -335,6 +496,7 @@ func _supply_step(action: Dictionary, draft, step: Dictionary, point: Dictionary
 	var at_start: bool = step.get("charge","finish")=="start"
 	var charge: bool = (action.phase=="open" if at_start else final) and not action.spent.has(action.index)
 	var load: float = _facts.read(action.patient,["mass"]).get("facts",{}).get("mass",0.0) if step.op in ["move","load","unload"] else 0.0
+	if charge: draft.record.debit = step.get("cost",0)
 	var part = _supply.call(draft.key,action.team,item,step,charge,load,point)
 	if part==null:
 		return false
@@ -346,6 +508,13 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	var point: Dictionary = _facts.cursor()
 	var step := _step(action)
 	var rule: Dictionary = _catalog.methods[action.method]
+	if action.status=="exchanging":
+		if not _can_exchange(action,point): return {"result":{"status":"interrupted"}}
+		var handoff = _facts.begin(job.id,action.patient,"change_bearers",point)
+		if handoff.read(action.patient,["carriers"]).get("carriers")!=action.team: return {"result":{"status":"interrupted"}}
+		handoff.set_fact(action.patient,"carriers",action.exchange.team)
+		handoff.record = {"old":action.team,"new":action.exchange.team,"from":job.start,"to":at}
+		return {"group":handoff}
 	if not _eligible(action,point):
 		return {"result":{"status":"interrupted"}}
 	var performing: bool = action.phase=="perform"
@@ -354,8 +523,8 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	var moving: bool = performing and (step.op=="move" or handling)
 	if moving:
 		point.at = job.start
-	var draft = _facts.begin(job.id,action.team.front(),"rescue_step",point,str(at))
-	draft.record = {"outward":"rescue","carried":handling or (step.op=="move" and rule.get("carry",false)),"end":final,"method":action.method,"index":action.index,"from":job.start,"to":at,
+	var draft = _facts.begin(job.id,action.operator,"rescue_step",point,str(at))
+	draft.record = {"work":"rescue/"+action.id,"expense":action.expense,"outward":"rescue","carried":handling or (step.op=="move" and rule.get("carry",false)),"end":final,"method":action.method,"index":action.index,"from":job.start,"to":at,
 		"participants":action.team,"recipient":action.patient,"phase":action.phase}
 	if not _supply_step(action,draft,step,point,final):
 		return {"result":{"status":"supply_changed"}}
@@ -390,7 +559,7 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 			var target: Dictionary = _facts.position(action.patient,_facts.cursor())
 			if not destination.get("area") is AABB or target.status!="ok" or not destination.area.has_point(target.pose.point):
 				return {"result":{"status":"outside_handoff"}}
-		var care = _care.call(action,action.index,_facts.cursor())
+		var care = _care.call(_contact(action),action.index,_facts.cursor())
 		if care==null:
 			return {"result":{"status":"no_contact"}}
 		draft.include(care.part)
@@ -400,7 +569,9 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	for actor in action.team:
 		var feedback = draft if actor==draft.subject else _facts.begin(draft.key,actor,"rescue_contact",point)
 		var cue: Dictionary = rule.get("feedback",{}).duplicate(true)
+		cue.action_trace = {"action":"rescue/"+action.id,"version":action.revision,"step":action.index,"attempt":action.attempt}
 		cue.sensation = step.op if final else "contact"
+		cue.action_trace.outcome = cue.sensation
 		cue.area = action.zone
 		cue.intensity = cue.get("intensity",1.0)
 		if not signs.is_empty() and actor==action.plan.get("examiner",action.team.front()):
@@ -412,6 +583,10 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 
 func settled(job: Dictionary, reply: Dictionary) -> void:
 	var action: Dictionary = _actions[job.data.id]
+	if action.status=="exchanging":
+		action.erase("ticket")
+		_end_exchange(action,reply.status=="applied")
+		return
 	var step := _step(action)
 	if reply.status!="applied":
 		_stop(action,"interrupted")
@@ -419,15 +594,21 @@ func settled(job: Dictionary, reply: Dictionary) -> void:
 	if action.phase=="perform" and step.op in ["move","load","unload"]:
 		_motion.discard(job.id,str(reply.seq))
 	if reply.get("physical",{}).has("stopped"):
+		action.get_or_add("stops",[]).append(reply.effect)
 		_stop(action,"interrupted")
 		reply.status = "interrupted"
 		return
 	if reply.at<job.due:
 		return
 	action.erase("ticket")
+	var debit_phase := "open" if step.get("charge","finish")=="start" else "perform"
+	if action.phase==debit_phase and step.has("tool") and step.get("cost",0)>0 and not action.spent.has(action.index):
+		action.spent[action.index] = reply.effect
+		action.charged = true
+		if not step.get("retain_tool",false):
+			action.held = _keys(action)
+			_uses.narrow.call(_token(action),action.lease,action.held)
 	if action.phase=="open":
-		if step.get("charge")=="start" and step.get("cost",0)>0 and not action.spent.has(action.index):
-			action.spent[action.index] = reply.effect
 		if step.op in ["load","unload"] or (step.op=="move" and _catalog.methods[action.method].get("carry",false) and action.patient not in action.team):
 			action.carrying = true
 		_schedule(action,"perform",reply.at+step.duration-action.elapsed)
@@ -439,28 +620,37 @@ func settled(job: Dictionary, reply: Dictionary) -> void:
 			action.status = "holding"
 			_schedule(action,"hold",reply.at+step.hold)
 			return
+	_finish(action,true,true,reply.effect)
+	action.erase("seat")
+	action.erase("seat_basis")
 	action.elapsed = 0
 	action.index += 1
 	if action.index==_catalog.methods[action.method].steps.size():
 		action.status = "completed"
-		_uses.release.call(_token(action))
+		_authority.stop.call("rescue/"+action.id)
 	else:
-		action.status = "working"
-		_schedule(action,"open",reply.at)
+		action.erase("latest")
+		action.status = "waiting"
 
 func next_at() -> int:
 	var edge: int = -1 if _releases.is_empty() else _facts.cursor().at
 	for action in _actions.values():
-		if action.status not in ["working","holding","supported"]:
-			continue
-		for vote in action.votes.values():
-			if edge<0 or vote.until<edge:
-				edge = vote.until
+		if action.status in ["waiting","blocked"]:
+			var latest: int = action.get("latest",action.plan.until)
+			if edge<0 or latest<edge: edge = latest
+		elif action.status in ["working","holding","supported","exchanging"]:
+			if edge<0 or action.until<edge: edge = action.until
 	return edge
 
 func collect_due(cut: Dictionary) -> Dictionary:
 	for action in _actions.values():
-		if action.status in ["working","holding","supported"] and (action.votes.values().any(func(v): return v.until<=cut.at) or not _eligible(action,cut)):
+		if action.status in ["waiting","blocked"] and action.get("carrying",false) and (cut.at>=action.until or not _eligible(action,cut,true)):
+			_stop(action,"lost_support")
+			continue
+		if action.status in ["waiting","blocked"] and action.get("latest",action.plan.until)<=cut.at:
+			_stop(action,"expired")
+		if action.status=="exchanging" and not _can_exchange(action,cut): _stop(action,"interrupted")
+		if action.status in ["working","holding","supported"] and (action.until<=cut.at or not _eligible(action,cut,action.status=="supported")):
 			_stop(action,"interrupted")
 	var groups := []
 	for key in _releases:
@@ -470,7 +660,7 @@ func collect_due(cut: Dictionary) -> Dictionary:
 			part.set_fact(action.patient,"carriers",[])
 			part.deliver("E3",{"type":"released_support"})
 		if action.status=="holding":
-			var release = _care.call(action,action.index,cut,true)
+			var release = _care.call(_contact(action),action.index,cut,true)
 			if release==null:
 				return {"error":"missing_support"}
 			part.include(release.part)
@@ -486,10 +676,10 @@ func applied(receipts: Dictionary) -> String:
 	return ""
 
 func capture() -> Dictionary:
-	return {"version":1,"serial":_motion.capture(),"actions":_actions.duplicate(true),"releases":_releases.duplicate(true)}
+	return {"version":2,"serial":_motion.capture(),"actions":_actions.duplicate(true),"releases":_releases.duplicate(true)}
 
 func restore(saved: Dictionary) -> bool:
-	if saved.get("version")!=1 or not saved.get("actions") is Dictionary or not saved.get("releases") is Dictionary:
+	if not saved.get("actions") is Dictionary or not saved.get("releases") is Dictionary or (saved.get("version")!=2 and (not saved.actions.is_empty() or not saved.releases.is_empty())):
 		return false
 	_actions = saved.actions.duplicate(true)
 	_releases = saved.releases.duplicate(true)
@@ -500,10 +690,11 @@ func restore(saved: Dictionary) -> bool:
 		if action.get("carrying",false):
 			var carried: Dictionary = _facts.read(action.patient,["carriers","placement"]).get("facts",{})
 			if carried.get("carriers")!=action.team or carried.get("placement",{}).has("host"): return false
-		if action.status=="supported":
-			if action.has("ticket") or not action.get("carrying",false) or not _claim(action): return false
-		elif action.status in ["working","holding"]:
-			if not action.has("ticket") or _clock.result(action.ticket).status!="pending" or not _claim(action):
+		if action.status=="blocked": _wait_for_release(action)
+		if action.status=="supported" or (action.get("carrying",false) and action.status in ["blocked","waiting"]):
+			if action.has("ticket") or not action.get("carrying",false) or not _recover(action): return false
+		elif action.status in ["working","holding","exchanging"]:
+			if not action.has("ticket") or _clock.result(action.ticket).status!="pending" or not _recover(action):
 				return false
 	return true
 
@@ -516,3 +707,94 @@ func close() -> void:
 	_care = Callable()
 	_supply = Callable()
 	_reach = Callable()
+
+func _recover(action: Dictionary) -> bool:
+	var keys := _keys(action)
+	if action.status=="exchanging": keys = _exchange_keys(action)
+	elif action.get("carrying",false) and action.status in ["supported","waiting","blocked"]: keys = _support_keys(action)
+	if action.get("held")!=keys: return false
+	return _uses.recover.call(_token(action),keys,action.get("lease",0))
+
+static func _contact(action: Dictionary) -> Dictionary:
+	return {"id":action.id,"revision":action.revision,"patient":action.patient,"zone":action.zone,"method":action.method,
+		"team":action.team.duplicate(),"operator":action.operator,"receiver":action.plan.get("receiver","")}
+
+func _incoming(action: Dictionary) -> Dictionary:
+	var incoming := action.duplicate()
+	incoming.plan = action.exchange
+	incoming.team = action.exchange.team
+	incoming.revision = action.exchange.revision
+	return incoming
+
+func _exchange_keys(action: Dictionary) -> Array:
+	var keys := _support_keys(action)
+	for item in _support_keys(_incoming(action)):
+		if item not in keys: keys.append(item)
+	return keys
+
+func _can_exchange(action: Dictionary, point: Dictionary) -> bool:
+	if not action.has("exchange") or not action.get("carrying",false): return false
+	var approved: Dictionary = _authority.exchange.call("rescue/"+action.id,action.plan,action.exchange,action.index,point.at)
+	if approved.is_empty() or approved.until<action.get("exchange_end",point.at): return false
+	if action.status!="exchanging" and point.at>=approved.start_before: return false
+	return _eligible(action,point,true) and _eligible(_incoming(action),point)
+
+func _offer_exchange(action: Dictionary, point: Dictionary) -> void:
+	var duration: int = _catalog.methods[action.method].exchange_duration
+	action.exchange_end = point.at+duration
+	if not _can_exchange(action,point): return
+	var ref := "rescue/"+str(action.id)
+	action.attempt += 1
+	var attempt := JSON.stringify([ref,"exchange",action.revision,action.attempt])
+	var demands := {}
+	for actor in action.team+action.exchange.team: demands[actor] = {"us":duration}
+	var quote: Dictionary = cost.quote.call(ref,action.exchange,action.index,attempt,demands,action.plan)
+	if quote.is_empty(): return
+	var valid := func(): return action.status=="supported" and _can_exchange(action,_facts.cursor())
+	_uses.request.call(_token(action),_exchange_keys(action),valid,_take_exchange.bind(action,quote),quote)
+
+func _take_exchange(granted: bool, generation: int, action: Dictionary, quote: Dictionary) -> String:
+	if not granted or not _can_exchange(action,_facts.cursor()) or not cost.hold.call(quote): return "returned"
+	var ticket: Dictionary = _clock.plan(quote.attempt,0,action.exchange_end,{"id":action.id})
+	if ticket.status!="scheduled":
+		cost.settle.call(quote.attempt,{})
+		return "returned"
+	action.claim = _token(action)
+	action.exchange_start = _facts.cursor().at
+	action.expense = quote.attempt
+	action.held = _exchange_keys(action)
+	action.lease = generation
+	action.ticket = quote.attempt
+	action.status = "exchanging"
+	return "accepted"
+
+func _end_exchange(action: Dictionary, success: bool) -> void:
+	var elapsed: int = _facts.cursor().at-action.exchange_start
+	var actual := {}
+	for actor in action.team+action.exchange.team: actual[actor] = {"us":elapsed}
+	cost.settle.call(action.expense,actual)
+	action.erase("expense")
+	if success:
+		_return_seat(action)
+		_authority.end_exchange.call("rescue/"+action.id,action.exchange)
+		action.plan = action.exchange
+		action.team = action.plan.team
+		action.revision = action.plan.revision
+		action.erase("latest")
+		action.until = action.plan.until-1
+		action.elapsed = 0
+	_retain_support(action)
+	action.erase("exchange")
+	action.erase("exchange_end")
+	action.erase("exchange_start")
+	action.status = "waiting" if success else "supported"
+
+func _wait_for_release(action: Dictionary) -> void:
+	var notify := func():
+		if action.status=="blocked": action.status = "waiting"
+	_uses.listen.call(_token(action),_keys(action),notify)
+
+func action_stage(id: String, actor: String) -> Dictionary:
+	var work: Dictionary = _actions.get(id,{})
+	if work.is_empty() or actor not in work.team or work.status in ["completed","cancelled","expired","paused","lost_support"]: return {}
+	return {"step":work.index,"support":work.get("carrying",false)}

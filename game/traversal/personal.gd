@@ -71,7 +71,7 @@ func resume_query(id: String, generation: int, page: int, budget: int) -> Dictio
 		return {"status": "invalid_request"}
 	var answer := Search.advance(job.work, job.req, _methods, budget)
 	job.page += 1
-	answer.merge({"id": id, "version": Rules.VERSION, "generation": generation, "until": job.req.until,
+	answer.merge({"unit":"us","basis_version":job.req.material.revision,"id": id, "version": Rules.VERSION, "generation": generation, "until": job.req.until,
 		"at": job.req.at, "accuracy": job.req.material.get("accuracy", "as_reported"), "receiver": "C4"})
 	if answer.status == "partial":
 		answer.next = job.page

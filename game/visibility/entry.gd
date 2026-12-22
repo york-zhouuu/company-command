@@ -14,8 +14,12 @@ var _adopted := {}
 var _baseline := {}
 var _scope := {}
 var _contact := -1
+var _import_opening := false
 
 func mount(_content: Dictionary) -> String:
+	if restoring and previous.get("B4",{}).get("legacy",false):
+		if _import_origin!="opening" or previous.B4!={"legacy":true}: return "missing_opening_grant"
+		_import_opening = true
 	if restoring and previous.get("B4",{}).get("legacy",false) != true and previous.get("B4",{}).get("branch") != source_branch:
 		return "foreign_branch"
 	parts.B4 = service
@@ -24,14 +28,18 @@ func mount(_content: Dictionary) -> String:
 		"orders":ports["D5.board"],"restrictions":ports["D5.restrictions"],"goals":ports["D4.goals"],
 		"surface":ports["H2.surface"],"outward":take("E2.outward"),"exterior":take("B2.exterior"),
 		"time":ports["E2.point"],"settled":queue.public_boundary,"authority":take("D1.choices")},branch)
-	if error == "": queue.after_settlement(service.advance)
 	return error
+
+func ready() -> String:
+	queue.after_settlement(service.advance,"display","D4.goals")
+	return ""
 
 func phase(next: String) -> void:
 	super.phase(next)
 	if parts.has("B4"): service.set_phase(next)
 
 func proof(saved: Dictionary) -> Dictionary:
+	if _import_opening and stage=="preparing" and saved.B4.basis.is_empty(): return {"opening":true}
 	if saved.B4.basis.is_empty() or saved.B4.branch != branch: return {"error":"missing_player_boundary"}
 	_adopted = saved.B4.adopted
 	_baseline = saved.B4.baseline
@@ -40,6 +48,7 @@ func proof(saved: Dictionary) -> Dictionary:
 	return {"adopted":_adopted,"baseline":_baseline,"contact":_contact,"scope":_scope}
 
 func reconcile(inputs: Dictionary,_cut: Dictionary) -> String:
+	if _import_opening and stage=="preparing": return ""
 	var sources := {"E2":"motion","D4":"goals","D5":"orders","B3":"briefing","B1":"reports","B2":"observations"}
 	if _contact != inputs.B1.coverage: return "contact_revision"
 	for id in sources:

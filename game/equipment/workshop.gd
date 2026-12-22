@@ -19,7 +19,15 @@ func options(known: Dictionary) -> Array:
 		var spec: Dictionary = model.methods[key]
 		if spec.has("sign") and spec.sign not in known.get("signs",[]):
 			continue
-		result.append({"method":key,"purpose":spec.get("purpose",key),"requirements":spec.get("requirements",[]).duplicate(),
+		var minimum := 0
+		var needs: Array = spec.get("resources",[]).duplicate()
+		var unknown := ["availability"]
+		for stage in spec.steps:
+			minimum += stage.duration
+			for field in ["material","tool"]:
+				if stage.has(field) and stage[field] not in needs: needs.append(stage[field])
+		result.append({"stages":preload("../resources/action_methods.gd").stages(spec),"method":key,"minimum":minimum,"unit":"us","resources":needs,"unknown":unknown,
+			"version":model.version,"until":known.get("until"),"purpose":spec.get("purpose",key),"requirements":spec.get("requirements",[]).duplicate(),
 			"risk":spec.get("risk",0),"estimate":spec.get("estimate",null),"team":spec.get("people",1)})
 	return result
 
@@ -33,13 +41,27 @@ func method(plan: Dictionary, cut: Dictionary) -> Dictionary:
 	var index: int = item.service.repairs.get(plan.method,0)
 	if index<0 or index>=rule.steps.size():
 		return {}
-	return {"method":plan.method,"index":index,"epoch":item.service.epoch,"version":item.service.version,
+	var result := {"method":plan.method,"index":index,"epoch":item.service.epoch,"version":item.service.version,
 		"rule":rule.duplicate(true),"model":item.model}
+	var stage: Dictionary = result.rule.steps[index]
+	if stage.op in ["fire","intercept","operate"]:
+		var basis: Dictionary = gear.operating_basis(plan.item,cut)
+		if basis.is_empty(): return {}
+		var mode := Rules.mode(basis,gear.definition(item.model),stage.function,{})
+		if mode.is_empty(): return {}
+		stage.duration = maxi(stage.duration,mode.duration)
+		stage.resources = stage.get("resources",[]).duplicate()
+		for name in mode.resources:
+			if name not in stage.resources: stage.resources.append(name)
+	return result
 
-func resources(plan: Dictionary, rule: Dictionary) -> Array:
+func resources(plan: Dictionary, rule: Dictionary, index: int) -> Array:
 	var list := [["device",plan.item]]
-	for id in plan.get("tools",{}).values()+plan.get("materials",{}).values():
-		list.append(["device",id])
+	var step: Dictionary = rule.steps[index]
+	for name in step.get("tools",[]):
+		if ["device",plan.tools[name]] not in list: list.append(["device",plan.tools[name]])
+	for name in step.get("materials",{}):
+		if ["device",plan.materials[name]] not in list: list.append(["device",plan.materials[name]])
 	for actor in plan.team:
 		for name in rule.get("resources",[]):
 			list.append([actor,name])
@@ -48,10 +70,12 @@ func resources(plan: Dictionary, rule: Dictionary) -> Array:
 	for field in ["station","socket"]:
 		if plan.has(field):
 			list.append(["place",plan[field]])
-	for step in rule.steps:
-		for code in step.get("resources",[]):
-			list.append([plan.team.front(),code])
-	return list
+	for code in step.get("resources",[]):
+		var required := [rule.get("operator",plan.team.front()),code]
+		if required not in list: list.append(required)
+	var exclusive := [["device",plan.item]]
+	for name in step.get("materials",{}): exclusive.append(["device",plan.materials[name]])
+	return preload("../resources/action_methods.gd").demands(list,rule,step,exclusive)
 
 func _near(actor: String, id: String, limit: float, cut: Dictionary) -> bool:
 	var a: Dictionary = gear.facts.position(actor,cut)
@@ -60,6 +84,7 @@ func _near(actor: String, id: String, limit: float, cut: Dictionary) -> bool:
 
 func eligible(action: Dictionary, cut: Dictionary) -> bool:
 	var plan: Dictionary = action.plan
+	var operator: String = action.rule.operator
 	var work := method(plan,cut)
 	if work.is_empty() or work.epoch!=action.epoch or work.index!=action.index:
 		return false
@@ -70,7 +95,7 @@ func eligible(action: Dictionary, cut: Dictionary) -> bool:
 		return false
 	if item.service.has("falling") or plan.team.size()<rule.get("people",1):
 		return false
-	if rule.has("station") and not _near(plan.team.front(),plan.get("station",""),rule.reach,cut):
+	if rule.has("station") and not _near(operator,plan.get("station",""),rule.reach,cut):
 		return false
 	if item.placement.get("relation")=="carried" and item.placement.host not in plan.team:
 		return false
@@ -80,21 +105,24 @@ func eligible(action: Dictionary, cut: Dictionary) -> bool:
 			return false
 		if rule.has("poses") and row.get("pose") not in rule.poses:
 			return false
+		var required: Array = rule.get("resources",[])+[step.op,plan.method]
+		if actor==operator:
+			required.append_array(action.rule.steps[action.index].get("resources",[]))
 		for field in ["body_limits","stress_limits"]:
 			for limit in row.get(field,{}).values():
 				for blocked in limit.get("blocks",[]):
-					if blocked in rule.get("resources",[])+step.get("resources",[])+[step.op,plan.method]:
+					if blocked in required:
 						return false
 	for need in step.get("tools",[]):
 		var id: String = plan.get("tools",{}).get(need,"")
 		var tool: Dictionary = gear.row(id,cut)
-		if not tool.get("functions",{}).get(need,false) or not _near(plan.team.front(),id,rule.reach,cut):
+		if not tool.get("functions",{}).get(need,false) or not _near(operator,id,rule.reach,cut):
 			return false
 		if tool.placement.get("relation")=="carried" and tool.placement.host not in plan.team:
 			return false
 	if step.op=="install":
 		var socket: String = plan.get("socket","")
-		if not _near(plan.team.front(),socket,rule.reach,cut): return false
+		if not _near(operator,socket,rule.reach,cut): return false
 		var fixed: Dictionary = gear.facts.read(socket,["kind","hull"],cut).get("facts",{})
 		if fixed.get("kind")=="component" and not fixed.get("hull",{}).get("interface",{}).get("mounted",false): return false
 	return true
@@ -130,6 +158,12 @@ func _draw(key: String,id: String,kind: String,item: Dictionary,purpose: String,
 	part.record = {"purpose":purpose,"lots":lots}
 	return part
 
+func available(team: Array,id: String,step: Dictionary,charge: bool,mass: float,cut: Dictionary) -> bool:
+	return _stock(id,team,step.tool,step.get("cost",0) if charge else 0,mass,cut,false).status=="ok"
+
+func physical(team: Array, uses: Array, cut: Dictionary) -> bool:
+	return vehicle_supply({"team":team,"uses":uses},"",cut).status=="ok"
+
 func supply(key: String, team: Array, id: String, step: Dictionary, charge: bool, mass: float, cut: Dictionary):
 	var count: int = step.get("cost",0) if charge else 0
 	var available := _stock(id,team,step.tool,count,mass,cut,false)
@@ -156,7 +190,7 @@ func vehicle_supply(mandate: Dictionary,key: String,cut: Dictionary) -> Dictiona
 			mandate.include.call(_draw(key,use.id,"installed_use" if use.has("mount") else "vehicle_use",items[use.id],use.purpose,use.cost,cut))
 	return {"status":"ok"}
 
-func _material(action: Dictionary, step: Dictionary, row: Dictionary, draft, group, cut: Dictionary) -> bool:
+func _material(action: Dictionary, step: Dictionary, row: Dictionary, draft, include: Callable, cut: Dictionary) -> bool:
 	var recipe: Dictionary = step.get("materials",{})
 	var transfer: bool = step.op in ["charge","transfer","unload","split","combine"]
 	var cost: int = step.get("count",0)
@@ -166,7 +200,7 @@ func _material(action: Dictionary, step: Dictionary, row: Dictionary, draft, gro
 	var changed := {}
 	for kind in recipe:
 		var id: String = action.plan.get("materials",{}).get(kind,"")
-		if id==action.plan.item or changed.has(id) or not _near(action.plan.team.front(),id,action.rule.reach,cut):
+		if id==action.plan.item or changed.has(id) or not _near(action.rule.operator,id,action.rule.reach,cut):
 			return false
 		var held: Dictionary = gear.row(id,cut)
 		if held.get("model")!=kind or held.service.scrap:
@@ -183,35 +217,38 @@ func _material(action: Dictionary, step: Dictionary, row: Dictionary, draft, gro
 				return false
 			Rules.add(after,Rules.draw(row,amount))
 		else:
-			if held.stock<amount:
-				return false
-			var lots := Rules.draw(after,amount)
+			var due: int = gear.energy_due(id,held,cut.at)
+			if held.stock-due<amount: return false
+			var available := held.duplicate(true)
+			Rules.draw(available,due)
+			var lots := Rules.draw(available,amount)
+			_consume(after,lots)
 			if transfer:
 				if row.stock+amount>item_model.get("limit",0):
 					return false
 				Rules.add(row,lots)
 		var part = gear.facts.begin(draft.key,id,"material",cut)
 		gear.write(part,held,after)
-		group.include(part)
+		include.call(part)
 		changed[id] = amount
 		cost += amount
-	if cost+action.spent>action.budget or row.stock<step.get("count",0):
+	if row.stock<step.get("count",0):
 		return false
 	Rules.draw(row,step.get("count",0))
 	draft.record.materials = changed
 	draft.record.cost = cost
 	return true
 
-func perform(action: Dictionary, group, cut: Dictionary) -> Dictionary:
+func perform(action: Dictionary, key: String, include: Callable, cut: Dictionary) -> Dictionary:
 	var plan: Dictionary = action.plan
 	var step: Dictionary = action.rule.steps[action.index]
-	var actor: String = plan.team.front()
+	var actor: String = action.rule.operator
 	var original: Dictionary = gear.row(plan.item,cut)
 	var row := original.duplicate(true)
-	var part = gear.facts.begin(group.key,plan.item,"service",cut)
+	var part = gear.facts.begin(key,plan.item,"service",cut)
 	var state: Dictionary = row.service
 	var model: Dictionary = gear.definition(row.model)
-	if not _material(action,step,row,part,group,cut):
+	if step.op not in ["fire","intercept","operate"] and not _material(action,step,row,part,include,cut):
 		return {"status":"interrupted"}
 	var fn: String = step.get("function","")
 	var subject: String = plan.get("recipient",actor)
@@ -246,28 +283,32 @@ func perform(action: Dictionary, group, cut: Dictionary) -> Dictionary:
 			state.active[fn] = step.op=="enable"
 			state.get_or_add("backup",{}).erase(fn)
 			if step.op=="enable" and plan.has("backup"):
-				var permit: Dictionary = plan.backup.duplicate(true)
-				var vote: Dictionary = action.votes[actor]
-				permit.merge({"actor":actor,"term":vote.term,"purpose":fn,"epoch":state.epoch,
-					"until":mini(permit.until,vote.until)},true)
+				var permit: Dictionary = action.backup_authority.duplicate(true)
+				if permit.actor!=actor: return {"status":"unavailable"}
+				permit.purpose = fn
+				permit.epoch = state.epoch
 				state.backup[fn] = permit
 		"fire","intercept","operate":
-			var use := Rules.mode(row,model,fn,{})
-			if use.is_empty() or use.cost+part.record.cost+action.spent>action.budget or use.duration>step.duration:
-				return {"status":"interrupted"}
-			Rules.draw(row,use.cost)
-			part.record.cost += use.cost
-			if use.cooldown>0:
-				state.cooldown[use.function] = cut.at+use.cooldown
+			var charge := _operation(action,original,cut)
+			if charge.is_empty(): return {"status":"interrupted"}
+			_debit(part,row,charge)
+			part.record.cost = charge.total
+			part.record.materials = charge.materials
+			for tool in charge.assisting:
+				var supply = gear.facts.begin(key,tool.id,"installed_use" if not tool.mode.is_empty() else "material",cut)
+				var updated: Dictionary = tool.row.duplicate(true)
+				_debit(supply,updated,tool)
+				gear.write(supply,tool.row,updated)
+				include.call(supply)
 			if step.op!="operate":
 				var direction: Vector3 = plan.get("direction",Vector3.ZERO)
 				if not direction.is_normalized():
 					return {"status":"interrupted"}
 				var pose: Dictionary = gear.facts.position(plan.item,cut).pose
-				var output: Dictionary = model.functions[use.function].output.duplicate(true)
+				var output: Dictionary = model.functions[charge.mode.function].output.duplicate(true)
 				output.merge({"delegate":"H5","until":cut.at+output.life,"exit":pose.point+pose.basis*step.get("offset",Vector3.ZERO)},true)
-				emission = {"id":group.key,"item":plan.item,"start":output.exit,"at":cut.at,
-					"direction":direction,"mode":use.mode,"kind":output.kind,"unit":output.unit}
+				emission = {"id":key,"item":plan.item,"start":output.exit,"at":cut.at,
+					"direction":direction,"mode":charge.mode.mode,"kind":output.kind,"unit":output.unit}
 				part.record.issues = {"emission":output}
 				part.record.emission = emission
 	if step.has("isolate"):
@@ -284,21 +325,23 @@ func perform(action: Dictionary, group, cut: Dictionary) -> Dictionary:
 	if step.has("geometry"):
 		row.geometry = step.geometry.duplicate(true)
 	var next: int = action.index+1
-	if next<action.rule.steps.size():
+	if next<action.step_count:
 		state.repairs[plan.method] = next
 	else:
 		state.repairs.erase(plan.method)
-	state.last_work = group.key
+	state.last_work = key
 	part.record.step = action.index
 	part.record.method = plan.method
 	gear.write(part,original,row)
 	if signals.has("body"):
-		group.feedback(signals.body.data,cut.at)
+		var contact: Dictionary = signals.body.data
+		action.contact = contact
 		signals.erase("body")
 	part.emit_here(signals,cut.at)
-	group.include(part)
-	group.require("E5")
-	return {"status":"submitted","cost":part.record.cost,"emission":emission,"epoch":state.epoch}
+	include.call(part)
+	var result := {"status":"submitted","cost":part.record.cost,"emission":emission,"epoch":state.epoch}
+	if action.has("contact"): result.contact = action.contact
+	return result
 
 func acknowledge(entry: Dictionary, receipt: Dictionary) -> void:
 	if entry.is_empty():
@@ -324,3 +367,86 @@ func restore(data: Dictionary) -> bool:
 			return false
 	_outputs = data.duplicate(true)
 	return true
+
+func step_basis(action: Dictionary, cut: Dictionary) -> Dictionary:
+	var step: Dictionary = action.rule.steps[action.index]
+	var row: Dictionary = gear.row(action.plan.item,cut)
+	if row.is_empty(): return {}
+	if step.op in ["fire","intercept","operate"]:
+		var use := _operation(action,row,cut)
+		if use.is_empty(): return {}
+		var measure := {"charge":use.total,"count":step.get("count",0)}
+		for item in [use]+use.assisting:
+			measure["mode/"+item.id] = item.mode.get("cost",0)
+		for name in step.get("materials",{}): measure["material/"+name] = step.materials[name]
+		return measure
+	var amount: int = step.get("count",0)
+	var measures := {"count":amount}
+	if row.stock<amount: return {}
+	for name in step.get("materials",{}):
+		var id: String = action.plan.get("materials",{}).get(name,"")
+		var material: Dictionary = gear.row(id,cut)
+		var quantity: int = step.materials[name]
+		if material.get("model")!=name or material.service.scrap or id==action.plan.item: return {}
+		if material.placement.get("relation")=="carried" and material.placement.host not in action.plan.team: return {}
+		if step.op in ["charge","transfer","combine"] and row.stock+quantity>gear.definition(row.model).get("limit",0): return {}
+		if not _near(action.rule.operator,id,action.rule.reach,cut): return {}
+		if step.op in ["unload","split"]:
+			if row.stock<quantity+step.get("count",0) or material.stock+quantity>gear.definition(name).get("limit",0): return {}
+		elif material.stock-gear.energy_due(id,material,cut.at)<quantity: return {}
+		measures["material/"+name] = quantity
+		amount += quantity
+	measures.charge = amount
+	return measures
+
+# Quote and publication resolve exactly the same physical uses.
+func _operation(action: Dictionary, original: Dictionary, cut: Dictionary) -> Dictionary:
+	var step: Dictionary = action.rule.steps[action.index]
+	var primary: String = action.plan.item
+	var uses := {primary:{"purpose":step.function,"quantity":step.get("count",0),"row":original}}
+	var materials := {}
+	for kind in step.get("materials",{}):
+		var id: String = action.plan.get("materials",{}).get(kind,"")
+		var material: Dictionary = gear.row(id,cut)
+		if material.get("model")!=kind or material.service.scrap or step.materials[kind]<=0: return {}
+		if material.placement.get("relation")=="carried" and material.placement.host not in action.plan.team: return {}
+		if not _near(action.rule.operator,id,action.rule.reach,cut): return {}
+		var use: Dictionary = uses.get_or_add(id,{"quantity":0,"row":material})
+		use.quantity += step.materials[kind]
+		materials[id] = step.materials[kind]
+	var total := 0
+	for id in uses:
+		var use: Dictionary = uses[id]
+		var available: Dictionary = gear.operating_basis(id,cut)
+		if available.is_empty(): return {}
+		var mode := {}
+		if use.has("purpose"):
+			mode = Rules.mode(available,gear.definition(use.row.model),use.purpose,{})
+			if mode.is_empty() or mode.duration>step.duration or use.get("mode",mode)!=mode: return {}
+		if available.stock<use.quantity or available.stock-use.quantity<mode.get("cost",0): return {}
+		var amount: int = use.quantity+mode.get("cost",0)
+		var lots := Rules.draw(available,amount)
+		var taken := 0
+		for quantity in lots.values(): taken += quantity
+		if taken!=amount: return {}
+		use.merge({"id":id,"mode":mode,"lots":lots,"at":cut.at},true)
+		total += amount
+	var request: Dictionary = uses[primary]
+	uses.erase(primary)
+	request.assisting = uses.values()
+	request.total = total
+	request.materials = materials
+	return request
+
+static func _consume(row: Dictionary, lots: Dictionary) -> void:
+	for lot in lots:
+		row.service.lots[lot] -= lots[lot]
+		row.stock -= lots[lot]
+		if row.service.lots[lot]==0: row.service.lots.erase(lot)
+
+static func _debit(part, row: Dictionary, charge: Dictionary) -> void:
+	part.read(charge.id,["placement","service","stock","functions"])
+	_consume(row,charge.lots)
+	if charge.mode.get("cooldown",0)>0: row.service.cooldown[charge.mode.function] = charge.at+charge.mode.cooldown
+	part.record.lots = charge.lots
+	if not charge.mode.is_empty(): part.record.purpose = charge.mode.function

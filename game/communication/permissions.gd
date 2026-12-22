@@ -2,7 +2,7 @@ extends RefCounted
 ## B1 issues a purpose-bound capability to trusted owners only. The proof
 ## remains in the caller's process, not in a message or a checkpoint.
 const USES := {
-	"D1":["submit","retry","withdraw","delivery","returned","delegate"],
+	"D1":["submit","retry","withdraw","delivery","returned"],
 	"D3":["submit","retry","withdraw","delivery","returned"],
 	"D5":["submit","retry","withdraw","delivery","returned","sample"],
 	"B3":["notice","inspect","open","resume","stop","portions","reference","withdrawals","process"],

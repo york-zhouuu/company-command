@@ -102,6 +102,7 @@ static func build(book: Dictionary, s: Dictionary, args: Dictionary, p: Dictiona
 				return {"status":"unavailable"}
 			continue
 		var row: Dictionary = book.rows[id]
+		if work.get("incoming",false) and row.get("created",0)>work.start and not work.get("received",{}).has(id): continue
 		var focus: Dictionary = book.focus.get(id,{})
 		var score := int(focus.get("owner") == owner) + int(book.attention.get(id,{}).get("owner") == owner)
 		if not fixed and row.kind in ["feeling","prior"] and score == 0 and (question == "" or not row.traces.values().any(func(values): return values.any(func(t): return question.contains(t)))):

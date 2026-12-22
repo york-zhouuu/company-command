@@ -4,7 +4,7 @@ func manifest() -> Dictionary:
 	return {"id":"E2","after":["G6"],
 		"needs":["G3.review","G3.observe","G3.cabin","H4.receipt","E5.receipt"],
 		"roles":["driver"],"history":history,
-		"give":{"read":[["E1","D1","D2","E3","E4","E5","C2","C5","G3","H4","B1"],reader,1,true],
+		"give":{"action_proof":[["D1","D2","E3","B2"],action_proof,1,true],"read":[["E1","D1","D2","E3","E4","E5","C2","C5","G3","H4","B1"],reader,1,true],
 			"point":[["B1","B2","B3","B4","C2","E3","D1","D4","D5"],point],
 			"location":[["H1"],location],
 			"structure":[["H2"],structure],
@@ -178,3 +178,8 @@ func finish_boundary() -> void:
 
 func publish(groups: Array) -> Dictionary:
 	return _world.publish(groups)
+
+# A cut-local comparison. No world log, location or pulse body leaves E2.
+func action_proof(cut: Dictionary, query: Dictionary, caller: String) -> bool:
+	if not at_evidence(cut): return false
+	return _world.action_receipt(caller,query)

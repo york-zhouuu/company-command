@@ -19,8 +19,8 @@ func close() -> void:
 	device = null
 	resources = null
 
-func begin(id: String, actor: String, channel: String, rule: Dictionary, op: String, cut: Dictionary, manual: bool, target := {}, extra := {}) -> Dictionary:
-	if resources == null or id == "" or active.has(id):
+func begin(receive: Callable, check: Callable, id: String, actor: String, channel: String, rule: Dictionary, op: String, cut: Dictionary, manual: bool, target := {}, extra := {}) -> Dictionary:
+	if resources == null or resources.is_empty() or id == "" or active.has(id):
 		return {"status":"obsolete"}
 	var grant: Dictionary = device.term(actor,cut.at)
 	if grant.is_empty():
@@ -35,10 +35,17 @@ func begin(id: String, actor: String, channel: String, rule: Dictionary, op: Str
 	action.merge({"id":id,"actor":actor,"term":grant.term,
 		"channel":channel,"op":op,"start":cut.at,"seq":cut.seq,"due":cut.at + action.duration,"manual":manual})
 	action.merge(extra)
-	if not resources.reserve.call(action,rule):
-		return {"status":"busy"}
-	active[id] = action
-	return {"status":"started","action":action}
+	var eligible_now := func(): return eligible(action,rule,cut.at) and check.call(action)
+	var receipt := func(granted: bool, generation: int):
+		if not granted or not eligible_now.call():
+			receive.call("busy" if eligible_now.call() else "interrupted",action)
+			return "returned"
+		action.lease = generation
+		active[id] = action
+		if receive.call("started",action): return "accepted"
+		active.erase(id)
+		return "returned"
+	return {"status":resources.reserve.call(action,rule,eligible_now,receipt)}
 
 func eligible(action: Dictionary, rule: Dictionary, now: int) -> bool:
 	if device.term(action.actor,now).get("term") != action.term:
@@ -75,8 +82,11 @@ func interrupted_sound(action: Dictionary, until: int, rule: Dictionary):
 	return group
 
 func finish(id: String) -> void:
-	if active.erase(id):
-		resources.release.call(id)
+	if active.has(id):
+		var generation: int = active[id].lease
+		active.erase(id)
+		resources.release.call(id,generation)
+	else: resources.cancel.call(id)
 
 func display(token: String, action: Dictionary, span: Dictionary, effect: Array) -> void:
 	var ticket := {"id":token,"actor":action.actor,"term":action.term,"op":action.id,

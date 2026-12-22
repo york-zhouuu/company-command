@@ -183,7 +183,12 @@ func dispatch(task: Dictionary) -> void:
 		return
 	var row: Dictionary = subscriptions[task.subscription]
 	task.recipient = row.target.duplicate(true)
-	var result: String = s.start(task)
+	s.start(task)
+
+func started(task: Dictionary, result: String) -> void:
+	var s = host
+	if not active(task): return
+	var row: Dictionary = subscriptions[task.subscription]
 	if result=="started":
 		_reserve(task)
 	elif result == "busy":

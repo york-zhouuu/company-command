@@ -24,8 +24,8 @@ static func empty_upgrade(saved: Dictionary, store) -> Dictionary:
 	next.versions.H4 = 3
 	next.owners.H4 = {"version":3,"prior":{},"actors":{},"due":{},"shares":{},"history":[]}
 	next.owners["C2.attendance"] = {"active":{},"actors":{},"prior":{}}
-	next.owners["E3.rescue"] = {"version":1,"serial":0,"actions":{},"releases":{}}
-	next.owners["E3.gravity"] = {}
+	next.empty_evidence.get_or_add("E3",{})["E3.rescue"] = "H4"
+	next.empty_evidence.E3["E3.gravity"] = "H4"
 	return next
 
 static func same_boundary(medical: Dictionary, world, holds: Dictionary) -> bool:

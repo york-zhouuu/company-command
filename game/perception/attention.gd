@@ -71,6 +71,8 @@ func _pool(cues: Array) -> Array:
 			cue.duration = cue.to - cue.from
 			groups[key] = cue
 			continue
+		for field in ["action_trace","signal_cue"]:
+			if prior.get(field)!=cue.get(field): prior.erase(field)
 		var overlap := maxi(0, mini(prior.to, cue.to) - maxi(prior.from, cue.from))
 		prior.duration += maxi(0, cue.to - cue.from - overlap)
 		prior.from = mini(prior.from, cue.from)
@@ -223,6 +225,11 @@ func _compete(cues: Array, now: int) -> void:
 						if details.any(func(detail): return detail.kind==f.kind and detail.value==f.value):
 							visual.append({"proof":sample.proof,"place":sample.place})
 							break
+			if cue.has("action_trace") and details.any(func(d):return d.kind in ["sensation","finding","travel","movement_ended"]):
+				material.action_trace = cue.action_trace.duplicate(true)
+			if cue.has("signal_cue") and cue.source=="direct" and cue.get("related",[]).is_empty() and details.any(func(d):return d.kind=="gesture" and d.value==cue.signal_cue.signal):
+				if not cue.signal_cue.has("slot") or details.any(func(d):return d.kind=="pointing" and d.value==cue.signal_cue.get("direction")):
+					material.signal_cue = cue.signal_cue.duplicate(true)
 			noticed.append({"visual":visual,"exposed":cue.get("exposed",[]),"heard":cue.get("heard",[]),"contacts":contacts,"contact": cue.get("contact", cue.original), "material": material, "proof": cue.proof, "related": cue.get("related", []),
 				"cause": cue.cause, "experience": cue.experience, "degree": "strong" if cue.level >= _p.capture else "felt"})
 			available -= cue.cost

@@ -2,9 +2,9 @@ extends "../runtime/participant.gd"
 const Edition = preload("../runtime/edition.gd")
 
 func manifest() -> Dictionary:
-	return {"id":"D5","after":["D1","B1"],
+	return {"id":"D5","opening_guard":true,"after":["D1","B1"],
 		"needs":["D1.command","G6.visibility","B1.send","E2.point","D1.decision","B4.changed","B4.available","C2.directory"],
-		"give":{"receive":[["B1"],orders.receive],
+		"give":{"action_proof":[["D1"],action_proof,1,true],"action_scope":[["D1"],orders.action_scope],"receive":[["B1"],orders.receive],
 			"reply":[["B1"],orders.reply],
 			"board":[["B4"],orders.board],
 			"restrictions":[["B4"],orders.restrictions],
@@ -12,10 +12,15 @@ func manifest() -> Dictionary:
 			"publish":[["A1"],publish_order],
 			"duty":[["C1","C3"],duty,1,true]}}
 
+var _initial := {}
 var orders = preload("orders.gd").new()
 
 func mount(_content: Dictionary) -> String:
 	parts.D5 = orders
+	for mission in take("G6.visibility").missions:
+		_initial[mission.id] = {"version":mission.get("version",1),"since":mission.get("since",0),"until":mission.until,"post":mission.post}
+	orders.clock = queue.bind("D5",orders)
+	queue.after_settlement(orders.refresh_scope)
 	var error: String = orders.install(take("D1.command"),take("G6.visibility"),take("B1.send"),ports["E2.point"],take("C2.directory"))
 	if error == "": orders.bind_wake(ports["B4.changed"])
 	return error
@@ -39,3 +44,23 @@ func duty(proof_data: Dictionary,id: String,revision: int,op: String,caller: Str
 
 func proof(saved: Dictionary) -> Dictionary:
 	return {"orders":Edition.receipt(saved.D5.edition)}
+
+func collect() -> void:
+	if running(): orders.refresh_scope(take("E2.point"),0)
+
+func action_proof(point: Dictionary, request: Dictionary, caller: String) -> bool:
+	if caller!="D1" or not at_evidence(point): return false
+	var history: Array = _evidence_own.D5.orders.get(request.duty,[])
+	var version: int = request.version
+	if history.is_empty():
+		var mission: Dictionary = _initial.get(request.duty,{})
+		return mission.get("version")==version and mission.since<=request.at and request.at<mission.until and mission.post in request.posts
+	if version<1 or version>history.size(): return false
+	var order: Dictionary = history[version-1]
+	if order.attempt=="" or order.message.order!=request.duty or order.message.version!=version: return false
+	for event in _evidence_own.D5.events:
+		if event.get("order")!=request.duty or event.get("duty",{}).get("version")!=version: continue
+		var duty: Dictionary = event.duty
+		if not duty.active or duty.post not in request.posts or request.at<event.at or request.at>=duty.until: return false
+		return duty.post_owned or duty.receiver=={"actor":request.actor,"term":request.term}
+	return false

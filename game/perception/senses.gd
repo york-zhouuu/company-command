@@ -76,6 +76,11 @@ func feedback(items: Array, run: String, receipts: Dictionary) -> void:
 		cue.contact = [item.from, item.to]
 		cue.experience = "assistance" if item.form == "assisted" else "action"
 		cue.region = item.form
+		if item.has("trace") and cue.level>=_p.channels.body.detail: cue.action_trace = item.trace
+		if item.data.has("signal_cue") and cue.level>=_p.channels.body.detail:
+			cue.signal_cue = item.data.signal_cue
+			if cue.signal_cue.has("direction"): _detail(cue,"pointing",cue.signal_cue.direction,"resolved")
+			_detail(cue,"gesture",cue.signal_cue.signal,"resolved")
 		_detail(cue, "sensation", item.form, "felt")
 		if item.form == "motion":
 			_detail(cue, "travel", snappedf(item.data.distance, _p.precision), "approximate")
@@ -239,6 +244,13 @@ func _signal(reader, item: Dictionary, first: int, last: int, cut: Dictionary, r
 	for field in audible[sense]:
 		if data.get(field) is String and cue.level >= _p.channels[sense].detail:
 			_detail(cue, field, data[field], "resolved")
+	if sense=="body" and data.has("action_trace") and cue.level>=_p.channels.body.detail:
+		cue.action_trace = data.action_trace
+	if data.has("signal_cue") and cue.level>=_p.channels[sense].detail:
+		cue.signal_cue = data.signal_cue
+		if sense in ["light","body"] and cue.signal_cue.has("direction"):
+			_detail(cue,"pointing",cue.signal_cue.direction,"resolved",data.get("exposure",0))
+		_detail(cue,"gesture",data.signal_cue.signal,"resolved",data.get("exposure",0))
 	if sense=="body" and data.has("examination") and cue.level>=_p.channels.body.detail:
 		for sign in data.examination:
 			var feature = data.examination[sign]

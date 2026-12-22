@@ -1,7 +1,7 @@
 extends RefCounted
 ## C2. Campaign identity is independent of both a site and a post.
 const Body = preload("../health/body.gd")
-var medical = preload("../resources/medical_catalog.gd").new()
+var medical
 var actors := {}
 var campaign := ""
 var previous := {}
@@ -17,9 +17,6 @@ func open(content: Dictionary, store, match_id: String, lineage: String, saved: 
 	battle = match_id
 	branch = lineage
 	var modules: Dictionary = content.get("modules",{})
-	var error: String = medical.freeze(modules.get("G6",{}).get("medical",{}))
-	if error!="":
-		return "G6/"+error
 	var people: Dictionary = modules.get("C2",{})
 	campaign = modules.get("E1",{}).get("campaign",{}).get("id",people.get("campaign",""))
 	if people.get("campaign",campaign)!=campaign:

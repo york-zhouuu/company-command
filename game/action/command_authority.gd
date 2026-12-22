@@ -44,6 +44,8 @@ func approves(scope: Dictionary, request: Dictionary, previous: Dictionary, now:
 	if request.target.kind!="post" or not allowed.assignments.has(request.target.id): return false
 	if request.get("named","")!="" and list.posts[request.target.id].get("holder")!=request.named: return false
 	if request.get("secret",false) and not directory.certified.call(request.target.id): return false
+	if request.has("allocation") and request.allocation.has("actor"):
+		if directory.holder.call(request.target.id,now).get("actor")!=request.allocation.actor: return false
 	if previous.is_empty(): return request.kind=="order" and request.version==1
 	return request.kind in ["amend","cancel"] and previous.sender.post==scope.post and previous.message.target==request.target and previous.message.kind!="cancel" and previous.message.version+1==request.version and (previous.sender==scope or (_inherit and previous.post_owned))
 

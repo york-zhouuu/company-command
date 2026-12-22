@@ -17,7 +17,10 @@ func mount(_content: Dictionary) -> String:
 	var error: String = goals.install(take("G6.visibility"),take("E2.fact"))
 	if error != "": return error
 	goals.schedule(queue.bind("D4",goals),take("D5.progress"),ports["D3.assess"],ports["E2.point"])
-	queue.after_settlement(goals.settle)
+	return ""
+
+func ready() -> String:
+	queue.after_settlement(goals.settle,"goals","D2.assign")
 	return ""
 
 func conclude(mode: String, versions: Dictionary) -> Dictionary:

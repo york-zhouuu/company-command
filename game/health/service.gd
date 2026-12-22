@@ -317,7 +317,7 @@ func care_part(action: Dictionary, index: int, cut: Dictionary, release := false
 		return null
 	var step: Dictionary = _kit.methods[action.method].steps[index]
 	var event := {"type":"care","action":action.id,"index":index,"method":action.method,
-		"receiver":action.plan.get("receiver",""),"team":action.team,"zone":action.zone,"allocation":action.id,"release":release,"share":[action.revision,index,release]}
+		"receiver":action.receiver,"operator":action.operator,"team":action.team,"zone":action.zone,"allocation":action.id,"release":release,"share":[action.revision,index,release]}
 	part.require("E3")
 	part.deliver("H4",event)
 	if step.op=="inspect":

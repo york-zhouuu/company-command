@@ -43,7 +43,7 @@ static func migrate(saved: Dictionary, storage) -> Dictionary:
 	next.owners.E5 = {"version":3,"last":{},"samples":{"clocks":{},"buffers":{}},"exposure":{},"emissions":{},
 		"point":saved.point.seq,"campaign":{"version":1,"address":address,"prior":{},"seed":{}}}
 	next.owners["E2.portions"] = {"version":1,"requests":{}}
-	next.owners["E3.equipment"] = {"version":1,"jobs":{}}
+	next.empty_evidence.get_or_add("E3",{})["E3.equipment"] = "E5"
 	return next
 
 static func compatible(content: Dictionary, world) -> bool:

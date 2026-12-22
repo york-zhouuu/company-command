@@ -87,6 +87,27 @@ func identity(saved: Dictionary, history: bool) -> Dictionary:
 		"source_branch":saved.get("branch",""),
 		"branch":saved.branch if history else preload("../runtime/vault.gd").identity()}
 
+var _expected := {}
+var _signed := false
+var _opening := false
+var _admissions := {}
+
+func imported_opening() -> bool:
+	return _opening
+
+func admissions() -> Dictionary:
+	return _admissions.duplicate()
+
+var _original := {}
+
+func compare(records: Dictionary) -> String:
+	if _opening: return "" if records.get("B4")=={"opening":true} else "missing_opening_proof"
+	if _expected.is_empty(): return "missing_original_receipts"
+	if _expected!=records: return "inconsistent_receipts"
+	_expected = {}
+	_original = {}
+	return ""
+
 func decode(saved: Dictionary, history: bool, versions: Dictionary, modules: Dictionary, imports: Dictionary) -> Dictionary:
 	var problem := admit(saved,history)
 	if problem != "": return {"error":problem}
@@ -97,17 +118,34 @@ func decode(saved: Dictionary, history: bool, versions: Dictionary, modules: Dic
 	state.point = normalize(saved.get("point"))
 	if state.point != {"at":state.clock.get("now"),"seq":state.world.get("count")} or not state.has("branch"):
 		return {"error":"inconsistent_boundary"}
-	if saved.has("manifest"):
+	if saved.has("empty_evidence") or saved.has("opening_boundary") or saved.has("approved_empty"): return {"error":"untrusted_opening"}
+	_signed = saved.has("manifest")
+	if _signed:
 		if not state.has("terminal") and not state.has("checkpoint"): return {"error":"history/no_proof"}
 		if saved.manifest != 3 or saved.get("modules")!=modules or not saved.get("receipts") is Dictionary:
 			return {"error":"incompatible_manifest"}
+		_original = saved.receipts.duplicate(true)
+		_expected = _original.duplicate(true)
 	else:
+		if state.has("modules"): return {"error":"missing_manifest"}
+		if state.has("receipts"):
+			if not state.receipts is Dictionary or state.receipts.is_empty(): return {"error":"invalid_prior_receipts"}
+			_original = state.receipts.duplicate(true)
+			_expected = _original.duplicate(true)
 		state.approved_empty = []
+		state.empty_evidence = {}
 		for owner in imports:
 			state = imports[owner].call(state,versions,_store.legacy_scope())
 			if state.has("error"): return state
 			if state.is_empty(): return {"error":owner+"/missing_lossless_history"}
+			if state.has("opening_boundary"):
+				if owner!="B4" or state.opening_boundary!=true or saved.has("receipts") or saved.has("terminal") or saved.owners.has("B4"):
+					return {"error":"invalid_opening_proof"}
+				_opening = true
+				state.erase("opening_boundary")
+		if not _opening and _expected.is_empty(): return {"error":"missing_prior_receipts"}
 	if state.versions != versions: return {"error":"incompatible_versions"}
+	if _opening: _admissions["B4"] = "opening"
 	return state
 
 func compose(battle: String, branch: String, cut: Dictionary, clock: Dictionary,

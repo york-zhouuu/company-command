@@ -489,3 +489,40 @@ func entitlement(reference: Array, slot: String, role: String) -> Dictionary:
 
 func permits_exit(role: String, row: Dictionary) -> bool:
 	return row.get("origin") == role and row.kind in _policy.get(role,{}).get("exit",[])
+
+func action_receipt(caller: String, query: Dictionary) -> bool:
+	var ref: Array = query.get("effect",[])
+	var group: Dictionary = _log.effect(ref)
+	if group.is_empty(): return false
+	if caller=="B2":
+		for pulse in entry(ref[0]).pulses:
+			if pulse.effect!=ref or pulse.get("recipient",query.actor)!=query.actor: continue
+			if pulse.data.get(query.field)==query.link: return true
+		return false
+	var interrupted: bool = group.get("physical",{}).has("stopped")
+	for part in group.intent:
+		var fact: Dictionary = part.get("record",{})
+		if caller=="D2" and part.owner=="D2" and part.subject==query.slot:
+			return fact.get("issued_seat")==query.grant
+		if part.owner!="E3": continue
+		if caller=="D1":
+			if fact.get("expense")!=query.attempt: continue
+			if query.charge>0 and (interrupted or fact.get("debit",0)!=query.charge): return false
+			return true
+		if caller!="E3" or fact.get("work")!=query.work: continue
+		if query.has("stopped"): return interrupted or fact.get("stopped",false)
+		if interrupted: return false
+		if query.has("step") and fact.get("index",fact.get("step"))!=query.step: continue
+		if query.has("charge") and fact.get("debit")!=query.charge: continue
+		if query.has("team") and fact.get("participants")!=query.team: continue
+		if query.has("purpose"):
+			if fact.get("method")!=query.method or fact.get("phase")!=query.phase: continue
+			var drawn := 0
+			for supply in group.intent:
+				if supply.owner!="E5" or supply.record.get("purpose")!=query.purpose: continue
+				for amount in supply.record.get("lots",{}).values(): drawn += amount
+			if drawn!=query.charge: return false
+		var required: String = query.get("owner","")
+		if required!="" and not group.intent.any(func(p): return p.owner==required): return false
+		return true
+	return false

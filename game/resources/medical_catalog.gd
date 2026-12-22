@@ -64,6 +64,7 @@ func freeze(content: Dictionary) -> String:
 				return "unknown_function"
 	for key in content.methods:
 		var rule: Dictionary = content.methods[key]
+		if rule.get("transferable",false) and (not rule.get("exchange_duration") is int or rule.exchange_duration<=0): return "exchange_duration/"+key
 		if not rule.get("steps") is Array or rule.steps.is_empty() or not positive(rule.get("reach")) or not rule.get("people") is int or rule.people < 1 or not rule.get("resources") is Array:
 			return "rescue_method/"+key
 		for step in rule.steps:
@@ -87,7 +88,9 @@ func freeze(content: Dictionary) -> String:
 				return "rescue_motion"
 			if step.op=="clear" and not positive(step.get("work")):
 				return "clearance_work"
-			if step.has("tool") and (not step.tool is String or not step.get("cost",0) is int or step.get("cost",0)<0):
+			if not step.get("cost",0) is int or step.get("cost",0)<0 or (step.get("cost",0)>0 and not step.has("tool")):
+				return "rescue_supply"
+			if step.has("tool") and (not step.tool is String or step.tool.is_empty()):
 				return "rescue_supply"
 	version = content.version
 	bodies = content.bodies.duplicate(true)
@@ -106,10 +109,10 @@ func options(known: Dictionary) -> Dictionary:
 		var duration := 0
 		var missing := []
 		for step in rule.steps:
-			duration += step.duration
+			duration += step.duration+step.get("hold",0)
 			if step.has("tool") and step.tool not in known.get("tools",[]):
 				missing.append(step.tool)
 		if rule.has("skill") and rule.skill not in known.get("skills",[]):
 			missing.append(rule.skill)
-		choices[method] = {"people":rule.people,"minimum":duration,"check":missing,"reach":rule.reach}
+		choices[method] = {"stages":preload("action_methods.gd").stages(rule),"unit":"us","unknown":["availability"],"until":known.get("until"),"resources":rule.resources.duplicate(),"people":rule.people,"minimum":duration,"check":missing,"reach":rule.reach}
 	return {"version":version,"choices":choices}

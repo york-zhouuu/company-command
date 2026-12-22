@@ -57,8 +57,38 @@ var _blocked := false
 var _deferred := {}
 var fault := ""
 
-func after_settlement(observer: Callable) -> void:
-	_settled_observers.append(observer)
+var _registration := []
+var _barriers := {}
+var _collect := false
+
+func after_settlement(observer: Callable, name := "", follows := "", final := false) -> void:
+	_registration.append({"key":name,"after":follows,"callable":observer,"final":final})
+
+func resolve_observers() -> String:
+	var keys := {}
+	var follows := {}
+	for item in _registration:
+		if item.key!="":
+			if keys.has(item.key): return "duplicate_observer/"+item.key
+			keys[item.key] = item
+		if item.after!="":
+			if follows.has(item.after): return "ambiguous_observer/"+item.after
+			follows[item.after] = item
+	for source in follows:
+		if not keys.has(source): return "missing_observer/"+source
+	for item in _registration:
+		if item.after!="": continue
+		var entry: Dictionary = item
+		while not entry.is_empty():
+			_settled_observers.append(entry.callable)
+			if entry.final: _barriers[_settled_observers.size()] = true
+			entry = follows.get(entry.key,{})
+	if _settled_observers.size()!=_registration.size(): return "cyclic_observers"
+	_registration.clear()
+	return ""
+
+func request_round(successor := false) -> void:
+	if not _closed and not _preparing and (successor or not _inside or _barriers.has(_next_observer+1)): _collect = true
 
 func _notify_settled() -> bool:
 	while _next_observer < _settled_observers.size():
@@ -67,6 +97,10 @@ func _notify_settled() -> bool:
 			_blocked = true
 			return false
 		_next_observer += 1
+		if _barriers.has(_next_observer) and (_collect or _required_now() or not _active(_point).is_empty()):
+			_next_observer = 0
+			_blocked = false
+			return true
 	_next_observer = 0
 	_blocked = false
 	for observer in _optional:
@@ -244,7 +278,7 @@ func outcome(owner: String, id: String) -> Dictionary:
 
 func _boundary(ceiling: int) -> int:
 	_contacts.clear()
-	if _unsettled or not _deferred.is_empty():
+	if _collect or _unsettled or not _deferred.is_empty():
 		return _point
 	var edge := ceiling
 	for worker in _responders:
@@ -386,6 +420,8 @@ func advance(end: int, budget := 0) -> void:
 			for observer in _time_observers:
 				observer.call(edge)
 		var keys := _active(edge)
+		var requested := _collect
+		_collect = false
 		var publish = not keys.is_empty() or (_world.collective!=null and _world.collective.due(edge))
 		if publish:
 			_round(edge, keys)
@@ -395,17 +431,18 @@ func advance(end: int, budget := 0) -> void:
 			required = required or (due >= 0 and due <= edge)
 		publish = publish or required
 		_contacts.clear()
-		if publish and _active(edge).is_empty() and not _physical_fault() and not _respond():
+		if (publish or requested) and _active(edge).is_empty() and not _physical_fault() and not _respond():
 			_world.finish_boundary()
 			break
 		_world.finish_boundary()
 		if _physical_fault():
 			break
-		if publish and _active(edge).is_empty() and not _required_now():
+		if (publish or requested) and _active(edge).is_empty() and not _required_now():
 			_round_id += 1
 			if not _notify_settled():
 				break
 		consumed += 1
+		if _collect: continue
 		if _required_now():
 			if keys.is_empty() and _world.cursor().seq == before.seq and _active(_point).is_empty():
 				fault = "required/no_progress"
@@ -426,7 +463,7 @@ func _required_now() -> bool:
 	return false
 
 func public_boundary() -> bool:
-	return not _inside and not _closed and fault.is_empty() and _deferred.is_empty() and not _unsettled and not _blocked and not _required_now() and _active(_point).is_empty()
+	return not _collect and not _inside and not _closed and fault.is_empty() and _deferred.is_empty() and not _unsettled and not _blocked and not _required_now() and _active(_point).is_empty()
 
 func capture() -> Dictionary:
 	if not public_boundary():
@@ -471,6 +508,7 @@ func close() -> void:
 	_closed = true
 	_time_observers.clear()
 	_settled_observers.clear()
+	_registration.clear()
 	_optional.clear()
 	_responders.clear()
 	_limits.clear()
@@ -540,8 +578,13 @@ class WorkScope:
 	func on_boundary(observer: Callable) -> void:
 		_ref.get_ref().on_boundary(observer)
 
-	func after_settlement(observer: Callable) -> void:
-		_ref.get_ref().after_settlement(observer)
+	func after_settlement(observer: Callable, name := "", follows := "", final := false) -> void:
+		var key := "" if name=="" else _owner+"."+name
+		_ref.get_ref().after_settlement(observer,key,follows,final)
+
+	func request_round(successor := false) -> void:
+		var source = _ref.get_ref()
+		if source!=null: source.request_round(successor)
 
 	func optional_observer(observer: Callable, failed: Callable) -> void:
 		var source = _ref.get_ref()

@@ -19,7 +19,7 @@ func install(models: Dictionary,facts,ports: Dictionary) -> void:
 	_exits = ports.exits.duplicate()
 
 func port() -> Dictionary:
-	return {"method":method,"can":eligible,"step":perform,"reserve":resources}
+	return {"step_basis":step_basis,"method":method,"can":eligible,"step":perform,"reserve":resources}
 
 func invalidate(id: String,seat: String,cut: Dictionary):
 	return _reservation.call(id,seat,cut)
@@ -56,6 +56,7 @@ func method(plan: Dictionary,cut: Dictionary) -> Dictionary:
 	var actor := _operator(plan,index)
 	var tools := []
 	var duration: int = step.duration
+	var station := ""
 	if step.effect in ["drive","tow"]:
 		var vehicle: String = plan.get("tractor","") if step.effect=="tow" else plan.item
 		if vehicle=="" or (step.effect=="tow" and vehicle==plan.item): return {}
@@ -63,6 +64,9 @@ func method(plan: Dictionary,cut: Dictionary) -> Dictionary:
 		var use: Dictionary = carrier.get("uses",{}).get(step.get("use","drive"),{})
 		if not use.get("available",false) or (actor!="" and actor!=use.operator): return {}
 		actor = use.operator
+		var function: Dictionary = _models[carrier.model].uses.get(step.get("use","drive"),{})
+		if not function.has("station"): return {}
+		station = Fixed.identity(vehicle,function.station)
 		for part in use.devices:
 			var device: Dictionary = use.devices[part]
 			if not device.has("mode"): return {}
@@ -73,15 +77,16 @@ func method(plan: Dictionary,cut: Dictionary) -> Dictionary:
 	var current: Dictionary = rule.duplicate(true)
 	current.steps[index].duration = duration
 	current.operator = actor
+	if station!="": current.driver_station = station
 	current.mounted = tools
-	return {"index":index,"rule":current,"epoch":patch.revision}
+	return {"model":state.model,"index":index,"rule":current,"epoch":patch.revision}
 
 func _operator(plan: Dictionary,index: int) -> String:
 	var assigned: String = plan.get("operators",{}).get(index,plan.get("operator",""))
 	if assigned=="" and plan.team.size()==1: return plan.team[0]
 	return assigned
 
-func resources(plan: Dictionary,rule: Dictionary) -> Array:
+func resources(plan: Dictionary,rule: Dictionary,index: int) -> Array:
 	var need := [["vehicle",plan.item],["place",Fixed.identity(plan.item,rule.part)]]
 	for item in rule.mounted:
 		need.append(["device",item.id])
@@ -89,20 +94,29 @@ func resources(plan: Dictionary,rule: Dictionary) -> Array:
 	if plan.has("tractor"): need.append(["vehicle",plan.tractor])
 	for actor in plan.team:
 		for use in rule.get("resources",[])+["move"]: need.append([actor,use])
-	for item in plan.get("tools",{}).values()+plan.get("materials",{}).values():
-		need.append(["device",item])
-	return need
+	var step: Dictionary = rule.steps[index]
+	if rule.has("driver_station") and ["place",rule.driver_station] not in need: need.append(["place",rule.driver_station])
+	for resource in step.get("resources",[]):
+		if [rule.operator,resource] not in need: need.append([rule.operator,resource])
+	for field in ["tool","material"]:
+		if step.has(field): need.append(["device",plan[field+"s"][step[field]]])
+	var exclusive := [["vehicle",plan.item]]
+	if plan.has("tractor"): exclusive.append(["vehicle",plan.tractor])
+	if step.has("material"): exclusive.append(["device",plan.materials[step.material]])
+	if step.has("tool") and step.get("cost",0)>0: exclusive.append(["device",plan.tools[step.tool]])
+	for item in rule.mounted: exclusive.append(["device",item.id])
+	return preload("../resources/action_methods.gd").demands(need,rule,step,exclusive)
 
 func eligible(job: Dictionary,cut: Dictionary) -> Dictionary:
 	var plan: Dictionary = job.plan
 	var rule: Dictionary = job.rule
 	var current := method(plan,cut)
-	if current.get("epoch")!=job.epoch or current.get("index")!=job.index or current.get("rule")!=rule or plan.team.size()<rule.get("people",1): return {"status":"conditions_changed"}
+	if current.get("epoch")!=job.epoch or current.get("index")!=job.index or plan.team.size()<rule.get("people",1): return {"status":"conditions_changed"}
+	var stage: Dictionary = current.rule.duplicate()
+	if stage.steps.size()!=job.step_count: return {"status":"conditions_changed"}
+	stage.steps = {job.index:stage.steps[job.index]}
+	if stage!=rule: return {"status":"conditions_changed"}
 	var step: Dictionary = rule.steps[job.index]
-	var cost: int = step.get("cost",0)
-	if step.has("material"): cost += step.get("quantity",1)
-	for item in rule.mounted: cost += item.cost
-	if cost+job.spent>plan.budget: return {"status":"conditions_changed"}
 	if step.effect=="receive" and (not plan.has("recipient") or plan.recipient not in plan.team or plan.recipient==rule.operator): return {"status":"conditions_changed"}
 	var target := Fixed.identity(plan.item,rule.part)
 	var where: Dictionary = _facts.position(target,cut)
@@ -138,7 +152,7 @@ func eligible(job: Dictionary,cut: Dictionary) -> Dictionary:
 				if not gate.get("passage",{}).get("open",false): return {"status":"no_access"}
 			if not _reach.call(actor,target,anchor.pose.point,frame*surface,rule.reach,true): return {"status":"out_of_reach"}
 		elif not _reach.call(actor,target,anchor.pose.point,where.pose.point,rule.reach): return {"status":"conditions_changed"}
-	return _use(job,cut,"")
+	return {"status":"ok"}
 
 func _use(job: Dictionary,cut: Dictionary,key: String) -> Dictionary:
 	var step: Dictionary = job.rule.steps[job.index]
@@ -198,7 +212,7 @@ func perform(job: Dictionary,key: String,include: Callable,cut: Dictionary) -> D
 			else: return {"status":"missing_motion"}
 			proof.at = cut.at
 	if step.effect in ["open","close","brace","free","isolate"]: patch.revision += 1
-	if job.index+1<rule.steps.size():
+	if job.index+1<job.step_count:
 		var completed: Dictionary = state.progress.get_or_add(plan.method,{})
 		for index in completed:
 			if index>=job.index: continue
@@ -235,3 +249,17 @@ func close() -> void:
 	_reach = Callable()
 	_supply = Callable()
 	_reservation = Callable()
+
+func step_basis(job: Dictionary, _cut: Dictionary) -> Dictionary:
+	var step: Dictionary = job.rule.steps[job.index]
+	var amount: int = step.get("cost",0)
+	var measures := {}
+	if step.has("tool"): measures["tool/"+step.tool] = amount
+	if step.has("material"):
+		measures["material/"+step.material] = step.get("quantity",1)
+		amount += step.get("quantity",1)
+	for item in job.rule.mounted:
+		measures["mode/"+item.id] = item.cost
+		amount += item.cost
+	measures.charge = amount
+	return measures

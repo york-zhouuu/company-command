@@ -179,18 +179,19 @@ func input(scope: Dictionary, op: String, args: Dictionary) -> Dictionary:
 		if job.get("actor") != scope.actor or job.term != scope.term:
 			return {"status":"unavailable"}
 		if op == "stop":
-			job.stopped = true
-			for id in s.working.keys():
-				if s.working[id].task.get("read") == job.id:
-					s.interrupt(id,"cancelled")
-			return {"status":"stopped"}
+			if args.get("epoch",job.epoch)!=job.epoch: return {"status":"obsolete"}
+			var outcome: String = s.stop_read(job.id)
+			if outcome=="stopped": job.stopped = true
+			else: job.stopping = true
+			return {"status":outcome}
 		if not job.stopped or not s.valid(job.guard) or args.get("until",job.guard.until) <= s.now or job.index >= job.items.size():
 			return {"status":"unavailable"}
 		job.stopped = false
+		job.wait = args.get("wait",false)==true
 		job.epoch += 1
 		job.until = mini(job.guard.until,args.get("until",job.guard.until))
 		_next(job)
-		return {"status":"accepted","operation":job.id}
+		return {"status":"accepted","operation":job.id,"epoch":job.epoch}
 	if op == "inspect":
 		return _inspect(scope,args)
 	var doc: Dictionary = s.records.resolve(args.get("reference",""),scope.actor,scope.term)
@@ -242,7 +243,7 @@ func _begin(scope: Dictionary, args: Dictionary, channel: String, items: Array, 
 	if not doc.is_empty():
 		guard = _guard(scope.actor,scope.term,doc)
 	var job := {"actor":scope.actor,"term":scope.term,"id":Vault.identity(),"guard":guard,"items":items,
-		"channel":channel,"doc":doc.get("id",""),"index":0,"stopped":false,"epoch":1,"until":deadline}
+		"channel":channel,"doc":doc.get("id",""),"index":0,"stopped":false,"wait":args.get("wait",false)==true,"epoch":1,"until":deadline}
 	s.records.reads[job.id] = job
 	_next(job)
 	return {"status":"accepted","operation":job.id}
@@ -347,8 +348,18 @@ func dispatch(task: Dictionary) -> void:
 		return
 	if op in ["record","transcribe","summarize"] and not s.authority.allows(actor,op,task.channel,s.now):
 		return
-	var status: String = s.start(task)
+	s.start(task)
+
+func started(task: Dictionary, status: String) -> void:
+	var s = host
+	var rule: Dictionary = s.catalog.channels[task.channel]
 	if status == "busy":
+		if task.has("read"):
+			var job: Dictionary = s.records.reads[task.read]
+			if job.epoch!=task.epoch or job.stopped: return
+			if not job.get("wait",false):
+				failed(task,"busy")
+				return
 		s.enqueue(task,s.now+rule.retry)
 	elif status != "started":
 		failed(task,status)
@@ -398,6 +409,10 @@ func completed(task: Dictionary, action: Dictionary, effect: Array) -> void:
 			s.network.receipt(s.records.originals[doc.original],action.actor,doc.parts[task.part].attempt,task.channel,
 				"played" if task.stage == "play" else "opened")
 		job.index += 1
+		if job.erase("stopping"):
+			job.stopped = true
+			s.post(job.actor,job.term,"B3","portions",{"operation":job.id,"status":"stopped","at":s.now},job.guard)
+			return
 		if job.index == job.items.size():
 			s.post(job.actor,job.term,"B3","portions",{"operation":job.id,"status":"finished","at":s.now},job.guard)
 		_next(job)
@@ -409,7 +424,9 @@ func failed(task: Dictionary, status: String) -> void:
 	var job: Dictionary = host.records.reads[task.read]
 	if job.epoch == task.epoch:
 		job.stopped = true
-		host.post(job.actor,job.term,"B3","portions",{"operation":job.id,"status":"interrupted"},job.guard)
+		if status=="cancelled": return
+		host.post(job.actor,job.term,"B3","portions",{"operation":job.id,"epoch":job.epoch,"status":"busy" if status=="busy" else "interrupted"},job.guard)
+		host.next_round.call(true)
 
 func _adopt(page: Dictionary) -> void:
 	var s = host

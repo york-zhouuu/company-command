@@ -119,7 +119,7 @@ static func options(models: Dictionary,known: Dictionary) -> Array:
 			for name in ["tool","material"]:
 				if step.has(name) and step[name] not in required: required.append(step[name])
 			if step.effect in ["drive","tow"] and "mounted_mode" not in unknown: unknown.append("mounted_mode")
-		choices.append({"method":key,"part":m.part,"team":m.get("people",1),"estimate":m.get("estimate"),
+		choices.append({"unit":"us","version":known.get("version"),"until":known.get("until"),"method":key,"part":m.part,"team":m.get("people",1),"estimate":m.get("estimate"),
 			"minimum":duration,"minimum_cost":cost,"resources":required,"missing_skills":missing,
 			"requirements":m.get("requirements",[]).duplicate(),"risk":m.get("risk",0),"unknown":unknown})
 	return choices

@@ -3,7 +3,7 @@ const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
 	return {"id":"C2","after":["H1","E2"],
-		"needs":["E2.read","E2.point","G6.visibility","B2.conscious","H4.prior"],
+		"needs":["E2.read","E2.point","G6.visibility","G6.medical","B2.conscious","H4.prior"],
 		"schema":schema,
 		"give":{"roster":[["B1","D1","E5"],roster,1,true],
 			"files":[["B3","E3"],files,1,true],
@@ -11,7 +11,7 @@ func manifest() -> Dictionary:
 			"player":[["B4"],player],
 			"people":[["H4","E3"],medical,1,true],
 			"actors":[["D4","E3","H4"],actors],
-			"term":[["D1"],term],
+			"cooperation":[["D1"],cooperation],"term":[["D1"],term],
 			"campaign":[["D4"],campaign]}}
 
 var _vital = preload("../world/communication_view.gd").new()
@@ -27,6 +27,7 @@ func begin(_content: Dictionary, storage) -> String:
 
 func deploy(plan: Dictionary) -> String:
 	var prior := {"owners":{"H4":{"prior":take("H4.prior")}}} if restoring else {}
+	_bodies.medical = take("G6.medical")
 	return _bodies.open(plan,_storage,battle,branch,prior)
 
 func mount(content: Dictionary) -> String:
@@ -51,7 +52,7 @@ func roster(caller: String) -> Dictionary:
 	if caller in ["B1","E5"]:
 		rights.merge({"history_at":_appointments.history_at,"held_at":_appointments.held_at})
 	if caller=="B1":
-		rights.merge({"holder":_appointments.holder,"audience":_appointments.audience,"appoint":_appointments.appoint,
+		rights.merge({"holder":_appointments.holder,"audience":_appointments.audience,"appoint":_appoint,
 			"rebind":_appointments.rebind,"deposit":_appointments.deposit,"terms":_appointments.current_terms,
 			"changes":_appointments.history,"deposited":_appointments.deposited})
 	return rights
@@ -96,3 +97,38 @@ func schema() -> Dictionary:
 
 func collect() -> void:
 	_bodies.collect()
+
+# The appointment sequence disambiguates changes at identical simulation times.
+func cooperation(op: String, actor: String, term_id: int, query: Dictionary):
+	if op=="listen":
+		_appointments.changed = query.change
+		return true
+	var now: int = take("E2.point").at
+	var history: Array = _appointments.changes
+	if op=="original":
+		var n: int = query.index
+		if n<0 or n>=history.size() or query.at>now: return false
+		var held: Dictionary = history[n]
+		if query.has("posts") and query.posts!=held.get("posts",[]): return false
+		if held.actor!=actor or held.term!=term_id or held.since>query.at or held.get("until",9223372036854775807)<=query.at: return false
+		for i in range(n+1,history.size()):
+			if history[i].actor==actor: return history[i].since>=query.at
+		return true
+	var grant: Dictionary = _appointments.active(actor,now)
+	if grant.get("term")!=term_id: return -1
+	if query.has("post") and _appointments.holder(query.post,now)!=actor: return -1
+	if not query.get("skills",[]).is_empty():
+		var skills: Array = _person(actor).read(actor,["skills"]).get("facts",{}).get("skills",[])
+		for skill in query.skills:
+			if skill not in skills: return -1
+	return history.rfind(grant)
+
+# Only an issued document creates something a recipient can actually read.
+func _appoint(actor: String, grant: Dictionary, at: int) -> bool:
+	var assignment := grant.duplicate(true)
+	var notice: Dictionary = assignment.get("notice",{})
+	assignment.erase("notice")
+	if not _appointments.appoint(actor,assignment,at): return false
+	if not notice.is_empty():
+		_files.publish(notice,at)
+	return true

@@ -8,6 +8,23 @@ var battle: String
 var branch: String
 var source_branch: String
 var restoring := false
+var _import_origin := ""
+var _prior_opening := false
+var _empty_evidence := {}
+var _evidence_cut := {}
+var _evidence_own := {}
+
+func begin_evidence(point: Dictionary, own: Dictionary) -> void:
+	_evidence_cut = point
+	_evidence_own = own
+
+func end_evidence() -> void:
+	_evidence_cut = {}
+	_evidence_own = {}
+
+func at_evidence(point: Dictionary) -> bool:
+	return not _evidence_cut.is_empty() and point == _evidence_cut
+
 var stage := "preparing"
 var approvals := {}
 var supplied := {}
@@ -20,6 +37,9 @@ func attach(identity: Dictionary, work, imports: Dictionary, authorities: Dictio
 	branch = identity.branch
 	source_branch = identity.source_branch
 	restoring = identity.restoring
+	_import_origin = identity.admission
+	_prior_opening = identity.get("prior_opening",false)
+	_empty_evidence = identity.get("empty_evidence",{})
 	queue = work
 	ports = imports
 	approvals = authorities
@@ -54,8 +74,13 @@ func restore_defaults(keys: Array) -> void:
 		if key in keys and not previous.has(key):
 			previous[key] = parts[key].capture()
 
+func opening_empty(_key: String, data: Dictionary) -> bool:
+	return data == parts[_key].capture()
+
 func restore_parts() -> String:
 	for key in parts:
+		if _prior_opening and (not queue.matches_work(key,{}) or not previous.get(key) is Dictionary or not opening_empty(key,previous[key])):
+			return "opening_has_work/"+key
 		if not previous.get(key) is Dictionary or not parts[key].restore(previous[key]):
 			return "restore/" + key
 	previous.clear()

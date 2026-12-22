@@ -129,10 +129,10 @@ func media_protection(actor: String,medium: String,loads: Dictionary,cut: Dictio
 	return {"loads":adjusted}
 
 func medical() -> Dictionary:
-	return {"protect":_exposure.protect,"apply":_exposure.apply_layers,"supply":_work.supply}
+	return {"protect":_exposure.protect,"apply":_exposure.apply_layers,"supply":_work.supply,"available":_work.available}
 
 func fieldwork() -> Dictionary:
-	return {"method":_work.method,"step":_work.perform,"can":_work.eligible,"reserve":_work.resources,"confirm":_work.acknowledge}
+	return {"step_basis":_work.step_basis,"physical":_work.physical,"method":_work.method,"step":_work.perform,"can":_work.eligible,"reserve":_work.resources,"confirm":_work.acknowledge}
 
 func consumer(role: String) -> Dictionary:
 	if role=="C4":
@@ -143,6 +143,17 @@ func consumer(role: String) -> Dictionary:
 			port.emissions = _work.emissions
 		return port
 	return {}
+
+func operating_basis(id: String, cut: Dictionary, without_cooldown := "") -> Dictionary:
+	var rows := snapshot(cut)
+	if not rows.has(id): return {}
+	for item in rows:
+		if energy_due(item,rows[item],cut.at)>rows[item].stock and item==id: return {}
+		_elapsed(item,rows[item],cut.at)
+	if without_cooldown!="": rows[id].service.cooldown.erase(without_cooldown)
+	rows[id].functions = Rules.resolve(rows,_models,cut.at,_connections(rows,cut))[id]
+	return rows[id]
+
 
 func definition(model: String) -> Dictionary:
 	return _models[model]

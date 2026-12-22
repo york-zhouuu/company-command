@@ -28,6 +28,9 @@ static func attach(book: Dictionary, s: Dictionary, args: Dictionary, now: int) 
 	var last: Dictionary = book.work.get(owner,{})
 	if s.work == "" or last.get("phase") == "ended":
 		return {"status":"inactive"}
+	var incoming = args.get("incoming",last.get("incoming",false))
+	if not incoming is bool or (incoming and s.role not in ["C1","C3"]): return {"status":"forbidden"}
+	var start: int = last.get("start",book.revision) if incoming and last.get("incoming",false) else book.revision
 	var phase: String = args.get("phase","active")
 	var ids: Array = args.get("refs",last.get("refs",[]))
 	var revision: int = args.get("seen",last.get("seen",book.revision))
@@ -38,28 +41,44 @@ static func attach(book: Dictionary, s: Dictionary, args: Dictionary, now: int) 
 			return {"status":"unavailable"}
 	if not last.is_empty() and (ids != last.refs or phase != last.phase or args.get("question",last.question) != last.question):
 		close(book,owner,now)
-	book.work[owner] = {"owner":owner,"phase":phase,"refs":ids.duplicate(),"term":s.term,
+	book.work[owner] = {"owner":owner,"incoming":incoming,"start":start,
+		"received":last.get("received",{}) if last.get("incoming",false)==incoming else {},
+		"role":s.role,"generation":s.generation,"work":s.work,"phase":phase,"refs":ids.duplicate(),"term":s.term,
 		"question":args.get("question",last.get("question","")),"seen":revision,"at":now,
 		"address":address(s,"changes"),"until":mini(s.until,args.get("until",s.until))}
 	return {"status":"accepted","version":book.revision,"phase":phase}
 
-static func update(book: Dictionary, journal, now: int, schedule: Callable) -> void:
+static func visible(book: Dictionary, work: Dictionary, id: String, withdrawn: bool, now: int, profile: Dictionary) -> bool:
+	if not book.active or work.get("phase","ended")=="ended" or work.term!=book.term or now>=work.until: return false
+	var row: Dictionary = book.rows.get(id,{})
+	if row.is_empty(): return false
+	var fixed: bool = id in work.refs
+	if not fixed and (not work.get("incoming",false) or row.get("created",0)<=work.start or row.term!=work.term or row.kind not in ["B1","B2","C2","notice","D1","feeling"]): return false
+	if withdrawn: return row.restricted and (fixed or work.get("received",{}).has(id))
+	return not row.restricted and not Experience.retrieve(book,id,now,0,profile).is_empty()
+
+static func update(book: Dictionary, journal, now: int, schedule: Callable, profile: Dictionary) -> void:
 	for work in book.work.values():
-		if work.phase == "ended":
-			continue
+		if work.phase == "ended": continue
 		if work.term != book.term or not book.active or work.until <= now:
 			work.phase = "ended"
 			close(book,work.owner,now)
 			continue
 		schedule.call(work.until)
-		if work.phase != "active" or work.seen == book.revision:
-			continue
+		if work.phase != "active" or work.seen == book.revision: continue
 		for index in range(work.seen,book.changes.size()):
 			var change: Dictionary = book.changes[index]
-			var refs: Array = change.ids.filter(func(id): return id in work.refs)
-			if not refs.is_empty():
+			var withdrawn: bool = change.reason=="withdrawn"
+			for id in change.ids:
+				if not visible(book,work,id,withdrawn,now,profile): continue
+				if id not in work.refs and not withdrawn:
+					if change.reason!="formed" and not work.received.has(id): continue
+					var first: Dictionary = book.rows[change.ids.front()]
+					if first.kind not in ["B1","B2","C2","notice","D1","feeling"]: continue
+					if first.id!=id and id not in first.conflicts and not work.received.has(id): continue
 				journal.append(work.address,now,{"revision":change.revision,"at":change.at,
-					"reason":change.reason,"refs":refs},{"actor":book.actor,"owner":work.owner,"refs":refs})
+					"reason":change.reason,"refs":[id],"until":work.until},
+					{"actor":book.actor,"owner":work.owner,"refs":[id],"withdrawn":withdrawn})
 		work.seen = book.revision
 	for job in book.processing.values():
 		if job.status in ["queued","claimed"]:

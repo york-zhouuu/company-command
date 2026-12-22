@@ -13,6 +13,7 @@ var sources = preload("sources.gd").new()
 var catalog = preload("../resources/memory_catalog.gd").new()
 var files
 var feedback
+var close_message: Callable
 var reading = preload("reading.gd").new()
 var journal = Journal.new()
 var people := {}
@@ -100,7 +101,8 @@ func _retire(book: Dictionary, now: int) -> void:
 	for ref in book.known.keys():
 		Experience.revoke(book,ref,now)
 	for row in book.reading.values():
-		reading.stop(book,row,now)
+		if row.status in ["reading","stopping"]: row.status = "stopping"
+	_close_prior(book,now)
 	for job in book.jobs.values():
 		if job.status in ["active","waiting","paused"]:
 			Activities.halt(job,"expired",now)
@@ -131,9 +133,77 @@ func _receive(actor: String, use: String, data: Dictionary, id: String) -> void:
 		_:
 			Experience.add(book,use,data,now,catalog)
 
+var incoming_wake := {}
+var live_work := {}
+var notified := {}
+var cue_changed: Callable
+var cue_positions := {}
+
 func _visible(guard: Dictionary) -> bool:
-	var work: Dictionary = people.get(guard.actor,{}).get("work",{}).get(guard.owner,{})
-	return work.get("phase","ended") != "ended" and guard.refs.all(func(ref): return ref in work.refs)
+	var book: Dictionary = people.get(guard.actor,{})
+	if book.is_empty(): return false
+	var work: Dictionary = book.work.get(guard.owner,{})
+	return guard.refs.all(func(ref): return Work.visible(book,work,ref,guard.get("withdrawn",false),time(),catalog.profiles[book.profile]))
+
+func _notify() -> String:
+	for book in people.values():
+		if not book.active: continue
+		if cue_positions.get(book.actor,-1)!=book.revision and cue_changed.is_valid():
+			cue_positions[book.actor] = book.revision
+			cue_changed.call(book.actor)
+		for work in book.work.values():
+			var role: String = work.get("role","")
+			if work.phase!="active" or not incoming_wake.has(role): continue
+			if not live_work.has([book.actor,work.owner]) or not live_work[[book.actor,work.owner]].call(): continue
+			var stream: Dictionary = journal.streams.get(work.address,{})
+			if stream.get("rows",[]).is_empty():
+				notified.erase(work.address)
+				continue
+			var mark := [stream.cursor,stream.rows.front().id]
+			if notified.get(work.address)==mark: continue
+			if not incoming_wake[role].call(book.actor,work.term,work.work,work.generation): return "B3/unclaimed_change"
+			notified[work.address] = mark
+	return ""
+
+func _basis(actor: String, term: int, row: Dictionary, now: int) -> bool:
+	var book: Dictionary = people.get(actor,{})
+	return book.get("active",false) and book.term==term and row.get("term")==term and not row.restricted and not row.stale and row.available<=now and now<row.stale_at and row.lost.is_empty()
+
+# D1 can check an exact condition, never enumerate a person's observations.
+func cue(actor: String, term: int, condition: Dictionary) -> Dictionary:
+	var book: Dictionary = people.get(actor,{})
+	if condition.has("listen"):
+		cue_changed = condition.listen
+		return {}
+	if book.is_empty() or term!=book.term: return {}
+	if condition.is_empty(): return {"position":book.revision}
+	var type: String = condition.get("kind","")
+	var now := time()
+	for id in book.rows:
+		var row: Dictionary = book.rows[id]
+		if row.at<condition.get("since",-1) or row.get("created",0)<=condition.get("after",-1) or not _basis(actor,term,row,now): continue
+		if condition.has("ref") and condition.ref!=id: continue
+		var evidence: Dictionary = row.get(type,{})
+		if type=="message" and row.kind=="B1" and row.raw.has("part"):
+			evidence = row.raw.duplicate()
+			evidence.actor = row.raw.get("author","")
+		if evidence.is_empty() or now>=evidence.get("until",row.stale_at): continue
+		var match_fields: Dictionary = condition.get("equals",{})
+		if match_fields.is_empty() or not match_fields.keys().all(func(key): return evidence.has(key) and evidence[key]==match_fields[key]): continue
+		return {"ref":id,"revision":row.revision,"at":row.at,"until":mini(row.stale_at,evidence.get("until",row.stale_at))}
+	return {}
+
+func action_view(actor: String, term: int, trace: Dictionary, after: int) -> Array:
+	var found := []
+	var book: Dictionary = people.get(actor,{})
+	if book.is_empty() or trace.is_empty(): return found
+	for row in book.rows.values():
+		var origin: Dictionary = row.get("action_trace",{})
+		if book.term!=term or row.term!=term or origin.get("action")!=trace.get("action") or origin.get("version") not in trace.get("versions",[]): continue
+		if row.revision<=after or not _basis(actor,term,row,time()): continue
+		found.append({"ref":row.id,"version":origin.version,"revision":row.revision,"at":row.at,"until":row.stale_at,
+			"features":row.raw.get("features",[]).duplicate(true),"resolution":row.raw.get("resolution","impression")})
+	return found
 
 func advance(cut: Dictionary, serial: int) -> String:
 	if phase != "running":
@@ -144,6 +214,7 @@ func advance(cut: Dictionary, serial: int) -> String:
 		return issue
 	for actor in people:
 		var book: Dictionary = people[actor]
+		_close_prior(book,cut.at)
 		if not book.active:
 			continue
 		var p: Dictionary = catalog.profiles[book.profile]
@@ -171,8 +242,10 @@ func advance(cut: Dictionary, serial: int) -> String:
 		reading.refresh(book,cut.at,_deadline)
 		_deadline(Experience.refresh(book,catalog.profiles[book.profile],cut.at))
 		Activities.advance(book,cut.at,catalog,_deadline)
-		Work.update(book,journal,cut.at,_deadline)
+		Work.update(book,journal,cut.at,_deadline,catalog.profiles[book.profile])
 	journal.prune(_visible)
+	issue = _notify()
+	if issue!="": return issue
 	settled_cut = [cut.seq,cut.at]
 	round_id = serial
 	if due >= 0:
@@ -197,7 +270,11 @@ func request(s: Dictionary, op: String, args: Dictionary, token: String) -> Dict
 		if not args.has("page") or op == "changes" and (link.get("phase") != "active" or link.until <= now):
 			return {"status":"inactive"}
 		journal.prune(_visible)
-		return journal.page(Work.address(s,op),args,token,now)
+		var page: Dictionary = journal.page(Work.address(s,op),args,token,now)
+		if op=="changes" and page.status=="ok" and args.page=="take":
+			for item in page.items:
+				for ref in item.data.refs: link.get_or_add("received",{})[ref] = item.data.revision
+		return page
 	if s.role in ["C1","C3"] and link.get("phase") == "ended":
 		return {"status":"inactive"}
 	if op == "progress":
@@ -330,6 +407,10 @@ func restore(saved: Dictionary) -> bool:
 		var book: Dictionary = saved.people[actor]
 		if book.get("actor") != actor or book.get("active") != people.has(actor) or not catalog.profiles.has(book.get("profile")):
 			return false
+		# Only a first epoch can be reconstructed without an explicit generation.
+		# The producing reader must independently match it at the common cut.
+		for operation in book.get("reading",{}).values():
+			if not operation.has("epoch"): operation.epoch = 1
 		var shape := Experience.create(actor,book,catalog.profiles[book.profile],current.at)
 		for field in shape:
 			if typeof(book.get(field)) != typeof(shape[field]):
@@ -345,6 +426,11 @@ func restore(saved: Dictionary) -> bool:
 			for cause in row.causes + row.similar + row.conflicts:
 				if not book.rows.has(cause):
 					return false
+		for work in book.work.values():
+			if work.get("incoming",false) and (work.get("role") not in ["C1","C3"] or work.get("start",-1)<0 or work.start>book.revision): return false
+			if work.seen>book.revision: return false
+			for ref in work.get("received",{}):
+				if not book.rows.has(ref) or work.received[ref]>book.revision: return false
 		for packet in book.packets.values():
 			if not packet.versions.keys().all(func(id): return book.rows.has(id)):
 				return false
@@ -382,6 +468,8 @@ func history() -> Dictionary:
 		"delivery":journal.history.duplicate(true),"continuity":tickets.duplicate(true)}
 
 func close() -> void:
+	live_work.clear()
+	incoming_wake.clear()
 	phase = "closed"
 	if ports != null:
 		ports.close()
@@ -389,3 +477,11 @@ func close() -> void:
 	sources.bind_personal = Callable()
 	sources.bind_messages = Callable()
 	people.clear()
+
+func _close_prior(book: Dictionary, now: int) -> void:
+	for row in book.reading.values():
+		if row.status!="stopping": continue
+		var finish: Callable = close_message if row.provider=="B1" else reading.physical.read_close
+		if finish.call(book.actor,row.term,row.id,row.get("epoch",1)) in ["stopped","closed"]:
+			row.status = "stopped"
+			row.elapsed = now-row.at

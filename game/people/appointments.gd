@@ -5,6 +5,7 @@ var posts := {}
 var directory := {}
 var alive: Callable
 var changes := []
+var changed: Callable
 var _history_at := -1
 var _history := {}
 
@@ -39,6 +40,7 @@ func appoint(actor: String, grant: Dictionary, now: int) -> bool:
 		posts[post] = actor
 	_history.clear()
 	changes.append(term.duplicate(true))
+	if changed.is_valid(): changed.call(actor)
 	return true
 
 func active(actor: String, now: int) -> Dictionary:

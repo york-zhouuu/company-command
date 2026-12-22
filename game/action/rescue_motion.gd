@@ -21,27 +21,16 @@ func discard(id: String, confirmed := "") -> void:
 static func paths(task: Dictionary) -> Dictionary:
 	return task.get("paths",{}).duplicate(true)
 
-static func establish(plan: Dictionary, action: Dictionary, rule: Dictionary, start: int, end: int) -> bool:
-	var travel: Dictionary = plan.get("motion",{})
-	var people: Array = action.team.duplicate()
-	if action.patient not in people:
-		people.append(action.patient)
-	if not travel.get("paths") is Dictionary or not travel.get("direction") is String or not travel.get("formation") is String:
-		return false
-	var result := {}
-	for id in people:
-		var path: Array = travel.paths.get(id,[]).duplicate(true)
-		if not Track.valid(path) or path.front().at!=0 or path.back().at!=end-start:
-			return false
-		for sample in path:
-			sample.at += start
-		result[id] = path
-	for id in action.team:
-		for knot in result[id]+result[action.patient]:
-			var a := Track.interpolate(result[id],knot.at)
-			var b := Track.interpolate(result[action.patient],knot.at)
-			if a.get("host")!=b.get("host") or a.point.distance_to(b.point)>rule.reach:
-				return false
+static func establish(plan: Dictionary, action: Dictionary, rule: Dictionary, start: int, end: int, port) -> bool:
+	var goal := target(plan,port,port.cursor())
+	var origin: Dictionary = port.position(action.patient,port.cursor())
+	if goal.is_empty() or origin.status!="ok" or end<=start: return false
+	var starts := {}
+	for id in action.team+[action.patient]:
+		var readout: Dictionary = port.read(id,["placement"],port.cursor())
+		starts[id] = readout.get("facts",{}).get("placement",{})
+	var result := translated(plan,starts,origin.pose.point,goal.point,rule.reach,start,end)
+	if result.is_empty(): return false
 	action.paths = result
 	return true
 
@@ -95,7 +84,7 @@ func limit(job: Dictionary, start: int, through: int, peers: Array, rule: Dictio
 			leader = segment
 		else:
 			others[id] = segment
-	var plan: Dictionary = action.transfer if action.has("transfer") else action.plan.motion
+	var plan: Dictionary = action.transfer if action.has("transfer") else action.plan
 	var motion := {"version":1,"actor":actor,"id":job.id,"generation":_serial,"authorization":action.id,
 		"resource":plan.get("resource",""),"formation":plan.formation,"method":rule.movement,
 		"direction":plan.direction,"samples":leader,"participants":others.keys(),"together":others,
@@ -155,3 +144,18 @@ func capture() -> int:
 
 func restore(serial: int) -> void:
 	_serial = serial
+
+static func translated(plan: Dictionary, starts: Dictionary, origin: Vector3, goal: Vector3, reach: float, start: int, end: int) -> Dictionary:
+	var area: AABB = plan.get("area",AABB())
+	if not area.has_volume() or not plan.get("formation") is String or not plan.get("direction") is String: return {}
+	var paths := {}
+	for id in starts:
+		var first: Dictionary = starts[id].duplicate(true)
+		if not first.has("point") or first.has("host") or first.point.distance_to(origin)>reach: return {}
+		var last := first.duplicate(true)
+		last.point += goal-origin
+		if not area.has_point(first.point) or not area.has_point(last.point): return {}
+		first.at = start
+		last.at = end
+		paths[id] = [first,last]
+	return paths

@@ -98,6 +98,7 @@ func heard(actor: String, receipt: Array, at: int) -> void:
 	var complete: Dictionary = _heard.get_or_add(key,{})
 	if not complete.has(receipt[1]) or not _arrivals.has(JSON.stringify([letter.id,actor,grant.term,receipt[1]])):
 		complete[receipt[1]] = {"at":at,"channel":channel}
+	# B2 alone publishes heard words. A hearing receipt cannot establish identity.
 	if complete.size()==letter.units.size() and letter.role=="D5":
 		_applicable.call(receipt[2],actor,grant.term,at)
 	if catalog.channels[channel].mode=="shout":
@@ -126,6 +127,7 @@ var waiting := []
 var working := {}
 var claims := {}
 var serial := 0
+var next_round: Callable
 var alarm := ""
 var fault := ""
 var started := false
@@ -218,7 +220,6 @@ func request(scope: Dictionary, op: String, args: Dictionary, token: String) -> 
 func _act(scope: Dictionary, op: String, args: Dictionary) -> Dictionary:
 	match op:
 		"submit","retry","withdraw": return network.input(scope,op,args)
-		"delegate": return {"status":authority.delegate(args,scope,now)}
 		"notice","inspect","open","resume","stop","reference","process","result","cancel":
 			return reading.input(scope,op,args)
 		"subscribe","revoke","sample": return sharing.input(scope,op,args)
@@ -259,6 +260,9 @@ func enqueue(task: Dictionary, due: int) -> void:
 func _wake(due: int) -> void:
 	if phase != "running":
 		return
+	if due<=now:
+		next_round.call(true)
+		return
 	if alarm == "": alarm = "deadline"
 	var ticket: Dictionary = clock.earlier(alarm,maxi(now,due),{"alarm":true})
 	if ticket.status != "scheduled":
@@ -284,26 +288,47 @@ func _claim() -> void:
 			return
 		claims[envelope.id] = id
 
-func start(task: Dictionary) -> String:
+var pending_media := {}
+
+func start(task: Dictionary) -> void:
 	var request: Dictionary = _owner(task).operation(task)
 	var rule: Dictionary = catalog.channels[task.channel]
 	var id := Vault.identity()
-	var launch: Dictionary = operations.begin(id,request.actor,task.channel,rule,request.op,facts.cursor(),request.manual,task.get("recipient",{}),request.extra)
-	if launch.status != "started":
-		return launch.status
-	var action: Dictionary = launch.action
-	if request.op in ["display","alert"]:
-		action.contact = Vault.identity()
-	if action.due >= task.until:
-		operations.finish(id)
-		return "expired"
-	var result: Dictionary = clock.plan(id,0,action.due,{"work":id})
-	if result.status != "scheduled":
-		operations.finish(id)
-		return result.status
-	working[id] = {"task":task,"action":action}
-	journal.log_event("started",now,{"operation":action,"work":task})
-	return "started"
+	pending_media[id] = task
+	var guard := func(action): return pending_media.has(id) and action.due<task.until and _permitted(task,action)
+	var launch: Dictionary = operations.begin(_receive.bind(id),guard,id,request.actor,task.channel,rule,request.op,facts.cursor(),request.manual,task.get("recipient",{}),request.extra)
+	if launch.status!="pending":
+		pending_media.erase(id)
+		_owner(task).started(task,launch.status)
+
+func _receive(status: String, action: Dictionary, id: String) -> bool:
+	if not pending_media.has(id): return false
+	var task: Dictionary = pending_media[id]
+	pending_media.erase(id)
+	if action.due>=task.until: status = "expired"
+	if status=="started":
+		if action.op in ["display","alert"]: action.contact = Vault.identity()
+		var result: Dictionary = clock.plan(id,0,action.due,{"work":id})
+		if result.status=="scheduled":
+			working[id] = {"task":task,"action":action}
+			journal.log_event("started",now,{"operation":action,"work":task})
+		else: status = result.status
+	_owner(task).started(task,status)
+	var next := _next_wake()
+	if next>=0: _wake(next)
+	return status=="started"
+
+func stop_read(key: String) -> String:
+	for id in pending_media.keys():
+		if pending_media[id].get("read")==key:
+			operations.finish(id)
+			pending_media.erase(id)
+	for id in working.keys():
+		if working[id].task.get("read")!=key: continue
+		interrupt(id,"cancelled")
+		if working.has(id): return "stopping"
+	waiting = waiting.filter(func(task): return task.get("read")!=key)
+	return "stopped"
 
 func prepare(job: Dictionary, at: int) -> Dictionary:
 	if job.data.has("alarm"):
@@ -410,6 +435,47 @@ func advance(cut: Dictionary, _round: int) -> String:
 	network.update()
 	sharing.update()
 	journal.prune(valid)
+	return fault
+
+var action_grant: Callable
+var action_attempts := {}
+var action_declined := {}
+var _last_batch := -1
+
+func _decisions(keys: Array) -> Dictionary:
+	var receipts := {}
+	for key in keys:
+		if action_attempts.has(key): receipts[key] = {"attempt":action_attempts[key]}
+		elif action_declined.has(key): receipts[key] = action_declined[key].duplicate()
+	return {"error":fault,"receipts":receipts}
+
+func action_send(cut: Dictionary, serial_id: int, keys: Array, withdrawals: Dictionary) -> Dictionary:
+	if phase!="running" or _last_batch==serial_id: return _decisions(keys)
+	for key in withdrawals:
+		if action_attempts.get(key)!=withdrawals[key]: return {"error":"unknown_send_attempt","receipts":{}}
+		var id: String = action_attempts[key]
+		if not records.attempts[id].get("stopped",false):
+			records.attempts[id].stopped = true
+			for active in working.keys():
+				var task: Dictionary = working[active].task
+				if task.get("attempt")==id and task.stage=="send": interrupt(active,"withdrawn")
+	for key in keys:
+		if action_attempts.has(key) or action_declined.has(key): continue
+		var grant: Dictionary = action_grant.call(key,"")
+		if grant.is_empty():
+			action_declined[key] = {"reason":"withdrawn","at":cut.at}
+			continue
+		var scope := {"role":"D1","owner":"D1","action_ref":key,"evidence":grant.evidence,"actor":grant.actor,"term":grant.term}
+		if not grant_current(scope):
+			action_declined[key] = {"reason":"obsolete","at":cut.at}
+			continue
+		var response: Dictionary = network.input(scope,"submit",grant.message)
+		if response.status!="accepted":
+			action_declined[key] = {"reason":response.status,"at":cut.at}
+			continue
+		action_attempts[key] = response.attempt
+		if action_grant.call(key,response.attempt).is_empty(): records.attempts[response.attempt].stopped = true
+	_last_batch = serial_id
 	var due := waiting
 	waiting = []
 	due.sort_custom(earlier)
@@ -423,7 +489,7 @@ func advance(cut: Dictionary, _round: int) -> String:
 	var wake := _next_wake()
 	if wake >= 0:
 		_wake(wake)
-	return fault
+	return _decisions(keys)
 
 func _next_wake() -> int:
 	var wake := -1
@@ -475,7 +541,7 @@ func capture() -> Dictionary:
 		"disclosure":{"format":2,"sentences":catalog.sentence_marks,"coverage":_coverage.capture(),"heard":_heard,"arrivals":_command_arrivals},
 		"records":records.capture(),"network":network.capture(),"reading":reading.capture(),
 		"sharing":sharing.capture(),"journal":journal.capture(),
-		"standing":authority.standing,"execution":operations.capture()}.duplicate(true)
+		"actions":action_attempts,"declined":action_declined,"execution":operations.capture()}.duplicate(true)
 
 # E3 restores active equipment. Committed work awaiting handoff has
 # already released it, but still needs the same original operation.
@@ -514,7 +580,7 @@ func restore(saved: Dictionary) -> bool:
 	var cut: Dictionary = facts.cursor()
 	if saved.get("format") != FORMAT or saved.get("point") != [cut.seq,cut.at] or saved.get("revision") != catalog.revision:
 		return false
-	for key in ["working","claims","records","network","reading","sharing","journal","standing","execution"]:
+	for key in ["working","claims","records","network","reading","sharing","journal","execution"]:
 		if not saved.get(key) is Dictionary:
 			return false
 	if not saved.get("waiting") is Array or not saved.get("serial") is int or not saved.get("started") is bool or not saved.get("alarm") is String:
@@ -529,7 +595,14 @@ func restore(saved: Dictionary) -> bool:
 		return false
 	if not operations.restore(state.execution,catalog.channels) or not network.restore(state.network) or not reading.restore(state.reading) or not sharing.restore(state.sharing):
 		return false
-	authority.standing = state.standing
+	if not state.get("standing",{}).is_empty(): return false
+	for letter in records.originals.values():
+		if letter.has("advance"): return false
+	action_declined = state.get("declined",{}).duplicate(true)
+	action_attempts = state.get("actions",{}).duplicate()
+	for key in action_attempts:
+		var accepted: Dictionary = records.attempts.get(action_attempts[key],{})
+		if records.originals.get(accepted.get("original"),{}).get("action_ref")!=key: return false
 	started = state.started
 	alarm = state.alarm
 	serial = state.serial

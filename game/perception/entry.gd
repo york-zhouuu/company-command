@@ -4,10 +4,10 @@ const Edition = preload("../runtime/edition.gd")
 
 func manifest() -> Dictionary:
 	return {"id":"B2","after":["G3","D2"],
-		"needs":["E2.senses","E2.point","E2.observation","E2.surface","G6.geometry","G6.visibility","D2.feedback","E3.feedback","B1.heard","G3.sync"],
+		"needs":["E2.action_proof","D2.action_proof","E3.action_proof","E2.senses","E2.point","E2.observation","E2.surface","G6.geometry","G6.visibility","D2.feedback","E3.feedback","B1.heard","G3.sync"],
 		"schema":schema,"history":service.history,
 		"import_prior":import_prior,
-		"give":{"profile":[["E3","D1","B3"],_observers.profile],
+		"give":{"action_proof":[["B3"],action_proof,1,true],"profile":[["E3","D1","B3"],_observers.profile],
 			"conscious":[["C2","B3","D1"],conscious],
 			"register":[["B1","E3"],service.bind_reading],
 			"personal":[["B3","C5","D3"],personal,1,true],
@@ -101,3 +101,26 @@ func import_prior(saved: Dictionary, _versions: Dictionary, _storage) -> Diction
 
 func collect() -> void:
 	service.collect()
+
+func action_proof(point: Dictionary, request: Dictionary, caller: String) -> bool:
+	if caller!="B3" or not at_evidence(point) or request.field not in ["action_trace","signal_cue"]: return false
+	var page: Dictionary = _evidence_own.B2.books.get(request.actor,{}).get("B3",{})
+	for row in page.get("rows",[]):
+		if row.id==request.id: return row.get(request.field)==request.link
+	return false
+
+func reconcile(_records: Dictionary, point: Dictionary) -> String:
+	for actor in _evidence_own.B2.books:
+		var page: Dictionary = _evidence_own.B2.books[actor].B3
+		for row in page.rows:
+			for field in ["action_trace","signal_cue"]:
+				if not row.has(field): continue
+				var trace: Dictionary = row[field]
+				if not trace.has_all(["action","step","version"]): return "unknown_trace"
+				if field=="action_trace" and trace.action.begins_with("joint/"):
+					var source := "D2" if trace.get("outcome") in ["blocked","waiting"] else "E3"
+					if not take(source+".action_proof",[point,{"actor":actor,"trace":trace}]): return "motion_feedback"
+				else:
+					var ref: Array = page.get("action_sources",{}).get(row.id,[])
+					if not take("E2.action_proof",[point,{"effect":ref,"actor":actor,"field":field,"link":trace}]): return "unconfirmed_signal"
+	return ""

@@ -54,6 +54,9 @@ func start(content: Dictionary, saved: Dictionary, history: bool) -> String:
 	if _prior.has("error"): return _prior.error
 	if not _prior.is_empty():
 		identity.sealed = _archive.sealed_info()
+		identity.admissions = _archive.admissions()
+		identity.prior_opening = _archive.imported_opening()
+		identity.empty_evidence = _prior.get("empty_evidence",{})
 		_clock_state = _prior.clock.duplicate()
 		if not _clock.restore(_clock_state,Time.get_ticks_usec()): return "invalid_clock"
 	issue = _graph.connect_all(_prior.get("owners",{}))
@@ -82,13 +85,15 @@ func _prepare() -> String:
 		problem = _graph.restore_all(_prior.owners)
 		if problem!="": return problem
 	problem = _graph.ready_all()
+	if problem=="": problem = _agenda.resolve_observers()
 	if problem=="": problem = _driver.initialize()
 	if problem!="": return problem
-	if not _prior.is_empty() and not _prior.get("opening_boundary",false):
+	if not _prior.is_empty():
 		var restored: Dictionary = _graph.capture()
 		var proof: Dictionary = _graph.evidence(restored,_driver.point())
 		if proof.has("error"): return proof.error
-		if _prior.has("receipts") and _prior.receipts!=proof.records: return "inconsistent_receipts"
+		problem = _archive.compare(proof.records)
+		if problem!="": return problem
 	_prior.clear()
 	phase = "ready"
 	return ""
@@ -180,7 +185,7 @@ func save(path: String) -> Error:
 	if _busy: return ERR_BUSY
 	if phase=="finished":
 		return _storage.save(path,_archive.slot()) if _permitted("outcome") else ERR_CANT_CREATE
-	if phase not in ["paused","running"]: return ERR_BUSY
+	if phase not in ["paused","running"] or not _agenda.public_boundary(): return ERR_BUSY
 	tick()
 	var snapshot := _snapshot()
 	if snapshot.is_empty(): return ERR_BUSY

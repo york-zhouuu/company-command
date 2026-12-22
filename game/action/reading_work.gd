@@ -13,16 +13,20 @@ var reading := {}
 var results := []
 var seen := {}
 var lawful: Callable
+var _terminal := {}
+var _wake: Callable
 
 func configure(owner: String, reader, queue, slots, register: Callable, custody, authority, equipment, catalog) -> String:
+	_wake = queue.request_round
 	files = custody
 	permits = authority
 	rules = catalog
 	facts = reader
 	clock = queue.bind("E3.reading" if owner == "B3" else "E3.media",self)
-	if clock == null or facts == null or not register.is_valid():
+	if slots.is_empty() or clock == null or facts == null or not register.is_valid():
 		return "E3/missing_reading_input"
 	media = preload("media_operation.gd").new(owner,facts,slots,equipment,register)
+	queue.before_observation(self)
 	queue.after_settlement(_advance)
 	paper = equipment
 	return ""
@@ -54,6 +58,7 @@ func close() -> void:
 	if media != null:
 		media.close()
 	media = null
+	_terminal.clear()
 	work.clear()
 	results.clear()
 	files = null
@@ -104,7 +109,7 @@ func submit(actor: String, term: int, mode: String, args: Dictionary, until: int
 		"at":now,"index":0,"id":id,"until":until,"args":args.duplicate(true),"stage":"ready"}
 	work[id] = row
 	var status := _begin(row)
-	if status != "started":
+	if status != "pending":
 		work.erase(id)
 		return {"status":status}
 	return {"status":"accepted","operation":id}
@@ -132,23 +137,39 @@ func _begin(row: Dictionary) -> String:
 	if not rule.get("functions",{}).has(op) or op == "display" and not rule.get("effects",{}).has("display"):
 		return "unavailable"
 	var id := Vault.identity()
-	var step: Dictionary = media.begin(id,row.actor,row.channel,rule,op,cut,true)
-	if step.status != "started":
-		return step.status
-	var act: Dictionary = step.action
+	row.active = id
+	row.stage = "claiming"
+	var eligible := func(action): return _valid(row,cut.at) and action.device and action.due<row.until and (not row.has("carrier") or row.carrier==action.item)
+	var step: Dictionary = media.begin(_receive.bind(row),eligible,id,row.actor,row.channel,rule,op,cut,true)
+	return step.status
+
+func _receive(status: String, act: Dictionary, row: Dictionary) -> bool:
+	if not work.has(row.id) or row.get("active")!=act.id: return false
+	if status=="busy" and row.args.get("wait",false) and _valid(row,facts.cursor().at):
+		row.stage = "waiting"
+		row.latest = row.until-act.duration
+		row.claim = act.duplicate(true)
+		_listen(row)
+		return false
+	if status!="started":
+		_end(row,status)
+		_wake.call()
+		return false
+	var op: String = act.op
+	var id: String = act.id
 	if act.due >= row.until or not act.device or (row.has("carrier") and row.carrier != act.item):
-		media.finish(id)
-		return "unavailable"
+		_end(row,"interrupted")
+		return false
 	row.carrier = act.item
 	if op == "display":
 		act.contact = Vault.identity()
 	var ticket: Dictionary = clock.plan(id,0,act.due,{"operation":row.id})
 	if ticket.status != "scheduled":
-		media.finish(id)
-		return ticket.status
+		_end(row,"interrupted")
+		return false
 	row.stage = "operating"
 	row.active = id
-	return "started"
+	return true
 
 func prepare(job: Dictionary, at: int) -> Dictionary:
 	var row: Dictionary = work[job.data.operation]
@@ -190,26 +211,32 @@ func _emit(row: Dictionary, result: Dictionary) -> void:
 	results.append({"actor":row.actor,"term":row.term,"operation":row.id,"mode":row.mode,"result":result})
 
 func _end(row: Dictionary, status: String) -> void:
-	_emit(row,{"status":status})
+	_terminal[row.id] = [row.actor,row.term,1]
+	_emit(row,{"status":status,"epoch":1})
 	work.erase(row.id)
 
 func _next(row: Dictionary) -> void:
 	row.index += 1
+	if row.get("stopping",false):
+		_end(row,"stopped")
+		return
 	if row.index == row.parts.size():
 		_end(row,"finished")
 	else:
 		row.stage = "ready"
 
-func cancel(id: String, actor: String, term: int) -> bool:
+func cancel(id: String, actor: String, term: int) -> String:
 	var row: Dictionary = work.get(id,{})
-	if facts == null or not facts.accepting_input() or row.is_empty() or row.get("actor") != actor or row.term != term:
-		return false
-	if row.stage == "operating":
-		if clock.cancel(clock.result(row.active)) != "cancelled":
-			return false
-		media.finish(row.active)
-	_end(row,"interrupted")
-	return true
+	if facts==null or row.get("actor")!=actor or row.term!=term: return "unavailable"
+	if row.stage=="operating" and clock.cancel(clock.result(row.active))!="cancelled":
+		row.stopping = true
+		return "stopping"
+	if row.stage=="recognizing":
+		row.stopping = true
+		return "stopping"
+	if row.stage in ["waiting","operating","claiming"]: media.finish(row.active)
+	_end(row,"stopped")
+	return "stopped"
 
 func _recognize(row: Dictionary, page: Dictionary, now: int) -> void:
 	var piece = row.parts[row.index]
@@ -226,6 +253,8 @@ func _recognize(row: Dictionary, page: Dictionary, now: int) -> void:
 		data.text = doc.parts[piece]
 		data.read_at = page.at
 		data.features = doc.get("maps",{}).get(piece,[]).duplicate(true)
+		if doc.get("appointments",{}).has(piece):
+			data.appointment = doc.appointments[piece].duplicate()
 		var gaps := []
 		seen[JSON.stringify([row.actor,row.term,data.reference,data.version,piece])] = true
 		for i in doc.parts.size():
@@ -253,7 +282,7 @@ func _advance(cut: Dictionary, _serial: int) -> String:
 	for row in work.values():
 		if not _valid(row,now):
 			cancel(row.id,row.actor,row.term)
-		elif row.stage == "ready" and _begin(row) != "started":
+		elif row.stage == "ready" and _begin(row) != "pending":
 			_end(row,"interrupted")
 		elif row.stage == "operating" and not media.eligible(media.active[row.active],rules.channels[row.channel],now):
 			cancel(row.id,row.actor,row.term)
@@ -267,7 +296,7 @@ func take_results() -> Array:
 	return out
 
 func capture() -> Dictionary:
-	return {"work":work,"results":results,"reading":reading,"media":media.capture(),"seen":seen}
+	return {"work":work,"terminal":_terminal,"results":results,"reading":reading,"media":media.capture(),"seen":seen}
 
 func restore(state: Dictionary) -> bool:
 	if not state.get("results") is Array or not state.get("media") is Dictionary or not media.restore(state.media,rules.channels):
@@ -276,6 +305,7 @@ func restore(state: Dictionary) -> bool:
 		if not state.get(key) is Dictionary:
 			return false
 		set(key,state[key])
+	_terminal = state.get("terminal",{}).duplicate(true)
 	results = state.results
 	var operating := media.active.duplicate()
 	var jobs: Dictionary = clock.pending_work()
@@ -285,7 +315,7 @@ func restore(state: Dictionary) -> bool:
 		return false
 	for id in work:
 		var row = work[id]
-		if not row is Dictionary or row.get("id") != id or row.get("stage") not in ["operating","recognizing","ready"]:
+		if not row is Dictionary or row.get("id") != id or row.get("stage") not in ["operating","recognizing","ready","waiting"]:
 			return false
 		if not row.get("args") is Dictionary or not row.get("parts") is Array or not row.get("index") is int or row.index < 0 or row.index >= row.parts.size():
 			return false
@@ -293,6 +323,9 @@ func restore(state: Dictionary) -> bool:
 			return false
 		if not lawful.is_valid() and (row.get("mode") not in ["file","directory"] or row.args.has("permit")):
 			return false
+		if row.stage=="waiting":
+			if not row.args.get("wait",false) or row.get("claim",{}).get("id")!=row.get("active") or row.claim.actor!=row.actor or row.latest!=row.until-row.claim.duration: return false
+			_listen(row)
 		if row.stage == "operating":
 			var act: Dictionary = operating.get(row.get("active"),{})
 			if act.is_empty() or not act.manual or act.op != ("store" if row.mode == "write" else "display"):
@@ -320,3 +353,32 @@ func restore(state: Dictionary) -> bool:
 		if ticket.get("actor") != pending.actor or ticket.get("term") != pending.term:
 			return false
 	return operating.is_empty()
+
+func read_close(actor: String, term: int, id: String, epoch: int) -> String:
+	if epoch!=1: return "unknown"
+	if not work.has(id): return "closed" if _terminal.get(id)==[actor,term,epoch] else "unknown"
+	return cancel(id,actor,term)
+
+func _listen(row: Dictionary) -> void:
+	var notify := func():
+		if not work.has(row.id) or row.stage!="waiting": return
+		row.stage = "ready"
+		row.erase("claim")
+		row.erase("active")
+	media.resources.observe.call(row.claim,rules.channels[row.channel],notify)
+
+func next_at() -> int:
+	var due := -1
+	for row in work.values():
+		if row.stage=="waiting": due = row.latest if due<0 else mini(due,row.latest)
+	return due
+
+func collect_due(cut: Dictionary) -> Dictionary:
+	for row in work.values():
+		if row.stage=="waiting" and row.latest<=cut.at:
+			media.finish(row.active)
+			_end(row,"expired")
+	return {}
+
+func applied(_receipts: Dictionary) -> String:
+	return ""

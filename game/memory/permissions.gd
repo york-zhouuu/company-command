@@ -74,7 +74,10 @@ class Port:
 		for field in ["work","package"]:
 			if _scope[field] != "" and args.get(field,_scope[field]) != _scope[field]:
 				return {"status":"unavailable"}
-		return access._session.get_ref().request(_scope,op,args.duplicate(true),_token).duplicate(true)
+		var service = access._session.get_ref()
+		if op in ["attach","changes"] and "changes" in _scope.uses:
+			service.live_work[[_scope.actor,preload("materials.gd").key(_scope)]] = _grant.current
+		return service.request(_scope,op,args.duplicate(true),_token).duplicate(true)
 
 	func progress(use: String, work := "") -> Dictionary:
 		return request(use,{"page":"progress","work":work})

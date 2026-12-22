@@ -27,7 +27,7 @@ func submit(book: Dictionary, s: Dictionary, op: String, args: Dictionary, now: 
 	var until := mini(s.until,args.get("until",s.until))
 	if until <= now:
 		return {"status":"expired"}
-	var data := {"id":Vault.identity(),"until":until,"channel":args.get("channel","")}
+	var data := {"id":Vault.identity(),"until":until,"wait":args.get("wait",false)==true,"channel":args.get("channel","")}
 	var note := {}
 	var mark: String = args.get("bookmark","")
 	if mark != "":
@@ -82,12 +82,14 @@ func submit(book: Dictionary, s: Dictionary, op: String, args: Dictionary, now: 
 				note.permit = data.permit
 	elif mode == "resume":
 		var prior: Dictionary = book.reading.get(args.get("operation",""),{})
-		if prior.get("owner") != owner or prior.status not in ["interrupted","stopped"] or prior.provider != "B1":
+		if prior.get("owner") != owner or prior.status not in ["interrupted","stopped","busy"] or prior.provider != "B1":
 			return {"status":"unavailable"}
 		data.operation = prior.id
 		var resumed: Dictionary = sources.message(book.actor,"resume",data)
 		if resumed.status == "accepted":
 			prior.status = "reading"
+			prior.epoch = resumed.epoch
+			prior.input.wait = data.wait
 			prior.until = until
 		return resumed
 	elif mode == "open":
@@ -113,7 +115,7 @@ func submit(book: Dictionary, s: Dictionary, op: String, args: Dictionary, now: 
 	if reply.status != "accepted":
 		return reply
 	var row := {"id":reply.operation,"mode":mode,"status":"reading","results":[],"provider":"B1" if external else "E3",
-		"at":now,"owner":owner,"term":book.term,"until":until,"input":data,"completed":0}
+		"at":now,"epoch":reply.get("epoch",1),"owner":owner,"term":book.term,"until":until,"input":data,"completed":0}
 	if not note.is_empty():
 		row.note = note.id
 		row.version = note.version
@@ -125,17 +127,20 @@ func submit(book: Dictionary, s: Dictionary, op: String, args: Dictionary, now: 
 func stop(book: Dictionary, row: Dictionary, now: int) -> void:
 	if row.status != "reading":
 		return
-	if row.provider == "B1":
-		sources.message(book.actor,"stop",{"id":Vault.identity(),"operation":row.id})
+	var status: String
+	if row.provider=="B1":
+		status = sources.message(book.actor,"stop",{"id":Vault.identity(),"operation":row.id,"epoch":row.get("epoch",1)}).status
 	else:
-		physical.cancel.call(row.id,book.actor,row.term)
-	row.status = "stopped"
-	row.elapsed = now-row.at
+		status = physical.cancel.call(row.id,book.actor,row.term)
+	if status not in ["stopped","stopping"]: return
+	row.status = status
+	if status=="stopped": row.elapsed = now-row.at
 
 func receive(book: Dictionary, operation: String, data: Dictionary, provider: String, now: int) -> void:
 	var row: Dictionary = book.reading.get(operation,{})
 	if row.get("term",book.term) != book.term:
 		return
+	if data.get("epoch",row.get("epoch",1))!=row.get("epoch",1): return
 	if data.has("status"):
 		if not row.is_empty() and data.status != "empty":
 			row.status = data.status
@@ -187,6 +192,6 @@ func refresh(book: Dictionary, now: int, schedule: Callable) -> void:
 			continue
 		if book.work.get(row.owner,{}).get("phase") in ["paused","ended"] or row.term != book.term or not book.active or not book.awake or row.until <= now or book.revoked.has(row.input.get("reference")):
 			stop(book,row,now)
-			row.status = "interrupted"
+			if row.status=="stopped": row.status = "interrupted"
 		else:
 			schedule.call(row.until)

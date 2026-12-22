@@ -1,4 +1,5 @@
 extends "../runtime/work.gd"
+var cost: Dictionary
 var _constraint: Callable
 const Rules = preload("../traversal/rules.gd")
 const Track = preload("../world/trajectory.gd")
@@ -11,7 +12,13 @@ var passage
 var _queries := {}
 var _suspended := {}
 var _released := {}
+var _freed := {}
+
+func resource_changed(id: String) -> void:
+	_freed[id] = true
+
 var _claims := {}
+var _transfers := {}
 var _agreement: Callable
 var _local_basis: Callable
 const WAIT := ["busy","pending","missing_basis","partial","missing_geometry","uncertain_geometry","obsolete_geometry"]
@@ -86,6 +93,8 @@ func _joint_task(id: String, decision: Dictionary) -> Dictionary:
 	if move.is_empty() or risk.is_empty() or risk.back() > decision.risk:
 		return {}
 	var point: Dictionary = facts.cursor()
+	var admission: String = permits.admission.call(intent.slot,intent.enter,point)
+	if admission!="ok": return {"error":admission}
 	var slot: Dictionary = facts.position(intent.slot,point)
 	if slot.status != "ok":
 		return {"error":slot.status}
@@ -151,19 +160,48 @@ func _joint_task(id: String, decision: Dictionary) -> Dictionary:
 	var target := {"point":goal.origin,"basis":goal.basis}
 	if intent.enter:
 		target = {"point":move.endpoint.origin,"basis":move.endpoint.basis,"host":intent.slot,"relation":"occupant"}
-	var choice := {"action":id,"method":intent.method,"formation":move.formation,"direction":move.direction,
+	var choice := {"action":id,"revision":intent.get("revision",1),"method":intent.method,"formation":move.formation,"direction":move.direction,
 		"participants":intent.participants.duplicate(),"cargo":cargo,"together":paths,"until":decision.until}
 	return {"actor":intent.actor,"slot":intent.slot,"enter":intent.enter,"samples":main,"target":target,
 		"pose":move.pose,"choice":choice,"token":""}
 
+static func _approach(task: Dictionary) -> Dictionary:
+	var request: Dictionary = task.choice.duplicate(true)
+	request.merge({"from":task.samples.front().at,"to":task.samples.back().at,"samples":task.samples,"enter":true,"target":task.target})
+	return request
+
 func joint_changed(id: String) -> void:
+	if id.begins_with("return/"):
+		var address: Array = JSON.parse_string(id.trim_prefix("return/"))
+		var grant: Dictionary = facts.read(address[2],["reservation"]).get("facts",{}).get("reservation",{})
+		if grant.get("holder")==address[0] and grant.get("term")==address[1] and grant.get("reference")==address[3]:
+			permits.withdraw.call(id,address[2],grant.token,address[0])
+		return
 	var decision: Dictionary = _agreement.call(id)
+	if id.begins_with("transfer/"):
+		if decision.is_empty() or _transfers.has(id) or facts.cursor().at>=decision.start_before: return
+		var pair: Array = JSON.parse_string(id.trim_prefix("transfer/"))
+		var claim: Dictionary = permits.result.call(id)
+		if claim.status=="pending": return
+		var task := _joint_task(id,decision)
+		if not task.has("samples") or task.slot!=pair[0] or task.actor!=pair[3]: return
+		var approach := _approach(task)
+		var budget: Dictionary = cost.quote.call(id,decision.intent,0,id,{task.actor:{"us":approach.to-approach.from}})
+		if budget.is_empty(): return
+		var ticket: Dictionary = permits.transfer.call(id,pair[0],decision.transfer_token,pair[3],approach,claim.get("generation",0))
+		if ticket.status=="scheduled": _transfers[id] = ticket.generation
+		return
 	if _claims.has(id):
 		var claim: Dictionary = _claims[id]
-		if decision.is_empty() or decision.risk < claim.risk:
-			permits.cancel.call(permits.result.call(claim.id))
+		if decision.is_empty() or decision.signatures!=claim.signatures or decision.risk < claim.risk:
+			var pending: Dictionary = permits.result.call(claim.id)
+			if pending.status=="applied":
+				permits.withdraw.call(JSON.stringify(["release",id]),claim.slot,pending.token,claim.actor)
+			elif pending.status=="pending": permits.cancel.call(pending)
 			_claims.erase(id)
-			permits.release_motion.call(id)
+			if not decision.is_empty() and decision.signatures!=claim.signatures:
+				_start_joint(id,decision,claim.generation)
+			else: permits.release_motion.call(id)
 		return
 	if _suspended.has(id):
 		_resume(id,decision)
@@ -179,16 +217,20 @@ func joint_changed(id: String) -> void:
 
 # A pre-start wait holds only the original decision and any permit we own.
 # Rebuild the route from current facts when its basis becomes available.
-func _start_joint(id: String, decision: Dictionary, generation: int, owned := {}) -> void:
+func _start_joint(id: String, decision: Dictionary, generation: int, owned := {}, original_end := -1) -> void:
 	var task := _joint_task(id,decision)
 	var reason: String = task.get("error","")
 	if task.is_empty():
 		_release(id,owned)
 		return
-	var deadline: int = decision.until
+	var deadline: int = decision.start_before
 	if reason.is_empty():
 		var now: int = facts.cursor().at
-		deadline -= task.samples.back().at - now - 1
+		deadline = mini(deadline,decision.until-(task.samples.back().at-now)+1)
+		if original_end>=0: deadline = mini(deadline,original_end)
+		if deadline<=now:
+			_release(id,owned)
+			return
 		if task.enter:
 			var seat: Dictionary = facts.read(task.slot,["reservation"])
 			var grant: Dictionary = seat.get("facts",{}).get("reservation",{})
@@ -201,23 +243,39 @@ func _start_joint(id: String, decision: Dictionary, generation: int, owned := {}
 				deadline = mini(deadline,grant.until - (task.samples.back().at - now) + 1)
 				task.token = owned.token
 				task.reserved_here = true
+			elif decision.intent.has("permit"):
+				if grant.get("holder")!=task.actor or grant.get("term")!=decision.appointments[task.actor] or grant.get("reference")!=decision.intent.permit or grant.until<now:
+					_release(id,owned)
+					return
+				task.token = grant.token
+				deadline = mini(deadline,grant.until-(task.samples.back().at-now)+1)
 			elif grant.is_empty() or grant.until < now:
-				var approach: Dictionary = task.choice.duplicate(true)
-				approach.merge({"from":now,"to":task.samples.back().at,"samples":task.samples,"enter":true,"target":task.target})
-				var claim := JSON.stringify(["joint",id,generation])
-				var ticket: Dictionary = permits.reserve.call(claim,task.actor,task.slot,decision.until,"",true,approach)
+				var approach := _approach(task)
+				var claim := JSON.stringify(["joint",id,generation,decision.signatures])
+				var demands := {}
+				for signer in decision.signers: demands[signer] = {"us":task.samples.back().at-now}
+				var budget: Dictionary = cost.quote.call(id,decision.intent,0,claim,demands)
+				if budget.is_empty():
+					_release(id,task)
+					return
+				var ticket: Dictionary = permits.reserve.call(claim,task.actor,task.slot,decision.until,"",true,approach,budget)
 				if ticket.status == "scheduled":
-					_claims[id] = {"id":claim,"slot":task.slot,"actor":task.actor,"until":decision.until,
+					_claims[id] = {"id":claim,"signatures":decision.signatures,"slot":task.slot,"actor":task.actor,"until":decision.until,
 						"generation":generation,"deadline":deadline,"risk":Rules.span(_methods[task.choice.method].risk).back()}
 					return
 				reason = ticket.status
+			elif decision.intent.has("reservation") or grant.has("reference"):
+				_release(id,owned)
+				return
 			else:
 				task.token = grant.token
 				deadline = mini(deadline,grant.until - (task.samples.back().at - now) + 1)
 		if reason.is_empty():
+			task.latest = deadline
 			reason = _schedule_motion(id,task,generation,false).status
-			if reason == "scheduled":
+			if reason in ["scheduled","pending_claim"]:
 				return
+	if original_end>=0: deadline = mini(deadline,original_end)
 	if reason in WAIT and _park(id,generation,deadline,owned,reason,true):
 		return
 	_release(id,owned)
@@ -232,18 +290,34 @@ func movement_released(actors: Array) -> void:
 			_released[actor] = true
 
 func continue_joint(point: Dictionary, _round: int) -> String:
+	for id in _transfers.keys():
+		var status: Dictionary = permits.result.call(id)
+		if status.status=="pending": continue
+		if status.get("generation")!=_transfers[id]: return "E3/transfer_generation"
+		_transfers.erase(id)
+		# Transfer was one attempt. A failed handoff never returns the old
+		# holder's grant and never starts the recipient walking.
+		permits.release_motion.call(id)
 	for id in _claims.keys():
 		var claim: Dictionary = _claims[id]
 		var reply: Dictionary = permits.result.call(claim.id)
 		if reply.status == "pending" and reply.has("due"):
-			continue
+			if point.at<claim.deadline: continue
+			permits.cancel.call(reply)
+			reply = {"status":"expired"}
 		_claims.erase(id)
 		var decision: Dictionary = _agreement.call(id)
 		var owned := {}
+		if reply.status=="reconsider" and not decision.is_empty():
+			_start_joint(id,decision,claim.generation,{},claim.deadline)
+			continue
 		if reply.status == "applied":
 			owned = {"actor":claim.actor,"slot":claim.slot,"reserved_here":true,"token":reply.token}
 			if not decision.is_empty():
-				_start_joint(id,decision,claim.generation,owned)
+				if decision.intent.has("reservation"):
+					permits.release_motion.call(id)
+					continue
+				_start_joint(id,decision,claim.generation,owned,claim.deadline)
 				continue
 		elif reply.status in WAIT and not decision.is_empty():
 			if _park(id,claim.generation,mini(claim.deadline,decision.until),{},reply.status,true):
@@ -258,11 +332,11 @@ func _reconsider(point: Dictionary, released: Array, local_only := false) -> voi
 		var waiting: Dictionary = _suspended[id]
 		if local_only and waiting.reason != "busy":
 			continue
-		var joint: bool = id.begins_with("joint/")
+		var joint: bool = id.begins_with("joint/") or id.begins_with("reserve/")
 		var decision: Dictionary = _agreement.call(id) if joint else {}
 		if joint and decision.is_empty():
 			_end_wait(id)
-		elif _ready(waiting,decision,point,released):
+		elif _freed.erase(id) or _ready(waiting,decision,point,released):
 			_resume(id,decision)
 
 func _park(id: String, generation: int, until: int, task: Dictionary, reason: String, initial := false) -> bool:
@@ -274,7 +348,7 @@ func _park(id: String, generation: int, until: int, task: Dictionary, reason: St
 		return false
 	var waiting := {"generation":ticket.generation,"task":task,"seq":point.seq,"at":point.at,
 		"until":until,"initial":initial,"reason":reason}
-	if id.begins_with("joint/"):
+	if id.begins_with("joint/") or id.begins_with("reserve/"):
 		waiting.geometry = "" if reason == "busy" else _local_basis.call(_agreement.call(id).intent.area)
 	_suspended[id] = waiting
 	return true
@@ -285,6 +359,9 @@ func _ready(waiting: Dictionary, decision: Dictionary, point: Dictionary, releas
 	var task: Dictionary = waiting.task
 	var intent: Dictionary = decision.get("intent",task)
 	var actors: Array = [intent.actor]+intent.get("participants",task.get("choice",{}).get("participants",[]))
+	var seat: String = permits.admission.call(intent.slot,intent.enter,point)
+	if seat=="missing_basis": return false
+	if seat!="ok": return true
 	if waiting.reason == "busy":
 		if not released.any(func(actor): return actor in actors):
 			return false
@@ -293,21 +370,24 @@ func _ready(waiting: Dictionary, decision: Dictionary, point: Dictionary, releas
 		# A motion can park during settlement, before G3 incorporates this cut.
 		return not decision.is_empty() and waiting.at == point.at and waiting.geometry != _local_basis.call(intent.area,point.seq - 1,waiting.geometry)
 	var last := {"run":point.run,"seq":waiting.seq,"at":waiting.at}
-	waiting.seq = point.seq
-	waiting.at = point.at
 	if not decision.is_empty() and waiting.get("geometry") != _local_basis.call(intent.area,last.seq,waiting.get("geometry","")):
 		return true
 	for member in actors + [intent.slot] + intent.get("cargo",[]):
-		var delta: Dictionary = facts.changes(member,["placement","present","body_limits","stress_limits","reservation","members"],last,point,1)
-		if not delta.get("changes",[]).is_empty():
-			return true
+		var delta: Dictionary = facts.changes(member,["placement","present","body_limits","stress_limits","reservation","members","hull"],last,point,1)
+		if delta.status not in ["ok","partial"]: return false
+		if not delta.get("changes",[]).is_empty(): return true
+	waiting.seq = point.seq
+	waiting.at = point.at
 	return false
 
 func collect() -> void:
-	for id in _suspended.keys():
-		_resume(id,_agreement.call(id) if id.begins_with("joint/") else {})
+	# Restoring the timer is sufficient. A pause is not a resource release.
+	if not _suspended.is_empty() or not _freed.is_empty() or not _released.is_empty():
+		_reconsider(facts.cursor(),_released.keys())
+		_released.clear()
 
 func _release(id: String, task: Dictionary) -> void:
+	_drop(id,task)
 	if task.get("reserved_here",false):
 		permits.withdraw.call(JSON.stringify(["release",id]),task.slot,task.token,task.actor)
 	permits.release_motion.call(id)
@@ -323,29 +403,10 @@ func _end_wait(id: String) -> void:
 	_suspended.erase(id)
 	_release(id,waiting.task)
 
-func start(id: String, actor: String, slot: String, token: String, entering: bool, samples: Array, target: Dictionary, pose: String, choice: Dictionary, revision := 0) -> Dictionary:
-	if id.begins_with("joint/") or choice.has("passive") or choice.has("suspended") or not choice.get("participants",[]) is Array or not choice.get("together",{}) is Dictionary:
-		return {"status":"invalid_permission"}
-	if not choice.get("participants",[]).is_empty() or not choice.get("together",{}).is_empty():
-		return {"status":"invalid_permission"}
-	if not choice.get("variation",{}) is Dictionary or not choice.get("gates",{}) is Dictionary or not choice.get("until",0) is int:
-		return {"status":"invalid_motion"}
-	if not _placement(target) or pose.is_empty() or not choice.get("cargo",[]) is Array:
-		return {"status":"invalid_motion"}
-	if entering and (target.get("host") != slot or target.get("relation") != "occupant"):
-		return {"status":"invalid_target"}
-	if not entering and target.has("host"):
-		return {"status":"invalid_exit"}
-	var task := {"actor":actor,"slot":slot,"token":token,"enter":entering,"choice":choice,
-		"samples":samples,"target":target,"pose":pose}
-	return _schedule_motion(id,task.duplicate(true),revision,false)
-
 func _permission(id: String, task: Dictionary, at: int) -> Dictionary:
-	var slot: Dictionary = facts.read(task.slot,["hull","support","passage"]).get("facts",{})
-	if task.enter and not slot.get("hull",{}).get("usable",true): return {"status":"interrupted"}
-	if not task.enter and slot.get("hull",{}).get("trapped",false): return {"status":"interrupted"}
+	if task.has("expense") and task.has("lease") and not cost.current.call(task.expense): return {"status":"outside_permission"}
 	var risk := 0.0
-	if not task.choice.get("participants",[]).is_empty():
+	if id.begins_with("joint/"):
 		var rating := Rules.span(_methods.get(task.choice.get("method"),{}).get("risk"))
 		if rating.is_empty():
 			return {"status":"missing_risk"}
@@ -400,14 +461,75 @@ func _schedule_motion(id: String, task: Dictionary, revision: int, retime: bool)
 		return grant
 	if mini(grant.until,task.choice.get("until",grant.until)) <= point.at:
 		return {"status":"expired"}
-	if not task.choice.get("participants",[]).is_empty() and task.samples.back().at > mini(grant.until,task.choice.until):
+	if task.samples.back().at > mini(grant.until,task.choice.until):
 		return {"status":"expired"}
+	var decision: Dictionary = _agreement.call(id)
+	if decision.is_empty(): return {"status":"consent_required"}
+	if point.at>=decision.start_before: return {"status":"expired"}
+	var duration: int = task.samples.back().at-point.at
+	var demands := {}
+	for actor in decision.signers: demands[actor] = {"us":duration}
+	var attempt := JSON.stringify([id,revision,point.at,point.seq])
+	var quote: Dictionary = cost.quote.call(id,decision.intent,0,attempt,demands)
+	if quote.is_empty(): return {"status":"outside_permission"}
+	# A release can wake us before D1 opens the settlement round. Renew
+	# eligibility for the same attempt and signers inside D2's selection.
+	var current := func():
+		var now: int = facts.cursor().at
+		if now!=point.at or _permission(id,task,now).status!="permitted": return false
+		var scope: Dictionary = _agreement.call(id)
+		if scope.get("intent")!=decision.intent or scope.get("appointments")!=decision.appointments: return false
+		return cost.quote.call(id,scope.intent,0,attempt,demands)==quote
+	permits.request.call(id,_keys(task),current,_receive.bind(id,task,revision,quote),quote)
+	return {"status":"pending_claim"}
+
+func _keys(task: Dictionary) -> Array:
+	var selected := []
+	for actor in [task.actor]+task.choice.participants:
+		for key in ["move"]+_methods[task.choice.method].get("resources",[]): selected.append([actor,key])
+	var cargo := []
+	for item in task.choice.cargo: cargo.append(["device",item.id])
+	return preload("../resources/action_methods.gd").demands(selected+cargo,_methods[task.choice.method],{},cargo)
+
+func _drop(id: String, task: Dictionary) -> void:
+	permits.cancel_claim.call(id)
+	if not task.has("lease"): return
+	var actual := {}
+	for actor in [task.actor]+task.choice.participants:
+		actual[actor] = {"us":maxi(0,mini(facts.cursor().at,task.samples.back().at)-task.began)}
+	cost.settle.call(task.expense,actual)
+	permits.release.call(id,task.lease)
+	task.erase("lease")
+
+func _receive(granted: bool, generation: int, id: String, task: Dictionary, revision: int, quote: Dictionary) -> String:
+	var point: Dictionary = facts.cursor()
+	var decision: Dictionary = _agreement.call(id)
+	if decision.is_empty():
+		_release(id,task)
+		return "returned"
+	if not granted or not cost.hold.call(quote):
+		if _suspended.has(id):
+			if _tighten_wait(id,decision): _suspended[id].reason = "busy"
+			return "returned"
+		var deadline: int = mini(task.choice.until,decision.until)-(task.samples.back().at-point.at)+1
+		deadline = mini(decision.start_before,mini(deadline,task.get("latest",deadline)))
+		if not _park(id,revision,deadline,task,"busy"): _release(id,task)
+		return "returned"
+	task.lease = generation
+	task.expense = quote.attempt
+	task.began = point.at
 	var ticket := submit(id,task.samples.back().at,task,revision,true)
-	if ticket.status == "scheduled":
-		_stop(id,point,false)
-		_suspended.erase(id)
-		_discard(id)
-	return ticket
+	if ticket.status!="scheduled":
+		_release(id,task)
+		return "returned"
+	var suspended: Dictionary = _suspended.get(id,{})
+	if suspended.has("progress"):
+		suspended.progress.generation = ticket.generation
+		_progress[id] = suspended.progress
+	else: _stop(id,point,false)
+	_suspended.erase(id)
+	_discard(id)
+	return "accepted"
 
 func _discard(id: String) -> void:
 	if _queries.has(id):
@@ -431,36 +553,53 @@ func cancel(ticket: Dictionary) -> String:
 		_discard(ticket.id)
 	return status
 
-func _resume(id: String, decision: Dictionary) -> void:
+static func _start_limit(waiting: Dictionary, decision: Dictionary) -> int:
+	var end: int = decision.start_before
+	if not waiting.initial:
+		var path: Array = waiting.task.samples
+		end = mini(end,decision.until-(path.back().at-path.front().at)+1)
+	return end
+
+func _tighten_wait(id: String, decision: Dictionary) -> bool:
 	var waiting: Dictionary = _suspended[id]
-	if id.begins_with("joint/") and decision.is_empty():
+	var end := mini(waiting.until,_start_limit(waiting,decision))
+	if end<=facts.cursor().at:
+		_end_wait(id)
+		return false
+	if end==waiting.until: return true
+	# The old claimant captured the previous timer generation. Retire it
+	# before replacing the timer, even if this recheck still finds a busy hand.
+	permits.cancel_claim.call(id)
+	var ticket: Dictionary = clock.plan(id,waiting.generation,end,{"wait_expiry":true})
+	if ticket.status!="scheduled":
+		_end_wait(id)
+		return false
+	var point: Dictionary = facts.cursor()
+	waiting.generation = ticket.generation
+	waiting.at = point.at
+	waiting.seq = point.seq
+	waiting.until = end
+	return true
+
+func _resume(id: String, decision: Dictionary) -> void:
+	if decision.is_empty():
 		_end_wait(id)
 		return
-	if waiting.get("initial",false):
+	if not _tighten_wait(id,decision): return
+	var waiting: Dictionary = _suspended[id]
+	if waiting.initial:
 		clock.cancel(result(id))
 		_suspended.erase(id)
-		_start_joint(id,decision,waiting.generation,waiting.task)
+		_start_joint(id,decision,waiting.generation,waiting.task,waiting.until)
 		return
 	var resumed := _schedule_motion(id,waiting.task.duplicate(true),waiting.generation,true)
-	if resumed.status == "scheduled":
-		if waiting.has("progress"):
-			var progress: Dictionary = waiting.progress
-			progress.generation = resumed.generation
-			_progress[id] = progress
-	elif resumed.status not in WAIT:
+	if resumed.status=="pending_claim": return
+	if resumed.status not in WAIT:
 		_end_wait(id)
 	else:
 		waiting.reason = resumed.status
-		if not decision.is_empty():
-			var path: Array = waiting.task.samples
-			var deadline: int = decision.until - (path.back().at - path.front().at) + 1
-			if deadline < waiting.until:
-				if not _park(id,waiting.generation,deadline,waiting.task,resumed.status):
-					_end_wait(id)
-				elif waiting.has("progress"):
-					_suspended[id].progress = waiting.progress
-			else:
-				waiting.geometry = _local_basis.call(decision.intent.area)
+		if resumed.status=="busy": permits.watch.call(id,_keys(waiting.task))
+		else: waiting.geometry = _local_basis.call(decision.intent.area)
 
 # Check only the interval about to be used. A host can move after a prior leg.
 static func _section(task: Dictionary, start_at: int, end: int) -> Dictionary:
@@ -497,7 +636,16 @@ func _motion(job: Dictionary, start_at: int, through: int) -> Dictionary:
 	return motion
 
 func reservation_valid(job: Dictionary) -> bool:
-	return _valid_paths(job.id,job.data) and job.data.samples.front().at<=job.start and job.data.samples.back().at==job.due
+	var task: Dictionary = job.data
+	if not _valid_paths(job.id,task) or task.samples.front().at>job.start or task.samples.back().at!=job.due: return false
+	var paths: Dictionary = task.choice.together.duplicate()
+	paths[task.actor] = task.samples
+	var cut: Dictionary = facts.cursor()
+	for actor in paths:
+		var actual: Dictionary = facts.read(actor,["placement"],cut).get("facts",{})
+		var sample := Track.interpolate(paths[actor],cut.at)
+		if sample.is_empty() or actual.get("placement")!=Track.placement(sample): return false
+	return true
 
 func physical_paths(job: Dictionary) -> Dictionary:
 	# limit() has already chosen and measured the exact publishable interval.
@@ -558,6 +706,7 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	var point: Dictionary = facts.cursor()
 	point.at = job.start
 	var draft = facts.begin(job.id, task.actor, "motion", point, str(job.generation) + "/" + str(at))
+	draft.read(task.slot,["kind","capacity","hull","placement"])
 	draft.cause(task.origin.seq)
 	draft.record = {"outward":"motion","from":job.start,"to":at,"end":final,
 		"active": [task.actor]+task.choice.get("participants",[])}
@@ -591,10 +740,9 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 		# publication. The seat transform at the start may already be stale.
 		if task.enter:
 			var contribution = permits.redeem.call(job.id, task.actor, task.slot, task.token, point)
-			if contribution == null:
-				return reject("obsolete_permit")
+			if contribution.status!="ok": return reject(contribution.status)
 			draft.require("D2")
-			draft.include(contribution)
+			draft.include(contribution.part)
 		draft.set_fact(task.actor, "placement", task.target)
 		draft.set_fact(task.actor, "pose", task.pose)
 		var profile: Dictionary = _methods.get(outcome.motion.method, {})
@@ -615,11 +763,14 @@ func _advanced(job: Dictionary, reply: Dictionary, outcome: Dictionary) -> void:
 		if not facts.read(actor, ["identity"], outcome.point).get("facts", {}).has("identity"):
 			continue
 		actors.append(actor)
+		job.get_or_add("trace",{})[actor] = {"action":job.id,"step":0,"attempt":job.generation,
+			"version":task.choice.get("revision",1)}
 		var path: Array = paths[actor]
 		var distance := 0.0
 		for i in range(1, path.size()):
 			distance += path[i - 1].point.distance_to(path[i].point)
 		var data := {"distance": distance, "finished": job.due == reply.at and not reply.get("physical",{}).has("stopped")}
+		job.trace[actor].outcome = "movement_ended" if data.finished else "motion"
 		feedback.record(actor, job, "motion", job.start, reply, reply, data)
 		if profile.get("effort", 0) > 0 and distance > 0:
 			feedback.record(actor, job, "effort", job.start, reply, reply, {"intensity": profile.effort})
@@ -627,7 +778,7 @@ func _advanced(job: Dictionary, reply: Dictionary, outcome: Dictionary) -> void:
 		feedback.record(task.actor, job, "assisted", job.start, reply, reply)
 	_progress.erase(job.id)
 	if (reply.at < job.due or reply.get("physical",{}).has("stopped")) and not actors.is_empty():
-		_progress[job.id] = {"id": job.id, "generation": job.generation, "actors": actors,
+		_progress[job.id] = {"id": job.id, "generation": job.generation, "actors": actors, "trace":job.trace.duplicate(true),
 			"actor": task.actor, "slot": task.slot, "token": task.token, "enter": task.enter,
 			"effect": reply.effect.duplicate(), "root": reply.root.duplicate(), "seq": reply.seq, "to": reply.at}
 
@@ -637,6 +788,7 @@ func _stop(id: String, point: Dictionary, blocked: bool) -> bool:
 		return false
 	_progress.erase(id)
 	for actor in record.actors:
+		if record.get("trace",{}).has(actor): record.trace[actor].outcome = "stopped"
 		feedback.record(actor, record, "stopped", point.at, point, record)
 	return blocked and record.enter and record.actor in record.actors and permits.interrupted.call(record, point)
 
@@ -652,11 +804,11 @@ func _suspend(job: Dictionary, reason: String) -> bool:
 		if grant.get("token") != task.token or grant.get("holder") != task.actor:
 			return false
 		until = mini(until,grant.until)
-	if not task.choice.get("participants",[]).is_empty():
+	if job.id.begins_with("joint/"):
 		var decision: Dictionary = _agreement.call(job.id)
 		if decision.is_empty():
 			return false
-		until = mini(until,decision.until) - (job.due-job.start) + 1
+		until = mini(decision.start_before,mini(until,decision.until)-(job.due-job.start)+1)
 	if not _park(job.id,job.generation,until,task,reason):
 		return false
 	if _progress.has(job.id):
@@ -682,6 +834,7 @@ func settled(job: Dictionary, reply: Dictionary) -> void:
 		_discard(job.id)
 		if reply.status not in WAIT and reply.status != "applied":
 			may_wait = _stop(job.id, facts.cursor(), reply.status == "blocked" and outcome.get("status") == "blocked")
+	if reply.status!="applied" or reply.at>=job.due: _drop(job.id,job.data)
 	if reply.status in WAIT:
 		if not _suspend(job,reply.status):
 			_stop(job.id,facts.cursor(),false)
@@ -695,7 +848,7 @@ func settled(job: Dictionary, reply: Dictionary) -> void:
 		_progress.erase(job.id)
 
 func capture() -> Dictionary:
-	return {"serial": _serial, "claims":_claims.duplicate(true), "suspended": _suspended.duplicate(true),
+	return {"version":4,"serial": _serial, "claims":_claims.duplicate(true), "suspended": _suspended.duplicate(true),
 		"progress": _progress.duplicate(true), "feedback": feedback.capture()}
 
 static func _valid_paths(id: String, task: Dictionary) -> bool:
@@ -711,9 +864,9 @@ static func _valid_paths(id: String, task: Dictionary) -> bool:
 	if choice.has("carrier_samples") or not choice.get("together",{}) is Dictionary or not choice.get("participants",[]) is Array:
 		return false
 	var partners: Array = choice.get("participants",[])
-	if partners.size() != choice.get("together",{}).size() or id.begins_with("joint/") != (not partners.is_empty()):
+	if partners.size() != choice.get("together",{}).size() or not id.begins_with("joint/"):
 		return false
-	if not partners.is_empty() and (choice.get("action") != id or not choice.get("until") is int):
+	if choice.get("action")!=id or not choice.get("until") is int:
 		return false
 	var seen := {}
 	for actor in partners:
@@ -736,18 +889,16 @@ func restore(saved: Dictionary) -> bool:
 		return false
 	for id in _claims:
 		var claim = _claims[id]
-		if not claim is Dictionary or not claim.get("generation") is int or claim.get("id") != JSON.stringify(["joint",id,claim.generation]):
+		if not claim is Dictionary or not claim.get("generation") is int or claim.get("id") != JSON.stringify(["joint",id,claim.generation,claim.get("signatures",{})]):
 			return false
 		if not claim.get("deadline") is int or not claim.get("until") is int or not claim.get("actor") is String or not claim.get("slot") is String or Rules.span(claim.get("risk")).is_empty():
-			return false
-		var decision: Dictionary = _agreement.call(id)
-		if decision.is_empty() or claim.actor != decision.intent.actor or claim.slot != decision.intent.slot or not decision.intent.enter:
 			return false
 		if pending.get(claim.id) != {"action":id,"slot":claim.slot,"actor":claim.actor,"until":claim.until} or result(id).get("generation",0) != claim.generation:
 			return false
 	var jobs: Dictionary = clock.pending_work()
 	for id in jobs:
 		var job: Dictionary = jobs[id]
+		if job.continuous and (not job.data.has("lease") or not permits.recover.call(id,_keys(job.data),job.data.lease)): return false
 		if job.data.get("wait_expiry",false):
 			if job.continuous or not saved.suspended.has(id):
 				return false
@@ -759,14 +910,9 @@ func restore(saved: Dictionary) -> bool:
 			return false
 		if not item.get("until") is int or not item.get("initial") is bool:
 			return false
-		if id.begins_with("joint/"):
-			var decision: Dictionary = _agreement.call(id)
-			if decision.is_empty() or item.until > decision.until or not item.get("geometry") is String:
-				return false
-			if not item.task.is_empty() and (item.task.get("actor") != decision.intent.actor or item.task.get("slot") != decision.intent.slot):
-				return false
+		if not item.get("geometry") is String: return false
 		if item.get("initial",false):
-			if not id.begins_with("joint/") or item.has("progress"):
+			if not (id.begins_with("joint/") or id.begins_with("reserve/")) or item.has("progress"):
 				return false
 			if not item.task.is_empty() and (not item.task.get("reserved_here",false) or not item.task.get("token") is String or not item.task.get("slot") is String or not item.task.get("actor") is String):
 				return false
@@ -774,6 +920,7 @@ func restore(saved: Dictionary) -> bool:
 			return false
 		if not item.get("seq") is int or item.seq > facts.cursor().seq:
 			return false
+		if item.reason=="busy" and item.task.has("choice"): permits.watch.call(id,_keys(item.task))
 		var expiry: Dictionary = jobs.get(id,{})
 		if expiry.is_empty() or not expiry.data.get("wait_expiry",false) or expiry.generation != item.get("generation") or expiry.due != item.until:
 			return false
@@ -814,3 +961,38 @@ func close() -> void:
 	_constraint = Callable()
 	passage = null
 	permits.clear()
+
+func next_at() -> int:
+	var due := -1
+	for claim in _claims.values():
+		due = claim.deadline if due<0 else mini(due,claim.deadline)
+	return due
+
+func collect_due(point: Dictionary) -> Dictionary:
+	for id in _claims.keys():
+		var claim: Dictionary = _claims[id]
+		if claim.deadline>point.at: continue
+		var reply: Dictionary = permits.result.call(claim.id)
+		if reply.status=="pending": permits.cancel.call(reply)
+		if reply.status=="applied": permits.withdraw.call(JSON.stringify(["release",id]),claim.slot,reply.token,claim.actor)
+		_claims.erase(id)
+		permits.release_motion.call(id)
+	return {}
+
+func applied(_receipts: Dictionary) -> String:
+	return ""
+
+func same_boundary() -> bool:
+	for id in _claims:
+		var scope: Dictionary = _agreement.call(id)
+		var intent: Dictionary = scope.get("intent",{})
+		var claim: Dictionary = _claims[id]
+		if scope.get("signatures")!=claim.signatures: return false
+		if scope.start_before<claim.deadline: return false
+		if intent.get("actor")!=claim.actor or intent.get("slot")!=claim.slot or not intent.get("enter",false): return false
+	for id in _suspended:
+		var waiting: Dictionary = _suspended[id]
+		var decision: Dictionary = _agreement.call(id)
+		if decision.is_empty() or waiting.until>_start_limit(waiting,decision): return false
+		if not waiting.task.is_empty() and (waiting.task.get("actor")!=decision.intent.actor or waiting.task.get("slot")!=decision.intent.slot): return false
+	return true

@@ -111,6 +111,14 @@ static func add(book: Dictionary, kind: String, data: Dictionary, now: int, cata
 	for prev in row.conflicts:
 		book.rows[prev].conflicts.append(id)
 		touched.append(prev)
+	row.created = book.revision+1
+	for field in ["appointment","judgement","action_trace","signal_cue"]:
+		if not row.raw.has(field): continue
+		if (kind=="B2" and field in ["action_trace","signal_cue"]) or (kind=="B1" and field=="judgement") or (kind=="C2" and field=="appointment"):
+			row[field] = row.raw[field].duplicate(true)
+		row.raw.erase(field)
+		data = data.duplicate()
+		data.erase(field)
 	book.rows[id] = row
 	book.events.append({"id":id,"at":now,"input":data.duplicate(true),"kind":kind,"episode":episode})
 	change(book,touched,"formed",now)

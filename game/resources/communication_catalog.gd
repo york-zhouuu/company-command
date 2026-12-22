@@ -29,6 +29,7 @@ func freeze(source: Dictionary) -> String:
 		var row = source.channels[key]
 		if not key is String or key.is_empty() or not row is Dictionary or not row.get("mode") in MODES:
 			return "invalid_medium"
+		if not preload("action_methods.gd").valid_sharing(row): return "channel_sharing/"+key
 		for field in ["capacity", "duration", "ttl", "retain", "retry"]:
 			if not row.get(field) is int or row[field] <= 0:
 				return "invalid_channel/" + field

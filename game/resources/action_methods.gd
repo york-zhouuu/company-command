@@ -1,0 +1,95 @@
+extends RefCounted
+## Content-owned bounds. Never consult deployment, inventory or an actor’s private history.
+var _terms := {}
+
+func freeze(modules: Dictionary, equipment: Dictionary, medical) -> String:
+	var sources := {"motion":{"":{"methods":modules.get("E3",{}).get("methods",{}),"version":modules.get("E3",{}).get("version",1)}},
+		"rescue":{"":{"methods":medical.methods,"version":medical.version}},"equipment":equipment,
+		"vehicle":modules.get("G6",{}).get("vehicles",{})}
+	for family in sources:
+		for model in sources[family]:
+			var entry: Dictionary = sources[family][model]
+			for name in entry.get("methods",{}):
+				var m: Dictionary = entry.methods[name]
+				if not valid_sharing(m): return "method_sharing/"+name
+				var phases := []
+				for step in m.get("steps",[{}]):
+					if not valid_sharing(step): return "step_sharing/"+name
+					var skills: Dictionary = step.get("skills",m.get("skills",{})).duplicate(true)
+					var primary: String = step.get("skill",m.get("skill",""))
+					if primary!="":
+						var list: Array = skills.get_or_add("operator",[])
+						if primary not in list: list.append(primary)
+					if not skills.values().all(func(items): return items is Array): return "role_skills/"+name
+					phases.append({"op":step.get("op",step.get("effect",family)),"skills":skills,
+						"resources":step.get("resources",[]),"duration":step.get("duration",0),
+						"units":step.get("units",m.get("units",{})),"support":step.get("support",{}),
+						"formation":step.get("formation",m.get("formation",{}))})
+					var phase: Dictionary = phases.back()
+					for field in ["tool","material","tools","materials","cost","amount","quantity","poses","pose","direction","carry","support","positions","formation","sharing","units","release","time","load","station","resumable"]:
+						if step.has(field) or m.has(field): phase[field] = step.get(field,m.get(field))
+					phase.duration_unit = "us"
+					phase.inputs = inputs(step)
+				var risk = m.get("risk",0)
+				if family=="motion" and m.has("risk"):
+					var span := preload("../traversal/rules.gd").span(risk)
+					if span.is_empty(): return "method_risk/"+name
+					risk = span.back()
+				if not (risk is float or risk is int) or risk<0 or not is_finite(risk): return "method_risk/"+name
+				for cue in m.get("signals",{}).values():
+					if not cue is Dictionary or not cue.get("duration") is int or not cue.get("ttl") is int: return "method_signal/"+name
+					if not valid_sharing(cue): return "signal_sharing/"+name
+					if cue.get("meaning","symbol") not in ["symbol","assessment","direction"] or cue.get("resources",[]).is_empty(): return "method_signal/"+name
+					if cue.get("meaning")=="assessment" and (not (cue.get("risk") is float or cue.get("risk") is int) or cue.risk<0 or not is_finite(cue.risk)): return "signal_risk/"+name
+					if cue.get("meaning")=="direction" and (cue.get("sense") not in ["light","body"] or cue.get("range",0)<=0): return "signal_direction/"+name
+					if cue.get("duration",0)<=0 or cue.get("ttl",0)<=0 or cue.get("sense") not in ["light","sound","body","vibration"] or cue.get("radius",0)<=0 or not cue.get("resources") is Array: return "method_signal/"+name
+				_terms[[family,model,name]] = {"version":entry.get("version",1),"people":m.get("people",1),
+					"roles":m.get("roles",{}),"risk":risk,"steps":phases,"signals":m.get("signals",{}),
+					"resources":m.get("resources",[]),"sharing":m.get("sharing",{}),"positions":m.get("positions",{})}.duplicate(true)
+	return ""
+
+func lookup(family: String, model: String, name: String) -> Dictionary:
+	return _terms.get([family,model,name],{}).duplicate(true)
+
+static func inputs(step: Dictionary) -> Array:
+	var items := []
+	for kind in ["tool","material"]:
+		if not step.has(kind): continue
+		items.append({"kind":kind,"name":step[kind],"quantity":step.get("quantity",1),"unit":step.get("unit","item"),
+			"cost":step.get("cost",0),"cost_unit":step.get("cost_unit","charge")})
+	return items
+
+static func stages(rule: Dictionary) -> Array:
+	var phases := []
+	for step in rule.steps:
+		phases.append({"duration":step.duration+step.get("hold",0),"unit":"us","inputs":inputs(step),
+			"people":step.get("people",rule.get("people",1)),"roles":step.get("roles",rule.get("roles",{})).duplicate(true),
+			"resources":step.get("resources",rule.get("resources",[])).duplicate(true)})
+	return phases
+
+static func valid_sharing(rule: Dictionary) -> bool:
+	var sharing = rule.get("sharing",{})
+	if not sharing is Dictionary: return false
+	for name in sharing:
+		var spec = sharing[name]
+		if not name is String or name.is_empty() or not spec is Dictionary: return false
+		if spec.is_empty(): continue
+		if not spec.get("group") is String or spec.group.is_empty(): return false
+		if not spec.get("size") is int or not spec.get("capacity") is int or spec.size<=0 or spec.capacity<spec.size: return false
+	return true
+
+# The resource identity never includes the compatibility group. An empty
+# step override explicitly restores exclusive use for that operation.
+static func demands(keys: Array, rule: Dictionary, step := {}, exclusive := []) -> Array:
+	var shared: Dictionary = rule.get("sharing",{}).duplicate()
+	shared.merge(step.get("sharing",{}),true)
+	if shared.is_empty(): return keys
+	var result := []
+	for key in keys:
+		var name: String = key[0] if key[0] in ["place","device"] else key[1]
+		var spec: Dictionary = shared.get(name,{})
+		if spec.is_empty() or key in exclusive or name in ["move","support","aid","vehicle","reservation"]:
+			result.append(key)
+		else:
+			result.append({"key":key,"group":spec.group,"size":spec.size,"capacity":spec.capacity})
+	return result

@@ -30,7 +30,7 @@ func input(scope: Dictionary, op: String, request: Dictionary) -> Dictionary:
 			return {"status":"stopped","attempt":old.id}
 		if not s.authority.permits_target(scope.actor,original.target,original.channel,s.now) or s.now >= original.until:
 			return {"status":"expired"}
-		if original.has("advance"):
+		if original.has("action_ref"):
 			return {"status":"new_decision_required"}
 		var first: int = request.get("from_part",0)
 		if first < 0 or first >= original.units.size():
@@ -78,8 +78,6 @@ func input(scope: Dictionary, op: String, request: Dictionary) -> Dictionary:
 		return {"status":"unavailable"}
 	if not data.get("attachments",[]).is_empty() and rule.mode in ["voice","shout"]:
 		return {"status":"invalid_medium"}
-	if data.has("advance") and not data.get("attachments",[]).is_empty():
-		return {"status":"invalid_payload"}
 	if rule.mode in ["voice","shout"]:
 		data.parts = s.catalog.sentences.call(data.get("parts",[]))
 		data.sentence_version = 1
@@ -91,7 +89,8 @@ func input(scope: Dictionary, op: String, request: Dictionary) -> Dictionary:
 		if data.target.kind == "person":
 			audience = [data.target.id]
 	var letter: Dictionary = s.records.create(scope.actor,scope.term,scope.owner,data,rule,s.now,audience)
-	if data.kind == "mark" or data.has("advance"):
+	if scope.has("action_ref"): letter.action_ref = scope.action_ref
+	if data.kind == "mark":
 		letter.basis_until = scope.evidence.until
 	return launch(letter)
 
@@ -127,10 +126,7 @@ func permitted(task: Dictionary) -> bool:
 			return false
 		if letter.has("basis_until") and letter.basis_until <= s.now:
 			return false
-		if letter.has("advance"):
-			var grant: Dictionary = s.authority.standing.get(letter.actor,{}).get(letter.advance,{})
-			if grant.get("revision") != letter.revision or grant.until <= s.now:
-				return false
+		if letter.has("action_ref") and not s.action_grant.call(letter.action_ref,task.attempt).get("valid",false): return false
 		if letter.has("original") and not s.reading.redistributable(letter):
 			return false
 		if letter.has("sample") and not s.sharing.may_send(letter.sample):
@@ -151,6 +147,8 @@ func permitted(task: Dictionary) -> bool:
 # Working includes committed transmissions until their receipt is adopted.
 func _occupied(channel: String) -> int:
 	var count := 0
+	for task in host.pending_media.values():
+		if task.domain=="network" and task.channel==channel and task.stage in ["send","relay"]: count += 1
 	for id in host.working:
 		var task: Dictionary = host.working[id].task
 		if task.domain=="network" and task.channel==channel and task.stage in ["send","relay"]:
@@ -196,7 +194,9 @@ func dispatch(task: Dictionary) -> void:
 		_defer(task,"queued")
 		return
 	task.recipient = letter.target.duplicate(true)
-	var output: String = s.start(task)
+	s.start(task)
+
+func started(task: Dictionary, output: String) -> void:
 	if output == "busy":
 		_defer(task,"occupied")
 	elif output != "started":
@@ -529,7 +529,7 @@ func _retry(letter: Dictionary, channel: String, tries: int, grant: Dictionary) 
 	if tries >= rule.get("retries",0):
 		return ""
 	var choices: Array = rule.get("alternatives",[])
-	if tries < choices.size() and not grant.is_empty() and not letter.has("advance") and not letter.has("sample") and not letter.has("ack"):
+	if tries < choices.size() and not grant.is_empty() and not letter.has("action_ref") and not letter.has("sample") and not letter.has("ack"):
 		if host.authority.sender(grant,letter.target,choices[tries]):
 			return choices[tries]
 	return channel

@@ -81,6 +81,12 @@ func connect_all(saved: Dictionary) -> String:
 			if spec.has("authorize") and name in spec.get("proof_for",[]):
 				_specs[source].get_or_add("approvals",{})[id] = spec.authorize
 		spec.links = links
+	# Pass only immutable instance facts. Sealed records are scoped separately.
+	var identity := _identity.duplicate()
+	identity.erase("sealed")
+	identity.erase("admissions")
+	identity.erase("prior_opening")
+	identity.erase("empty_evidence")
 	for id in _order:
 		var spec: Dictionary = _specs[id]
 		var own := {}
@@ -88,7 +94,13 @@ func connect_all(saved: Dictionary) -> String:
 			if key.get_slice(".",0) == id: own[key] = saved[key]
 		if spec.has("register"):
 			_entries[id].sealed_info = _identity.get("sealed",{}).get(spec.register,{})
-		_entries[id].attach(_identity,_queue.scope(id),spec.links,spec.get("approvals",{}),own)
+		var own_identity := identity.duplicate()
+		own_identity.admission = _identity.get("admissions",{}).get(id,"")
+		if spec.get("opening_guard",false):
+			own_identity.prior_opening = _identity.get("prior_opening",false)
+			own_identity.empty_evidence = _identity.get("empty_evidence",{}).get(id,{}).duplicate()
+		own_identity.make_read_only()
+		_entries[id].attach(own_identity,_queue.scope(id),spec.links,spec.get("approvals",{}),own)
 	return ""
 
 func legacy_defaults(keys: Array) -> void:
@@ -162,11 +174,17 @@ func capture() -> Dictionary:
 	return result
 
 func evidence(states: Dictionary, point: Dictionary) -> Dictionary:
+	var result := _collect_evidence(states,point)
+	for id in _order: _entries[id].end_evidence()
+	return result
+
+func _collect_evidence(states: Dictionary, point: Dictionary) -> Dictionary:
 	var records := {}
 	for id in _order:
 		var own := {}
 		for key in states:
 			if key.get_slice(".",0) == id: own[key] = states[key]
+		_entries[id].begin_evidence(point,own)
 		var record: Dictionary = _entries[id].proof(own)
 		if record.has("error"): return {"error":id + "/" + record.error}
 		records[id] = record

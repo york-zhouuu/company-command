@@ -1,6 +1,7 @@
 extends RefCounted
 ## P2/P5. Only the endpoint bound to the current appointment can be used.
 var _gear: WeakRef
+var backup: Callable
 var _directory
 
 func _init(provider, appointments) -> void:
@@ -80,7 +81,7 @@ func _resolve(actor: String, channel: String, rule: Dictionary, op: String, cut:
 			if station.get("kind")!="component" or station.placement.get("host")!=host or not station.hull.get("usable",false): return {}
 			if binding.get("station")!=seat: return {}
 	var permit: Dictionary = row.service.get("backup",{}).get(fn,{})
-	if target.is_empty() or permit.get("target")!=target or permit.get("actor")!=actor or permit.get("term")!=grant.term or permit.get("until",0)<=now or permit.get("channel")!=channel or permit.get("epoch")!=row.service.epoch:
+	if permit.is_empty() or not backup.call(permit,now) or target.is_empty() or permit.get("target")!=target or permit.get("actor")!=actor or permit.get("term")!=grant.term or permit.get("until",0)<=now or permit.get("channel")!=channel or permit.get("epoch")!=row.service.epoch:
 		permit = {}
 	var use: Dictionary = service.capacity(item,fn,cut,permit)
 	if use.is_empty():
@@ -142,6 +143,7 @@ func contribute(group, action: Dictionary, count := 0) -> bool:
 		if not after.service.get("backup",{}).has(action.primary):
 			return false
 		var allowance: Dictionary = after.service.backup[action.primary]
+		if not backup.call(allowance,cut.at) or allowance.remaining<action.cost or allowance.time<action.duration: return false
 		allowance.remaining -= action.cost
 		allowance.time -= action.duration
 	if count>0:
