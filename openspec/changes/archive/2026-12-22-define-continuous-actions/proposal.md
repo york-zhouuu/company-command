@@ -1,6 +1,6 @@
 # 正式版本 · 持续行动公共能力与执行边界修复
 
-[先看概要设计](design.md) · [代码依据与替换范围](impact.md) · [跨模块分工](../../../模块概要设计/跨模块交接.md#持续行动公共能力) · [详细设计](detailed-design.md) · [规格](specs/依据.md) · [开发组](tasks.md) · [独立审阅](review.md)
+[先看概要设计](design.md) · [代码依据与替换范围](impact.md) · [跨模块分工](../../../../模块概要设计/跨模块交接.md#持续行动公共能力) · [详细设计](detailed-design.md) · [规格](specs/依据.md) · [开发组](tasks.md) · [独立审阅](review.md)
 
 **大型公共架构 · 第二次讨论。** 概要方向已确认。下文列正式版本的变更范围，用户已确认个人授权取舍，授权独立复阅后实施，含 R3、R4、R5。
 
@@ -44,10 +44,10 @@
 
 - [通行 P8](specs/traversal-and-pathfinding/spec.md)、[调度 T12](specs/simulation-event-scheduling/spec.md)、[传播 B1-6](specs/battle-message-delivery/spec.md)、[记忆 M6](specs/personal-memory/spec.md) 同步变更。原方前移包括 G6 冻结方法、独行和个人预留转让、施救者为伤员取得专用预留、E5 本步裁前资格及按实际操作人启用备用设备。E2 以真实停止形成外显。U16 沿用公开清单并核私有片。
 
-- [救援执行 S.2–6、S.8–10](../../specs/rescue-execution/spec.md)与[装备现场作业 EW.2–6、EW.8–10](../../specs/equipment-fieldwork/spec.md)改用共同决定、占用、续办和存取约定。专项步骤、接手条件与实际消耗仍归原方。
-- [联合行动本人决定](../fix-joint-action-authority/specs/traversal-and-pathfinding/spec.md)的共同部分由 D1 新规格承接，通行规格保留真实运动、授权引用和现场复核。先同步原修复，再按本次通行增量移除分散的共同条款并保留运动专属约束，禁止两份规格同时维护同一规则。
+- [救援执行 S.2–6、S.8–10](../../../specs/rescue-execution/spec.md)与[装备现场作业 EW.2–6、EW.8–10](../../../specs/equipment-fieldwork/spec.md)改用共同决定、占用、续办和存取约定。专项步骤、接手条件与实际消耗仍归原方。
+- [联合行动本人决定](../../fix-joint-action-authority/specs/traversal-and-pathfinding/spec.md)的共同部分由 D1 新规格承接，通行规格保留真实运动、授权引用和现场复核。先同步原修复，再按本次通行增量移除分散的共同条款并保留运动专属约束，禁止两份规格同时维护同一规则。
 - X4 在 T11、T12 下补齐同批申请的收齐时机。D5 交生效约束，B2/B3 交按人可用的条件依据。B1 受理已授权后续并返回实际停止结果。供给约定、采用及旧入口退出见[规格索引](specs/依据.md)。
-- [车辆处置 I.2–I.11](../define-vehicle-damage/specs/vehicle-intervention/spec.md)由并行 H3 变更引用公共约定并实现专项采用。B1、B3 接受资源裁决及真实取消结果，保留[通信 B1-4–6](../../specs/battle-message-delivery/spec.md)、[阅读与个人记忆 M5–6](../../specs/personal-memory/spec.md)和[B2 辨认 P11](../../specs/personal-perception/spec.md)。不改传播、整句听辨、记忆或玩家披露规则。
+- [车辆处置 I.2–I.11](../../define-vehicle-damage/specs/vehicle-intervention/spec.md)由并行 H3 变更引用公共约定并实现专项采用。B1、B3 接受资源裁决及真实取消结果，保留[通信 B1-4–6](../../../specs/battle-message-delivery/spec.md)、[阅读与个人记忆 M5–6](../../../specs/personal-memory/spec.md)和[B2 辨认 P11](../../../specs/personal-perception/spec.md)。不改传播、整句听辨、记忆或玩家披露规则。
 
 ## Impact
 

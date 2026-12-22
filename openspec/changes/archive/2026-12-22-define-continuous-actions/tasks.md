@@ -202,7 +202,7 @@
 
 ## 实施依据
 
-相对路径以 [game](../../../game) 为起点。对应 501976c 工作树，共同生效的 R3–5 见[原修复分组](../fix-runtime-dependencies-and-access/tasks.md#本次共同切换的源码依据)。以下为实际源码交接，未运行游戏。
+相对路径以 [game](../../../../game) 为起点。对应 501976c 工作树，共同生效的 R3–5 见[原修复分组](../../fix-runtime-dependencies-and-access/tasks.md#本次共同切换的源码依据)。以下为实际源码交接，未运行游戏。
 
 | 任务 | 原方、消费与反馈 |
 | --- | --- |
@@ -216,7 +216,7 @@
 | 4.8–11、4.14–15 | action/entry._install_work 将 E3.equipment 和 E3.vehicle 分别接入 equipment_work。持有后才以当步提交权接 E5、H3，实际停止优先于完成。consent.backup、check_backup 交 E5 端点核权。H3 工位、再损、车辆后果和 4.9 由原方保留。 |
 | 5.1–8、5.13–14 | media_operation、resource_use.media、communication 的 service、access、network、sharing 与 reading_work 共用待裁、领取、实际停止。B3 按 read_close 收旧工作终态，不替旧任续读。E3.media 另按需装配。 |
 | 6.1–12、6.15–23 | runtime/assembly.evidence、participant、persistence/archive 给原方同点窗口。authority_entry、reservation_entry、action/entry、command/orders_entry、communication、perception、memory 各自核本方分片和 action_proof。world/world.action_receipt 核实际效果及投入。E3._finished 区分已付、停止与成功，旧档不补猜。 |
-| 6.13–14 | 正式模块声明、就绪挂接和恢复入口一同采用。见[上下游](../../../模块概要设计/跨模块交接.md#持续行动实施接线)、[模块进度](../../../模块概要设计/模块概要设计.md#模块进度依据)、两份 HTML 和 [H3 并行交接](../define-vehicle-damage/并行交接.md#持续行动与个人授权)。 |
+| 6.13–14 | 正式模块声明、就绪挂接和恢复入口一同采用。见[上下游](../../../../模块概要设计/跨模块交接.md#持续行动实施接线)、[模块进度](../../../../模块概要设计/模块概要设计.md#模块进度依据)、两份 HTML 和 [H3 并行交接](../../define-vehicle-damage/并行交接.md#持续行动与个人授权)。 |
 
 回退按授权与来源、调度和资源、实际工序与媒体、原方存取及文档分别识别差异。已共同采用的接口和原方分片必须一道撤回，不能混用代次。未获提交授权，不以整树回退覆盖 H3、X2、X3 或独立研究。归档时先同步 R3–5 与本变更最终接口，再由各专项归档自身条款，其他修复组未完成前不归档整份第一批变更。
 

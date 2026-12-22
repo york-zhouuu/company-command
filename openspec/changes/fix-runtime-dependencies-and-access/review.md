@@ -34,7 +34,7 @@
 
 ## R3–5 共同实施范围
 
-用户授权与 [持续行动](../define-continuous-actions/detailed-design.md#与并行变更共同生效) 共同实施。基线 501976c。保留 R3–5 的时序、车位方向与兑现、媒体身份和原用途恢复，一次切换到最终授权和占用接口。H3 4.9 由车辆方保留。R1、R2、R6 不在本次授权范围。
+用户授权与 [持续行动](../archive/2026-12-22-define-continuous-actions/detailed-design.md#与并行变更共同生效) 共同实施。基线 501976c。保留 R3–5 的时序、车位方向与兑现、媒体身份和原用途恢复，一次切换到最终授权和占用接口。H3 4.9 由车辆方保留。R1、R2、R6 不在本次授权范围。
 
 ### v5.1 定向设计复阅 · 501976c
 
@@ -42,12 +42,16 @@
 
 ## 实施复阅 · 501976c 工作树
 
-仅 R3–5 与[持续行动实施记录](../define-continuous-actions/review.md)共同实施。ca_seat_review 逐轮复核了 R3、R4，CA-seat-v5 确认车位失效阻塞已消除。r5_media 的 CA-media-v3 确认 R5 恢复期收口。当前恢复接线与后续通信由持续行动组 5、6 承接。R1、R2、R6 及并行 H3 专项不据此宣告完成。
+仅 R3–5 与[持续行动实施记录](../archive/2026-12-22-define-continuous-actions/review.md)共同实施。ca_seat_review 逐轮复核了 R3、R4，CA-seat-v5 确认车位失效阻塞已消除。r5_media 的 CA-media-v3 确认 R5 恢复期收口。当前恢复接线与后续通信由持续行动组 5、6 承接。R1、R2、R6 及并行 H3 专项不据此宣告完成。
 
 ### 共同实施定向复阅
 
-501976c 工作树。R3.7 采用 E3.collect 和 occupancy.same_boundary，R4 对接承托换手、原座释放与 D2 原证，R5 绑定真实通信、个人阅读和独立资料保管。ca_x2_join、work_final、media_final、save_final 对应处置见[同一轮分组记录](../define-continuous-actions/review.md#实施复阅--501976c-工作树)。未触及 R1、R2、R6 的独立完成判定。
+501976c 工作树。R3.7 采用 E3.collect 和 occupancy.same_boundary，R4 对接承托换手、原座释放与 D2 原证，R5 绑定真实通信、个人阅读和独立资料保管。ca_x2_join、work_final、media_final、save_final 对应处置见[同一轮分组记录](../archive/2026-12-22-define-continuous-actions/review.md#实施复阅--501976c-工作树)。未触及 R1、R2、R6 的独立完成判定。
 
 ### R3–5 交付
 
-501976c 工作树，delivery_final 与 auth_final 完成[共同交付复阅](../define-continuous-actions/review.md)。R3.5 已在 occupancy._schedule_motion 的裁决资格回调重取同轮额度。R4 转让采用受让人实际通行依据，R5 按用途恢复。共享量、等待修订及恢复的直接传播已收口。本次 R3–5 无剩余实质阻塞，其他组及整个变更的归档条件不在本次结论内。没有测试或运行结论。
+501976c 工作树，delivery_final 与 auth_final 完成[共同交付复阅](../archive/2026-12-22-define-continuous-actions/review.md)。R3.5 已在 occupancy._schedule_motion 的裁决资格回调重取同轮额度。R4 转让采用受让人实际通行依据，R5 按用途恢复。共享量、等待修订及恢复的直接传播已收口。本次 R3–5 无剩余实质阻塞，其他组及整个变更的归档条件不在本次结论内。没有测试或运行结论。
+
+### R3–5 独立提交复阅
+
+以 501976c 为基线，review_stage_restore、review_stage_media、review_stage_work 分别复阅登记及恢复、通信阅读、工序和车位共用依赖。工序恢复分项投料与本人版本后复阅通过，见[归档处置](../archive/2026-12-22-define-continuous-actions/review.md#归档与独立发布复阅--2026-12-22)。R1、R2、R6 未纳入此次交付，组 7 只随已交付的用途更新，整体保持开放。

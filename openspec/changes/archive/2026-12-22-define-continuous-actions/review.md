@@ -1,6 +1,6 @@
 # 独立审阅与决定 · 持续行动公共能力
 
-[详细设计](detailed-design.md) · [规格](specs/依据.md) · [开发组](tasks.md) · [双方责任](../../../模块概要设计/跨模块交接.md#持续行动公共能力)
+[详细设计](detailed-design.md) · [规格](specs/依据.md) · [开发组](tasks.md) · [双方责任](../../../../模块概要设计/跨模块交接.md#持续行动公共能力)
 
 ## 审阅范围与结论
 
@@ -22,16 +22,16 @@
 
 | 编号、来源 | 已确认的触发和影响 | 责任与 v2 处置 |
 | --- | --- | --- |
-| A · ca_handoff、ca_authority，原供给缺失 | [consent](../../../game/action/consent.gd#L168) 要有同伴，[独行](../../../game/action/occupancy.gd#L326) 依赖外来采样。[reservations](../../../game/action/reservations.gd#L157) 的普通入口拒绝被动者，协助方只能兑现。转让也只收齐意愿 | U02–05。D1 受理单人、双方转让及各施救者决定，E3 生成运动并提出申请，D2 区分施救者和伤员并取 E4 评估，E2 确认。1.18–19、2.11–12、4.12–13 |
-| B · ca_authority、ca_handoff，替换会丢前置 | [医疗方法](../../../game/resources/medical_catalog.gd#L65) 未交队形和承载，D1 缺可信方法。删除轨迹后无法执行 | U01、04、08–09。G6 冻结版本、分工、风险与执行方法，C2、H4、E3 采用。D1、D2 在裁决前有独立依据。1.15–17、6.17 |
-| C · ca_authority，知情与因果 | [位移反馈](../../../game/action/occupancy.gd#L620) 发生在共同移动之后。[个人回执](../../../game/perception/inputs.gd#L3) 只证接收。旧工种的名单查询和暂停可绕过本人依据 | U12、15。E3 先独立示意，B2 按真实线索辨认，B3 限定交个人视图。邀请、参与、领取分离。1.12–14、1.20、3.17–18 |
-| D · ca_timing、ca_authority，双重授权 | [旧提前报告](../../../game/action/communication_authority.gd#L25) 与 [network 对未发段的复核](../../../game/communication/network.gd#L130) 依赖 B1 私存授权。晚触发、换通道或撤权可能漏撤、多发 | U13。D1 唯一授权，E3 交触发、取消，B1 核原关联与未发段。保留已发传播，退出 standing 和自报 advance。3.7–10、3.16、5.9–12、6.6、6.17 |
-| E · ca_timing、ca_handoff，先后相互依赖 | [车辆工序](../../../game/vehicles/intervention.gd#L35) 与 [实物操作](../../../game/equipment/workshop.gd#L102) 取得后才查耗材。缺料者会阻塞同刻正当请求 | U09 裁前核本步真实份量和资格。U10 保留已占用才允许的 K6 同步贡献。2.14–17、4.9–11 |
-| F · ca_timing，回调及容量 | [保存先推进](../../../game/runtime/session.gd#L179) 会切开输入。[通知完才查后继](../../../game/runtime/agenda.gd#L63) 可过早结算。[频道](../../../game/communication/network.gd#L151) 原来只算在办，派发后新重试可能无闹钟 | U06–07。X4 保存遇未决输入先返回忙，必要后继先于观察。B1 划频道名额并在回交后重排。2.2–4、2.13、5.11–12 |
-| G · ca_authority、ca_handoff，消耗与授权 | [装备启用备用功能](../../../game/equipment/workshop.gd#L237) 取拟删除的投票。各工种自行比较预算，D1 缺已付回执，重试或换人可能误算 | U09、11、13、16。D1 按项核个人额度，E3 交实际操作者与已成引用，B1 交尝试，E5 核原件余量。3.14–16、4.14–15、6.18 |
-| H · ca_timing，失权后结果丢失 | [换任清理](../../../game/memory/service.gd#L92) 会关闭旧入口，待结取消可能丢失终态 | U14。B1、E3 各交只含原操作的收尾，B3 独立处理。5.13–14、6.7–8、6.18 |
-| I · ca_handoff、ca_timing，迁移入口 | [X2 清单](../../../game/persistence/archive.gd#L90) 不走旧导入，[X4](../../../game/runtime/session.gd#L87) 直比回执或跳过旧开局。E5、H4、B3 代写 E3 空片 | U16。保留清单及公开回执，原方在恢复时解释私有片，旧开局非空须在跳过比对之前拒绝。6.15–18，R6、战役保存和车辆旧档归原方 |
-| J · ca_handoff，反馈脱节 | [E2 外显](../../../game/world/disclosure.gd#L74) 只看计划结束，途中实际停止仍能显示在动 | U11、15。E2 采用真实停止与已成段，B4 维持原可见权限。4.16 和车辆方 5.2 |
+| A · ca_handoff、ca_authority，原供给缺失 | [consent](../../../../game/action/consent.gd#L168) 要有同伴，[独行](../../../../game/action/occupancy.gd#L326) 依赖外来采样。[reservations](../../../../game/action/reservations.gd#L157) 的普通入口拒绝被动者，协助方只能兑现。转让也只收齐意愿 | U02–05。D1 受理单人、双方转让及各施救者决定，E3 生成运动并提出申请，D2 区分施救者和伤员并取 E4 评估，E2 确认。1.18–19、2.11–12、4.12–13 |
+| B · ca_authority、ca_handoff，替换会丢前置 | [医疗方法](../../../../game/resources/medical_catalog.gd#L65) 未交队形和承载，D1 缺可信方法。删除轨迹后无法执行 | U01、04、08–09。G6 冻结版本、分工、风险与执行方法，C2、H4、E3 采用。D1、D2 在裁决前有独立依据。1.15–17、6.17 |
+| C · ca_authority，知情与因果 | [位移反馈](../../../../game/action/occupancy.gd#L620) 发生在共同移动之后。[个人回执](../../../../game/perception/inputs.gd#L3) 只证接收。旧工种的名单查询和暂停可绕过本人依据 | U12、15。E3 先独立示意，B2 按真实线索辨认，B3 限定交个人视图。邀请、参与、领取分离。1.12–14、1.20、3.17–18 |
+| D · ca_timing、ca_authority，双重授权 | [旧提前报告](../../../../game/action/communication_authority.gd#L25) 与 [network 对未发段的复核](../../../../game/communication/network.gd#L130) 依赖 B1 私存授权。晚触发、换通道或撤权可能漏撤、多发 | U13。D1 唯一授权，E3 交触发、取消，B1 核原关联与未发段。保留已发传播，退出 standing 和自报 advance。3.7–10、3.16、5.9–12、6.6、6.17 |
+| E · ca_timing、ca_handoff，先后相互依赖 | [车辆工序](../../../../game/vehicles/intervention.gd#L35) 与 [实物操作](../../../../game/equipment/workshop.gd#L102) 取得后才查耗材。缺料者会阻塞同刻正当请求 | U09 裁前核本步真实份量和资格。U10 保留已占用才允许的 K6 同步贡献。2.14–17、4.9–11 |
+| F · ca_timing，回调及容量 | [保存先推进](../../../../game/runtime/session.gd#L179) 会切开输入。[通知完才查后继](../../../../game/runtime/agenda.gd#L63) 可过早结算。[频道](../../../../game/communication/network.gd#L151) 原来只算在办，派发后新重试可能无闹钟 | U06–07。X4 保存遇未决输入先返回忙，必要后继先于观察。B1 划频道名额并在回交后重排。2.2–4、2.13、5.11–12 |
+| G · ca_authority、ca_handoff，消耗与授权 | [装备启用备用功能](../../../../game/equipment/workshop.gd#L237) 取拟删除的投票。各工种自行比较预算，D1 缺已付回执，重试或换人可能误算 | U09、11、13、16。D1 按项核个人额度，E3 交实际操作者与已成引用，B1 交尝试，E5 核原件余量。3.14–16、4.14–15、6.18 |
+| H · ca_timing，失权后结果丢失 | [换任清理](../../../../game/memory/service.gd#L92) 会关闭旧入口，待结取消可能丢失终态 | U14。B1、E3 各交只含原操作的收尾，B3 独立处理。5.13–14、6.7–8、6.18 |
+| I · ca_handoff、ca_timing，迁移入口 | [X2 清单](../../../../game/persistence/archive.gd#L90) 不走旧导入，[X4](../../../../game/runtime/session.gd#L87) 直比回执或跳过旧开局。E5、H4、B3 代写 E3 空片 | U16。保留清单及公开回执，原方在恢复时解释私有片，旧开局非空须在跳过比对之前拒绝。6.15–18，R6、战役保存和车辆旧档归原方 |
+| J · ca_handoff，反馈脱节 | [E2 外显](../../../../game/world/disclosure.gd#L74) 只看计划结束，途中实际停止仍能显示在动 | U11、15。E2 采用真实停止与已成段，B4 维持原可见权限。4.16 和车辆方 5.2 |
 
 ## 复阅及最后三处设计修订
 
@@ -48,11 +48,11 @@ v2、v3 均以 `7cd0295` 加本变更和对应共享交接为审阅对象。仍�
 
 | 编号、来源与性质 | 触发和依据 | v3 采纳与责任 |
 | --- | --- | --- |
-| K · ca_authority，知情越界 | [旧查询](../../../game/action/equipment_work.gd#L98)直返内部步数。原 EW.3 仍允许从待齐等状态推知他人反应 | [EW.3](specs/equipment-fieldwork/spec.md)将流程状态留给办理方，个人只收本人受理结果及 B3 已知进度。E3 按 4.8 采用 3.18，重复请求同限 |
-| L · ca_timing，回调先后影响裁决 | [原派发](../../../game/communication/service.gd#L402)只处理当时已有的队列。到时发送虽与作业同时具备依据，却可能晚一轮争用同一只手 | [B1-6](specs/battle-message-delivery/spec.md)及 U07、U13。E3 处理撤回并通知 B1 在裁前收齐原有资格，B1 分配本轮频道名额后交 D2。新事实触发才进后继。2.4、3.8–10、5.11–12 |
-| M · ca_handoff，资格过晚 | [H3](../../../game/vehicles/intervention.gd#L103)和 [E5](../../../game/equipment/workshop.gd#L198)原预算判断退出后，超出本人授权的工作能使合法请求平手 | [CA1](specs/action-authorization/spec.md)、[CA3](specs/action-resource-arbitration/spec.md)。裁前 D1 只读核本步负担，D2 按引用重核。持有后才核占和开放 K6，E2 确认后据实结清。2.6、2.17–18、3.14–15 |
+| K · ca_authority，知情越界 | [旧查询](../../../../game/action/equipment_work.gd#L98)直返内部步数。原 EW.3 仍允许从待齐等状态推知他人反应 | [EW.3](specs/equipment-fieldwork/spec.md)将流程状态留给办理方，个人只收本人受理结果及 B3 已知进度。E3 按 4.8 采用 3.18，重复请求同限 |
+| L · ca_timing，回调先后影响裁决 | [原派发](../../../../game/communication/service.gd#L402)只处理当时已有的队列。到时发送虽与作业同时具备依据，却可能晚一轮争用同一只手 | [B1-6](specs/battle-message-delivery/spec.md)及 U07、U13。E3 处理撤回并通知 B1 在裁前收齐原有资格，B1 分配本轮频道名额后交 D2。新事实触发才进后继。2.4、3.8–10、5.11–12 |
+| M · ca_handoff，资格过晚 | [H3](../../../../game/vehicles/intervention.gd#L103)和 [E5](../../../../game/equipment/workshop.gd#L198)原预算判断退出后，超出本人授权的工作能使合法请求平手 | [CA1](specs/action-authorization/spec.md)、[CA3](specs/action-resource-arbitration/spec.md)。裁前 D1 只读核本步负担，D2 按引用重核。持有后才核占和开放 K6，E2 确认后据实结清。2.6、2.17–18、3.14–15 |
 
-**并行范围。** 复阅时 [H3 的工作记录](../define-vehicle-damage/review.md)已列第 4 组实际停止与第 5 组个人材料的局内处置，[任务](../define-vehicle-damage/tasks.md)中 4.9、5.2 已勾选，4.7 仍未勾选。保持原方的实际停止、车辆材料、移动与救援缺证处理。车辆公共续办的应用仍由 4.7 负责。相关文件未由本次修改，原方进度以其最新记录为准。若后续改变 U03、U07 或 K6 等约定，重开直接受影响的设计和采用范围。
+**并行范围。** 复阅时 [H3 的工作记录](../../define-vehicle-damage/review.md)已列第 4 组实际停止与第 5 组个人材料的局内处置，[任务](../../define-vehicle-damage/tasks.md)中 4.9、5.2 已勾选，4.7 仍未勾选。保持原方的实际停止、车辆材料、移动与救援缺证处理。车辆公共续办的应用仍由 4.7 负责。相关文件未由本次修改，原方进度以其最新记录为准。若后续改变 U03、U07 或 K6 等约定，重开直接受影响的设计和采用范围。
 
 ## 第三部分的增量审阅
 
@@ -60,7 +60,7 @@ v2、v3 均以 `7cd0295` 加本变更和对应共享交接为审阅对象。仍�
 
 | 阶段、基线与独立来源 | 已读范围及结论 | 触发依据和处置 |
 | --- | --- | --- |
-| 设计 v4 · `501976c` 及未提交的提案、交接 · 独立只读 ca_review_decision_v4 | 组 1、3、6 的个人复查。P13 新引用登记、收取时的过滤和撤权、思考与续行、C1/C3、C4 及并行 X3 的分工无新增阻塞。**阻塞 N**，未复审其余 v3 及并行方整体 | [原反馈](../../../game/action/personal_feedback.gd#L16)留有工作号，[B2](../../../game/perception/attention.gd#L65)可合并感受，[个人页](../../../game/perception/delivery.gd#L29)只交个人片段。v4 新承诺要求两路同源合并，缺少能按本人可辨程度关联动作的依据，可能误归、重复提醒或泄露隐藏工作数 |
+| 设计 v4 · `501976c` 及未提交的提案、交接 · 独立只读 ca_review_decision_v4 | 组 1、3、6 的个人复查。P13 新引用登记、收取时的过滤和撤权、思考与续行、C1/C3、C4 及并行 X3 的分工无新增阻塞。**阻塞 N**，未复审其余 v3 及并行方整体 | [原反馈](../../../../game/action/personal_feedback.gd#L16)留有工作号，[B2](../../../../game/perception/attention.gd#L65)可合并感受，[个人页](../../../../game/perception/delivery.gd#L29)只交个人片段。v4 新承诺要求两路同源合并，缺少能按本人可辨程度关联动作的依据，可能误归、重复提醒或泄露隐藏工作数 |
 | N · v4.1 设计处置 | 采纳，影响 U05、U12、U15、U16，CA7 与 M6 | [U15 动作关联](detailed-design.md#个人入口与实际取得)由 E3 交限定引用，D2 随原反馈采用，B2 按实际辨认关联，B3 交同一份个人证据及修订。混合不可辨只保留个人感受。晚到不重启原动作。1.13、3.11–13、3.18–23、6.20–22 |
 | 设计 v4.1 · `501976c` 与未提交的设计及双向交接 · 独立只读 ca_review_decision_v4 | **定向复阅通过，N 关闭。** 覆盖上述条款、任务和直接传播范围，未复审无关部分、运行表现或其他变更整体 | 确认反馈与个人依据职责、不可辨的合并、晚到的实际获知时间、恢复和重领边界。没有新直接阻塞 |
 
@@ -115,3 +115,13 @@ auth_final 定向审阅 U02、U05、CA4 的引用、转让与本人暂停设计�
 delivery_final 完成交付只读复阅。occupancy._tighten_wait 在新票成立时同步更新代次、时刻、序号和截止，_start_limit 与 same_boundary 对齐，等待与恢复阻塞关闭。auth_final 另行确认 decline 沿用同任期旧签署和原请求，控制修订与恢复依据一致，旧任期不沿用。至此本变更与 R3–5 在所审源码、规格及交接范围内无剩余实质阻塞。上述原问题均在本轮实施及直接传播中处理，原有其他修复、H3 专项、X2 战役和 X3 模型交付不代签。
 
 已接入的产品入口及仍待消费方见 [实施依据](tasks.md#实施依据)。独立结论仅为静态审阅。未运行构建、游戏、模型或测试，不宣称运行表现。未归档、未创建提交或推送。基线是共同参考点，不是可整树回滚的独立提交。
+
+## 归档与独立发布复阅 · 2026-12-22
+
+基线 `501976c`，发布范围为本次 65 份游戏源文件中的持续行动及 R3–5 差异，源码树 `51b1c642`。以独立 Git 索引复阅了从共同工作树分开的部分。保留上方分组依据，以下判断只覆盖拆分影响。
+
+- review_stage_restore 复阅 U16 的旧开局、候选、同点核证和 R3 登记。X2 交导入来源与原件，X4 限定各方核对。独立版本无 X3，D2.assign 后由 D4、B4 观察，X3.results 由并行方登记。未发现拆分阻塞。
+- review_stage_media 复阅组 1、3、5 的 B1、B3、D1、E3、D2 声明、阅读回执、进度通知及恢复。独立版本 B1.message v2 与原凭据版本 1 对应。未发现拆分阻塞。采纳两方的文档意见，区分 D1.action_message 授权与 B1.action_send 收齐。
+- review_stage_work 复阅组 2、4、6 的共用工序。初次分离遗漏了按本人版本查看进度、操作者使用资源及分项投入。补选原有工序，复阅继续指出维持耗用、步骤数量和功能耗用须按同一原件核算。纳入 E5 的 operating_basis、_operation 与 _debit 后，针对 `12b3960`、`478df91` 的复阅通过。H3 专项、H5 弹道与主动防御、X2 战役及 X3 模型均未作为本次交付。
+
+原联合行动 D1 先取在途增量，再按本变更同批迁入 CA1–7 和 P8。七种情形的去向见[通行接入记录](../../../specs/traversal-and-pathfinding/接入记录.md#持续行动与个人授权)。R1、R2、R6 和整批收尾仍在原变更。未进行游戏开发测试。
