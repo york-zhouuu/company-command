@@ -14,7 +14,10 @@ var _waiting := {}
 var _blocked := ""
 var _fixed := {}
 
-func vehicle_parts(members: Dictionary) -> void:
+var _mass: Callable
+
+func vehicle_parts(members: Dictionary,mass: Callable) -> void:
+	_mass = mass
 	_fixed = members.duplicate()
 
 func install(queue, reader, measure: Callable, book, devices: Dictionary) -> void:
@@ -86,6 +89,12 @@ func _sample(state: Dictionary, at: int) -> Dictionary:
 	sample.at = at
 	return sample
 
+# E4 can ask before this worker receives limit(). Use the same anchor,
+# never the previous round's tentative result.
+func host_curve(job: Dictionary,begin: int,end: int) -> Dictionary:
+	if not _profiles[job.data.actor].get("vehicle",false): return {}
+	return {job.data.actor:[_sample(job.data,begin),_sample(job.data,end)]}
+
 func limit(job: Dictionary, begin: int, through: int, _plans: Array) -> int:
 	var actor: String = job.data.actor
 	var p: Dictionary = _profiles[actor]
@@ -99,6 +108,10 @@ func limit(job: Dictionary, begin: int, through: int, _plans: Array) -> int:
 	path[1] = _sample(job.data,result.at)
 	_planned[actor] = path
 	return result.at
+
+func reservation_valid(job: Dictionary) -> bool:
+	var state: Dictionary = job.data
+	return _profiles.has(state.actor) and _jobs.get(state.actor)==job.id and state.get("at") is int and state.at<=job.start and state.get("origin",{}).get("point") is Vector3 and not state.origin.has("host")
 
 func physical_paths(job: Dictionary) -> Dictionary:
 	var actor: String = job.data.actor
@@ -117,13 +130,19 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	if row.get("placement")!=Track.placement(path.front()) or not draft.read(actor,["carriers"]).get("carriers",[]).is_empty():
 		return {"result":{"status":"supported_elsewhere"}}
 	draft.derive(job.data.cause)
+	draft.record.release = job.data.id
 	draft.movement(actor,path)
 	draft.spatial = {"actor":actor,"from":job.start,"to":at,"samples":path}
 	var hits: Array = interval.contacts.filter(func(hit): return hit.normal.y>0)
+	var mass: float = job.data.mass
+	if not hits.is_empty() and _profiles[actor].get("vehicle",false):
+		var loads: Dictionary = _mass.call(actor,base)
+		if loads.has("error"): return {"result":{"status":loads.error}}
+		mass = loads.mass
 	for index in hits.size():
 		var hit: Dictionary = hits[index].duplicate(true)
 		var speed: float = (at-job.data.at)/US*_profiles[actor].gravity
-		hit.work = job.data.mass*speed*speed*0.5/hits.size()
+		hit.work = mass*speed*speed*0.5/hits.size()
 		var receiver := "E5" if _profiles[actor].get("device",false) else "H4"
 		if _profiles[actor].get("vehicle",false):
 			receiver = "H3"

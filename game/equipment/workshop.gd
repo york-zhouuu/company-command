@@ -99,20 +99,62 @@ func eligible(action: Dictionary, cut: Dictionary) -> bool:
 		if fixed.get("kind")=="component" and not fixed.get("hull",{}).get("interface",{}).get("mounted",false): return false
 	return true
 
-func supply(key: String, team: Array, id: String, step: Dictionary, charge: bool, mass: float, cut: Dictionary):
+func _stock(id: String,team: Array,purpose: String,count: int,mass: float,cut: Dictionary,vehicle: bool) -> Dictionary:
 	var item: Dictionary = gear.row(id,cut)
-	if not item.get("placement",{}).get("host") in team or not item.functions.get(step.tool,false):
-		return null
-	var fn: Dictionary = gear.definition(item.model).functions[step.tool]
-	var count: int = step.get("cost",0) if charge else 0
-	if item.stock<count or fn.get("capacity",0)<mass:
-		return null
-	var part = gear.facts.begin(key,id,"clinical_use",cut)
+	if item.is_empty(): return {"status":"missing_item"}
+	if item.placement.get("host") not in team or (vehicle and item.placement.get("relation")!="carried"):
+		return {"status":"not_held"}
+	if not item.functions.get(purpose,false): return {"status":"unavailable"}
+	var fn: Dictionary = gear.definition(item.model).functions[purpose]
+	if vehicle and "H3" not in fn.get("consumers",["H3"]): return {"status":"forbidden"}
+	var due: int = gear.energy_due(id,item,cut.at) if vehicle else 0
+	if count<0 or count>item.stock-due: return {"status":"insufficient_stock"}
+	if mass<0 or fn.get("capacity",0)<mass: return {"status":"overload"}
+	return {"status":"ok","row":item}
+
+func _draw(key: String,id: String,kind: String,item: Dictionary,purpose: String,count: int,cut: Dictionary):
+	var part = gear.facts.begin(key,id,kind,cut)
+	part.read(id,["placement","functions","service","stock"])
 	var updated := item.duplicate(true)
-	var lots := Rules.draw(updated,count)
+	var available := updated.duplicate(true)
+	if kind in ["vehicle_use","installed_use"]: Rules.draw(available,gear.energy_due(id,item,cut.at))
+	var lots := Rules.draw(available,count)
+	for lot in lots:
+		updated.service.lots[lot] -= lots[lot]
+		if updated.service.lots[lot]==0: updated.service.lots.erase(lot)
+	updated.stock -= count
+	if kind=="installed_use":
+		var delay: int = gear.definition(item.model).functions[purpose].get("cooldown",0)
+		if delay>0: updated.service.cooldown[purpose] = cut.at+delay
 	gear.write(part,item,updated)
-	part.record = {"purpose":step.tool,"lots":lots}
+	part.record = {"purpose":purpose,"lots":lots}
 	return part
+
+func supply(key: String, team: Array, id: String, step: Dictionary, charge: bool, mass: float, cut: Dictionary):
+	var count: int = step.get("cost",0) if charge else 0
+	var available := _stock(id,team,step.tool,count,mass,cut,false)
+	if available.status!="ok": return null
+	return _draw(key,id,"clinical_use",available.row,step.tool,count,cut)
+
+func vehicle_supply(mandate: Dictionary,key: String,cut: Dictionary) -> Dictionary:
+	var items := {}
+	for use in mandate.uses:
+		if items.has(use.id): return {"status":"duplicate_item"}
+		if use.has("mount"):
+			var row: Dictionary = gear.row(use.id,cut)
+			if row.is_empty() or row.placement.get("relation")!="mounted" or row.placement.get("host")!=use.mount: return {"status":"mount_changed"}
+			var issued: Dictionary = gear.capability(use.id,use.purpose,cut,"H3")
+			if issued.get("mode")!=use.mode or issued.epoch!=use.mode.epoch or use.cost!=use.mode.cost: return {"status":"operation_changed"}
+			if row.stock-gear.energy_due(use.id,row,cut.at)<use.cost: return {"status":"insufficient_stock"}
+			items[use.id] = row
+			continue
+		var available := _stock(use.id,mandate.team,use.purpose,use.cost,use.mass,cut,true)
+		if available.status!="ok": return available
+		items[use.id] = available.row
+	if key!="":
+		for use in mandate.uses:
+			mandate.include.call(_draw(key,use.id,"installed_use" if use.has("mount") else "vehicle_use",items[use.id],use.purpose,use.cost,cut))
+	return {"status":"ok"}
 
 func _material(action: Dictionary, step: Dictionary, row: Dictionary, draft, group, cut: Dictionary) -> bool:
 	var recipe: Dictionary = step.get("materials",{})

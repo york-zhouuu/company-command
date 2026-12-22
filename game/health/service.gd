@@ -7,6 +7,7 @@ var _port
 var _book
 var _kit
 var _gear
+var _protection: Callable
 var _since := 0
 var _due := {}
 var _pending := {}
@@ -14,7 +15,8 @@ var _shares := {}
 var _history := []
 var _closed := false
 
-func install(book, port, gear, queue) -> String:
+func install(book, port, gear, protection: Callable, queue) -> String:
+	_protection = protection
 	_book = book
 	_port = port
 	_gear = gear
@@ -62,6 +64,11 @@ func collect_due(cut: Dictionary) -> Dictionary:
 	for id in _due:
 		if _due[id]>=0 and _due[id]<=cut.at:
 			due[id] = []
+		if not due.has(id):
+			var body: Dictionary = _port.read(id,["injuries"],cut).get("facts",{}).get("injuries",{})
+			var change := _update_protection(id,body,cut)
+			if change.has("error"): return change
+			if change.changed: due[id] = []
 	for notice in _port.inbox():
 		due.get_or_add(notice.subject,[]).append(notice)
 	_pending.clear()
@@ -117,6 +124,9 @@ func _contacts(id: String, notices: Array, profile: Dictionary, cut: Dictionary,
 		if _shares.has(key) or demands.has(key):
 			continue
 		var weights := Contact.coverage(_port,id,proof.cut,basis,profile)
+		if letter.from=="H3" and data.has("zone"):
+			if not weights.has(data.zone): return {"error":"coverage_changed"}
+			weights = {data.zone:1.0}
 		if weights.is_empty():
 			return {"error":"unmapped_contact/"+id}
 		var portions := {}
@@ -142,12 +152,21 @@ func _physical(id: String, state: Dictionary, rule: Dictionary, message: Diction
 			state.pressure.erase(hit.part)
 			return {"status":"released"}
 		var weights := Contact.coverage(_port,id,basis,hit,rule)
+		if message.from=="H3" and not hit.get("zones",{}).is_empty():
+			var total := 0.0
+			for amount in hit.zones.values(): total += amount
+			weights.clear()
+			for zone in hit.zones:
+				if not rule.zones.has(zone) or total<=0: return {"error":"invalid_exposed_zone"}
+				weights[zone] = hit.zones[zone]/total
 		if weights.is_empty():
 			return {"error":"unmapped_contact/"+id}
 		var loads := {}
 		for zone in weights:
 			loads[zone] = weights[zone]*hit.load
 		state.pressure[hit.part] = {"since":message.at,"loads":loads,"source":key,"medium":hit.get("medium","pressure")}
+		if message.from=="H3" and hit.get("medium","pressure")!="pressure":
+			state.pressure[hit.part].unprotected = loads.duplicate()
 		return {"status":"loaded","areas":weights.keys()}
 	if not responses.has(key):
 		return {"error":"unallocated_input"}
@@ -157,6 +176,17 @@ func _physical(id: String, state: Dictionary, rule: Dictionary, message: Diction
 	return {"status":"contact" if local.used>0 else "absorbed","used":local.used+applied.used,
 		"processed":applied.processed,"remaining":local.remaining if continued else 0.0,
 		"stopped":0.0 if continued else local.remaining,"exit":hit.exit if continued else null,"areas":local.affected.keys()}
+
+func _update_protection(id: String,state: Dictionary,cut: Dictionary) -> Dictionary:
+	var changed := false
+	for pressure in state.get("pressure",{}).values():
+		if not pressure.has("unprotected"): continue
+		var effective: Dictionary = _protection.call(id,pressure.medium,pressure.unprotected,cut)
+		if effective.has("error"): return effective
+		if effective.loads==pressure.loads: continue
+		changed = true
+		pressure.loads = effective.loads
+	return {"changed":changed}
 
 func _combine(id: String, notices: Array, cut: Dictionary) -> Dictionary:
 	var draft = _port.begin("H4/"+str(cut.seq+1),id,"body",cut)
@@ -200,6 +230,7 @@ func _combine(id: String, notices: Array, cut: Dictionary) -> Dictionary:
 				return local
 			if local.get("remaining",0)>0:
 				issues[key] = {"amount":local.remaining,"unit":source.unit,"kind":source.kind,"until":source.until,"exit":local.exit,"delegate":notice.from}
+				if notice.from=="H3": issues[key].residual = {"key":source.allocation,"share":source.share}
 				local.slot = key
 			if source.has("parent"):
 				local.merge({"share":source.share,"at":cut.at,"point":source.basis.point,"unit":source.unit,"version":state.revision})
@@ -210,6 +241,8 @@ func _combine(id: String, notices: Array, cut: Dictionary) -> Dictionary:
 			results[key] = {"owner":notice.from,"source":link,"input":source,"response":local}
 		draft.acknowledge(notice.id)
 		draft.cause(notice.seq)
+	var updated := _update_protection(id,state,cut)
+	if updated.has("error"): return updated
 	for action in aid:
 		var step: Dictionary = _kit.methods[action.method].steps[action.index]
 		Body.care(state,action,{"op":"release"} if action.get("release",false) else step,cut.at)
@@ -314,6 +347,7 @@ func seal(proof: Dictionary) -> Dictionary:
 
 func close() -> void:
 	_closed = true
+	_protection = Callable()
 	_port.revoke()
 
 # H4.12. G3 gets coverage, E3/H3 only the answer for this action.
@@ -321,6 +355,9 @@ func station(actor: String,operation: String,cut: Dictionary) -> Dictionary:
 	if _closed or _port.cursor()!=cut: return {"status":"obsolete"}
 	var limits: Dictionary = _port.read(actor,["body_limits"],cut).get("facts",{}).get("body_limits",{}).get("physical",{})
 	if limits.is_empty(): return {"status":"missing_basis"}
+	if not _book.bindings.has(actor): return {"status":"missing_basis"}
+	var profile: Dictionary = _kit.bodies[_book.bindings[actor]]
+	if operation!="" and not profile.functions.has(operation): return {"status":"missing_basis"}
 	var possible: bool = limits.sensory.conscious and operation not in limits.blocks
 	return {"status":"ok" if possible else "blocked","until":limits.review}
 

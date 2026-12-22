@@ -166,9 +166,10 @@ func _compute(ctx: Dictionary, req: Dictionary) -> Dictionary:
 	if loaded.has("error"):
 		return {"status": "obsolete" if loaded.error == "obsolete" else "missing_basis"}
 	if _purpose != "observe":
-		var result: Dictionary = Attempt.new(_scope, ctx.precision).execute(loaded.view, _purpose, req)
+		var result: Dictionary = Attempt.new(_scope, ctx.precision).execute(loaded.view, _purpose, req,ctx.moving_hosts)
 		if not result.has("status") and result.uncovered.is_empty():
 			result.hold = Evidence.retain(loaded.view, req, result, _purpose, ctx.version)
+		result.erase("moving_hosts")
 		return result
 	var observer = Observation.new(req, ctx.precision)
 	observer.instant(loaded.view)

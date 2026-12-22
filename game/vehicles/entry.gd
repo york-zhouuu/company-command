@@ -3,14 +3,14 @@ const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
 	return {"id":"H3","after":["H4"],
-		"needs":["E1.address","E1.opening","E2.read","E2.fleet","E2.contact","E2.impact","G6.geometry","H4.station","H4.occupied","E5.equipment","E5.medical","E5.occupied","D2.invalidate","G3.reach"],
+		"needs":["D1.vehicle_material","E1.address","E1.opening","E2.fleet","H2.verify_loads","E2.contact","E2.impact","G6.vehicle_targets","H4.station","E5.equipment","E5.vehicle_supply","D2.invalidate","G3.reach"],
 		"schema":schema,"register":"vehicles","seal":seal,"before_end":fleet.before_end,
 		"import_prior":import_prior,
-		"give":{"hosts":[["E3"],fleet.component_hosts],
+		"give":{"verify_loads":[["H4","E5"],verify_loads,1,true],"hosts":[["E3"],fleet.component_hosts],
 			"profiles":[["E3"],fleet.falling_profiles],
 			"constraints":[["E3"],fleet.constraints],
 			"fieldwork":[["E3"],fleet.fieldwork],
-			"options":[["C4"],fleet.options],
+			"options":[["C4"],options],
 			"requirements":[["H5"],fleet.requirements],
 			"evacuation":[["D4"],evacuation]}}
 
@@ -22,25 +22,99 @@ func begin(_content: Dictionary, storage) -> String:
 	return ""
 
 func deploy(plan: Dictionary) -> String:
-	return fleet.deploy(plan,take("E1.address"),_storage,{"owners":previous} if restoring else {})
+	return fleet.deploy(plan,take("G6.vehicle_targets"),take("E1.address"),_storage,{"owners":previous} if restoring else {})
 
-func mount(content: Dictionary) -> String:
+func mount(_content: Dictionary) -> String:
 	var contact = preload("../action/structural_contact.gd").new(take("E2.contact"),queue,"H3")
 	parts["H3.material"] = contact
 	parts.H3 = fleet
-	var targets: Array = fleet.subjects(content.entities.get("E5",{}).keys())
-	return fleet.install(take("E2.read",[{"ids":targets}]),queue,take("E2.impact"),{
-		"catalog":take("G6.geometry"),"body":ports["H4.occupied"],"station":ports["H4.station"],
-		"device":ports["E5.occupied"],"capacity":take("E5.equipment").capacity,"material":contact.port(),
-		"reach":ports["G3.reach"],"supply":take("E5.medical").supply,"reservation":take("D2.invalidate"),
+	var authority = take("E2.fleet")
+	return fleet.install(authority.fixed(),queue,take("E2.impact"),{
+		"authority":authority,"station":ports["H4.station"],
+		"capacity":take("E5.equipment").capacity,"material":contact.port(),
+		"reach":ports["G3.reach"],"supply":ports["E5.vehicle_supply"],"reservation":take("D2.invalidate"),
 		"exits":take("E1.opening").exits})
+
+var _point := {}
+var _loads := {}
+var _external := {}
+
+func proof(saved: Dictionary) -> Dictionary:
+	_point.clear()
+	_external.clear()
+	_loads = {"H4":{},"E5":{}}
+	var snapshot: Dictionary = saved.get("H3",{})
+	var world = take("E2.fleet")
+	var cut: Dictionary = world.cursor()
+	if snapshot.get("at")!=cut.at or snapshot.get("seq")!=cut.seq: return {"error":"vehicle_cut"}
+	var receipt: Dictionary = saved.get("H3.material",{})
+	if receipt.get("owner")!="H3" or not receipt.get("received") is Dictionary: return {"error":"missing_material"}
+	var claims := {}
+	for key in receipt.received:
+		var pair = receipt.received[key]
+		if not pair is Array or pair.size()!=2 or not pair[1] is Dictionary: return {"error":"invalid_return"}
+		var data: Dictionary = pair[1]
+		if not data.get("source") is Array or not data.get("actor") is String: return {"error":"missing_source"}
+		var identity = JSON.parse_string(key)
+		if not identity is Array or identity.size()!=3 or key!=JSON.stringify([data.source,data.actor,identity[2]]): return {"error":"invalid_return_key"}
+		var transfer := {"target":data.get("target"),"measure":data.get("measure"),"slot":identity[2]}
+		if data.get("correction")!="" or not world.returned(data.actor,data.source,pair[0],transfer): return {"error":"material_source"}
+		var answer: Dictionary = parts["H3.material"].receipt(key)
+		if answer.status not in ["applied","already_applied"] or not world.delivered(key,data,answer): return {"error":"unsettled_return"}
+		claims[key] = {"generation":1,"at":pair[0],"payload":data}
+	if not queue.matches_work("H3.material",claims): return {"error":"material_history"}
+	for paths in snapshot.get("travel",{}).values():
+		for track in paths:
+			if track.start>cut.at or track.due<=cut.at or track.source[0]>cut.seq: return {"error":"motion_cut"}
+	var rows: Dictionary = world.export_origins([]).get("H3",{})
+	for root in rows:
+		if rows[root].kind!="vehicle": continue
+		for key in rows[root].hull.pressure:
+			var pair = JSON.parse_string(key)
+			var pressure: Dictionary = rows[root].hull.pressure[key]
+			if not pair is Array or pair.size()!=2 or _external.has(key): return {"error":"pressure_identity"}
+			var face: Dictionary = rows.get(pair[0],{})
+			if pair[0]!=root and (face.get("placement",{}).get("host")!=root or face.get("hull",{}).get("interface",{}).get("part")!=pressure.get("part")):
+				return {"error":"pressure_subject"}
+			if not rows[root].hull.parts.has(pressure.get("part")): return {"error":"pressure_part"}
+			_external[key] = {"from":pressure.get("from"),"point":pressure.get("point"),"normal":pressure.get("normal"),"load":pressure.get("load")}
+		for part in rows[root].hull.loads:
+			var load_record: Dictionary = rows[root].hull.loads[part]
+			var subject: String = load_record.subject
+			var kind: String = load_record.to
+			if kind not in ["H4","E5"] or part!=load_record.part or load_record.since>cut.at: return {"error":"invalid_segment"}
+			var bucket: Dictionary = _loads.get_or_add(kind,{})
+			if bucket.has(part): return {"error":"duplicate_segment"}
+			bucket[part] = {subject:load_record.since}
+	_point = cut.duplicate()
+	return {}
+
+func reconcile(_records: Dictionary,point: Dictionary) -> String:
+	if point!=_point: return "obsolete_vehicle_point"
+	var issue: String = take("H2.verify_loads",[point,_external])
+	_external.clear()
+	return issue
+
+func verify_loads(cut: Dictionary,segments: Dictionary,role: String) -> String:
+	if ports.is_empty() or _point!=cut or take("E2.fleet").cursor()!=cut: return "obsolete_vehicle_point"
+	if not _loads.has(role): return "unknown_recipient"
+	var expected: Dictionary = _loads.get(role,{})
+	_loads.erase(role)
+	return "" if expected==segments else "vehicle_pressure_history"
+
+func options(proof: Dictionary) -> Dictionary:
+	if not running(): return {"status":"obsolete"}
+	var known: Dictionary = take("D1.vehicle_material",[proof])
+	if known.is_empty(): return {"status":"forbidden"}
+	return {"status":"ok","ref":known.ref,"version":known.version,"until":known.until,"choices":fleet.options(known)}
 
 func evacuation() -> Dictionary:
 	var rows: Dictionary = take("E2.fleet").export_origins(["H3"]).get("H3",{})
 	var result := {}
 	for id in rows:
 		var item: Dictionary = rows[id]
-		result[id] = {"kind":item.kind,"placement":item.placement,"hull":{"recovery":item.hull.get("recovery",{}),"trapped":item.hull.get("trapped",false)}}
+		var custody: Dictionary = item.hull.get("recovery",{})
+		result[id] = {"kind":item.kind,"placement":item.placement,"hull":{"recovery":custody,"current":item.kind=="vehicle" and take("E2.fleet").current_recovery(id,custody),"trapped":item.hull.get("trapped",false)}}
 	return result
 
 func seal(proof_data: Dictionary) -> Dictionary:
@@ -49,7 +123,7 @@ func seal(proof_data: Dictionary) -> Dictionary:
 func schema() -> Dictionary:
 	var hull := S.RESOURCE+["hull"]
 	return S.grant({"version":3,"fields":{"hull":{"type":TYPE_DICTIONARY}},"relations":{"component":{"writer":"H3","fits":S.positioned}}},
-		{"relations":["component"],"read":S.SPACE+["support","passage","hull","functions","socket","mass","capacity","body_limits"],
+		{"relations":["component"],"read":S.SPACE+["support","passage","hull"],
 		"write":["geometry","placement","hull","support","passage"],"bounded":true,"evidence":true,"propose":true,"contact_source":true,
 		"spatial_writes":true,"receive":true,"issue":true,"emit":S.SIGNALS,"deliver":["D3","D4","E3","H4","E5"],"partition":true,
 		"creation":{"vehicle":S.source(hull+["pose"],S.PLACE+["pose"],true),"component":S.source(hull,S.PLACE,true)}})
@@ -60,7 +134,10 @@ func import_prior(saved: Dictionary, versions: Dictionary, _storage) -> Dictiona
 	if saved.owners.get("H3")!={"role":"H3"} or not saved.content.entities.get("H3",{}).is_empty(): return {}
 	if not modules.get("H3",{}).get("fleet",{}).is_empty(): return {}
 	for job in saved.agenda.jobs.values():
-		if job.owner=="H3" or job.owner=="E3.vehicle": return {}
+		if job.owner in ["H3","H3.material","E3.vehicle"]: return {}
+	if not saved.owners.has("H3.material"):
+		if not preload("../runtime/agenda.gd").WorkScope.matches("H3.material",{},saved.agenda.generation,saved.agenda.jobs,saved.agenda.results): return {}
+		saved.owners["H3.material"] = preload("../action/structural_contact.gd").record("H3")
 	var address: Dictionary = saved.buildings.get("address",{})
 	saved.versions.H3 = versions.H3
 	saved.owners.H3.opening = {"address":address,"models":modules.get("G6",{}).get("vehicles",{}),"prior":{},"rows":{}}

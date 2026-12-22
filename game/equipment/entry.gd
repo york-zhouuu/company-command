@@ -3,13 +3,15 @@ const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
 	return {"id":"E5","after":["B2","H2","C2"],
-		"needs":["E1.address","E2.read","E2.evidence","C2.roster","G3.reach","G3.device","H4.layers","B1.instruments"],
+		"needs":["G6.device_coverage","E1.address","E2.read","E2.evidence","C2.roster","G3.reach","G3.device","H4.layers","B1.instruments","E3.vehicle_inputs","H3.verify_loads","H2.verify_loads"],
 		"schema":schema,"register":"equipment","seal":seal,"deploy_after":["H3"],
 		"import_prior":import_prior,
 		"give":{"receipt":[["E2"],gear.layer_receipt],
+			"media_protection":[["H4"],gear.media_protection],
 			"medical":[["H4","E3"],gear.medical],
+			"vehicle_supply":[["H3"],vehicle_supply],
 			"equipment":[["C4","H5","H3"],gear.consumer,1,true],
-			"occupied":[["H3"],gear.occupied],
+			"occupied":[["G3"],gear.occupied],
 			"endpoint":[["B1","E3"],endpoint],
 			"profiles":[["E3"],gear.falling_profiles],
 			"fieldwork":[["E3"],gear.fieldwork]}}
@@ -23,7 +25,7 @@ func begin(_content: Dictionary, storage) -> String:
 	return ""
 
 func deploy(plan: Dictionary) -> String:
-	return gear.deploy(plan,take("E1.address"),_storage,{"owners":previous} if restoring else {})
+	return gear.deploy(plan,take("E1.address"),_storage,{"owners":previous} if restoring else {},ports["G6.device_coverage"])
 
 func mount(content: Dictionary) -> String:
 	parts.E5 = gear
@@ -38,6 +40,12 @@ func ready() -> String:
 	gear.attach_samples(ports["B1.instruments"])
 	return ""
 
+func vehicle_supply(id: String,revision: int,index: int,key: String,cut: Dictionary) -> Dictionary:
+	if cut.get("run")!=run or not ports.has("E3.vehicle_inputs"): return {"status":"obsolete"}
+	var mandate: Dictionary = take("E3.vehicle_inputs",[id,revision,index,key,cut])
+	if mandate.is_empty(): return {"status":"forbidden"}
+	return gear.vehicle_supply(mandate,key,cut)
+
 func endpoint():
 	return gear.endpoint(take("C2.roster"))
 
@@ -46,6 +54,19 @@ func seal(proof_data: Dictionary) -> Dictionary:
 
 func proof(saved: Dictionary) -> Dictionary:
 	return {} if preload("checkpoint.gd").consistent(saved.E5,take("E2.evidence")) else {"error":"inconsistent_history"}
+
+func reconcile(_records: Dictionary,point: Dictionary) -> String:
+	var vehicles := {}
+	var buildings := {}
+	var rows: Dictionary = gear.snapshot(point)
+	for id in rows:
+		var active: Dictionary = rows[id].service.pressure
+		for part in active:
+			var bucket: Dictionary = vehicles if part is String and part.begins_with("[\"H3\",") else buildings
+			bucket.get_or_add(part,{})[id] = active[part].since
+	var error: String = take("H2.verify_loads",[point,buildings])
+	if error!="": return error
+	return take("H3.verify_loads",[point,vehicles])
 
 func schema() -> Dictionary:
 	var device := S.source(S.PHYSICAL+["model","owner","functions","stock","socket","inscriptions","service"],

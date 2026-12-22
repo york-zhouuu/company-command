@@ -10,10 +10,7 @@ static func divide(root: String,spec: Dictionary,state: Dictionary,inputs: Array
 		var lot: Dictionary = ports.available.call(input.source,input.slot)
 		if lot.is_empty() or lot.claimed or lot.until<input.scene.cut.at: return {"error":"unassigned_contact"}
 		var hit: Dictionary = input.hit
-		var path := Geometry.trace(input.scene,hit,input.visited)
-		if path.get("error")=="outside_target" and input.has("due"):
-			path = {"layers":[],"exit":hit.point}
-		if path.has("error"): return path
+		var path: Dictionary = input.scene.path
 		var division := {"shares":{},"pass":{},"stopped":0.0}
 		var branch := {"source":input.source,"slot":input.slot,"division":division}
 		routes.append({"input":input,"allocation":branch,"amount":lot.amount,"layers":path.layers,"exit":path.exit})
@@ -27,17 +24,32 @@ static func divide(root: String,spec: Dictionary,state: Dictionary,inputs: Array
 	while true:
 		var fronts := {}
 		for route in routes:
-			if route.left<=0 or route.cursor>=route.layers.size(): continue
-			var face: Dictionary = route.layers[route.cursor]
-			if face.kind!="component": continue
+			if route.left<=0 or route.cursor>=route.layers.size() or route.has("targets"): continue
+			var start: float = route.layers[route.cursor].start
 			var speed: float = route.input.hit.get("speed",0)
-			if speed>0 and face.start>route.input.scene.epsilon+speed/1000000.0: continue
-			route.cursor += 1
-			route.visited.append(face.id)
-			var factor: float = spec.parts[face.zone].get("response",{}).get(route.input.kind,1.0)
-			var front: Dictionary = fronts.get_or_add(face.zone,{"work":0.0,"routes":[]})
-			front.work += route.left*factor
-			if factor>0: front.routes.append(route)
+			if speed>0 and start>route.input.scene.epsilon+speed/1000000.0: continue
+			var parallel := []
+			var weight := 0.0
+			while route.cursor<route.layers.size():
+				var face: Dictionary = route.layers[route.cursor]
+				if face.start-start>route.input.scene.epsilon: break
+				parallel.append(face)
+				weight += face.weight
+				route.cursor += 1
+			# Concurrent cover shares the incoming amount. A fixed patch
+			# cannot consume the fraction belonging to an adjacent patch.
+			route.front = route.left
+			route.weight = weight
+			for face in parallel:
+				if face.kind!="component":
+					route.get_or_add("targets",[]).append(face)
+					continue
+				route.visited.append(face.token)
+				var factor: float = spec.parts[face.zone].get("response",{}).get(route.input.kind,1.0)
+				var portion: float = route.left*face.weight/weight
+				var front: Dictionary = fronts.get_or_add(face.zone,{"work":0.0,"routes":[]})
+				front.work += portion*factor
+				if factor>0: front.routes.append({"route":route,"amount":portion})
 		if fronts.is_empty(): break
 		for k in fronts:
 			var front: Dictionary = fronts[k]
@@ -45,7 +57,8 @@ static func divide(root: String,spec: Dictionary,state: Dictionary,inputs: Array
 			var used: float = consumed.get(k,0.0)
 			var spend := minf(front.work,maxf(0.0,state.parts[k].remaining-used))
 			consumed[k] = used+spend
-			for route in front.routes: route.left *= 1.0-spend/front.work
+			for share in front.routes:
+				share.route.left = maxf(0.0,share.route.left-share.amount*spend/front.work)
 	var pending := []
 	var travel := []
 	var allocations := []
@@ -54,54 +67,59 @@ static func divide(root: String,spec: Dictionary,state: Dictionary,inputs: Array
 		var division: Dictionary = route.allocation.division
 		var left: float = route.left
 		var visited: Array = route.visited
-		var first := -1.0
-		var targets := []
+		var targets: Array = route.get("targets",[])
 		var weight := 0.0
+		for face in targets: weight += face.weight
 		var speed: float = input.hit.get("speed",0.0)
 		var gap: float = input.hit.point.distance_to(route.exit)
 		var threshold: float = input.scene.epsilon+speed/1000000.0
-		for face in route.layers.slice(route.cursor):
-			if left<=0: break
-			if speed>0 and face.start>threshold:
-				gap = face.start
-				break
-			if face.kind=="component": break
-			if first<0: first = face.start
-			if face.start-first>input.scene.epsilon: break
-			targets.append(face)
-			weight += face.weight
+		if route.cursor<route.layers.size(): gap = minf(gap,route.layers[route.cursor].start)
 		division.stopped = route.amount-left
 		if left>0 and not targets.is_empty():
+			var budget := minf(left,route.front*weight/route.weight)
 			var rest: float = route.amount
 			var spent := 0.0
 			for face in targets:
-				var amount := minf(rest,maxf(0,left-spent)) if face==targets.back() else minf(maxf(0,left-spent),left*face.weight/weight)
+				var amount := minf(rest,maxf(0,budget-spent)) if face==targets.back() else minf(maxf(0,budget-spent),budget*face.weight/weight)
 				if amount<=0: continue
 				var token := "%010d" % division.shares.size()
 				var basis := {"work":amount,"point":face.point,"normal":input.hit.normal.normalized(),"exit":face.exit}
-				division.shares[token] = {"to":"H4" if face.kind=="person" else "E5","subject":face.id,"basis":basis}
-				pending.append({"source":input.source,"slot":input.slot,"token":token,"visited":visited+targets.map(func(t):return t.id),
+				division.shares[token] = {"to":"H4" if face.kind=="person" else "E5","subject":face.id,"basis":basis,"original":input.scene.cut.seq,"zone":face.zone}
+				pending.append({"source":input.source,"slot":input.slot,"token":token,"visited":visited+targets.map(func(t):return t.token),
 					"kind":input.kind,"exterior":input.exterior,"speed":speed,"direction":basis.normal,"basis":[input.scene.cut.seq,input.scene.cut.at]})
 				spent += amount
 				rest -= amount
 			# Store the exact subtraction order used by E2.
-			division.stopped = rest
+			division.stopped = minf(rest,route.amount-left)
+			if left>budget and rest>division.stopped:
+				division.carry = true
+				pending.append({"source":input.source,"slot":input.slot,"token":"","kind":input.kind,"exterior":input.exterior})
+			else: division.stopped = rest
 		elif left>0 and input.exterior and speed>0 and gap>threshold:
 			var due: int = input.scene.cut.at+ceili(gap*1000000.0/speed)
 			var direction: Vector3 = input.hit.normal.normalized()
 			var target: Vector3 = input.hit.point+direction*gap
 			var auth: Dictionary = ports.available.call(input.source,input.slot)
-			if due<=auth.until:
-				division.transit = {"point":target,"due":due,"root":root,"direction":direction,"speed":speed,"visited":visited.duplicate()}
-				travel.append({"due":due,"hit":{"normal":direction,"point":target,"speed":speed},
+			if auth.until==input.scene.cut.at:
+				auth = ports.extend.call(input.source,input.slot,due)
+			if auth.get("until",-1)>input.scene.cut.at:
+				if due>auth.until:
+					due = auth.until
+					target = input.hit.point+direction*(speed*float(due-input.scene.cut.at)/1000000.0)
+				division.transit = {"start":input.scene.cut.at,"origin":input.hit.point,"point":target,"due":due,"root":root,"direction":direction,"speed":speed,"visited":visited.duplicate()}
+				travel.append({"start":input.scene.cut.at,"origin":input.hit.point,"due":due,"hit":{"normal":direction,"point":target,"speed":speed},
 					"kind":input.kind,"visited":visited,"exterior":true,"slot":str(allocations.size())+"/balance"})
-			else: division.stopped = route.amount
+			else:
+				# The original owner can see and renew this unspent slot;
+				# it cannot become absorption or an invented outside exit.
+				return {"error":"pending_renewal"}
 		elif left>0 and input.exterior:
 			division.stopped = route.amount-left
 			division["pass"].outside = {"to":"H5","amount":left,"contact":{"point":route.exit,
 				"normal":input.hit.normal.normalized(),"subject":root,"error":input.scene.epsilon,"kind":input.kind}}
 		else:
 			division.stopped = route.amount
+		route.allocation.visited = visited+targets.map(func(t):return t.token)
 		allocations.append(route.allocation)
 	for k in consumed: Fixed.absorb(state,spec,k,consumed[k],inputs.front().scene.cut.at)
 	return {"allocations":allocations,"pending":pending,"travel":travel,"consumed":consumed}
@@ -113,7 +131,7 @@ static func pressure(state: Dictionary,subject: String,hit: Dictionary,scene: Di
 	if hit.change=="end":
 		state.pressure.erase(key)
 		return ""
-	var path := Geometry.trace(scene,hit,[])
+	var path: Dictionary = scene.rays.get(key,{"error":"missing_pressure_basis"})
 	if path.has("error"): return path.error
 	var k: String = scene.rows[subject].get("hull",{}).get("interface",{}).get("part","")
 	if k=="":

@@ -45,6 +45,37 @@ static func establish(plan: Dictionary, action: Dictionary, rule: Dictionary, st
 	action.paths = result
 	return true
 
+# A transfer starts only after the patient is physically supported. The
+# chosen target is not an authority to change the path after it has begun.
+static func target(plan: Dictionary,port,cut: Dictionary) -> Dictionary:
+	var end: Dictionary = plan.get("target",{}).duplicate(true)
+	if not end.get("point") is Vector3 or not end.get("basis",Basis.IDENTITY) is Basis: return {}
+	if not end.has("host"): return end
+	var seat: Dictionary = port.position(plan.slot,cut)
+	if seat.status!="ok" or end.host!=plan.slot or end.get("relation")!="occupant": return {}
+	return {"point":seat.pose.point+seat.pose.basis*end.point,"basis":seat.pose.basis*end.get("basis",Basis.IDENTITY)}
+
+static func handling(task: Dictionary,step: Dictionary,port,cut: Dictionary,due: int) -> bool:
+	var goal := target(task.plan,port,cut)
+	if goal.is_empty() or task.patient in task.team: return false
+	task.paths = {}
+	task.transfer = {"direction":step.direction,"formation":step.formation,"resource":""}
+	for id in task.team+[task.patient]:
+		var row: Dictionary = port.read(id,["placement"],cut).get("facts",{})
+		if not row.has("placement"): return false
+		var first: Dictionary = row.placement.duplicate(true)
+		var last := first.duplicate()
+		if id==task.patient:
+			if first.has("host"): return false
+			last = goal.duplicate()
+		else:
+			var helper: Dictionary = port.position(id,cut)
+			if helper.status!="ok": return false
+		first.at = cut.at
+		last.at = due
+		task.paths[id] = [first,last]
+	return true
+
 func limit(job: Dictionary, start: int, through: int, peers: Array, rule: Dictionary, cut: Dictionary) -> int:
 	var action: Dictionary = job.data
 	discard(job.id)
@@ -54,7 +85,9 @@ func limit(job: Dictionary, start: int, through: int, peers: Array, rule: Dictio
 	var leader: Array = []
 	for id in action.paths:
 		var segment := Track.section(action.paths[id],start,through)
-		for normal in constraints.call(id):
+		var limits: Dictionary = constraints.call(id)
+		if limits.has("error"): return start
+		for normal in limits.normals:
 			for i in range(1,segment.size()):
 				if (segment[i].point-segment[i-1].point).dot(normal)>0:
 					return start
@@ -62,14 +95,16 @@ func limit(job: Dictionary, start: int, through: int, peers: Array, rule: Dictio
 			leader = segment
 		else:
 			others[id] = segment
-	var plan: Dictionary = action.plan.motion
+	var plan: Dictionary = action.transfer if action.has("transfer") else action.plan.motion
 	var motion := {"version":1,"actor":actor,"id":job.id,"generation":_serial,"authorization":action.id,
 		"resource":plan.get("resource",""),"formation":plan.formation,"method":rule.movement,
 		"direction":plan.direction,"samples":leader,"participants":others.keys(),"together":others,
 		"from":start,"to":through,"until":job.due,"action":action.id,"scope":scope.call(actor,plan,through)}
 	if action.patient not in action.team:
 		motion.passive = action.patient
-		if rule.get("carry",false):
+		motion.assistance = {"helpers":action.team,"patient":action.patient,"reach":rule.reach,
+			"origin":rule.get("origin",Vector3.ZERO),"contact":rule.get("contact",Vector3.ZERO)}
+		if action.has("transfer") or rule.get("carry",false):
 			motion.suspended = action.patient
 	var concurrent := []
 	for peer in peers:
@@ -84,7 +119,7 @@ func limit(job: Dictionary, start: int, through: int, peers: Array, rule: Dictio
 		return start
 	return report.at
 
-func contribute(job: Dictionary, at: int, port, draft) -> bool:
+func contribute(job: Dictionary, at: int, port, draft, landing := {}) -> bool:
 	var report: Dictionary = _reports.get(job.id,{})
 	if at<=job.start or report.get("at")!=at or not report.has("samples"):
 		return false
@@ -101,6 +136,10 @@ func contribute(job: Dictionary, at: int, port, draft) -> bool:
 		if report.companions.has(actor):
 			holds = [report.companions[actor]]
 		part.spatial = {"actor":actor,"samples":path,"from":job.start,"to":at,"holds":holds}
+		if actor==job.data.patient and not landing.is_empty():
+			part.set_fact(actor,"placement",landing)
+			part.spatial.target = landing
+			part.spatial.pose = row.pose
 		var feet: Array = report.get("footprints",[]) if actor==report.actor else report.get("party_feet",{}).get(actor,[])
 		for foot in feet:
 			if foot.at==at:

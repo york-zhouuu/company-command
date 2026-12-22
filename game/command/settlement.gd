@@ -18,9 +18,13 @@ static func conclude(cut: Dictionary, fleet: Dictionary, actor_row: Callable, lo
 		proof.hosts[id] = id
 		var receipt: Dictionary = row.hull.get("recovery",{})
 		var reason: String = receipt.get("completed","")
-		var accepted := reason in ["self","towed","received"] and receipt.get("at",cut.at+1)<=cut.at
+		var accepted: bool = row.hull.current and reason in ["self","towed","received"] and receipt.get("at",cut.at+1)<=cut.at
+		if accepted and reason=="received":
+			accepted = receipt.get("recipient","") in receipt.get("team",[]) and receipt.recipient!=receipt.operator
+		if accepted and reason=="towed": accepted = receipt.get("attached",false) and fleet.get(receipt.tractor,{}).get("kind")=="vehicle"
 		var point: Dictionary = locate.call(id,cut)
 		if point.is_empty(): return {"error":"vehicle_position"}
+		if accepted: accepted = receipt.get("point")==point.point
 		if accepted and reason!="received":
 			accepted = receipt.get("point")==point.point and zones.any(func(zone):return zone.has_point(point.point))
 		proof.vehicles[id] = {"destination":"party" if accepted else "place","basis":receipt.duplicate(true),"at":cut.at}

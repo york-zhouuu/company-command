@@ -89,6 +89,7 @@ func _edit(group, staged: Dictionary, id: String, field: String, value) -> Strin
 
 func _prepare_part(group, part, staged: Dictionary) -> String:
 	var role: String = part.port.owner()
+	if not part.port.permits_message(group,part,_world.cursor()): return "expired_delivery"
 	if not _world.issued(part.port) or not part.port.permits(_world, part.subject, part.point) or not part.port.permits(_world, part.subject, _world.cursor()):
 		return "obsolete"
 	if not part.contacts.is_empty() or not part.footprint.is_empty():
@@ -529,7 +530,25 @@ func _review() -> void:
 			if not projected.is_empty():
 				facts[id] = projected
 		if not facts.is_empty():
-			proposals.append({"key": group.key, "patch": facts, "paths": staged.paths.duplicate(true)})
+			# Only a signed loss of support can release a body in place.
+			# A client-supplied spatial request cannot claim this exemption.
+			var released := {}
+			for part in [group]+group.others:
+				if not facts.has(part.subject): continue
+				if staged.paths.has(part.subject) and part.port.owner()=="E3" and part.origin.size()==2:
+					for letter in _world.entry(part.origin[0]).get("mail",[]):
+						if letter.effect!=part.origin or letter.recipient!="E3" or letter.subject!=part.subject or letter.from!="H3": continue
+						if letter.data.type in ["mount_lost","seat_loss"] and letter.id==part.record.get("release"):
+							released[part.subject] = letter.data.basis.mount
+				if part.acks.is_empty(): continue
+				var prior: Dictionary = _log.entities.get(part.subject,{}).get("placement",{})
+				if not prior.has("host") or staged.paths.has(part.subject): continue
+				if facts[part.subject].get("placement")!=_world.location(part.subject,_world.cursor()): continue
+				for letter in _world.mail(part.port.owner()):
+					if letter.id not in part.acks or letter.subject!=part.subject or letter.from!="H3": continue
+					if letter.data.type in ["mount_lost","seat_loss"] and letter.data.basis.mount==prior.host:
+						released[part.subject] = prior.host
+			proposals.append({"key": group.key, "patch": facts, "paths": staged.paths.duplicate(true),"released":released})
 		for part in [group] + group.others:
 			if part.spatial.is_empty() and part.transit.is_empty() and not _world.requires_review(part.port.owner(), part.edits):
 				continue

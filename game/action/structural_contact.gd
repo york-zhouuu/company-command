@@ -52,6 +52,9 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 static func record(owner: String, received := {}) -> Dictionary:
 	return {"version":1,"owner":owner,"received":received.duplicate(true)}
 
+func receipt(key: String) -> Dictionary:
+	return queue.result(key)
+
 func capture() -> Dictionary:
 	return record(_role,_received)
 

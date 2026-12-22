@@ -53,7 +53,7 @@ static func carry(device: Dictionary, host: Dictionary) -> bool:
 	return device.has("model") and host.has("identity")
 
 # Called after H1 resolves its physical anchors, before E2 accepts any entity.
-func deploy(content: Dictionary, address: Dictionary, storage, saved: Dictionary) -> String:
+func deploy(content: Dictionary, address: Dictionary, storage, saved: Dictionary, coverage: Callable) -> String:
 	_models = content.get("equipment",{}).duplicate(true)
 	var issue := Catalogue.freeze(_models)
 	if issue!="":
@@ -62,7 +62,7 @@ func deploy(content: Dictionary, address: Dictionary, storage, saved: Dictionary
 	issue = _continuity.open(address,storage,rows,content,saved)
 	if issue!="":
 		return issue
-	issue = Catalogue.deploy(_models,rows)
+	issue = Catalogue.deploy(_models,rows,coverage)
 	if issue!="":
 		return issue
 	if not rows.is_empty():
@@ -109,6 +109,25 @@ func bind_layers(demands: Callable) -> void:
 func layer_receipt(subject: String, allocation: String, share: String, owner: String) -> Dictionary:
 	return _exposure.receipt(subject,allocation,share,owner) if _ready else {"status":"obsolete"}
 
+func vehicle_supply(mandate: Dictionary,key: String,cut: Dictionary) -> Dictionary:
+	if not _ready or facts.cursor()!=cut: return {"status":"obsolete"}
+	return _work.vehicle_supply(mandate,key,cut)
+
+func media_protection(actor: String,medium: String,loads: Dictionary,cut: Dictionary) -> Dictionary:
+	if facts==null or facts.cursor()!=cut: return {"error":"obsolete_protection"}
+	var host: Dictionary = facts.read(actor,["members"],cut)
+	if host.status!="present": return {"error":"missing_wearer"}
+	var adjusted := loads.duplicate()
+	for id in host.facts.get("members",[]):
+		var item := row(id,cut)
+		if item.is_empty() or not item.placement.get("worn",false) or item.placement.get("host")!=actor: continue
+		var layer: Dictionary = _models[item.model].get("protection",{})
+		if layer.is_empty() or not item.functions.get(layer.function,false): continue
+		var fraction: float = layer.get("media",{}).get(medium,0.0)
+		for zone in adjusted:
+			if zone in layer.zones: adjusted[zone] *= 1.0-fraction
+	return {"loads":adjusted}
+
 func medical() -> Dictionary:
 	return {"protect":_exposure.protect,"apply":_exposure.apply_layers,"supply":_work.supply}
 
@@ -150,7 +169,7 @@ func capability(id: String, function: String, cut: Dictionary, role: String) -> 
 	if cut!=facts.cursor():
 		result.status = "obsolete"
 		return result
-	result.merge({"at":cut.at,"seq":cut.seq,"until":_next})
+	result.merge({"at":cut.at,"seq":cut.seq,"until":-1})
 	var current := row(id,cut)
 	if current.is_empty() or not _models.has(current.get("model")):
 		result.status = "missing_basis"
@@ -162,6 +181,7 @@ func capability(id: String, function: String, cut: Dictionary, role: String) -> 
 		return result
 	var spec: Dictionary = model.functions[function]
 	if role not in spec.get("consumers",["H3","H5"]): return result
+	result.until = _use_edge(id,function,cut,{})
 	var mode := Rules.mode(current,model,function,{})
 	if mode.is_empty():
 		result.status = "unavailable"
@@ -169,6 +189,30 @@ func capability(id: String, function: String, cut: Dictionary, role: String) -> 
 	result.status = "limited" if mode.quality<1.0 or spec.get("parts",[]).any(func(k):return current.service.patch.get(k,0)>cut.at) else "ok"
 	result.mode = mode
 	return result
+
+func _use_edge(id: String,name: String,cut: Dictionary,seen: Dictionary) -> int:
+	var key := JSON.stringify([id,name])
+	if seen.has(key): return -1
+	seen[key] = true
+	var item := row(id,cut)
+	if item.is_empty(): return -1
+	var model: Dictionary = _models[item.model]
+	if not model.functions.has(name): return -1
+	var spec: Dictionary = model.functions[name]
+	var edges := [item.service.cooldown.get(name,-1)]
+	for zone in spec.get("parts",[]):
+		edges.append(item.service.patch.get(zone,-1))
+		if _wear.get(id,{}).has(zone): edges.append(_failure(_wear[id][zone],model.parts[zone].strength))
+	if _power.has(id) and (spec.get("drain",0)>0 or spec.get("minimum_stock",0)>0 or spec.get("cost",0)>0):
+		edges.append(_last[id]+maxi(1,ceili((1000000.0-item.service.get("residue",0))/_power[id])))
+	for need in spec.get("all",[])+spec.get("any",[]):
+		var link: PackedStringArray = need.split("/",true,1)
+		var peer: String = id if link.size()==1 else item.service.ports.get(link[0],"")
+		if peer!="": edges.append(_use_edge(peer,link[link.size()-1],cut,seen))
+	var earliest := -1
+	for at in edges:
+		if at>cut.at and (earliest<0 or at<earliest): earliest = at
+	return earliest
 
 func _connections(rows: Dictionary,cut: Dictionary) -> Dictionary:
 	var interfaces := {}
@@ -264,16 +308,20 @@ func _plan(rows: Dictionary, at: int) -> void:
 func next_at() -> int:
 	return _next
 
+func energy_due(id: String,item: Dictionary,at: int) -> int:
+	if not _power.has(id) or at<=_last[id]: return 0
+	@warning_ignore("integer_division")
+	return (item.service.get("residue",0)+(at-_last[id])*_power[id])/1000000
+
 func _elapsed(id: String, item: Dictionary, at: int) -> void:
 	var elapsed: int = at-_last[id]
 	if elapsed<=0:
 		return
 	var state: Dictionary = item.service
 	if _power.has(id):
+		var spent := energy_due(id,item,at)
 		var energy: int = state.get("residue",0)+elapsed*_power[id]
 		state.residue = energy%1000000
-		@warning_ignore("integer_division")
-		var spent: int = energy/1000000
 		if spent>0:
 			Rules.draw(item,mini(spent,item.stock))
 	for zone in _wear.get(id,{}):
@@ -437,11 +485,11 @@ func closing_rows(cut: Dictionary) -> Dictionary:
 		_elapsed(id,rows[id],cut.at)
 	return rows
 
-func occupied(id: String,cut: Dictionary) -> Dictionary:
+func occupied(id: String,cut: Dictionary):
 	var original := row(id,cut)
-	if original.is_empty(): return {}
+	if original.is_empty(): return null
 	var regions := {}
 	var model: Dictionary = _models[original.model]
 	for name in model.get("parts",{}):
 		if model.parts[name].has("region"): regions[name] = model.parts[name].region
-	return regions
+	return {"regions":regions,"required":Catalogue.needs_coverage(model)}

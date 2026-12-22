@@ -59,6 +59,9 @@ func _measure(motion: Dictionary) -> Dictionary:
 	var physical: Dictionary = _probe.request(_point, measured, party, _profile, _purpose)
 	if not physical.status in ["complete", "partial"]:
 		return _failure(physical.status, physical.get("source", "G3"))
+	var gates := {}
+	for crossing in clearance.get("openings",[]): gates[crossing.id] = true
+	if not facts.load_rows(gates.keys(),["passage"]): return _failure(facts.fault,"E2")
 	if _profile.supported:
 		var surfaces := []
 		for section in clearance.get("sections", []):
@@ -116,7 +119,7 @@ func _prefix(motion: Dictionary, full: Dictionary) -> Dictionary:
 		return full
 	if full.get("at") == motion.from and not full.has("coverage"):
 		return full
-	if not acquisition and not full.status in ["partial", "blocked", "missing_basis"]:
+	if not acquisition and not full.status in ["partial", "blocked", "missing_basis", "conditional"]:
 		return full
 	var low: int = motion.from
 	var high: int = motion.to

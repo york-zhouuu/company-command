@@ -61,6 +61,11 @@ func _visible(world, id: String, at: Dictionary) -> bool:
 		return false
 	return true
 
+func permits_message(group,part,cut: Dictionary) -> bool:
+	if not _grant.has("message"): return true
+	var m: Dictionary = _grant.message
+	return group.key==m.group and part.point==m.point and cut==m.point and part.letters==m.letters and part.edits.is_empty() and part.entries.is_empty() and part.pulses.is_empty() and part.acks.is_empty() and part.births.is_empty() and part.contacts.is_empty()
+
 func permits(world, id: String, at: Dictionary) -> bool:
 	return valid(world) and world.valid_point(at) and _visible(world, id, at)
 
@@ -245,6 +250,7 @@ func confirmed(actor: String, item: Dictionary) -> bool:
 	return valid(world) and _grant.get("motion_receipts", false) and world.confirms_motion(actor, item)
 
 func position(id: String, point: Dictionary) -> Dictionary:
+	if _grant.has("message"): return {"status":"forbidden"}
 	var world = _origin.get_ref()
 	if not _grant.fields.has("placement") or not permits(world, id, point):
 		return {"status": "forbidden"}
@@ -266,6 +272,9 @@ func delivered(id: String) -> Dictionary:
 		if item.id != id or not item.has("branch") or not item.has("effect"):
 			continue
 		var cut := {"run":world.run,"seq":item.seq,"at":item.at}
+		if item.from=="H3" and item.data.get("type")=="impact" and item.data.has("allocation"):
+			cut.seq = item.data.get("original",item.seq)
+			if cut.seq>item.seq: return {}
 		if not permits(world,item.subject,cut):
 			return {}
 		return {"cut":cut,"letter":item.duplicate(true)}

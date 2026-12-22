@@ -26,6 +26,25 @@ static func bounds(shape: Dictionary) -> AABB:
 		box = box.expand(vertex)
 	return box.grow(shape.radius)
 
+# H2 owns the original point of support. A movement of the parent may
+# clear it even when the local frame and surface version do not change.
+func rest_limit(surface: String,point: Vector3,paths: Dictionary,begin: int,end: int,patch: Dictionary = {}) -> int:
+	var row: Dictionary = patch.get(surface,index.rows.get(surface,{}))
+	if not row.get("present",false): return begin
+	var frame: Array = index.chain(surface,paths,begin,end,patch)
+	if frame.is_empty(): return begin
+	var local: Vector3 = Space.transform(frame,0).affine_inverse()*point
+	var exit := begin
+	for face in row.get("geometry",{}).get("solids",{}).values():
+		if "physical" not in face.uses: continue
+		var area: AABB = face.box.grow(epsilon)
+		if not area.has_point(local): continue
+		if begin==end: return -1
+		var delta := Geo.crossing(area,frame,[],point,Vector3.ZERO,end-begin,true)
+		if delta<0: return -1
+		exit = maxi(exit,begin+delta)
+	return exit
+
 func measure(paths: Dictionary, moving: Array, begin: int, end: int, changed: Dictionary = {}, required_paths: Dictionary = {}) -> Dictionary:
 	var result = {"at":end,"point":cut,"purpose":"structure-sweep/1","revision":_catalog.revision(),
 		"coverage":[begin,end],"error_m":epsilon,"contacts":[]}
@@ -106,7 +125,10 @@ func measure(paths: Dictionary, moving: Array, begin: int, end: int, changed: Di
 
 # One external mass per physical root. Use the material footprint of its
 # actual lowest solid, or E4's measured contact samples for the same span.
-func loads(rows: Dictionary, members: Dictionary, feet: Dictionary, moved: Dictionary, contacts_for: Callable) -> Dictionary:
+static func mass_of(row: Dictionary) -> float:
+	return row.get("mass",0.0)+row.get("mobility",{}).get("stock_mass",0.0)*row.get("stock",0.0)
+
+static func moving_mass(rows: Dictionary) -> Dictionary:
 	var roots = {}
 	for id in rows:
 		var row: Dictionary = rows[id]
@@ -123,7 +145,7 @@ func loads(rows: Dictionary, members: Dictionary, feet: Dictionary, moved: Dicti
 			return {"error":"unbound_load"}
 		var load = roots.get_or_add(root,{"members":{},"mass":0.0,"shares":{},"kind":rows[root].kind})
 		load.members[id] = row.get("mass")
-		load.mass += row.get("mass",0.0)+row.get("mobility",{}).get("stock_mass",0.0)*row.get("stock",0.0)
+		load.mass += mass_of(row)
 	# A suspended person's whole attachment tree is carried. Each real
 	# support bears its fraction, including the patient's equipment.
 	for id in roots.keys():
@@ -140,6 +162,12 @@ func loads(rows: Dictionary, members: Dictionary, feet: Dictionary, moved: Dicti
 			for key in carried.members:
 				roots[actor].members[key] = carried.members[key]/float(carriers.size())
 		roots.erase(id)
+	return {"roots":roots}
+
+func loads(rows: Dictionary, members: Dictionary, feet: Dictionary, moved: Dictionary, contacts_for: Callable) -> Dictionary:
+	var grouped := moving_mass(rows)
+	if grouped.has("error"): return grouped
+	var roots: Dictionary = grouped.roots
 	var out = {}
 	for id in roots:
 		var load = roots[id]

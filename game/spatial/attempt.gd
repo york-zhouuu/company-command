@@ -104,6 +104,13 @@ func _setup(view, op: String, req: Dictionary) -> String:
 			"sections": req.get("sections", [Vector3.ZERO])}
 		if not _positive(probe.step) or not _positive(probe.distance) or not probe.sections is Array or probe.sections.is_empty():
 			return "invalid_request"
+		if req.has("assistance"):
+			var contact: Dictionary = req.assistance
+			if not contact.get("helpers") is Array or contact.get("patient") not in _roots or not _positive(contact.get("reach")): return "invalid_request"
+			if not contact.get("origin") is Vector3 or not contact.get("contact") is Vector3: return "invalid_request"
+			for helper in contact.helpers:
+				if helper not in _roots: return "forbidden"
+			probe.assistance = contact
 		_measurement_radius = probe.distance
 		for offset in probe.sections:
 			if not offset is Vector3:
@@ -183,7 +190,32 @@ func _reservations(view, claims: Array) -> Dictionary:
 	result.windows = windows
 	return result
 
-func execute(view, op: String, req: Dictionary) -> Dictionary:
+# Limit concurrent host curves to the moving shapes that can reach this
+# grant. The caller cannot supply a replacement trajectory for a host.
+func _hosts(view,provider: Callable) -> Dictionary:
+	if _from==_to: return {"paths":{}}
+	var live: Dictionary = provider.call(view.point,_to)
+	if live.has("error"): return live
+	var chosen := {}
+	for id in live.paths:
+		var segment := Track.section(live.paths[id],_from,_to)
+		if not Track.valid(segment): return {"error":"host_interval"}
+		var path := {id:segment}
+		var span := Span.new(view,path,_from,_to)
+		if not span.missing.is_empty(): return {"error":"host_shape"}
+		for member in span.changed:
+			if _roots.has(member):
+				chosen[id] = segment
+				break
+			for shape in span.pieces(member):
+				var point := _center.clamp(shape.box.position,shape.box.end)
+				if point.distance_to(_center)<=_grant.radius+_precision.meters:
+					chosen[id] = segment
+					break
+			if chosen.has(id): break
+	return {"paths":chosen}
+
+func execute(view, op: String, req: Dictionary,hosts: Callable) -> Dictionary:
 	var issue := _setup(view, op, req)
 	if not issue.is_empty():
 		return {"status": issue}
@@ -191,6 +223,15 @@ func execute(view, op: String, req: Dictionary) -> Dictionary:
 		if op != "overlap" or not req.claims is Array or req.claims.is_empty() or not _tracks.is_empty() or not _payloads.is_empty():
 			return {"status": "invalid_request"}
 		return _reservations(view, req.claims)
+	var requested := _tracks.keys()
+	var moving := {}
+	if (op=="sweep" or (op=="clearance" and req.get("execution",false))) and req.has("samples"):
+		var actual := _hosts(view,hosts)
+		if actual.has("error"): return {"status":"missing_basis","source":actual.error}
+		moving = actual.paths
+		for id in moving:
+			if _tracks.has(id) and _tracks[id]!=moving[id]: return {"status":"obsolete"}
+			_tracks[id] = moving[id]
 	for region in Span.intervals(_from, _to, _tracks):
 		var span = Span.new(view, _tracks, region[0], region[1])
 		var extras := []
@@ -200,11 +241,23 @@ func execute(view, op: String, req: Dictionary) -> Dictionary:
 			extras.append_array(_payload(view, spec, span.path_of(_actor)))
 			if not _issue.is_empty():
 				return {"status": _issue}
-		for id in view.subtree(_roots + _tracks.keys()):
+		for id in view.subtree(_roots + requested):
 			for piece in span.pieces(id):
 				if not _allowed_volume(piece.box):
 					return {"status": "forbidden"}
+		if op=="clearance" and req.has("assistance"):
+			var contact: Dictionary = req.assistance
+			for id in contact.helpers+[contact.patient]:
+				var links: Array = span.path_of(id)
+				if links.is_empty(): return {"status":"missing_basis"}
+				var offset: Vector3 = contact.contact if id==contact.patient else contact.origin
+				var allowance: float = Space.motion(links,offset.length()).turn
+				for t in [0.0,1.0]:
+					var tip: Vector3 = Space.transform(links,t)*offset
+					if tip.distance_to(_center)+allowance>_grant.radius: return {"status":"forbidden"}
 		if not _motion.probe_allowed(span, _actor, _center, _grant.radius):
 			return {"status": "forbidden"}
 		_motion.scan(span, _roots, _ignore, view.subtree(_rivals.keys()), extras)
-	return _motion.result(_from)
+	var result: Dictionary = _motion.result(_from)
+	result.moving_hosts = moving
+	return result

@@ -2,12 +2,13 @@ extends "../runtime/participant.gd"
 
 func manifest() -> Dictionary:
 	return {"id":"E2","after":["G6"],
-		"needs":["G3.review","G3.observe","H4.receipt","E5.receipt"],
+		"needs":["G3.review","G3.observe","G3.cabin","H4.receipt","E5.receipt"],
 		"roles":["driver"],"history":history,
-		"give":{"read":[["E1","D1","D2","E3","E4","E5","C2","C5","G3","H3","H4","B1"],reader,1,true],
+		"give":{"read":[["E1","D1","D2","E3","E4","E5","C2","C5","G3","H4","B1"],reader,1,true],
 			"point":[["B1","B2","B3","B4","C2","E3","D1","D4","D5"],point],
 			"location":[["H1"],location],
 			"structure":[["H2"],structure],
+			"moving_load":[["G3"],moving_load],
 			"senses":[["B2"],senses],
 			"observation":[["B2"],observe],
 			"evidence":[["B1","H4","E5"],evidence,1,true],
@@ -63,7 +64,7 @@ func mount(_content: Dictionary) -> String:
 		if name.ends_with(".receipt"):
 			var id: String = name.get_slice(".",0)
 			receivers[id] = {"kind":_policy[id].accepts,"read":ports[name]}
-	_split.install(_world,queue,paths,receivers)
+	_split.install(_world,queue,paths,receivers,ports["G3.cabin"])
 	_world.bind_review(ports["G3.review"])
 	_observer = preload("observation.gd").new(_world,ports["G3.observe"])
 	return ""
@@ -95,6 +96,9 @@ func reader(scope: Dictionary, caller: String):
 func location():
 	return Projection.Location.new(_world)
 
+func moving_load(id: String,cut: Dictionary) -> Dictionary:
+	return _world.moving_load(id,cut)
+
 func structure():
 	return Projection.Structure.new(_world)
 
@@ -107,7 +111,7 @@ func evidence(caller: String):
 	return port
 
 func fleet():
-	return Projection.Fleet.new(_world)
+	return Projection.Fleet.new(_world,ports["G3.cabin"],_split)
 
 func observe(light: Callable) -> Dictionary:
 	_observer.light_at = light

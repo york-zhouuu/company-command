@@ -110,7 +110,14 @@ func receive(id: String, item: Dictionary, letters: Array, cut: Dictionary, dire
 					return {"error":"device_contact_pose"}
 				var transform := Transform3D(frame.pose.get("basis",Basis.IDENTITY),frame.pose.point)
 				var relative: Vector3 = transform.affine_inverse()*hit.get("point",frame.pose.point)
-				state.pressure[hit.part].weights = weights(model,relative)
+				var portions := weights(model,relative)
+				if notice.from=="H3" and not hit.get("zones",{}).is_empty() and model.get("parts",{}).has_all(hit.zones.keys()):
+					var total := 0.0
+					for value in hit.zones.values(): total += value
+					if total<=0: return {"error":"invalid_exposure"}
+					portions.clear()
+					for zone in hit.zones: portions[zone] = hit.zones[zone]/total
+				state.pressure[hit.part].weights = portions
 			continue
 		var position: Dictionary = gear.facts.position(id,evidence.cut)
 		if position.status!="ok":
@@ -132,6 +139,9 @@ func receive(id: String, item: Dictionary, letters: Array, cut: Dictionary, dire
 			return {"error":"conflicting_contact"}
 		var local: Vector3 = Transform3D(pose.get("basis",Basis.IDENTITY),pose.point).affine_inverse()*hit.point
 		var mapped := weights(model,local)
+		if notice.from=="H3" and data.has("zone") and model.get("parts",{}).has(data.zone):
+			if not mapped.has(data.zone): return {"error":"coverage_changed"}
+			mapped = {data.zone:1.0}
 		var demands := {}
 		var protected_work := 0.0
 		if not layer.is_empty() and original.functions.get(layer.function,false) and original.placement.get("worn",false):
@@ -176,6 +186,7 @@ func receive(id: String, item: Dictionary, letters: Array, cut: Dictionary, dire
 				var worn: Dictionary = event.original
 				offer.coverage = {"subject":worn.placement.host,"item":id,"epoch":worn.service.epoch,"layer":layer.order,
 					"zones":layer.zones,"at":cut.at,"point":hit.exit,"parent":data.parent,"portion":data.share}
+			if event.source.from=="H3": offer.residual = {"key":data.allocation,"share":data.share}
 			report.record.issues[slot] = offer
 			reply.remaining = remaining
 			reply.stopped = 0.0

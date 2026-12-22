@@ -49,6 +49,9 @@ func conditions(actor: String, cut: Dictionary, profile: Dictionary) -> Dictiona
 		var support: Dictionary = _world.row_at(host, cut).get("support", {})
 		if support.get("active", false):
 			ambient.media.append(support.span)
+			var fixed: Dictionary = _world.row_at(host,cut)
+			if fixed.get("kind")=="component" and fixed.placement.get("relation")=="component":
+				ambient.media.append(fixed.placement.host)
 	var gain := {}
 	for item in row.get("members", []):
 		var aid := Aids.operating(_world.row_at(item, cut), _models)

@@ -5,7 +5,7 @@ static func identity(root: String,key: String) -> String:
 
 static func build(root: String,model: String,spec: Dictionary,placement: Dictionary) -> Dictionary:
 	var state := {"model":model,"revision":1,"parts":{},"uses":{},"pressure":{},"sources":{},"loads":{},
-		"next":-1,"progress":{},"recovery":{"completed":""},"released":{},"occupancy":{}}
+		"next":-1,"progress":{},"recovery":{"completed":""},"released":{}}
 	for k in spec.parts:
 		var rule: Dictionary = spec.parts[k]
 		state.parts[k] = {"remaining":float(rule.strength),"strain":0.0,"open":rule.get("passage",{}).get("open",false),
@@ -34,11 +34,18 @@ static func bearing(spec: Dictionary,state: Dictionary) -> Dictionary:
 			var p: Dictionary = spec.parts[k]
 			var s: Dictionary = state.parts[k]
 			var supports: Array = p.get("supports",[])
-			if s.remaining<=0 and not s.braced: continue
+			if s.remaining<=p.strength*p.get("failure",0.0) and not s.braced: continue
 			if s.braced or supports.is_empty() or supports.any(func(parent):return valid.has(parent)):
 				valid[k] = true
 				changed = true
 	return valid
+
+static func capacity(state: Dictionary,spec: Dictionary,k: String) -> float:
+	var p: Dictionary = spec.parts[k]
+	var s: Dictionary = state.parts[k]
+	if s.braced: return p.get("brace_load",0.0)
+	if not bearing(spec,state).has(k) or s.remaining<=p.strength*p.get("failure",0.0): return 0.0
+	return p.get("bearing",0.0)*s.remaining/p.strength
 
 static func projection(root: String,k: String,spec: Dictionary,state: Dictionary) -> Dictionary:
 	var p: Dictionary = spec.parts[k]
@@ -57,7 +64,7 @@ static func projection(root: String,k: String,spec: Dictionary,state: Dictionary
 	var trapped: bool = not s.free and ratio<=p.get("jam",-1.0)
 	var view := {"hull":{"interface":socket_state,"usable":hold and not trapped,"trapped":trapped,"revision":s.revision},
 		"support":{"active":hold,"span":identity(root,k),"sample_limit":spec.tolerance,
-			"bearing":p.get("bearing",0.0)*ratio if not s.braced else p.get("brace_load",0.0)}}
+			"bearing":capacity(state,spec,k)}}
 	var solids := {}
 	var clear: bool = s.open and not trapped
 	if p.has("passage"):
@@ -66,6 +73,7 @@ static func projection(root: String,k: String,spec: Dictionary,state: Dictionary
 		link.width = maxf(0.0,link.width-s.strain) if not s.free else link.width
 		link.key = identity(root,k)
 		link.vehicle = true
+		link.axis = link.get("axis",p.get("axis",0))
 		link.region = p.frame*p.box
 		link.capacity = link.get("capacity",1)
 		view.passage = link
@@ -78,9 +86,18 @@ static func projection(root: String,k: String,spec: Dictionary,state: Dictionary
 		box.size = size
 		solids[k] = {"box":box,"material":p.material,"layer":k,"uses":p.get("uses",["physical","light","sound","vibration"]),
 			"features":p.get("damaged_features",[]) if ratio<1 else p.get("features",[])}
-	view.geometry = {"id":identity(root,k),"version":s.revision,"physical":not solids.is_empty(),
+	view.geometry = {"id":identity(root,k),"version":s.revision,"deformed":s.strain>0 and not s.free,"physical":not solids.is_empty(),
 		"uses":[] if solids.is_empty() else ["light","sound","vibration"],"solids":solids}
+	if p.has("passage"):
+		view.geometry.aperture = p.box
+		view.geometry.uses.append("aperture")
 	return view
+
+# The vibration path belongs to this load-bearing vehicle instance.
+static func signals(root: String,profiles: Dictionary) -> Dictionary:
+	var local := profiles.duplicate(true)
+	if local.has("vibration"): local.vibration.data.medium = root
+	return local
 
 static func absorb(state: Dictionary,spec: Dictionary,k: String,work: float,at: int) -> void:
 	var p: Dictionary = spec.parts[k]
@@ -94,7 +111,7 @@ static func absorb(state: Dictionary,spec: Dictionary,k: String,work: float,at: 
 	s.braced = false
 	if p.has("release") and not state.released.has(k) and s.remaining<=p.release.get("threshold",0):
 		state.released[k] = true
-		state.sources[k] = {"remaining":float(p.release.reserve),"rooms":{},"due":at+spec.period}
+		state.sources[k] = {"remaining":float(p.release.reserve),"rooms":{},"since":at,"due":at+spec.period}
 
 static func uses_for(root: String,spec: Dictionary,state: Dictionary,rows: Dictionary,capacity: Callable,station: Callable,cut: Dictionary) -> Dictionary:
 	var values := {}
@@ -112,6 +129,7 @@ static func uses_for(root: String,spec: Dictionary,state: Dictionary,rows: Dicti
 				result = capacity.call(child,use.devices[k],cut)
 				result.erase("seq")
 				result.erase("at")
+				result.erase("revision")
 				if result.status in ["missing_basis","forbidden","obsolete","not_ready"]: return {"error":"device/"+result.status}
 				if result.get("until",-1)>=0: value.review = earlier(value.review,result.until)
 			value.devices[k] = result

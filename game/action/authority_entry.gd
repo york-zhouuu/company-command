@@ -9,7 +9,7 @@ func manifest() -> Dictionary:
 			"choices":[["B4"],choices],
 			"command":[["D5"],command],
 			"reserve":[["D2"],reserve],
-			"work":[["E3"],work],
+			"vehicle_material":[["H3"],vehicle_material],"work":[["E3"],work],
 			"personal":[["B3","E3"],personal,1,true],
 			"agreement":[["E3"],agreement],
 			"consent":[["C1","C3"],consent,1,true],
@@ -38,6 +38,19 @@ func decision(proof: Dictionary,caller: String) -> Dictionary:
 	var limit := mini(term.get("until",9223372036854775807),permit.until)
 	if not preload("../core/deadlines.gd").before(take("E2.point").at,limit): return {}
 	return {"actor":actor,"term":term.term,"until":limit,"run":run,"known":permit.get("known",[]).duplicate()}
+
+func vehicle_material(proof: Dictionary) -> Dictionary:
+	var current := decision(proof,"C4")
+	if current.is_empty(): return {}
+	for material in current.known:
+		if not material is Dictionary or material.get("kind")!="vehicle" or material.get("version")!=1: continue
+		if material.get("ref")!=proof.get("ref") or not material.has("ref"): continue
+		if material.get("actor")!=current.actor or material.get("term")!=current.term: return {}
+		if not material.get("until") is int or material.until<=take("E2.point").at: return {}
+		var result: Dictionary = material.duplicate(true)
+		result.until = mini(result.until,current.until)
+		return result
+	return {}
 
 func consent(proof: Dictionary, caller: String) -> Dictionary:
 	return parts.D1.bind_decisions(proof,caller,ports["E3.changed"],ports["D2.wait"])

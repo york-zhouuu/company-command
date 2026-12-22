@@ -20,13 +20,45 @@ func _init(motion: Dictionary, profile: Dictionary, party: Dictionary, rows: Dic
 	_rows = rows
 	var connection: Dictionary = rows.get(motion.resource, {}).get("passage", {})
 	_lane = {}
+	if not connection.get("vehicle",false): _lane = _rules(connection)
+	outcome = {"status": "clear", "at": motion.to, "acquire": [], "holds": [],
+		"capacity": {}, "boundaries": [], "reason": [], "coverage": []}
+
+static func _rules(connection: Dictionary) -> Dictionary:
+	var lane := {}
 	for field in ["directions", "methods", "open", "requires", "turn", "capacity"]:
 		if connection.has(field):
 			if field in ["directions","methods"] and connection[field].is_empty() and connection.get("unrestricted",false):
 				continue
-			_lane[field] = connection[field]
-	outcome = {"status": "clear", "at": motion.to, "acquire": [], "holds": [],
-		"capacity": {}, "boundaries": [], "reason": [], "coverage": []}
+			lane[field] = connection[field]
+	return lane
+
+func _opening(crossing: Dictionary) -> void:
+	var gate: Dictionary = _rows.get(crossing.id,{}).get("passage",{})
+	if not gate.get("vehicle",false):
+		_limit(crossing.from,"missing_basis","aperture")
+		return
+	var lane := _rules(gate)
+	var check := {"blocked":[],"unknown":[]}
+	Rules.need(check,"opening",gate.open)
+	if lane.has("methods"): Rules.need(check,"method",_party.method in lane.methods)
+	if lane.has("directions") and lane.directions.is_empty():
+		check.blocked.append("direction")
+	elif lane.has("directions"):
+		var distance: float = crossing.delta[gate.axis]
+		if is_zero_approx(distance):
+			_limit(crossing.from,"missing_basis","gate_orientation")
+		else:
+			Rules.need(check,"direction",(gate.positive if distance>0 else gate.negative) in lane.directions)
+	var width: float = crossing.extent[2 if gate.axis==0 else 0]
+	var height: float = crossing.extent[2 if gate.axis==1 else 1]
+	Rules.compare(check,"width",gate.width,maxf(width,_profile.width))
+	Rules.compare(check,"height",gate.height,maxf(height,_profile.height))
+	if lane.has("capacity"): Rules.compare(check,"capacity",lane.capacity,maxi(_party.units,crossing.units))
+	if gate.has("load_limit"): Rules.compare(check,"load",gate.load_limit,_party.mass)
+	if not check.blocked.is_empty(): _limit(crossing.from,"blocked",check.blocked.front())
+	elif not check.unknown.is_empty(): _limit(crossing.from,"missing_basis",check.unknown.front())
+	elif not lane.get("requires",[]).is_empty(): _limit(crossing.from,"conditional","prerequisite")
 
 func _limit(at: int, status: String, reason: String) -> void:
 	if at > outcome.at:
@@ -97,11 +129,6 @@ func _section(section: Dictionary, index: int) -> void:
 	var lane := _lane.duplicate()
 	lane.width = _extent(section.left, section.right, _profile.width)
 	lane.height = _extent(section.floor, section.ceiling, _profile.height)
-	var gate: Dictionary = _rows.get(_motion.resource,{}).get("passage",{})
-	if gate.get("vehicle",false):
-		for dimension in ["width","height"]:
-			if not lane[dimension].is_empty():
-				lane[dimension] = [minf(lane[dimension][0],gate[dimension]),minf(lane[dimension][1],gate[dimension])]
 	if _profile.supported:
 		_support(section, lane, index)
 	if _party.turning and not lane.has("turn"):
@@ -137,6 +164,15 @@ func interpret(clearance: Dictionary, physical: Dictionary) -> Dictionary:
 	outcome.resources = clearance.resources
 	_cover(clearance)
 	_cover(physical)
+	if clearance.get("lost_contact",-1)>=0: _limit(clearance.lost_contact,"blocked","contact")
+	var openings: Array = clearance.get("openings",[])
+	for crossing in openings:
+		var using := {}
+		for item in openings:
+			if item.id==crossing.id and item.from<=crossing.from and item.to>=crossing.from:
+				using[item.actor] = true
+		crossing.units = using.size()
+		_opening(crossing)
 	if clearance.resources != physical.resources or clearance.precision != physical.precision:
 		_limit(_motion.from, "obsolete", "geometry_revision")
 		return outcome

@@ -29,6 +29,16 @@ func partition_access(owner, role: String, targets: Array, at: int):
 		_split_ports[port.get_instance_id()] = true
 	return port
 
+func notify_bound(group,id: String,kind: String,cut: Dictionary,ref: String,letters: Array) -> bool:
+	if not issued(group.port) or group.port.owner()!="H3": return false
+	var port = Reader.new(self,"H3",{"ids":[id],"fields":[],"since":cut.at,"until":cut.at,
+		"message":{"letters":letters.duplicate(true),"group":group.key,"point":cut.duplicate()}})
+	_issued[port.get_instance_id()] = weakref(port)
+	var note = preload("proposal.gd").new(port,group.key,id,kind,ref,cut)
+	note.letters = letters
+	group.include(note)
+	return true
+
 func partitioned(port) -> bool:
 	return _split_ports.has(port.get_instance_id()) and issued(port)
 
@@ -235,6 +245,14 @@ func row_at(id: String, cut: Dictionary) -> Dictionary:
 			row.pose = sample.pose
 	return row
 
+func moving_load(id: String,cut: Dictionary) -> Dictionary:
+	if not valid_point(cut) or row_at(id,cut).get("kind")!="vehicle": return {"error":"expired_vehicle_basis"}
+	var masses := preload("../spatial/structure_sweep.gd").moving_mass(_log.snapshot(cut.seq))
+	if masses.has("error"): return masses
+	var result: Dictionary = masses.roots.get(id,{})
+	if result.is_empty() or null in result.members.values(): return {"error":"missing_carried_mass"}
+	return {"mass":result.mass,"seq":cut.seq}
+
 func location(id: String, cut: Dictionary) -> Dictionary:
 	var frame := Transform3D.IDENTITY
 	while not id.is_empty():
@@ -311,6 +329,9 @@ func mail(role: String) -> Array:
 		if delivery.recipient == role:
 			items.append(delivery.duplicate(true))
 	return items
+
+func latest_placement(id: String) -> int:
+	return _log.version(id,"placement")
 
 func result(key: String) -> Dictionary:
 	return _log.lookup(key)
@@ -406,6 +427,7 @@ func requires_review(role: String, patches: Dictionary) -> bool:
 		return false
 	for id in patches:
 		var row: Dictionary = _log.entities.get(id, {})
+		if patches[id].has("geometry") and row.get("kind")=="component": return true
 		if patches[id].has("placement") and row.get("geometry", {}).get("physical", false):
 			return true
 	return false

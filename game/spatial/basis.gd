@@ -31,9 +31,12 @@ static func retain(view, request: Dictionary, result: Dictionary, purpose: Strin
 	if request.has("samples"):
 		paths[request.actor] = request.samples
 	var ranges: Array = result.ranges
+	var moving := {}
+	for id in result.get("moving_hosts",{}):
+		moving[id] = _digest(result.moving_hosts[id])
 	return {"id": request.id, "actor": request.actor, "purpose": purpose, "point": view.point.duplicate(),
 		"version": version, "resources": view.revision(), "ranges": ranges.duplicate(true),
-		"scene": local_scene(view, ranges), "paths": paths.duplicate(true), "request": _digest(request)}
+		"scene": local_scene(view, ranges),"moving_hosts":moving,"paths": paths.duplicate(true), "request": _digest(request)}
 
 static func _inside(span, id: String, ranges: Array) -> bool:
 	for piece in span.pieces(id):
@@ -73,6 +76,10 @@ static func recheck(view, held: Dictionary, actor: String, version: int, paths: 
 		var actual: Dictionary = changes.get(id, {})
 		if id == actor or transitions.has(id) or (actual.get("placement") == Track.placement(last) and actual.get("pose", "") == last.get("pose", actual.get("pose", ""))):
 			expected[id] = true
+	for id in held.get("moving_hosts",{}):
+		if not paths.has(id) or _digest(paths[id])!=held.moving_hosts[id]: return "obsolete_geometry"
+		if changes.get(id,{}).get("placement")!=Track.placement(paths[id].back()): return "obsolete_geometry"
+		expected[id] = true
 	var unexpected := []
 	for id in changes:
 		var row: Dictionary = changes[id]
@@ -89,7 +96,7 @@ static func recheck(view, held: Dictionary, actor: String, version: int, paths: 
 				return "obsolete_geometry"
 	var unplanned := []
 	for id in paths:
-		if not held.paths.has(id):
+		if not expected.has(id) and not held.paths.has(id):
 			unplanned.append(id)
 	if not unplanned.is_empty():
 		for interval in Span.intervals(point.at, view.point.at, paths):

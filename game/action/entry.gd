@@ -3,7 +3,7 @@ const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
 	return {"id":"E3","after":["B1","H3","E4"],
-		"needs":["E2.read","D1.agreement","D1.personal","D1.work","D1.decision","D2.media","D2.movement","D2.resources","D2.assistance","E4.position","E4.vehicle","E4.motion","B2.profile","B2.register","C2.actors","C2.people","C2.files","E5.medical","E5.endpoint","E5.profiles","E5.fieldwork","H3.hosts","H3.profiles","H3.constraints","H3.fieldwork","H4.care","H2.constraints","G3.basis","G3.sweep","G3.reach","G6.channels"],
+		"needs":["E2.read","D1.agreement","D1.personal","D1.work","D1.decision","D2.media","D2.movement","D2.resources","D2.assistance","E4.position","E4.vehicle","E4.motion","B2.profile","B2.register","C2.actors","C2.people","C2.files","E5.medical","E5.endpoint","E5.profiles","E5.fieldwork","H3.hosts","H3.profiles","H3.constraints","H3.fieldwork","H4.care","H2.constraints","G3.basis","G3.vehicle_limits","G3.carried","G3.sweep","G3.reach","G6.channels"],
 		"schema":schema,
 		"import_prior":import_prior,
 		"give":{"continue":[["B3"],after_memory],"changed":[["D1"],movement.joint_changed],
@@ -12,6 +12,8 @@ func manifest() -> Dictionary:
 			"focus":[["C1","C3"],focus,1,true],
 			"rescue":[["C1","C3"],rescue,1,true],
 			"equipment":[["C1","C3"],equipment,1,true],
+			"curves":[["G3"],curves],
+			"vehicle_inputs":[["E5"],vehicle_inputs],
 			"vehicle":[["C1","C3"],vehicle,1,true]}}
 
 const Occupancy = preload("occupancy.gd")
@@ -43,7 +45,7 @@ func mount(content: Dictionary) -> String:
 	var hosts: Dictionary = take("H3.hosts")
 	var ids: Array = take("C2.actors").keys() + profiles.keys() + hosts.keys()
 	falling.install(queue,take("E2.read",[{"ids":ids}]),ports["G3.sweep"],take("C2.people"),profiles)
-	falling.vehicle_parts(hosts)
+	falling.vehicle_parts(hosts,ports["G3.carried"])
 	var care = preload("rescue.gd").new()
 	parts["E3.rescue"] = care
 	care.install(take("E2.read",[{}]),queue,take("C2.people").medical,ports["H4.care"],take("E5.medical").supply,
@@ -66,8 +68,12 @@ func ready() -> String:
 func after_memory(cut: Dictionary, serial: int) -> String:
 	return movement.continue_joint(cut,serial)
 
-func _constraints(actor: String) -> Array:
-	return take("H2.constraints",[actor])+take("H3.constraints",[actor])
+func _constraints(actor: String) -> Dictionary:
+	var contact: Dictionary = take("G3.vehicle_limits",[actor])
+	if contact.has("error"): return contact
+	var hull: Dictionary = take("H3.constraints",[actor])
+	if hull.has("error"): return hull
+	return {"trapped":hull.trapped,"normals":take("H2.constraints",[actor])+hull.normals+contact.normals}
 
 func feedback():
 	return movement.feedback
@@ -100,12 +106,40 @@ func rescue(proof: Dictionary,caller: String) -> Callable:
 func equipment(proof: Dictionary,caller: String) -> Callable:
 	return parts["E3.equipment"].input_for(proof,caller)
 
+func curves(cut: Dictionary,through: int,vehicles_only := false) -> Dictionary:
+	if cut.run!=run or through<=cut.at: return {"error":"expired_motion"}
+	var paths := {}
+	for owner in ["E3","E3.vehicle","E3.rescue","E3.gravity"]:
+		if vehicles_only and owner not in ["E3.vehicle","E3.gravity"]: continue
+		var worker = movement if owner=="E3" else parts[owner]
+		for job in queue.pending(owner).values():
+			if not job.continuous: continue
+			var falling: bool = vehicles_only and owner=="E3.gravity"
+			var segment: Dictionary = worker.host_curve(job,cut.at,through) if falling else worker.physical_paths(job)
+			if falling and segment.is_empty(): continue
+			if segment.is_empty(): return {"error":"missing_motion/"+owner}
+			for id in segment:
+				var path: Array = segment[id]
+				if path.is_empty() or path.front().at>cut.at or path.back().at<through: return {"error":"short_motion/"+owner}
+				if paths.has(id) and paths[id]!=path: return {"error":"competing_motion"}
+				paths[id] = path
+	return {"paths":paths}
+
+func vehicle_inputs(id: String,revision: int,index: int,key: String,cut: Dictionary) -> Dictionary:
+	if not parts.has("E3.vehicle"): return {}
+	return parts["E3.vehicle"].inputs(id,revision,index,key,cut)
+
 func vehicle(proof: Dictionary,caller: String) -> Callable:
 	return parts["E3.vehicle"].input_for(proof,caller)
 
 func proof(saved: Dictionary) -> Dictionary:
-	for key in ["E3.vehicle","E3.equipment","E3.gravity","E3.rescue"]:
+	for key in ["E3","E3.vehicle","E3.equipment","E3.gravity","E3.rescue"]:
 		for job in queue.pending(key).values():
+			var expected: bool = key=="E3.gravity" or (key=="E3" and not job.data.get("wait_expiry",false))
+			if key=="E3.vehicle" or key=="E3.rescue": expected = parts[key].requires_movement(job)
+			if job.continuous!=expected or job.data.has("paths")!=(expected and key in ["E3.vehicle","E3.rescue"]): return {"error":"motion_type/"+key}
+			if expected and not parts[key].reservation_valid(job): return {"error":"motion_evidence/"+key}
+			if key=="E3": continue
 			if key == "E3.rescue":
 				if saved[key].actions.get(job.data.id,{}).get("ticket")!=job.id: return {"error":"rescue_ticket"}
 			elif key == "E3.gravity":

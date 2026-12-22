@@ -20,6 +20,8 @@ func request(point: Dictionary, motion: Dictionary, party: Dictionary, profile: 
 		"radius": profile.radius, "exclude": req.exclude,
 		"subjects": req.participants + req.others.keys()}
 	if purpose == "clearance":
+		req.execution = _kind=="sweep"
+		if motion.has("assistance"): req.assistance = motion.assistance
 		req.merge({"step": profile.step, "distance": profile.distance, "sections": profile.sections})
 	elif purpose != _kind:
 		return {"status": "forbidden"}

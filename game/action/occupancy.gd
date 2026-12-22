@@ -496,6 +496,9 @@ func _motion(job: Dictionary, start_at: int, through: int) -> Dictionary:
 		"scope":permits.movement_scope.call(task.actor,motion,end)},true)
 	return motion
 
+func reservation_valid(job: Dictionary) -> bool:
+	return _valid_paths(job.id,job.data) and job.data.samples.front().at<=job.start and job.data.samples.back().at==job.due
+
 func physical_paths(job: Dictionary) -> Dictionary:
 	# limit() has already chosen and measured the exact publishable interval.
 	var report: Dictionary = _queries[job.id]
@@ -516,7 +519,11 @@ func limit(job: Dictionary, start_at: int, through: int, plans: Array) -> int:
 	for actor in [job.data.actor] + motion.get("participants",[]):
 		var path: Array = motion.samples if actor == job.data.actor else motion.together[actor]
 		var displacement: Vector3 = path.back().point-path.front().point
-		for normal in _constraint.call(actor):
+		var limits: Dictionary = _constraint.call(actor)
+		if limits.has("error"):
+			_queries[job.id] = {"status":"missing_basis","reason":[limits.error],"source":"G3"}
+			return start_at
+		for normal in limits.normals:
 			if displacement.dot(normal)>0:
 				_queries[job.id] = {"status":"blocked","reason":["contact"],"source":"E3"}
 				return start_at
@@ -532,19 +539,6 @@ func limit(job: Dictionary, start_at: int, through: int, plans: Array) -> int:
 	if report.status in ["clear", "prefix", "boundary"] and report.has("holds") and report.holds.size() >= 2:
 		return report.at
 	return start_at
-
-func _same_endpoint(task: Dictionary, last: Dictionary, point: Dictionary) -> bool:
-	var location: Dictionary = facts.position(task.slot, point)
-	if location.status != "ok":
-		return false
-	var frame := Transform3D(location.pose.basis, location.pose.point)
-	var start := Transform3D(last.get("basis", Basis.IDENTITY), last.point)
-	var finish := Transform3D(task.target.get("basis", Basis.IDENTITY), task.target.point)
-	if task.enter:
-		finish = frame * finish
-	else:
-		start = frame * start
-	return start.is_equal_approx(finish)
 
 func prepare(job: Dictionary, at: int) -> Dictionary:
 	if job.data.get("wait_expiry",false):
@@ -593,8 +587,8 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	for dependency in outcome.acquire:
 		draft.acquire(dependency)
 	if final:
-		if not _same_endpoint(task, outcome.samples.back(), point):
-			return reject("displaced_target")
+		# G3 compares both world endpoints against the actual joint
+		# publication. The seat transform at the start may already be stale.
 		if task.enter:
 			var contribution = permits.redeem.call(job.id, task.actor, task.slot, task.token, point)
 			if contribution == null:

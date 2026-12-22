@@ -27,7 +27,7 @@ func deploy(content: Dictionary,address: Dictionary,store,saved: Dictionary,mode
 				continue
 			if last.destination=="party" and seed.is_empty(): continue
 			if not seed.is_empty() and seed.get("model")!=last.model: return "reused_hull/"+root
-			if last.get("version")!=1 or last.catalog!=models.get(last.model) or seed.get("model",last.model)!=last.model: return "incompatible_vehicle/"+root
+			if last.get("version") not in [1,2] or last.catalog!=models.get(last.model) or seed.get("model",last.model)!=last.model: return "incompatible_vehicle/"+root
 			var retained: Dictionary = last.rows.duplicate(true)
 			if last.destination=="party":
 				if not seed.has("placement"): return "no_deployment/"+root
@@ -38,17 +38,16 @@ func deploy(content: Dictionary,address: Dictionary,store,saved: Dictionary,mode
 			state.pressure.clear()
 			state.loads.clear()
 			state.recovery = {"completed":""}
-			state.occupancy.clear()
+			state.erase("occupancy")
 			state.uses.clear()
 			var spec: Dictionary = models[last.model]
 			# A step that needs an unbroken coupling or actual extraction
 			# cannot resume from a previous battle's movement permission.
-			for method in state.progress.keys():
-				var steps: Array = spec.methods[method].steps
-				var index: int = state.progress[method]
-				if steps[index].effect not in ["withdraw","release"]: continue
-				while index>0 and steps[index].effect not in ["drive","tow"]: index -= 1
-				state.progress[method] = index
+			for method in state.progress:
+				if not state.progress[method] is Dictionary: return "unknown_vehicle_progress/"+root
+				var done: Dictionary = state.progress[method]
+				for index in done.keys():
+					if done[index].effect not in ["brace","free","isolate","open","close"]: done.erase(index)
 			var next := EnvironmentRules.deadline(state)
 			while next>=0 and next<=last.at+gap:
 				EnvironmentRules.advance(state,spec,next)
@@ -92,7 +91,7 @@ func seal(world,proof: Dictionary) -> Dictionary:
 			var id := Fixed.identity(root,k)
 			if not rows.has(id): return {"error":"missing_component"}
 			group[id] = rows[id]
-		entries[root] = {"version":1,"model":roots[root],"catalog":spec,"rows":group,"revision":opening.prior[root]+1,
+		entries[root] = {"version":2,"model":roots[root],"catalog":spec,"rows":group,"revision":opening.prior[root]+1,
 			"at":proof.at,"seq":proof.seq,"branch":proof.branch,"destination":proof.vehicles[root].destination,
 			"location":opening.address.location}
 	return {"items":entries}

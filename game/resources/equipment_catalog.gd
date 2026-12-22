@@ -32,13 +32,20 @@ static func freeze(models: Dictionary) -> String:
 			var part: Dictionary = rule.parts[zone]
 			if part.get("strength",0)<=0 or part.get("wear",0)<0 or part.get("pressure",0)<0:
 				return "invalid_material/"+name
-			if part.has("region") and not part.region is AABB:
+			if part.has("region") and (not part.region is AABB or not part.region.has_volume()):
 				return "invalid_region/"+name
+			if not part.get("exposure",{}) is Dictionary: return "invalid_exposure/"+name
+			for rate in part.get("exposure",{}).values():
+				if not (rate is float or rate is int) or not is_finite(rate) or rate<0: return "invalid_exposure/"+name
 			for response in part.get("response",{}).values():
 				if response.get("absorb",0)<0 or response.get("absorb",0)>1 or response.get("damage",1)<0:
 					return "invalid_response/"+name
 		if rule.has("protection"):
 			var layer: Dictionary = rule.protection
+			if not layer.get("media",{}) is Dictionary: return "invalid_media/"+name
+			for medium in layer.get("media",{}):
+				var ratio = layer.media[medium]
+				if not medium is String or medium in ["","pressure"] or not (ratio is float or ratio is int) or not is_finite(ratio) or ratio<0 or ratio>1: return "invalid_reduction/"+name
 			if not layer.get("zones") is Array or not layer.get("order") is int or not functions.has(layer.get("function")) or layer.get("capacity",0)<=0 or layer.get("fraction",0)<=0 or layer.fraction>1:
 				return "invalid_layer/"+name
 		for key in rule.get("methods",{}):
@@ -78,7 +85,16 @@ static func freeze(models: Dictionary) -> String:
 static func valid_output(output: Dictionary) -> bool:
 	return output.get("unit","")!="" and output.get("kind","")!="" and output.get("amount",0)>0 and output.get("life",0)>0
 
-static func deploy(models: Dictionary, rows: Dictionary) -> String:
+static func _needs_surface(part: Dictionary) -> bool:
+	if not part.get("response",{}).is_empty() or part.get("pressure",0)>0: return true
+	for rate in part.get("exposure",{}).values():
+		if rate>0: return true
+	return false
+
+static func needs_coverage(rule: Dictionary) -> bool:
+	return rule.get("parts",{}).values().any(_needs_surface)
+
+static func deploy(models: Dictionary, rows: Dictionary,coverage: Callable) -> String:
 	for id in rows:
 		var row: Dictionary = rows[id]
 		var rule: Dictionary = models.get(row.get("model",""),{})
@@ -86,6 +102,16 @@ static func deploy(models: Dictionary, rows: Dictionary) -> String:
 			return "invalid_device/"+id
 		if row.get("geometry",{}).get("physical",false) and row.get("mass",0)<=0:
 			return "missing_mass/"+id
+		# An independent contact response needs a real surface. Abstract
+		# stock and worn layers may still have no independent envelope.
+		var geometry: Dictionary = row.get("geometry",{})
+		var parts: Array = rule.get("parts",{}).values()
+		var regional := parts.any(func(p): return p.has("region"))
+		if regional:
+			for part in parts:
+				if _needs_surface(part) and not part.has("region"): return "missing_contact_region/"+id
+		elif needs_coverage(rule) and not coverage.call(geometry,row.get("pose","")):
+			return "missing_contact_region/"+id
 		if rule.has("stock_mass"):
 			var mobility: Dictionary = row.get_or_add("mobility",{"methods":[]})
 			if rule.stock_mass<0 or mobility.get("stock_mass",rule.stock_mass)!=rule.stock_mass:

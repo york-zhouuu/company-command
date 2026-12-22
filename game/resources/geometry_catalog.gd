@@ -249,6 +249,21 @@ func resolve(ref: Dictionary, pose: String) -> Dictionary:
 		return {"status": "missing_basis"}
 	return {"status": "ok", "parts": chosen, "kind": "geometry"}
 
+# The device contact model uses local volume, not merely an asset ID.
+# Omit zero-volume patches without discarding them for other G3 purposes.
+static func contact_boxes(parts: Array) -> Dictionary:
+	var regions := {}
+	for part in parts:
+		var box := AABB(part.points.front(),Vector3.ZERO)
+		for p in part.points: box = box.expand(p)
+		box = box.grow(part.radius)
+		if box.has_volume(): regions[part.id] = part.local*box
+	return regions
+
+func device_coverage(ref: Dictionary,pose: String) -> bool:
+	var forms := resolve(ref,pose)
+	return forms.get("status")=="ok" and not contact_boxes(forms.parts).is_empty()
+
 func capture() -> Dictionary:
 	return {"format": FORMAT, "manifest": _manifest.duplicate(true)}
 
@@ -263,8 +278,14 @@ func close() -> void:
 # Inline, immutable versions live in the world segment that published them.
 static func _solids(ref: Dictionary) -> Dictionary:
 	var result := []
-	for key in ref.solids:
-		var part: Dictionary = ref.solids[key]
+	var pieces: Dictionary = ref.solids
+	if ref.has("aperture"):
+		pieces = pieces.duplicate()
+		var label := "aperture"
+		while pieces.has(label): label += "/"
+		pieces[label] = {"box":ref.aperture,"uses":["aperture"]}
+	for key in pieces:
+		var part: Dictionary = pieces[key]
 		var box: AABB = part.box
 		var form := _shape({"shape":"box", "size":box.size}, 1.0)
 		if form.is_empty():

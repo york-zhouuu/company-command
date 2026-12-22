@@ -37,5 +37,5 @@ static func move(reader,ticket: Dictionary,at: int,draft,cut: Dictionary) -> Dic
 		part.movement(id,path)
 		part.spatial = {"actor":id,"from":ticket.start,"to":at,"samples":path}
 		draft.include(part)
-	draft.record.merge({"outward":"motion","active":draft.record.team,"end":at==ticket.due,"from":ticket.start},true)
+	draft.record.merge({"outward":"motion","active":[draft.subject],"end":at==ticket.due,"from":ticket.start},true)
 	return {}

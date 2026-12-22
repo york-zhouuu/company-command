@@ -9,6 +9,8 @@ var hits := []
 var gaps := []
 var widths := []
 var support := []
+var openings := []
+var lost_contact := -1
 var smallest := {}
 var _probe := {}
 var ranges := []
@@ -58,6 +60,44 @@ func probe_allowed(span, actor: String, center: Vector3, radius: float) -> bool:
 				return false
 	return true
 
+# Measure the occupied envelope about the actual aperture centre, in
+# its moving frame. A long narrow load can pass lengthwise. Two offsets
+# on opposite sides of the same opening cannot share the same clearance.
+func _envelope(span,piece: Dictionary,gate: Dictionary,hit: Dictionary) -> Vector3:
+	var duration := maxi(1,span.end-span.begin)
+	var first := clampf(float(hit.enter-span.begin)/duration,0,1)
+	var last := clampf(float(hit.exit-span.begin)/duration,first,1)
+	var radius: float = gate.shape.extent+piece.shape.extent*2
+	var turn: float = piece.turn+Space.motion(gate.path,radius).turn
+	var count := maxi(1,ceili((last-first)*turn/precision.meters))
+	if count>4096:
+		gaps.append({"from":hit.enter,"to":hit.exit,"reason":"turn_resolution"})
+		return Vector3.ZERO
+	var extent := Vector3.ZERO
+	for i in range(count+1):
+		var u := lerpf(first,last,float(i)/count)
+		var frame := Space.transform(gate.path,u).affine_inverse()
+		var body := Geometry.sample(piece,u)
+		for vertex in body.points:
+			var local: Vector3 = frame*vertex
+			extent = extent.max(local.abs()+Vector3.ONE*body.radius)
+	return extent*2
+
+func _openings(span, piece: Dictionary, own: Dictionary, owners: Dictionary) -> void:
+	for gate in span.near(piece.box.grow(precision.meters),"aperture",own):
+		var measured := Contacts.new(piece,gate,span.begin,span.end,precision).trace()
+		for interval in measured.missing:
+			gaps.append({"from":interval[0],"to":interval[1],"reason":"aperture"})
+		for hit in measured.contacts:
+			if hit.state=="uncertain":
+				gaps.append({"from":hit.enter,"to":hit.exit,"reason":"aperture"})
+				continue
+			var start: Vector3 = gate.start.affine_inverse()*piece.start.origin
+			var finish: Vector3 = gate.finish.affine_inverse()*piece.finish.origin
+			if start==finish and gate.turn==0.0 and piece.turn==0.0: continue
+			openings.append({"id":gate.entity,"actor":owners.get(piece.entity,piece.entity),"from":hit.enter,"to":hit.exit,
+				"extent":_envelope(span,piece,gate,hit),"delta":finish-start})
+
 func scan(span, roots: Array, omit: Dictionary, competing: Dictionary, extra: Array = []) -> void:
 	gaps.append_array(span.missing)
 	var own: Dictionary = span.subtree(roots)
@@ -66,11 +106,17 @@ func scan(span, roots: Array, omit: Dictionary, competing: Dictionary, extra: Ar
 	var pieces := extra.duplicate()
 	for id in own:
 		pieces.append_array(span.pieces(id))
+	var owners := {}
+	if not _probe.is_empty():
+		for root in roots:
+			for id in span.subtree([root]): owners[id] = root
+		if _probe.has("assistance"): _contact(span,_probe.assistance)
 	var any_physical := false
 	for piece in pieces:
 		if not "physical" in piece.shape.uses:
 			continue
 		any_physical = true
+		if not _probe.is_empty(): _openings(span,piece,own,owners)
 		var box: AABB = piece.box.grow(_probe.get("distance", precision.meters))
 		ranges.append({"from": span.begin, "to": span.end, "bounds": box, "subject": piece.entity, "part": piece.part})
 		for other in span.near(box, "physical", excluded):
@@ -80,9 +126,65 @@ func scan(span, roots: Array, omit: Dictionary, competing: Dictionary, extra: Ar
 	if not _probe.is_empty() and not roots.is_empty():
 		_profiles(span, roots.front(), excluded, pieces)
 
+func _contact(span,request: Dictionary) -> void:
+	# Contact offsets belong to the actual bodies, including when their
+	# parent frames rotate. Keep the segment in the publication footprint.
+	var subject: Array = span.path_of(request.patient)
+	for helper in request.helpers:
+		var hand: Array = span.path_of(helper)
+		if subject.is_empty() or hand.is_empty():
+			gaps.append({"from":span.begin,"to":span.end,"reason":"contact_frame"})
+			return
+		var a := Space.motion(hand,request.origin.length())
+		var b := Space.motion(subject,request.contact.length())
+		var bounds := AABB(Space.transform(hand,0.0)*request.origin,Vector3.ZERO)
+		for u in [0.0,1.0]:
+			bounds = bounds.expand(Space.transform(hand,u)*request.origin).expand(Space.transform(subject,u)*request.contact)
+		bounds = bounds.grow(maxf(a.turn,b.turn)+precision.meters)
+		ranges.append({"from":span.begin,"to":span.end,"bounds":bounds,"subject":helper})
+		var pieces: Array = span.near(bounds,"physical",span.subtree([helper,request.patient]))
+		var pending := [[span.begin,span.end]]
+		while not pending.is_empty():
+			var interval: Array = pending.pop_back()
+			var first: int = interval[0]
+			var last: int = interval[1]
+			if lost_contact>=0 and first>=lost_contact: continue
+			var mid := first+((last-first)>>1)
+			var length := maxi(1,span.end-span.begin)
+			var half := float(last-mid)/length
+			var u := float(mid-span.begin)/length
+			var start: Vector3 = Space.transform(hand,u)*request.origin
+			var end: Vector3 = Space.transform(subject,u)*request.contact
+			var uncertain := false
+			var blocked: bool = start.distance_to(end)>request.reach
+			if not blocked and last>first:
+				if a.turn+b.turn>0:
+					uncertain = start.distance_to(end)+(a.speed+b.speed)*half>request.reach
+				else:
+					# Distance is convex under linear relative translation.
+					for t in [first,last]:
+						var v := float(t-span.begin)/length
+						var x: Vector3 = Space.transform(hand,v)*request.origin
+						var y: Vector3 = Space.transform(subject,v)*request.contact
+						if x.distance_to(y)>request.reach: uncertain = true
+			var segment := {"points":[start,end],"normals":[],"faces":[],"edges":[Vector2i(0,1)],"radius":0.0}
+			for piece in pieces:
+				var sample := Geometry.sample(piece,u)
+				var hit := Geometry.clip(sample,start,end) if not start.is_equal_approx(end) else {}
+				if not hit.is_empty() and hit.enter<1 and hit.exit>0:
+					blocked = true
+					break
+				if first==last: continue
+				var shift: float = (maxf(a.speed,b.speed)+piece.speed)*half
+				if shift>0 and Geometry.separate(segment,sample).gap<=shift:
+					uncertain = true
+			if not blocked and not uncertain: continue
+			if blocked: lost_contact = mid if lost_contact<0 else mini(lost_contact,mid)
+			if first<last:
+				if not blocked: pending.append([mid+1,last])
+				if not blocked or first<mid: pending.append([first,mid-1 if blocked else mid])
+
 # Probe section lines in the moving frame, at both knots and through turns.
-# Each sample reports its actual position and range; no extrapolation of
-# bearing surfaces across gaps between samples.
 func _profiles(span, actor: String, excluded: Dictionary, pieces: Array) -> void:
 	var links: Array = span.path_of(actor)
 	if links.is_empty():
@@ -151,6 +253,8 @@ func result(first: int) -> Dictionary:
 	var out := {"items": hits, "earliest": earliest, "uncovered": gaps, "ranges": ranges}
 	if not _probe.is_empty():
 		out.sections = support
+		out.openings = openings
+		out.lost_contact = lost_contact
 		out.clearances = widths
 		out.narrowest = smallest
 		out.probe = _probe.duplicate(true)

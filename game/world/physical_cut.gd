@@ -43,12 +43,32 @@ func accepts(action: Dictionary) -> bool:
 func due(at: int) -> bool:
 	return _solver.due(at)
 
+func _moving_surfaces(changed: Dictionary) -> Dictionary:
+	var active := changed.duplicate()
+	var todo := active.keys()
+	while not todo.is_empty():
+		var key = todo.pop_back()
+		for child in _history.entities.get(key,{}).get("members",[]):
+			if not active.has(child):
+				active[child] = true
+				todo.append(child)
+	return active
+
 func limit(cut: Dictionary, end: int, paths: Dictionary) -> int:
 	for path in paths.values():
 		for sample in path:
 			if sample.at>cut.at:
 				end = mini(end,sample.at)
 				break
+	if not paths.is_empty():
+		var moving := _moving_surfaces(paths)
+		var surfaces := Sweep.new(_catalog,cut,_history.entities,{},_tolerance)
+		for key in _solver.support_candidates(moving):
+			var resting: Dictionary = _history.entities[key].structure.resting
+			for surface in resting:
+				if not moving.has(surface) or resting[surface].kind!="component": continue
+				var stop := surfaces.rest_limit(surface,resting[surface].point,paths,cut.at,end)
+				if stop>=0: end = mini(end,maxi(cut.at+1,stop))
 	var forecast = _solver.forecast(cut,end)
 	if not forecast.has("paths"):
 		return forecast.at
@@ -148,6 +168,32 @@ func depends_on_cut(batch: Dictionary) -> bool:
 	return false
 
 func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dictionary:
+	# A stopped movement retains its reached path but not the proposed
+	# inventory draw. Recompute bearing from the surviving contributions.
+	var stopped := {}
+	var effective := batches.duplicate()
+	while true:
+		var outcome := _compose(cut,effective,conflicts)
+		if not outcome.has("interruptions"): return outcome
+		var revised := false
+		for group in outcome.interruptions:
+			if stopped.has(group): continue
+			stopped[group] = outcome.interruptions[group]
+			var patch: Dictionary = batches[group].patch
+			var retained := patch.duplicate(true)
+			for id in patch:
+				if not patch[id].has("stock") or not _affects_body(id,{"stock":patch[id].stock}): continue
+				retained[id].erase("stock")
+				if retained[id].is_empty(): retained.erase(id)
+				revised = true
+			effective[group] = batches[group].duplicate()
+			effective[group].patch = retained
+		if not revised:
+			outcome.interruptions = stopped
+			return outcome
+	return {}
+
+func _compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dictionary:
 	_moving = {}
 	_candidate = {}
 	var valid = {}
@@ -200,7 +246,8 @@ func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dic
 		if item.get("present",false) and item.get("structure",{}).has("pieces") and not item.structure.pieces.is_empty():
 			members[id] = item.structure
 			bounds[id] = item.structure.frame*item.structure.bounds
-	var sampled: Dictionary = _solver.support_candidates(changed)
+	var changed_surfaces := _moving_surfaces(changed)
+	var sampled: Dictionary = _solver.support_candidates(changed_surfaces)
 	var seeds: Dictionary = _solver.affected(cut.at)
 	# A potential impact needs material queries, not a new wear interval.
 	for packet in inputs:
@@ -236,7 +283,11 @@ func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dic
 		for surface in members[key].resting:
 			if surface=="" or members.has(surface):
 				continue
-			if not rows.get(surface,{}).get("present",false) or rows[surface].placement!=_history.entities[surface].placement or rows[surface].geometry!=_history.entities[surface].geometry:
+			var contact: Dictionary = members[key].resting[surface]
+			if contact.get("kind")=="component" and changed_surfaces.has(surface):
+				if sweep.rest_limit(surface,contact.point,{},cut.at,cut.at,rows)>=0:
+					releases.get_or_add(key,[]).append(surface)
+			elif not rows.get(surface,{}).get("present",false) or rows[surface].placement!=_history.entities[surface].placement or rows[surface].geometry!=_history.entities[surface].geometry:
 				releases.get_or_add(key,[]).append(surface)
 	seeds.merge(releases)
 	var scope := _expand(rows,sampled,bounds,bearing.loads)
@@ -322,9 +373,13 @@ func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dic
 	var interruptions = {}
 	for key in valid:
 		var root = valid[key]
-		for part in batches[root].intent:
-			if result.interrupt.has(part.subject) and part.paths.has(part.subject):
-				interruptions[root] = result.interrupt[part.subject]
+		for subject in result.interrupt:
+			var mover: String = subject
+			var row: Dictionary = rows.get(subject,{})
+			if row.get("kind")=="component" and row.placement.get("relation")=="component":
+				mover = row.placement.host
+			if batches[root].paths.has(mover):
+				interruptions[root] = result.interrupt[subject]
 	return {"draft":draft,"interruptions":interruptions,"sources":valid,"responses":result.responses,"proof":proof}
 
 func accept(reply: Dictionary) -> void:

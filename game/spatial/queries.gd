@@ -14,6 +14,7 @@ var _restore := {}
 var _live := false
 var _ports := []
 var _precision := {}
+var _hosts: Callable
 
 static func authorize(scope: Dictionary):
 	return {"version": Timeline.VERSION} if scope == {"version": Timeline.VERSION} else null
@@ -33,6 +34,7 @@ func connect_owners(resources: Dictionary) -> String:
 	var issue: String = _timeline.open(_reader, resources.G6)
 	if not issue.is_empty():
 		return issue
+	_hosts = resources.moving_hosts
 	_basis = {"rules": RULES, "projection": Timeline.VERSION, "precision": _precision,
 		"catalog": resources.G6.capture()}
 	if not _restore.is_empty() and _restore != capture():
@@ -76,7 +78,7 @@ func context() -> Dictionary:
 	if not _live or _phase == "finished":
 		return {}
 	return {"phase": _phase, "point": _reader.cursor(), "timeline": _timeline,
-		"precision": _precision, "version": RULES}
+		"precision": _precision, "version": RULES,"moving_hosts":_hosts}
 
 # Only an opaque local revision crosses into the execution service.
 func local_basis(area: AABB, after := -1, previous := "") -> String:
@@ -100,6 +102,7 @@ func _revoke() -> void:
 
 func close() -> void:
 	_live = false
+	_hosts = Callable()
 	_revoke()
 	_timeline.close()
 	_reader = null
@@ -111,11 +114,12 @@ func body_sweep(paths: Dictionary, begin: int, end: int) -> Dictionary:
 	return _timeline.body_sweep(paths,begin,end,_precision.meters)
 
 # E3 may ask about a particular reach. Return no intervening object IDs.
-func reachable(actor: String, patient: String, start: Vector3, end: Vector3, reach: float) -> bool:
+func reachable(actor: String, patient: String, start: Vector3, end: Vector3, reach: float, surface := false) -> bool:
 	if _phase!="running" or start.distance_to(end)>reach or not synchronize().is_empty():
 		return false
 	var view = _timeline.current
-	var excluded: Dictionary = view.subtree([actor,patient])
+	var excluded: Dictionary = view.subtree([actor] if surface else [actor,patient])
+	if surface: excluded[patient] = true
 	var geometry = preload("geometry.gd")
 	if start.is_equal_approx(end):
 		return true

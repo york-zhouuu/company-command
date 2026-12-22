@@ -7,13 +7,15 @@ const Scene = preload("../spatial/vehicle_contact.gd")
 var _ledger = preload("continuity.gd").new()
 var _models := {}
 var _facts
-var _ids := []
+var _authority
 var _ports := {}
-var _measure
 var _station: Callable
 var _capacity: Callable
 var _material := {}
 var _deadline := -1
+var _crossings := {}
+var _edge := -1
+var _returns := {}
 var _awaiting := {}
 var _travel := {}
 var _preparing := {}
@@ -21,26 +23,22 @@ var _member := {}
 var _active := false
 var _work = preload("intervention.gd").new()
 
-func deploy(content: Dictionary,address: Dictionary,store,saved: Dictionary) -> String:
+func deploy(content: Dictionary,targets: Dictionary,address: Dictionary,store,saved: Dictionary) -> String:
 	var kit: Dictionary = content.get("modules",{}).get("G6",{})
 	_models = kit.get("vehicles",{}).duplicate(true)
-	var issue := Catalog.freeze(_models,kit.get("sensory",{}).get("materials",{}))
+	var issue := Catalog.freeze(_models,kit.get("sensory",{}).get("materials",{}),kit.get("medical",{}).get("bodies",{}),content.get("equipment",{}))
 	if issue!="": return issue
 	var problem: String = _ledger.deploy(content,address,store,saved,_models)
 	if problem!="": return problem
-	problem = Catalog.objectives(content.get("modules",{}),_ledger.roots,_models)
+	if not saved.is_empty() and _ledger.opening.get("targets",{})!=targets.bindings:
+		if targets.migrated or _ledger.opening.has("targets"): return "ambiguous_prior_objective"
+	if saved.is_empty() and not targets.bindings.is_empty(): _ledger.opening.targets = targets.bindings.duplicate(true)
+	problem = Catalog.objectives(targets.bindings,_ledger.roots,_models)
 	if problem!="": return problem
-	_ids = _ledger.ids.duplicate()
-	_ids.append_array(content.entities.get("C2",{}).keys())
-	_ids.append_array(content.get("modules",{}).get("C2",{}).get("reinforcements",{}).keys())
 	for root in _ledger.roots:
 		_member[root] = root
 		for k in _models[_ledger.roots[root]].parts: _member[Fixed.identity(root,k)] = root
 	return ""
-
-func subjects(equipment: Array) -> Array:
-	_ids.append_array(equipment)
-	return _ids.duplicate()
 
 func component_hosts() -> Dictionary:
 	var result := _member.duplicate()
@@ -57,7 +55,7 @@ func falling_profiles() -> Dictionary:
 func install(facts,queue,ports: Dictionary,dependencies: Dictionary) -> String:
 	_facts = facts
 	_ports = ports
-	_measure = Scene.new(dependencies.catalog,dependencies.body,dependencies.device)
+	_authority = dependencies.authority
 	_capacity = dependencies.capacity
 	_station = dependencies.station
 	_material = dependencies.material
@@ -67,6 +65,8 @@ func install(facts,queue,ports: Dictionary,dependencies: Dictionary) -> String:
 		var seed: Dictionary = _ledger.opening.rows[id]
 		if seed.hull!=initial.get("hull") or seed.placement!=initial.get("placement"): return "opening/"+id
 	if not _ledger.roots.is_empty(): _deadline = facts.cursor().at
+	queue.bound_interval(bound_interval)
+	queue.before_reception(self)
 	queue.before_observation(self)
 	_active = true
 	return ""
@@ -84,47 +84,73 @@ func requirements(root: String,operation: String,cut: Dictionary) -> Dictionary:
 	if not data.get("uses",{}).has(operation): return {"status":"unsupported"}
 	return {"status":"ok","conditions":data.uses[operation].duplicate(true),"revision":data.revision,"point":cut.duplicate()}
 
-func constraints(actor: String) -> Array:
+func constraints(actor: String) -> Dictionary:
 	var out := []
-	if not _active: return out
-	var binding: Dictionary = _facts.read(actor,["placement"]).get("facts",{}).get("placement",{})
-	var host: String = binding.get("host","")
+	var trapped := false
+	if not _active: return {"error":"inactive_vehicle_constraints"}
+	var host: String = _authority.seat(actor)
 	if _member.has(host):
 		var seat: Dictionary = _facts.read(host,["hull"]).get("facts",{}).get("hull",{})
-		if seat.get("trapped",false): out.append_array([Vector3.LEFT,Vector3.RIGHT,Vector3.UP,Vector3.DOWN,Vector3.FORWARD,Vector3.BACK])
+		trapped = seat.get("trapped",false)
+		if trapped: out.append_array([Vector3.LEFT,Vector3.RIGHT,Vector3.UP,Vector3.DOWN,Vector3.FORWARD,Vector3.BACK])
 	for root in _ledger.roots:
 		var state: Dictionary = _facts.read(root,["hull"]).get("facts",{}).get("hull",{})
 		for hit in state.get("loads",{}).values():
 			if hit.subject==actor and hit.medium=="pressure": out.append(hit.normal)
-	return out
+	return {"normals":out,"trapped":trapped}
+
+func bound_interval(cut: Dictionary,through: int) -> Dictionary:
+	_crossings.clear()
+	_edge = -1
+	var edge := through
+	for root in _ledger.roots:
+		var tracks: Array = _travel.get(root,[])
+		var state: Dictionary = _facts.read(root,["hull"],cut).get("facts",{}).get("hull",{})
+		if state.is_empty(): return {"error":"missing_hull"}
+		if tracks.is_empty() and state.sources.is_empty() and state.pressure.is_empty(): continue
+		var span: Dictionary = _authority.measure(root,cut,through,tracks)
+		if span.has("error"): return span
+		edge = mini(edge,span.edge)
+		for index in span.hit:
+			var track: Dictionary = tracks[index]
+			_crossings[JSON.stringify([track.source,track.slot])] = span.hit[index]
+			_edge = Fixed.earlier(_edge,span.hit[index])
+		_edge = Fixed.earlier(_edge,span.exposure)
+	return {"edge":edge}
 
 func next_at() -> int:
-	return _deadline
+	return Fixed.earlier(_deadline,_edge)
 
 func _scene(root: String,point: Dictionary,full := true) -> Dictionary:
 	var spec: Dictionary = _models[_ledger.roots[root]]
-	if full: return _measure.measure(_facts,root,spec,_ids,point)
-	# Most updates need only the installed equipment and actual operators.
-	# Free bodies and loose equipment enter through the geometry query when
-	# an impact or an active exposure calls for physical coverage.
 	var current: Dictionary = _facts.read(root,["hull"],point).get("facts",{})
 	if not current.has("hull"): return {"error":"missing_hull"}
-	if not current.hull.sources.is_empty() or not current.hull.pressure.is_empty():
-		return _measure.measure(_facts,root,spec,_ids,point)
-	var rows := {root:current}
+	var state: Dictionary = current.hull
+	var scene := {"rows":{},"cut":point,"inside":{}}
+	if full or not state.sources.is_empty() or not state.pressure.is_empty():
+		scene = _authority.measure(root,point)
+		if scene.has("error"): return scene
+	scene.rows[root] = current
 	for k in spec.parts:
 		var id := Fixed.identity(root,k)
 		var node: Dictionary = _facts.read(id,["hull","geometry","support","passage","members"],point)
 		if node.status!="present": return {"error":"missing_component/"+k}
-		rows[id] = node.facts
+		scene.rows[id] = node.facts
 		for child in node.facts.get("members",[]):
-			var found: Dictionary = _facts.read(child,["kind"],point)
-			if found.status!="present": return {"error":"missing_member"}
-			rows[child] = found.facts
-	return {"rows":rows,"cut":point,"inside":{}}
+			var kind: String = _authority.member(id,child,point)
+			if kind=="": return {"error":"missing_member"}
+			scene.rows[child] = {"kind":kind}
+	return scene
 
-func _collect(cut: Dictionary) -> Dictionary:
+func _collect(cut: Dictionary,initial: bool) -> Dictionary:
 	var work := {}
+	if not initial: return _successors(cut)
+	for key in _returns.keys():
+		var receipt: Dictionary = _material.receipt.call(key)
+		if receipt.status in ["applied","already_applied"]:
+			_returns.erase(key)
+		elif receipt.status!="pending" or receipt.due!=cut.at:
+			return {"error":"material/"+receipt.status}
 	for m in _facts.inbox():
 		var proof: Dictionary = _facts.delivered(m.id)
 		if proof.get("letter")!=m or m.at!=cut.at or not _member.has(m.subject): return {"error":"delivery_context"}
@@ -133,7 +159,7 @@ func _collect(cut: Dictionary) -> Dictionary:
 		if m.data.type!="impact" or m.data.basis.get("work",0)==0:
 			item.mail.append(m)
 			continue
-		var location := _scene(root,proof.cut)
+		var location: Dictionary = _ports.contact.call(root,m.effect,"mail/"+m.id)
 		if location.has("error"): return location
 		item.contacts.append({"source":m.effect,"slot":"mail/"+m.id,"hit":m.data.basis,"scene":location,
 			"visited":[],"kind":"contact","exterior":false})
@@ -150,31 +176,42 @@ func _collect(cut: Dictionary) -> Dictionary:
 			var root: String = _member.get(packet.contact.get("subject"),"")
 			if root=="" or not packet.contact.get("normal") is Vector3: return {"error":"missing_contact"}
 			if packet.at!=cut.at: return {"error":"expired_vehicle_contact"}
-			var scene := _scene(root,{"run":cut.run,"at":packet.at,"seq":packet.seq})
+			var scene: Dictionary = _ports.contact.call(root,packet.source,packet.slot)
 			if scene.has("error"): return scene
 			work.get_or_add(root,{"mail":[],"contacts":[]}).contacts.append({"source":packet.source,"slot":packet.slot,
 				"hit":packet.contact,"kind":lot.kind,"exterior":true,"visited":[],"scene":scene})
-	for root in _awaiting.keys():
-		for track in _awaiting[root]:
-			var response: Dictionary = _ports.receipt.call(track.source,track.slot,track.token)
-			if not response.has("confirmed"): return {"error":"recipient/"+response.status}
-			if response.get("remaining",0)<=0: continue
-			var scene := _scene(root,{"run":cut.run,"at":track.basis[1],"seq":track.basis[0]})
-			if scene.has("error"): return scene
-			work.get_or_add(root,{"mail":[],"contacts":[]}).contacts.append({"source":response.confirmed,"slot":response.slot,
-				"kind":track.kind,"visited":track.visited,"exterior":track.exterior,"scene":scene,
-				"hit":{"point":response.exit,"normal":track.direction,"speed":track.speed}})
 	for root in _travel:
 		for track in _travel[root]:
-			if track.due>cut.at: continue
-			var scene := _scene(root,cut)
+			if not _arrived(track,cut.at): continue
+			var scene: Dictionary = _ports.contact.call(root,track.source,track.slot)
 			if scene.has("error"): return scene
 			var resumed: Dictionary = track.duplicate(true)
+			resumed.hit.point = Scene.location(track,cut.at)
 			resumed.scene = scene
+			resumed.visited = scene.visited
 			work.get_or_add(root,{"mail":[],"contacts":[]}).contacts.append(resumed)
 	return {"work":work}
 
-func _project(root: String,state: Dictionary,scene: Dictionary,spec: Dictionary,group,cut: Dictionary) -> void:
+func _arrived(track: Dictionary,at: int) -> bool:
+	return track.due<=at or _crossings.get(JSON.stringify([track.source,track.slot]),-1)==at
+
+func _successors(cut: Dictionary) -> Dictionary:
+	var work := {}
+	for root in _awaiting.keys():
+		for track in _awaiting[root]:
+			var response: Dictionary = _ports.receipt.call(track.source,track.slot,track.token)
+			if track.token=="" and response.status=="applied":
+				response = {"confirmed":response.effect,"slot":response.slot,"remaining":response.balance}
+			if not response.has("confirmed"): return {"error":"recipient/"+response.status}
+			if response.get("remaining",0)<=0: continue
+			var scene: Dictionary = _ports.contact.call(root,response.confirmed,response.slot)
+			if scene.has("error"): return scene
+			work.get_or_add(root,{"mail":[],"contacts":[]}).contacts.append({"source":response.confirmed,"slot":response.slot,
+				"kind":track.kind,"visited":scene.visited,"exterior":track.exterior,"scene":scene,
+				"hit":scene.hit})
+	return {"work":work}
+
+func _project(root: String,state: Dictionary,scene: Dictionary,spec: Dictionary,group,cut: Dictionary) -> String:
 	for k in spec.parts:
 		var id := Fixed.identity(root,k)
 		var prior: Dictionary = scene.rows[id]
@@ -183,24 +220,22 @@ func _project(root: String,state: Dictionary,scene: Dictionary,spec: Dictionary,
 		for field in next:
 			if prior.get(field)!=next[field]: part.set_fact(id,field,next[field])
 		if part.edits.is_empty(): continue
+		if part.edits[id].has("geometry"): part.spatial = {"subject":id,"reshape":"passive"}
 		if prior.hull.usable and not next.hull.usable:
 			var cancellation = _work.invalidate(group.key,id,cut)
 			if cancellation!=null: group.include(cancellation)
 		if prior.hull.interface.mounted and not next.hull.interface.mounted:
 			for child in prior.get("members",[]):
 				if scene.rows.get(child,{}).get("kind")!="device": continue
-				var release = _facts.begin(group.key,child,"detachment",cut,id)
-				for role in ["E3","E5"]: release.deliver(role,{"type":"mount_lost","basis":{"mount":id,"at":cut.at}})
-				group.include(release)
+				if not _authority.notify(group,root,child,"detachment",cut,id): return "lost_mount_basis"
 		if not next.hull.usable and not next.hull.trapped and (prior.hull.usable or prior.hull.trapped):
 			for child in prior.get("members",[]):
 				if scene.rows.get(child,{}).get("kind")!="person" or next.hull.trapped: continue
-				var lost = _facts.begin(group.key,child,"seat_loss",cut,id)
-				lost.deliver("E3",{"type":"seat_loss","basis":{"mount":id}})
-				group.include(lost)
+				if not _authority.notify(group,root,child,"seat_loss",cut,id): return "lost_seat_basis"
 		if prior.hull.revision!=next.hull.revision and state.parts[k].remaining<scene.rows[root].hull.parts[k].remaining:
-			part.emit_here(spec.parts[k].get("signals",{}),cut.at)
+			part.emit_here(Fixed.signals(root,spec.parts[k].get("signals",{})),cut.at)
 		group.include(part)
+	return ""
 
 func _resolve(root: String,work: Dictionary,cut: Dictionary) -> Dictionary:
 	var spec: Dictionary = _models[_ledger.roots[root]]
@@ -208,10 +243,26 @@ func _resolve(root: String,work: Dictionary,cut: Dictionary) -> Dictionary:
 	if scene.has("error"): return scene
 	var prior: Dictionary = scene.rows[root].hull
 	var state := prior.duplicate(true)
+	if state.recovery.has("operator") and not _authority.current_recovery(root,state.recovery):
+		state.recovery = {"completed":""}
 	var group = _facts.begin("vehicle/"+str(cut.seq+1),root,"condition",cut)
 	Exposure.advance(state,spec,cut.at)
-	var changing: bool = not work.contacts.is_empty() or work.mail.any(func(m):return m.data.type=="pressure")
-	if changing: Exposure.settle_loads(state,spec,cut.at)
+	var previous: Dictionary = state.parts.duplicate(true)
+	var affected := {}
+	for m in work.mail:
+		if m.data.type!="pressure": continue
+		var key := JSON.stringify([m.subject,m.data.basis.part])
+		if state.pressure.has(key): affected[state.pressure[key].part] = true
+		var proposal := {"pressure":state.pressure.duplicate(true)}
+		var problem := Local.pressure(proposal,m.subject,m.data.basis,scene,spec,cut.at)
+		if problem!="": return {"error":problem}
+		if proposal.pressure.has(key): affected[proposal.pressure[key].part] = true
+	for hit in work.contacts:
+		var trace: Dictionary = hit.scene.path
+		for layer in trace.get("layers",[]):
+			if layer.kind=="component" and (hit.hit.get("speed",0)<=0 or layer.start<=hit.scene.epsilon+hit.hit.speed/1000000.0):
+				affected[layer.zone] = true
+	Exposure.settle_loads(state,spec,cut.at,affected)
 	for m in work.mail:
 		var reply = _facts.begin(group.key,m.subject,"delivery",cut,m.id)
 		reply.acknowledge(m.id)
@@ -222,39 +273,40 @@ func _resolve(root: String,work: Dictionary,cut: Dictionary) -> Dictionary:
 		elif m.data.type not in ["lost_support","support_failed","acquisition_lost","impact"]:
 			return {"error":"unknown_contact"}
 		group.include(reply)
-	if not work.contacts.is_empty(): Exposure.accrue(state,spec,cut.at)
 	var returned := []
+	for m in work.mail:
+		if m.data.type=="impact" and m.data.basis.get("returned",0)>0:
+			var basis: Dictionary = m.data.basis
+			returned.append({"target":basis.b,"slot":"mail/"+m.id,"measure":{"work":basis.returned,"region":basis.region}})
 	for input in work.contacts:
 		if input.hit.get("returned",0)>0 and input.slot.begins_with("mail/"):
 			returned.append({"target":input.hit.b,"slot":input.slot,"measure":{"work":input.hit.returned,"region":input.hit.region}})
 	var response := Local.divide(root,spec,state,work.contacts,_ports)
 	if response.has("error"): return response
-	if changing: Exposure.reschedule(state,spec,cut.at)
+	Exposure.settle_support_changes(state,spec,previous,cut.at,affected)
+	Exposure.changed(state,spec,previous,cut.at)
+	Exposure.reschedule(state,spec,cut.at,affected)
 	for k in state.sources:
 		var fire: Dictionary = state.sources[k]
-		if prior.sources.get(k,{}).get("due")==fire.due: continue
+		if prior.sources.has(k): continue
 		var profiles: Dictionary = spec.parts[k].release.get("signals",{})
 		if profiles.is_empty(): continue
 		var sign = _facts.begin(group.key,Fixed.identity(root,k),"hazard",cut)
-		sign.emit_here(profiles,cut.at)
+		sign.emit_here(Fixed.signals(root,profiles),cut.at)
 		group.include(sign)
-	var current := Exposure.loads(root,state,spec,scene)
-	for value in Exposure.changes(state.loads,current,cut.at):
-		var envelope = _facts.begin(group.key,value.subject,"exposure",cut,value.part)
-		envelope.deliver(value.to,{"type":"pressure","basis":value})
-		group.include(envelope)
-	state.loads = current
-	state.occupancy = {}
-	for k in spec.parts:
-		if not spec.parts[k].get("seat",false): continue
-		for member in scene.rows[Fixed.identity(root,k)].get("members",[]):
-			if scene.rows.get(member,{}).get("kind")=="person":
-				state.occupancy[k] = member
+	# Publish the changed source first. The next distribution at this
+	# same instant obtains exactly its committed occupied regions.
+	if prior.sources==state.sources and prior.pressure==state.pressure and prior.parts==state.parts:
+		var current := Exposure.loads(root,state,spec,scene)
+		for value in Exposure.changes(state.loads,current,cut.at):
+			if not _authority.notify(group,root,value.subject,"exposure",cut,value.part,value): return {"error":"exposure_basis"}
+		state.loads = current
 	state.next = Exposure.deadline(state)
 	var conditions := Fixed.uses_for(root,spec,state,scene.rows,_capacity,_station,cut)
 	if conditions.has("error"): return conditions
 	state.uses = conditions["values"]
-	_project(root,state,scene,spec,group,cut)
+	var projected := _project(root,state,scene,spec,group,cut)
+	if projected!="": return {"error":projected}
 	if state==prior and group.others.is_empty() and work.contacts.is_empty(): return {"deadline":state.next}
 	state.revision += 1
 	group.set_fact(root,"hull",state)
@@ -265,19 +317,30 @@ func _resolve(root: String,work: Dictionary,cut: Dictionary) -> Dictionary:
 	_preparing[group] = {"root":root,"pending":response.pending,"travel":response.travel,"deadline":state.next}
 	return {"group":group,"deadline":state.next}
 
+func distribute(cut: Dictionary) -> Dictionary:
+	return _batch(cut,true)
+
 func collect_due(cut: Dictionary) -> Dictionary:
-	var jobs := _collect(cut)
+	if _awaiting.is_empty(): return {}
+	return _batch(cut,false)
+
+func _batch(cut: Dictionary,initial: bool) -> Dictionary:
+	var jobs := _collect(cut,initial)
 	if jobs.has("error"): return jobs
 	var groups := []
-	_deadline = -1
-	for root in _ledger.roots:
+	if initial:
+		_edge = -1
+		_deadline = -1
+	for root in (_ledger.roots.keys() if initial else _awaiting.keys()):
 		var value := _resolve(root,jobs.work.get(root,{"contacts":[],"mail":[]}),cut)
 		if value.has("error"):
 			for pending in groups: _ports.complete.call(pending)
 			_preparing.clear()
 			return {"error":value.error+"/"+root}
-		if value.has("group"): groups.append(value.group)
-		else: _awaiting.erase(root)
+		if value.has("group"):
+			_preparing[value.group].initial = initial
+			groups.append(value.group)
+		elif not initial: _awaiting.erase(root)
 		_deadline = Fixed.earlier(_deadline,value.deadline)
 	for tracks in _travel.values():
 		for track in tracks: _deadline = Fixed.earlier(_deadline,track.due)
@@ -293,25 +356,30 @@ func applied(receipts: Dictionary) -> String:
 			continue
 		var action: Dictionary = _preparing[group]
 		for transfer in group.record.returned:
+			var key := JSON.stringify([receipts[group].effect,action.root,transfer.slot])
+			_returns[key] = receipts[group].at
 			var ticket: Dictionary = _material.submit.call(receipts[group].effect,action.root,transfer.slot,transfer.target,transfer.measure,receipts[group].at)
-			if ticket.status not in ["scheduled","pending","applied","already_applied"]: failure = "material/"+ticket.status
-		var keep: Array = _travel.get(action.root,[]).filter(func(t):return t.due>receipts[group].at)
+			if ticket.status in ["applied","already_applied"]: _returns.erase(key)
+			elif ticket.status not in ["scheduled","pending"]: failure = "material/"+ticket.status
+		var keep: Array = _travel.get(action.root,[]).filter(func(t):return not action.initial or not _arrived(t,receipts[group].at))
 		for item in action.travel:
 			item.source = receipts[group].effect.duplicate()
 			keep.append(item)
 		if keep.is_empty(): _travel.erase(action.root)
 		else: _travel[action.root] = keep
-		_awaiting.erase(action.root)
-		if not action.pending.is_empty(): _awaiting[action.root] = action.pending
+		if not action.initial: _awaiting.erase(action.root)
+		if not action.pending.is_empty(): _awaiting.get_or_add(action.root,[]).append_array(action.pending)
 	_preparing.clear()
 	return failure
 
 func capture() -> Dictionary:
-	return {"version":1,"opening":_ledger.opening.duplicate(true),"travel":_travel.duplicate(true),"awaiting":_awaiting.duplicate(true),
+	if not _returns.is_empty(): return {}
+	return {"version":2,"opening":_ledger.opening.duplicate(true),"travel":_travel.duplicate(true),"awaiting":_awaiting.duplicate(true),
 		"at":_facts.cursor().at,"seq":_facts.cursor().seq,"deadline":_deadline}
 
 func restore(saved: Dictionary) -> bool:
-	if saved.get("version")!=1 or saved.get("opening")!=_ledger.opening or saved.get("seq")!=_facts.cursor().seq or saved.get("at")!=_facts.cursor().at: return false
+	if saved.get("version")==1 and not saved.get("travel",{}).is_empty(): return false
+	if saved.get("version") not in [1,2] or saved.get("opening")!=_ledger.opening or saved.get("seq")!=_facts.cursor().seq or saved.get("at")!=_facts.cursor().at: return false
 	_awaiting = saved.awaiting.duplicate(true)
 	_travel = saved.travel.duplicate(true)
 	_deadline = saved.deadline
@@ -321,7 +389,7 @@ func restore(saved: Dictionary) -> bool:
 	for root in _travel:
 		if not _ledger.roots.has(root): return false
 		for track in _travel[root]:
-			if track.due<=saved.at or not track.hit.get("point") is Vector3 or not track.hit.get("normal") is Vector3: return false
+			if not track.get("start") is int or track.start>saved.at or track.due<=saved.at or not track.hit.get("point") is Vector3 or not track.hit.get("normal") is Vector3: return false
 			var key := JSON.stringify([track.source,track.slot])
 			var proof: Dictionary = outstanding.get(key,{})
 			if proof.get("root")!=root: return false
@@ -333,6 +401,7 @@ func restore(saved: Dictionary) -> bool:
 	for root in _ledger.roots:
 		var row: Dictionary = _facts.read(root,["hull"]).get("facts",{})
 		if row.get("hull",{}).get("model")!=_ledger.roots[root]: return false
+		if row.hull.progress.values().any(func(done): return not done is Dictionary): return false
 		if Exposure.deadline(row.hull)!=row.hull.next: return false
 		expected = Fixed.earlier(expected,row.hull.next)
 		for k in _models[row.hull.model].parts:
@@ -346,7 +415,7 @@ func restore(saved: Dictionary) -> bool:
 	return expected==_deadline
 
 func before_end() -> String:
-	return "H3/pending_contact" if not _awaiting.is_empty() or not _preparing.is_empty() or not _travel.is_empty() else ""
+	return "H3/pending_contact" if not _returns.is_empty() or not _awaiting.is_empty() or not _preparing.is_empty() or not _travel.is_empty() else ""
 
 func seal(world,proof: Dictionary) -> Dictionary:
 	var pending := before_end()
@@ -357,7 +426,7 @@ func close() -> void:
 	_active = false
 	_work.close()
 	_ports.clear()
-	_measure = null
+	_authority = null
 	_material.clear()
 	_station = Callable()
 	_capacity = Callable()

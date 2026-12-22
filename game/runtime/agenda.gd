@@ -4,17 +4,20 @@ extends RefCounted
 # Required consequences share a cut. Notifications see only the closed result.
 var issue := ""
 var _responders := []
+var _distributors := []
+var _limits := []
 var _unsettled := false
 
 func before_observation(worker) -> void:
 	_responders.append(worker)
 
 func _respond() -> bool:
-	var pending := _responders.duplicate()
+	var stages := _distributors+_responders
+	var pending := stages.duplicate()
 	while not pending.is_empty():
 		var worker = pending.pop_front()
 		var cut: Dictionary = _world.cursor()
-		var batch: Dictionary = worker.collect_due(cut)
+		var batch: Dictionary = worker.distribute(cut) if pending.size()>=_responders.size() else worker.collect_due(cut)
 		var groups: Array = batch.get("groups",[])
 		if not groups.is_empty():
 			var receipts: Dictionary = _world.publish(groups)
@@ -35,7 +38,7 @@ func _respond() -> bool:
 			if _world.cursor().seq==cut.seq:
 				batch.error = "no_progress"
 			else:
-				pending = _responders.duplicate()
+				pending = stages.duplicate()
 		if batch.has("error"):
 			fault = "required/"+batch.error
 			_unsettled = true
@@ -270,6 +273,14 @@ func _boundary(ceiling: int) -> int:
 				edge = mini(edge, stop)
 			if stop == _point:
 				_contacts[_key(job.owner, job.id)] = true
+		if edge!=through: continue
+		for constrain in _limits:
+			var window: Dictionary = constrain.call(_world.cursor(),through)
+			if window.has("error"):
+				fault = "limit/"+window.error
+				return _point
+			edge = mini(edge,window.edge)
+		if edge!=through: continue
 		if _world.collective!=null and edge>_point:
 			var moving = {}
 			for item in plans:
@@ -362,8 +373,9 @@ func advance(end: int, budget := 0) -> void:
 		return
 	var consumed := 0
 	while true:
+		if fault.begins_with("limit/"): fault = ""
 		var edge := _boundary(end)
-		if _physical_fault():
+		if fault.begins_with("limit/") or _physical_fault():
 			break
 		if edge > _point:
 			_last_progress.clear()
@@ -437,6 +449,10 @@ func recover(saved: Dictionary, at: int, legacy := false) -> bool:
 		if job.due == -1 and job.get("condition","") == "": return false
 		if job.due != -1 and job.due < at:
 			return false
+	for key in saved.results:
+		var receipt: Dictionary = saved.results[key]
+		if saved.jobs.has(key) or not saved.generation.has(key): return false
+		if receipt.get("generation")!=saved.generation[key]: return false
 	_round_id = saved.get("round", 0)
 	_legacy = not saved.has("round")
 	_point = at
@@ -457,6 +473,8 @@ func close() -> void:
 	_settled_observers.clear()
 	_optional.clear()
 	_responders.clear()
+	_limits.clear()
+	_distributors.clear()
 	_owners.clear()
 	_jobs.clear()
 	_feedback.clear()
@@ -470,6 +488,31 @@ func scope(owner: String):
 	return WorkScope.new(self,owner)
 
 class WorkScope:
+	# Work identifiers are local to the named owner. Never expose peer histories.
+	static func matches(name: String,entries: Dictionary,generations: Dictionary,jobs: Dictionary,results: Dictionary) -> bool:
+		var prefix := JSON.stringify([name]).trim_suffix("]")+","
+		for table in [generations,jobs,results]:
+			for key in table:
+				if not key is String or not key.begins_with(prefix): continue
+				var parts = JSON.parse_string(key)
+				if not parts is Array or parts.size()!=2 or not entries.has(parts[1]): return false
+		for id in entries:
+			var key := JSON.stringify([name,id])
+			var claim: Dictionary = entries[id]
+			if generations.get(key)!=claim.generation: return false
+			if jobs.has(key):
+				var job: Dictionary = jobs[key]
+				if results.has(key) or job.due!=claim.at or job.data!=claim.payload: return false
+			else:
+				var receipt: Dictionary = results.get(key,{})
+				if receipt.get("at")!=claim.at or receipt.get("generation")!=claim.generation: return false
+		return true
+
+	func matches_work(name: String,entries: Dictionary) -> bool:
+		var source = _ref.get_ref()
+		if name.get_slice(".",0)!=_owner or source==null or source._closed: return false
+		return matches(name,entries,source._generation,source._jobs,source._feedback)
+
 	func pending(name: String) -> Dictionary:
 		var result := {}
 		if name.get_slice(".",0)!=_owner: return result
@@ -504,6 +547,12 @@ class WorkScope:
 		var source = _ref.get_ref()
 		if source != null and not source._closed:
 			source._optional.append({"observe":observer,"failed":failed})
+
+	func bound_interval(operation: Callable) -> void:
+		_ref.get_ref()._limits.append(operation)
+
+	func before_reception(worker) -> void:
+		_ref.get_ref()._distributors.append(worker)
 
 	func before_observation(worker) -> void:
 		_ref.get_ref().before_observation(worker)

@@ -3,10 +3,11 @@ extends "../runtime/participant.gd"
 func manifest() -> Dictionary:
 	return {"id":"G6","after":["E1"],
 		"needs":["E1.opening"],
-		"give":{"geometry":[["H1","H2","B2","G3","H3"],geometry.lookup],
+		"give":{"device_coverage":[["E5"],geometry.device_coverage],"vehicle_targets":[["H3"],vehicle_targets],"geometry":[["H1","H2","B2","G3","H3"],geometry.lookup],
 			"visibility":[["B1","B2","B4","D1","D4","D5","C2"],settings,1,true],
 			"channels":[["E3","B1"],radio]}}
 
+var _targets := {}
 var geometry = preload("geometry_catalog.gd").new()
 var _visibility = preload("visibility_catalog.gd").new()
 var _channels = preload("communication_catalog.gd").new()
@@ -16,11 +17,18 @@ func begin(content: Dictionary, _storage) -> String:
 	var error: String = geometry.install(Callable(),null,modules.get("G6",{}),restoring)
 	if error != "": return error
 	parts.G6 = geometry
-	error = _visibility.freeze(modules,take("E1.opening"))
+	var opening: Dictionary = take("E1.opening")
+	var frozen := preload("vehicle_catalog.gd").freeze_targets(opening)
+	if frozen.has("error"): return frozen.error
+	_targets = frozen
+	error = _visibility.freeze(modules,opening)
 	if error != "": return error
 	error = _channels.freeze(modules.get("G6",{}).get("communication",{}))
 	_channels.sentence_marks = _visibility.rules.terminators
 	return error
+
+func vehicle_targets() -> Dictionary:
+	return _targets.duplicate(true)
 
 func settings(caller: String) -> Dictionary:
 	if caller=="B4": return _visibility.public_rules()

@@ -44,7 +44,15 @@ static func same_boundary(medical: Dictionary, world, holds: Dictionary) -> bool
 		if last.has(actor) and last[actor]!=row.injuries.revision:
 			return false
 		for part in row.injuries.pressure:
-			holds.get_or_add(part,{})[actor] = row.injuries.pressure[part].since
+			var segment: Dictionary = row.injuries.pressure[part]
+			if part is String and part.begins_with("[\"H3\","):
+				if not segment.has("medium"): return false
+				if segment.medium!="pressure":
+					var raw: Dictionary = segment.get("unprotected",{})
+					if raw.is_empty() or raw.size()!=segment.loads.size(): return false
+					for zone in segment.loads:
+						if not raw.has(zone) or not is_finite(raw[zone]) or raw[zone]<segment.loads[zone] or segment.loads[zone]<0: return false
+			holds.get_or_add(part,{})[actor] = segment.since
 	for entry in medical.get("shares",{}).values():
 		if not entry.response.get("confirmed") is Array or not entry.source.get("effect") is Array:
 			return false

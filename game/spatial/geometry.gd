@@ -238,3 +238,51 @@ static func surface(body: Dictionary) -> Array:
 				center += body.points[i]
 			out.append(center / face.size())
 	return out
+
+# First integer instant on the other side of a moving boundary. Translation
+# uses a slab interval. For a rotating parent, discard an interval only
+# when the bound on relative travel cannot reach the boundary.
+static func crossing(box: AABB,frame: Array,moving: Array,point: Vector3,travel: Vector3,dt: int,leaving: bool) -> int:
+	var first := Space.transform(frame,0.0).affine_inverse()*(Space.transform(moving,0.0)*point)
+	var last := Space.transform(frame,1.0).affine_inverse()*(Space.transform(moving,1.0)*(point+travel))
+	if box.has_point(first)!=leaving: return 0
+	if frame==moving and travel.is_zero_approx(): return -1
+	var turns := false
+	for pair in frame+moving:
+		if pair[0].basis!=pair[1].basis: turns = true
+	if not turns:
+		if first==last: return -1
+		var span := box_span(box,first,last-first)
+		if span.x<0: return -1
+		var u := span.y if leaving else span.x
+		if u>1: return -1
+		var delta := maxi(1,ceili(u*dt))
+		if box.has_point(first.lerp(last,float(delta)/dt))==leaving: delta += 1
+		return delta if delta<=dt else -1
+	var speed: float = Space.motion(frame,box.position.length()+box.size.length()).speed
+	speed += Space.motion(moving,point.length()+travel.length()).speed+travel.length()
+	if speed==0: return -1
+	var i := 0
+	while i<=dt:
+		var ratio := float(i)/dt
+		var sample := Space.transform(frame,ratio).affine_inverse()*(Space.transform(moving,ratio)*(point+travel*ratio))
+		if box.has_point(sample)!=leaving: return i
+		var gap := sample.distance_to(sample.clamp(box.position,box.end))
+		if leaving:
+			var side := (sample-box.position).min(box.end-sample)
+			gap = side[side.min_axis_index()]
+		i += maxi(1,floori(gap*dt/speed))
+	return -1
+
+static func box_span(box: AABB,point: Vector3,ray: Vector3) -> Vector2:
+	var lo := 0.0
+	var hi := INF
+	for axis in 3:
+		if is_zero_approx(ray[axis]):
+			if point[axis]<box.position[axis] or point[axis]>box.end[axis]: return Vector2(-1,-1)
+			continue
+		var a := (box.position[axis]-point[axis])/ray[axis]
+		var b := (box.end[axis]-point[axis])/ray[axis]
+		lo = maxf(lo,minf(a,b))
+		hi = minf(hi,maxf(a,b))
+	return Vector2(lo,hi) if hi>=lo else Vector2(-1,-1)

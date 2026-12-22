@@ -2,6 +2,7 @@ extends RefCounted
 ## Final publication review. E2 identifies contributions and checks their
 ## ownership. G3 receives only projected changes, never permission to publish.
 const Span = preload("span.gd")
+const Space = preload("index.gd")
 const Motion = preload("motion.gd")
 const Track = preload("../world/trajectory.gd")
 const Evidence = preload("basis.gd")
@@ -85,8 +86,16 @@ func _check(query: Dictionary, coverage: Dictionary) -> String:
 	if request.has("samples"):
 		if not request.samples is Array or request.samples != group.paths.get(subject) or request.get("from") != request.samples.front().at or request.get("to") != _view.point.at:
 			return "obsolete_geometry"
-		if request.get("target", {}).is_empty() and Track.placement(request.samples.back()) != target.placement:
-			return "obsolete_geometry"
+		if request.get("target", {}).is_empty():
+			if Track.placement(request.samples.back()) != target.placement: return "obsolete_geometry"
+		else:
+			# A change of parent cannot move a body. The old-frame endpoint
+			# and the new local placement share the final cut of all hosts.
+			var at: int = _view.point.at
+			var before: Array = _view.chain(subject,_paths,at,at)
+			var after: Array = _view.chain(subject,{},at,at,_changes)
+			if before.is_empty() or after.is_empty(): return "missing_geometry"
+			if not Space.transform(before,1).is_equal_approx(Space.transform(after,1)): return "displaced_target"
 	elif request.has("item") and request.get("from") != original.placement:
 		return "obsolete_geometry"
 	if not request.get("target", {}).is_empty() and request.target != target.get("placement"):
@@ -95,6 +104,29 @@ func _check(query: Dictionary, coverage: Dictionary) -> String:
 		return "obsolete_geometry"
 	if not _final.missing.is_empty():
 		return "missing_geometry"
+	if request.has("reshape"):
+		if original.kind!="component" or not group.patch[subject].has("geometry"): return "missing_geometry"
+		var search := Motion.new(_precision)
+		var bounds := []
+		coverage.requests.append({"subject":subject,"reshape":true,"bounds":bounds})
+		if not target.geometry.get("physical",false): return ""
+		# An attachment moves with its parent, but it is not part of
+		# the rigid surface when that surface changes shape.
+		_scan(search,_final,subject,_changes,_final.changed,bounds)
+		for child in _final.subtree([subject]):
+			if child==subject: continue
+			_pairs(search,_final,subject,child)
+		if not search.gaps.is_empty() or bounds.is_empty(): return "missing_geometry"
+		var contacts := []
+		for hit in search.hits:
+			if hit.subject!=subject: continue
+			var other: Dictionary = _changes.get(hit.object,_view.rows.get(hit.object,{}))
+			if other.get("kind")=="component" and other.placement.host==target.placement.host: continue
+			if hit.state not in ["overlap","uncertain"]: continue
+			if request.reshape=="active": return "spatial_conflict"
+			contacts.append({"subject":subject,"other":hit.object,"normal":hit.normal,"at":hit.at})
+		coverage.contacts = contacts
+		return ""
 	if not _sweeps.has(group.key):
 		var issue := _sweep(group,coverage)
 		if coverage.requests.is_empty():
@@ -138,12 +170,43 @@ func _movement(id: String, group: Dictionary, coverage: Dictionary) -> String:
 	coverage.requests.append({"subject": id, "from": start, "to": now, "bounds": area})
 	if not search.gaps.is_empty() or area.is_empty():
 		return "missing_geometry"
+	var released: String = group.get("released",{}).get(id,"")
 	for hit in search.hits:
+		if released!="" and hit.object==released and hit.state in ["overlap","uncertain"]:
+			var before = Span.new(_view,{},now,now)
+			var prior := Motion.new(_precision)
+			_pairs(prior,before,hit.subject,hit.object)
+			if prior.hits.any(func(p):return p.state in ["overlap","touch","uncertain"] and p.part==hit.part and p.surface==hit.surface and hit.gap>=p.gap-0.000001):
+				coverage.get_or_add("contacts",[]).append({"subject":id,"other":released,"normal":hit.normal,"at":now})
+				continue
 		if hit.state == "overlap":
 			return "spatial_conflict"
 		if hit.state == "uncertain":
 			return "uncertain_geometry"
 	return ""
+
+static func _pairs(search,span,subject: String,other: String) -> void:
+	for piece in span.pieces(subject):
+		if "physical" not in piece.shape.uses: continue
+		for surface in span.pieces(other):
+			if "physical" in surface.shape.uses and piece.box.grow(search.precision.meters).intersects(surface.box):
+				search.pair(span,piece,surface,false)
+
+# The publication records the contact on that cut. Execution asks again
+# against current geometry, so removing a jam does not leave a stale lock.
+static func vehicle_limits(view,precision: Dictionary,actor: String) -> Array:
+	var limits := []
+	if not view.bounds.has(actor): return limits
+	var at: int = view.point.at
+	var span = Span.new(view,{},at,at)
+	var search := Motion.new(precision)
+	for id in view.nearby(view.bounds[actor].grow(precision.meters)):
+		if view.rows[id].get("kind")!="component": continue
+		if not view.rows[id].geometry.get("deformed",false): continue
+		_pairs(search,span,id,actor)
+	for hit in search.hits:
+		if hit.state=="overlap": limits.append(hit.normal)
+	return limits
 
 func _scan(search, span, id: String, patch: Dictionary, others: Dictionary, area: Array) -> void:
 	var ignored := {}

@@ -80,7 +80,10 @@ func freeze(content: Dictionary) -> String:
 					return "unfunded_aftercare"
 			if step.op=="evacuate" and not rule.get("destination",{}).get("area") is AABB:
 				return "handoff_area"
-			if step.op=="move" and not rule.get("movement") is String:
+			if step.op in ["load","unload"]:
+				for field in ["formation","direction"]:
+					if not step.get(field) is String or step[field].is_empty(): return "transfer_method/"+key
+			if step.op in ["move","load","unload"] and not rule.get("movement") is String:
 				return "rescue_motion"
 			if step.op=="clear" and not positive(step.get("work")):
 				return "clearance_work"
