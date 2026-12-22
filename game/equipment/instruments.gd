@@ -13,9 +13,25 @@ func install(gear, geometry: Callable) -> void:
 	_owner = weakref(gear)
 	_sample = geometry
 
-func connect_source(offer: Callable, binding: Callable) -> void:
+# Binding makes historical checks available before the first restore.
+# No subscription is required for the instrument to measure or retain.
+func connect_receiver(receiver: Callable) -> bool:
+	if not receiver.is_valid() or not _binding.is_null():
+		return false
+	var source: Dictionary = receiver.call(take,recognizes)
+	var offer: Callable = source.get("offer",Callable())
+	var status: Callable = source.get("binding",Callable())
+	if not offer.is_valid() or not status.is_valid():
+		return false
 	_delivery = offer
-	_binding = binding
+	_binding = status
+	return true
+
+func close() -> void:
+	_delivery = Callable()
+	_binding = Callable()
+	_sample = Callable()
+	_owner = null
 
 func start(id: String, row: Dictionary, at: int) -> void:
 	var rule: Dictionary = _owner.get_ref().definition(row.model)
@@ -124,7 +140,7 @@ func publish() -> String:
 			if sample.epoch!=row.service.epoch:
 				_drop(buffer,true)
 				continue
-			if sample.subscription=="":
+			if sample.subscription=="" or _binding.is_null():
 				break
 			var status: String = _binding.call(sample)
 			if status=="revoked":
@@ -135,7 +151,8 @@ func publish() -> String:
 			break
 	return ""
 
-func take(key: String, serial: int, item: String, at: int, acquired: bool) -> Dictionary:
+func take(key: String, serial: int, item: String, at: int, endpoint: Dictionary) -> Dictionary:
+	if _binding.is_null(): return {}
 	var buffer: Dictionary = _buffers.get(key,{})
 	if buffer.get("items",[]).is_empty():
 		return {}
@@ -144,7 +161,10 @@ func take(key: String, serial: int, item: String, at: int, acquired: bool) -> Di
 	var actual: Dictionary = owner.row(item,owner.facts.cursor())
 	if actual.is_empty() or actual.service.epoch!=entry.epoch or actual.service.scrap or (not entry.retained and entry.at!=at):
 		return {}
-	if entry.version!=serial or entry.item!=item or entry.until<=at or (not acquired and _binding.call(entry)!="ready"):
+	if entry.version!=serial or entry.item!=item or entry.until<=at:
+		return {}
+	# A reservation proves origin, not delivery. Leave the buffer intact on refusal.
+	if _binding.call(entry,endpoint)!="ready":
 		return {}
 	var sample := entry.duplicate(true)
 	sample.gap = buffer.missed
@@ -155,6 +175,7 @@ func take(key: String, serial: int, item: String, at: int, acquired: bool) -> Di
 # A retained reading may already have expired or been displaced from the
 # buffer. Check its origin without consuming it or measuring the world again.
 func recognizes(ticket: Dictionary, row: Dictionary, field: String, action: Dictionary) -> bool:
+	if _binding.is_null(): return false
 	var gear = _owner.get_ref()
 	var effect = ticket.get("effect")
 	if gear == null or not effect is Array or effect.size()!=2 or not effect[0] is int or effect[0] > action.seq:

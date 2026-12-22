@@ -142,7 +142,7 @@ func _init(appointments, channels) -> void:
 func input_for(role: String) -> Callable:
 	return ports.for_owner(role) if ports != null and ports.authorized(role) else Callable()
 
-func configure(content: Dictionary, slots, equipment, recognize: Callable, issuers: Dictionary, restoring: bool) -> String:
+func configure(content: Dictionary, slots, equipment, samples: Callable, recognize: Callable, issuers: Dictionary, restoring: bool) -> String:
 	if facts == null or clock == null or not recognize.is_valid():
 		return "B1/missing_input"
 	view.reader = facts
@@ -159,7 +159,11 @@ func configure(content: Dictionary, slots, equipment, recognize: Callable, issue
 	network = preload("network.gd").new(self)
 	reading = preload("access.gd").new(self)
 	sharing = preload("sharing.gd").new(self)
-	return sharing.configure(modules.get("E1",{}).get("subscriptions",[]),restoring)
+	var error: String = sharing.configure(modules.get("E1",{}).get("subscriptions",[]),restoring)
+	if error != "": return error
+	if not samples.is_valid() or not samples.call(sharing.connect_instruments):
+		return "B1/sample_access"
+	return ""
 
 # Internal B1 facts for U10. Read-only and directional, with the same
 # physical checks as real work. No transmission, occupancy or feedback.
@@ -172,9 +176,6 @@ func contact_window(actor: String, channel: String, op: String, target: Dictiona
 		return {}
 	return {"at":now,"seq":facts.cursor().seq,"until":actual.get("until",-1),"term":term_for(actor).term,
 		"epoch":actual.get("epoch",0),"mode":actual.get("mode",rule.mode),"precision":actual.get("precision",0)}
-
-func bind_instruments(take: Callable, recognizes: Callable) -> Dictionary:
-	return sharing.connect_instruments(take,recognizes)
 
 func term_for(actor: String) -> Dictionary:
 	return roster.active.call(actor,now)
@@ -522,6 +523,7 @@ func _alarm_consistent() -> bool:
 
 func close() -> void:
 	phase = "closed"
+	if sharing != null: sharing.disconnect_instruments()
 	if ports != null:
 		ports.close()
 	_applicable = Callable()

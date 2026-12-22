@@ -38,10 +38,12 @@ B1 保存原话、谁实际发出了哪一段、它经什么渠道到达、接�
 | B3 | T3 用 B2 本人的 `link` 请求 `notice`，再领同名用途。只听见提示声不能取得正文。T4 可直接 `inspect` 指定 `channel`，目录也要实际查阅。`open` 按 `reference / version` 和可选 `parts / reread / until` 申请阅读或播放。`stop / resume` 传 `operation`。中断后按剩余片段核权。 |
 | B3 | T5 `portions` 交实际目录、空目录、辨认的片段、可见出处和缺口。`finished` 仅表示查阅操作结束，实际辨认可能晚到。内部 `family` 仅用于同源关联，禁止展示或外发。按 `link` 与 B2 本人经历关联。听清的词由 B2 交付。T6 `reference` 带 `reference / version / use`。`bookmark` 只留引用，`onsite / quote / forward` 须带已读 `part`。`withdrawals` 收回失效引用和许可。转交 `forward` 或节选 `excerpt` 用 `source_version` 和有序 `permits` 再核权。 |
 | C2 | T7 `appoint` 给 `actor / appointment`。只把限期岗位引用登记到 C2。`rebind` 依签发岗位取现任有权接触的引用，`deposit` 可按登记号查询登记状态。目录查阅仍经 T4。一次群发固定发布名单，持续公告按当前资格开放。 |
-| E1、E5、D5、B4 | T8 `subscribe` 给 `subscription` 定义，`revoke` 给订阅号。E2 仅按授权提供位置、楼层和身体概况。人数和独立读数由 [E5 P7](../equipment/README.md#独立观测和-b4)经 bind_instruments 绑定。独立的 sample 操作只允许 D5 提供进度。提交 `subscription / field / value / at / version / precision`。不同来源并列，按各自采样时刻和版本判新旧。B4 通过 [T8 v2](sharing.gd)按接收任期取有效报告快照。B4 已通过 `contacts.shared` 采用，过时和撤权按当前资格处理。[U10](coverage.gd)另交有效联系和延迟。 |
+| E1、E5、D5、B4 | T8 `subscribe` 给 `subscription` 定义，`revoke` 给订阅号。E2 仅按授权提供位置、楼层和身体概况。人数和独立读数由 [E5 P7](../equipment/README.md#独立观测和-b4)经 E5.samples v1 绑定。独立的 sample 操作只允许 D5 提供进度。提交 `subscription / field / value / at / version / precision`。不同来源并列，按各自采样时刻和版本判新旧。B4 通过 [T8 v2](sharing.gd)按接收任期取有效报告快照。B4 已通过 `contacts.shared` 采用，过时和撤权按当前资格处理。[U10](coverage.gd)另交有效联系和延迟。 |
 | B3、X3 | T11 设备的 `processing` 可分别启用 `transcribe / summarize`。获准语音片段可以实时处理，B3 也能用 `process` 指定已存原件、版本、片段和用途。X3 只领 `process` 页的指定输入，`local_only` 禁止外送。`result` 带 `request / generation_key / version / part / receipt / text`，可附 `gaps`。`cancel` 或不可用关闭申请。只在有效期内采用。结果单列加工来源与缺口，显示与保存分开。未接调度时无替代内容。 |
 
 ## 时间、恢复与终局
+
+**R1 · 设备读数。** [B1 构建共享](service.gd)后即申请 [E5.samples v1](../equipment/README.md#独立观测和-b4)，在恢复前接好。等待项不得附带取数凭据。在办项按原订阅和原动作逐字段核对，无法归属拒绝本次载入。已取走的即时读数只核来源和有效期。留存凭据在完工取数时须复核原端点及代次、当前连接和收方资格，断联时不取走缓存，也不要求再支付一次采集。过期、换代或淘汰的字段留空，全部缺失不发报告。已发出的按原件和原传播进度继续。位置、楼层和身体概况沿用 E2 来源。存档格式不变。
 
 发射与接收使用相同的分段编号。声音携带内部原件、分段、尝试和实际频道，B2 仅在听清整句时交回。显示的辨认结果只对应当时那页。设备写入按[原件规则](../equipment/README.md#设备记录与容量)办理，B1 不再保存第二份容量表。收件与写入成功、读到正文分别记录。
 

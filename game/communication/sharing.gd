@@ -20,11 +20,18 @@ var _recognizes: Callable
 var _offered := {}
 
 func connect_instruments(take: Callable, recognizes: Callable) -> Dictionary:
+	if not take.is_valid() or not recognizes.is_valid(): return {}
 	_recognizes = recognizes
 	_acquire = take
 	return {"offer":offer,"binding":binding}
 
-func binding(entry: Dictionary) -> String:
+func disconnect_instruments() -> void:
+	_acquire = Callable()
+	_recognizes = Callable()
+	_offered.clear()
+
+func binding(entry: Dictionary, completed := {}) -> String:
+	if _acquire.is_null(): return "offline"
 	var row: Dictionary = subscriptions.get(entry.subscription,{})
 	if row.is_empty() or not active(entry) or entry.at<row.get("since",0) or row.actor!=entry.actor or row.term!=entry.term or entry.field not in row.fields:
 		return "revoked"
@@ -38,8 +45,13 @@ func binding(entry: Dictionary) -> String:
 		return "revoked"
 	var device = host.operations.device
 	var channel: Dictionary = host.catalog.channels[row.channel]
-	var endpoint: Dictionary = device.available(row.actor,row.channel,channel,"sample",host.now,row.target)
+	# A completed acquisition has already paid its sampling cost. Check the
+	# original endpoint and current transmission path, not a new sample action.
+	var operation := "sample" if completed.is_empty() else "send"
+	var endpoint: Dictionary = device.available(row.actor,row.channel,channel,operation,host.now,row.target)
 	if endpoint.is_empty():
+		return "offline"
+	if not completed.is_empty() and (endpoint.get("item")!=completed.item or endpoint.get("epoch")!=completed.epoch):
 		return "offline"
 	if key.is_empty():
 		if endpoint.get("item")!=entry.item or endpoint.get("epoch")!=entry.epoch:
@@ -49,14 +61,15 @@ func binding(entry: Dictionary) -> String:
 	return "ready" if host.network.connected(row) else "offline"
 
 func offer(entry: Dictionary) -> String:
+	if _acquire.is_null(): return "invalid"
 	if not _valid_sample(entry,host.now) or entry.field in ["position","condition","floor","progress"]:
 		return "invalid"
 	var fields: Dictionary = _offered.get_or_add(entry.subscription,{})
 	fields[entry.field] = {"item":entry.item,"key":entry.key,"version":entry.version,"retained":entry.retained,"effect":entry.effect,"cut":host.now}
 	return "accepted"
 
-func _collect(ticket: Dictionary) -> Dictionary:
-	var entry: Dictionary = _acquire.call(ticket.key,ticket.version,ticket.item,host.now,ticket.retained)
+func _collect(ticket: Dictionary, completed := {}) -> Dictionary:
+	var entry: Dictionary = _acquire.call(ticket.key,ticket.version,ticket.item,host.now,completed)
 	if entry.is_empty():
 		return {}
 	return {"value":entry.value,"version":entry.version,"at":entry.at,"precision":entry.precision,
@@ -216,7 +229,7 @@ func completed(task: Dictionary, action: Dictionary, effect: Array) -> void:
 				"precision":rule.get("precision",0) if field == "position" else "reported"}
 		elif task.get("captures",{}).has(field):
 			var ticket: Dictionary = task.captures[field]
-			var reading: Dictionary = _collect(ticket) if ticket.retained else ticket.instant
+			var reading: Dictionary = _collect(ticket,payload.endpoint) if ticket.retained else ticket.instant
 			if reading.get("expires",0)>s.now:
 				payload.fields[field] = reading
 		elif supplied.get(row.id,{}).has(field):

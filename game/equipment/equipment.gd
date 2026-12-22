@@ -247,9 +247,8 @@ func capacity(id: String, function: String, cut: Dictionary, scope := {}) -> Dic
 		value.merge({"item":id,"revision":current.service.revision,"at":cut.at,"seq":cut.seq,"until":_next})
 	return value
 
-func attach_samples(bind: Callable) -> void:
-	var source: Dictionary = bind.call(_sensors.take,_sensors.recognizes)
-	_sensors.connect_source(source.offer,source.binding)
+func attach_samples(connect_receiver: Callable) -> bool:
+	return _ready and _sensors.connect_receiver(connect_receiver)
 
 func deliver_samples(_cut: Dictionary, _round: int) -> String:
 	return _sensors.publish()
@@ -477,6 +476,7 @@ func close() -> void:
 	_staged.clear()
 	facts = null
 	_work = null
+	_sensors.close()
 	_sensors = null
 	_exposure = null
 func catalogue_entry(model: String) -> Dictionary:

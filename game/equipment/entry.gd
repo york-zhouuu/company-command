@@ -3,7 +3,7 @@ const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
 	return {"id":"E5","after":["B2","H2","C2"],
-		"needs":["D1.action_proof","D1.backup","G6.device_coverage","E1.address","E2.read","E2.evidence","C2.roster","G3.reach","G3.device","H4.layers","B1.instruments","E3.vehicle_inputs","H3.verify_loads","H2.verify_loads"],
+		"needs":["D1.action_proof","D1.backup","G6.device_coverage","E1.address","E2.read","E2.evidence","C2.roster","G3.reach","G3.device","H4.layers","E3.vehicle_inputs","H3.verify_loads","H2.verify_loads"],
 		"schema":schema,"register":"equipment","seal":seal,"deploy_after":["H3"],
 		"import_prior":import_prior,
 		"give":{"receipt":[["E2"],gear.layer_receipt],
@@ -12,6 +12,7 @@ func manifest() -> Dictionary:
 			"vehicle_supply":[["H3"],vehicle_supply],
 			"equipment":[["C4","H5","H3"],gear.consumer,1,true],
 			"occupied":[["G3"],gear.occupied],
+			"samples":[["B1"],gear.attach_samples],
 			"endpoint":[["B1","E3"],endpoint],
 			"profiles":[["E3"],gear.falling_profiles],
 			"fieldwork":[["E3"],gear.fieldwork]}}
@@ -34,10 +35,6 @@ func mount(content: Dictionary) -> String:
 	if error != "": return error
 	gear.bind_layers(ports["H4.layers"])
 	queue.after_settlement(gear.deliver_samples)
-	return ""
-
-func ready() -> String:
-	gear.attach_samples(ports["B1.instruments"])
 	return ""
 
 func vehicle_supply(id: String,revision: int,index: int,key: String,cut: Dictionary) -> Dictionary:

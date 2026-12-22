@@ -4,10 +4,10 @@ const Edition = preload("../runtime/edition.gd")
 
 func manifest() -> Dictionary:
 	return {"id":"B1","opening_guard":true,"after":["E5","B2"],
-		"needs":["D1.action_proof","B3.action_proof","D1.action_message","E2.read","E2.evidence","C2.roster","C2.directory","G6.channels","G6.visibility",{"name":"D2.media","version":3},"E5.endpoint","B2.register","D5.receive","D5.reply"],
+		"needs":["D1.action_proof","B3.action_proof","D1.action_message","E2.read","E2.evidence","C2.roster","C2.directory","G6.channels","G6.visibility",{"name":"D2.media","version":3},"E5.endpoint","E5.samples","B2.register","D5.receive","D5.reply"],
 		"schema":schema,"history":history,
 		"import_prior":import_prior,
-		"give":{"action_proof":[["E3","B3","D1","D2"],action_proof,1,true],"action_send":[["E3"],send_batch],"read_close":[["B3"],read_close],"instruments":[["E5"],instruments],
+		"give":{"action_proof":[["E3","B3","D1","D2"],action_proof,1,true],"action_send":[["E3"],send_batch],"read_close":[["B3"],read_close],
 			"heard":[["B2"],heard],
 			"message":[["B3","C1","C3","D1","D3","D5","C2","E1","X3"],issue,2,true],
 			"contacts":[["B4"],contacts],
@@ -24,7 +24,7 @@ func mount(content: Dictionary) -> String:
 	service.bind(take("E2.read",[{}]),queue.bind("B1",service))
 	var slots: Dictionary = take("D2.media",["communication"])
 	if slots.is_empty(): return "B1/media_access"
-	var error: String = service.configure(content,slots,take("E5.endpoint"),ports["B2.register"],approvals,restoring)
+	var error: String = service.configure(content,slots,take("E5.endpoint"),ports["E5.samples"],ports["B2.register"],approvals,restoring)
 	if error != "": return error
 	_links = service.connect_command(take("G6.visibility"),take("C2.directory"),ports["D5.receive"],ports["D5.reply"])
 	queue.after_settlement(service.advance)
@@ -32,9 +32,6 @@ func mount(content: Dictionary) -> String:
 
 func issue(caller: String) -> Callable:
 	return service.input_for(caller)
-
-func instruments(consume: Callable,recognizes: Callable) -> Dictionary:
-	return service.bind_instruments(consume,recognizes)
 
 func heard() -> Callable:
 	return _links.heard
