@@ -52,34 +52,11 @@ func _resolve(actor: String, channel: String, rule: Dictionary, op: String, cut:
 		if rule.mode in ["shout","courier"] or op=="alert":
 			return {"device":false,"duration":rule.duration,"subject":actor}
 		return {}
-	var binding: Dictionary = grant.get("devices",{}).get(channel,{})
-	var host: String = binding.get("host",actor)
-	var item: String = binding.get("item","")
-	if binding.has("socket"):
-		var attached: Array = service.facts.read(binding.socket,["members"],cut).get("facts",{}).get("members",[])
-		item = ""
-		for candidate in attached:
-			var installed: Dictionary = service.row(candidate,cut)
-			if installed.get("placement",{}).get("relation")=="mounted":
-				item = candidate
-				break
-	var row: Dictionary = service.row(item,cut)
-	if row.is_empty() or row.placement.get("host")!=binding.get("socket",host):
-		return {}
-	if binding.has("socket") and not binding.get("remote",false):
-		var anchor: String = binding.socket
-		while anchor!=host:
-			var mount: Dictionary = service.facts.read(anchor,["placement"],cut).get("facts",{})
-			if not mount.get("placement",{}).has("host"):
-				return {}
-			anchor = mount.placement.host
-	if host!=actor and not binding.get("remote",false):
-		var person: Dictionary = service.facts.read(actor,["placement"],cut).get("facts",{})
-		var seat: String = person.get("placement",{}).get("host","")
-		if seat!=host:
-			var station: Dictionary = service.facts.read(seat,["kind","placement","hull"],cut).get("facts",{})
-			if station.get("kind")!="component" or station.placement.get("host")!=host or not station.hull.get("usable",false): return {}
-			if binding.get("station")!=seat: return {}
+	var endpoint := _binding(actor,channel,cut,grant)
+	if endpoint.is_empty(): return {}
+	var row: Dictionary = endpoint.row
+	var item: String = endpoint.item
+	var host: String = endpoint.host
 	var permit: Dictionary = row.service.get("backup",{}).get(fn,{})
 	if permit.is_empty() or not backup.call(permit,now) or target.is_empty() or permit.get("target")!=target or permit.get("actor")!=actor or permit.get("term")!=grant.term or permit.get("until",0)<=now or permit.get("channel")!=channel or permit.get("epoch")!=row.service.epoch:
 		permit = {}
@@ -111,8 +88,10 @@ func held(actor: String, channel: String, rule: Dictionary, piece: Dictionary, n
 func recorded(item: String, extent: String, count: int, until: int) -> bool:
 	var gear = _gear.get_ref()
 	var cut: Dictionary = gear.facts.cursor()
-	var entry = gear.row(item,cut).get("inscriptions",{}).get(extent)
-	if cut.at>=until or count==0:
+	var last: Dictionary = gear.facts.last_present(item,["inscriptions"])
+	if last.status!="present": return false
+	var entry = last.facts.get("inscriptions",{}).get(extent)
+	if last.get("departure",{}).get("at",cut.at)>=until or count==0:
 		return entry == null
 	return entry is Dictionary and entry.bytes == count and entry.until == until
 
@@ -172,3 +151,47 @@ func linked(item: String, epoch: int, endpoint: Dictionary) -> bool:
 		return false
 	var source: Dictionary = service.row(endpoint.item,cut)
 	return item==endpoint.item or (item in source.service.ports.values() and source.placement.get("host")==instrument.placement.get("host"))
+
+# Identity after a completed operation is independent of the resources
+# required to start another. Never return the mutable equipment row.
+func matches_endpoint(actor: String, appointment: int, channel: String, item: String, host: String, epoch: int, now: int) -> bool:
+	var service = _gear.get_ref()
+	if service==null: return false
+	var cut: Dictionary = service.facts.cursor()
+	if cut.at!=now: return false
+	var current := term(actor,now)
+	if current.get("term")!=appointment: return false
+	var endpoint := _binding(actor,channel,cut,current)
+	return not endpoint.is_empty() and endpoint.item==item and endpoint.host==host and endpoint.row.service.epoch==epoch and not endpoint.row.service.scrap
+
+func _binding(actor: String, channel: String, cut: Dictionary, grant: Dictionary) -> Dictionary:
+	var service = _gear.get_ref()
+	var binding: Dictionary = grant.get("devices",{}).get(channel,{})
+	var host: String = binding.get("host",actor)
+	var item: String = binding.get("item","")
+	if binding.has("socket"):
+		var attached: Array = service.facts.read(binding.socket,["members"],cut).get("facts",{}).get("members",[])
+		item = ""
+		for candidate in attached:
+			var installed: Dictionary = service.row(candidate,cut)
+			if installed.get("placement",{}).get("relation")=="mounted":
+				item = candidate
+				break
+	var row: Dictionary = service.row(item,cut)
+	if row.is_empty() or row.placement.get("host")!=binding.get("socket",host):
+		return {}
+	if binding.has("socket") and not binding.get("remote",false):
+		var anchor: String = binding.socket
+		while anchor!=host:
+			var mount: Dictionary = service.facts.read(anchor,["placement"],cut).get("facts",{})
+			if not mount.get("placement",{}).has("host"):
+				return {}
+			anchor = mount.placement.host
+	if host!=actor and not binding.get("remote",false):
+		var person: Dictionary = service.facts.read(actor,["placement"],cut).get("facts",{})
+		var seat: String = person.get("placement",{}).get("host","")
+		if seat!=host:
+			var station: Dictionary = service.facts.read(seat,["kind","placement","hull"],cut).get("facts",{})
+			if station.get("kind")!="component" or station.placement.get("host")!=host or not station.hull.get("usable",false): return {}
+			if binding.get("station")!=seat: return {}
+	return {"host":host,"item":item,"row":row}

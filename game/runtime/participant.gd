@@ -8,11 +8,18 @@ var battle: String
 var branch: String
 var source_branch: String
 var restoring := false
+var campaign_use := ""
 var _import_origin := ""
 var _prior_opening := false
-var _empty_evidence := {}
+var _empty_parts := []
 var _evidence_cut := {}
 var _evidence_own := {}
+
+static func fragments(id: String, states: Dictionary) -> Dictionary:
+	var own := {}
+	for key in states:
+		if key is String and key.get_slice(".",0)==id: own[key] = states[key]
+	return own
 
 func begin_evidence(point: Dictionary, own: Dictionary) -> void:
 	_evidence_cut = point
@@ -25,10 +32,13 @@ func end_evidence() -> void:
 func at_evidence(point: Dictionary) -> bool:
 	return not _evidence_cut.is_empty() and point == _evidence_cut
 
+var _startup_mode: String
+var startup_mode: String:
+	get: return _startup_mode
+	set(_value): push_error("startup_mode is fixed by X4")
 var stage := "preparing"
 var approvals := {}
 var supplied := {}
-var sealed_info := {}
 var previous := {}
 
 func attach(identity: Dictionary, work, imports: Dictionary, authorities: Dictionary, saved: Dictionary) -> void:
@@ -37,9 +47,11 @@ func attach(identity: Dictionary, work, imports: Dictionary, authorities: Dictio
 	branch = identity.branch
 	source_branch = identity.source_branch
 	restoring = identity.restoring
+	campaign_use = identity.campaign_use
+	_startup_mode = identity.mode
 	_import_origin = identity.admission
 	_prior_opening = identity.get("prior_opening",false)
-	_empty_evidence = identity.get("empty_evidence",{})
+	_empty_parts = identity.get("empty_parts",[])
 	queue = work
 	ports = imports
 	approvals = authorities
@@ -69,15 +81,14 @@ func phase(next: String) -> void:
 func running() -> bool:
 	return stage == "running"
 
-func restore_defaults(keys: Array) -> void:
-	for key in parts:
-		if key in keys and not previous.has(key):
-			previous[key] = parts[key].capture()
-
 func opening_empty(_key: String, data: Dictionary) -> bool:
 	return data == parts[_key].capture()
 
 func restore_parts() -> String:
+	for key in _empty_parts:
+		if not parts.has(key) or previous.has(key) or not queue.matches_work(key,{}):
+			return "unproven_empty/"+key
+		previous[key] = parts[key].capture()
 	for key in parts:
 		if _prior_opening and (not queue.matches_work(key,{}) or not previous.get(key) is Dictionary or not opening_empty(key,previous[key])):
 			return "opening_has_work/"+key

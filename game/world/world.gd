@@ -29,6 +29,17 @@ func partition_access(owner, role: String, targets: Array, at: int):
 		_split_ports[port.get_instance_id()] = true
 	return port
 
+# A committed source is not a live actor. Only E2's partition issuer can
+# attest a non-material process, never the submitter of a free-form draft.
+func independent_origin(part) -> bool:
+	if not partitioned(part.port) or not _policy[part.port.owner()].get("process_origin",false): return false
+	if not part.edits.is_empty() or not part.entries.is_empty() or not part.letters.is_empty() or not part.births.is_empty() or not part.retired.is_empty(): return false
+	if fields!=null and fields.owns(part): return true
+	var parent: Array = part.record.get("parent",[])
+	if parent.size()!=2 or not part.sources.has(parent[0]): return false
+	var lot := entitlement(parent,part.record.get("slot",""),part.port.owner())
+	return lot.get("subject")==part.subject and now<=lot.until and (part.record.has("sampling") or part.record.get("stopped",0)>0 or not part.record.get("issues",{}).is_empty() or not part.others.is_empty() or not part.pulses.is_empty() or not part.contacts.is_empty() or not part.record.get("shares",[]).is_empty())
+
 func notify_bound(group,id: String,kind: String,cut: Dictionary,ref: String,letters: Array) -> bool:
 	if not issued(group.port) or group.port.owner()!="H3": return false
 	var port = Reader.new(self,"H3",{"ids":[id],"fields":[],"since":cut.at,"until":cut.at,
@@ -46,6 +57,8 @@ var _issued := {}
 var _open := false
 var _spatial_review: Callable
 var collective
+var flight
+var fields
 
 func structural_history(seq: int, ids: Array, exact: bool, playback: bool) -> Dictionary:
 	if not live or (running and playback) or seq<=0 or seq>_log.head:
@@ -55,6 +68,12 @@ func structural_history(seq: int, ids: Array, exact: bool, playback: bool) -> Di
 func register_physics(role: String, solver, catalog, precision: float) -> void:
 	if not running and collective==null and _policy.get(role,{}).get("collective",false):
 		collective = preload("physical_cut.gd").new(_log,catalog,role,solver,access,precision)
+
+func measured(item: String,reference: Array) -> Dictionary:
+	for part in _log.effect(reference).get("intent",[]):
+		if part.owner=="E5" and part.subject==item and part.record.has("observations"):
+			return {"read":part.record.observations.duplicate(true),"at":entry(reference[0]).at,"activation":part.record.authorization}
+	return {}
 
 func owned_effect(role: String, actor: String, reference: Array) -> bool:
 	var group: Dictionary = _log.effect(reference)
@@ -156,6 +175,7 @@ func access(role: String, scope: Dictionary = {}):
 		rights.senses = scope.senses
 		rights.range = scope.range
 		rights.precision = scope.precision
+		rights.eyes = scope.get("eyes",{}).duplicate()
 	var port = Reader.new(self, role, rights)
 	_issued[port.get_instance_id()] = weakref(port)
 	return port
@@ -189,13 +209,126 @@ func bind_review(review: Callable) -> void:
 func accepting_receipts() -> bool:
 	return live and running and not _open
 
+# Private bundles keep the other contributor's write port and medical
+# state out of each participant. Only the publisher unpacks the handle.
+var _protection := {}
+
+# An issued handle has no access to the world. Only the publisher knows
+# its assigned reference. Keep this binding no longer than the caller.
+var _issued_protection := {}
+
+func protection_receipt(handle, cut: Dictionary, ref: Array, members: Dictionary) -> String:
+	if not running or not handle is RefCounted or not valid_point(cut): return "obsolete"
+	var issued: Dictionary = _issued_protection.get(handle.get_instance_id(),{})
+	if issued.is_empty() or issued.port.get_ref()!=handle or issued.ref!=ref: return "obsolete"
+	var effect: Dictionary = _log.effect(ref)
+	if effect.is_empty() or ref[0]<=cut.seq or effect.intent.is_empty(): return "missing_basis"
+	var root: Dictionary = effect.intent.front()
+	if root.owner!="E5" or root.basis!=[cut.seq,cut.at]: return "missing_basis"
+	var keys := {}
+	for contribution in effect.intent:
+		if contribution.owner!="H4": continue
+		if contribution.basis!=[cut.seq,cut.at] or keys.has(contribution.subject): return "missing_basis"
+		if not contribution.record.has("protection"): return "missing_basis"
+		keys[contribution.subject] = contribution.key
+	return "matched" if not keys.is_empty() and keys==members else "missing_basis"
+
+func reserve_protection(cut: Dictionary, ref, draft, role: String):
+	if draft==null:
+		if role=="E5": _protection.erase(ref)
+		return null
+	if not issued(draft.port) or draft.port.owner()!=role or draft.point!=cut: return null
+	if role=="E5":
+		for id in _issued_protection.keys():
+			if _issued_protection[id].port.get_ref()==null: _issued_protection.erase(id)
+		var handle := RefCounted.new()
+		_protection[handle] = {"root":draft,"actors":{},"cut":cut.duplicate()}
+		return handle
+	if role!="H4" or not _protection.has(ref): return null
+	var batch: Dictionary = _protection[ref]
+	if batch.cut!=cut or batch.actors.has(draft.subject): return null
+	batch.actors[draft.subject] = draft
+	return ref
+
+func _publish_protection(groups: Array, publication) -> Dictionary:
+	var ordered := []
+	var issued_groups := {}
+	var sizes := {}
+	for ref in groups:
+		if not _protection.has(ref):
+			ordered.append(ref)
+			continue
+		var batch: Dictionary = _protection[ref]
+		if batch.cut!=cursor() or batch.actors.is_empty():
+			var rejected := {}
+			for key in groups: rejected[key] = {"status":"incomplete_protection"}
+			return rejected
+		var root = batch.root
+		ordered.append(root)
+		issued_groups[root] = ref
+	for root in issued_groups:
+		sizes[root] = root.others.size()
+		for part in _protection[issued_groups[root]].actors.values(): root.include(part)
+	var result: Dictionary = publication.settle(ordered)
+	for root in issued_groups:
+		root.others.resize(sizes[root])
+		var ref = issued_groups[root]
+		result[ref] = result[root]
+		if result[ref].status in ["applied","already_applied"]:
+			_issued_protection[ref.get_instance_id()] = {"port":weakref(ref),"ref":result[ref].effect.duplicate()}
+		result.erase(root)
+		_protection.erase(ref)
+	return result
+
+# E3 can submit one lead. The actual contributions stay with E2 through
+# deferral and publication, including the readers used to create them.
+var exit_zones := {}
+var _withdrawal := {}
+
+func request_exit(port, lead) -> bool:
+	if not issued(port) or port.owner()!="E3" or lead.port!=port or lead.point!=cursor(): return false
+	if not _withdrawal.is_empty() or not lead.others.is_empty(): return false
+	_withdrawal = {"lead":lead,"identity":lead.identity().duplicate(true),"by_owner":{}}
+	return true
+
+func deposit_exit(port, key: String, parts: Array) -> bool:
+	if not issued(port) or _withdrawal.is_empty() or _withdrawal.identity.key!=key: return false
+	var role: String = port.owner()
+	if _withdrawal.lead.point!=cursor() or _withdrawal.by_owner.has(role): return false
+	if role not in ["C2","E5","H3","D2","B1"]: return false
+	for part in parts:
+		if not issued(part.port) or part.port.owner()!=role: return false
+	_withdrawal.by_owner[role] = parts
+	return true
+
+func discard_exit(port, lead) -> void:
+	if _withdrawal.get("lead")==lead and lead.port==port: _withdrawal.clear()
+
+func exit_slots(parts: Array) -> bool:
+	if _partition==null or _partition.get_ref()==null: return false
+	return _partition.get_ref().terminals_match(parts,_log.head+1,now)
+
+func publishing_exit(lead) -> bool:
+	return _withdrawal.get("lead")==lead and _withdrawal.identity==lead.identity() and _withdrawal.by_owner.has_all(["B1","D2"])
+
 func publish(groups: Array) -> Dictionary:
 	if not _open or not running:
 		var denied := {}
 		for group in groups:
 			denied[group] = {"status": "closed"}
 		return denied
-	return Publication.new(self, _log, _rules).settle(groups)
+	var publication := Publication.new(self,_log,_rules)
+	if not _withdrawal.is_empty() and _withdrawal.lead in groups:
+		var lead = _withdrawal.lead
+		for parts in _withdrawal.by_owner.values():
+			for part in parts: lead.include(part)
+		var replies: Dictionary = publication.settle(groups)
+		lead.others.clear()
+		return replies
+	if fields!=null and fields.publishing(groups): return fields.publish(groups,publication)
+	if flight!=null and flight.publishing(groups): return flight.publish(groups,publication)
+	if groups.any(func(ref):return _protection.has(ref)): return _publish_protection(groups,publication)
+	return publication.settle(groups)
 
 func spatial_decisions(requests: Array, changes: Array) -> Dictionary:
 	if requests.is_empty() or not _spatial_review.is_valid():
@@ -244,6 +377,20 @@ func row_at(id: String, cut: Dictionary) -> Dictionary:
 		if sample.has("pose"):
 			row.pose = sample.pose
 	return row
+
+func departure(id: String, cut: Dictionary) -> Dictionary:
+	var seq: int = _log.version(id,"present")
+	if seq<2 or seq>cut.seq: return {"error":"invalid_departure_version"}
+	var event := entry(seq)
+	if event.is_empty(): return {"error":"missing_history"}
+	if event.patch.get(id,{}).get("present")!=false: return {"error":"invalid_departure_version"}
+	for group in event.effects.values():
+		if not group.get("intent") is Array: return {"error":"missing_departure_source"}
+		if not group.intent.any(func(part): return id in part.get("retired",[])): continue
+		var receipt := preload("departure.gd").read(group.intent,seq,event.at,_log,self)
+		if not receipt.is_empty(): receipt.effect = group.ref.duplicate()
+		return receipt
+	return {"error":"missing_retirement"}
 
 func moving_load(id: String,cut: Dictionary) -> Dictionary:
 	if not valid_point(cut) or row_at(id,cut).get("kind")!="vehicle": return {"error":"expired_vehicle_basis"}
@@ -330,6 +477,11 @@ func mail(role: String) -> Array:
 			items.append(delivery.duplicate(true))
 	return items
 
+func matches_recovery(root: String, recovery: Dictionary) -> bool:
+	var seq: int = _log.version(root,"hull")
+	if seq<=0 or seq>_log.head: return false
+	return entry(seq).get("patch",{}).get(root,{}).get("hull",{}).get("recovery")==recovery
+
 func latest_placement(id: String) -> int:
 	return _log.version(id,"placement")
 
@@ -339,6 +491,9 @@ func result(key: String) -> Dictionary:
 func checkpoint() -> Dictionary:
 	return {} if _open or not live else _log.checkpoint()
 
+func reopen_sources() -> String:
+	return _log.reopen_sources(self,now)
+
 func recover(state: Dictionary, at: int) -> String:
 	var issue: String = _log.resume(state, at)
 	if issue.is_empty():
@@ -347,6 +502,11 @@ func recover(state: Dictionary, at: int) -> String:
 	return issue
 
 func close() -> void:
+	_protection.clear()
+	_issued_protection.clear()
+	_withdrawal.clear()
+	if fields!=null: fields.close()
+	if flight!=null: flight.close()
 	if collective!=null:
 		collective.close()
 	live = false
@@ -357,8 +517,8 @@ func close() -> void:
 func changes(id: String, after: int, through: int) -> Array:
 	return _log.changes(id, after, through)
 
-func local_events(observer: String, since: int, radius: float, senses: Array, after: Dictionary, through: Dictionary, limit: int, precision: float) -> Dictionary:
-	var query = Contacts.new(_log, run, observer, since)
+func local_events(observer: String, since: int, radius: float, senses: Array, after: Dictionary, through: Dictionary, limit: int, precision: float, eyes: Dictionary) -> Dictionary:
+	var query = Contacts.new(_log, run, observer, since,eyes)
 	return query.page(after, through, senses, radius, precision, limit)
 
 ## E2 resolves an E2 exposure for a G3 source grant. Use the original pulse
@@ -392,10 +552,16 @@ func stimulus_source(port, observer: String, reference: Array, basis: Dictionary
 	var here := location(observer, basis)
 	if missing() or here.is_empty():
 		return {"status": "missing_basis"}
-	var distance: float = here.point.distance_to(pulse.point)
+	var position := preload("../spatial/signal_path.gd").source(pulse,basis.at)
+	var origin: Vector3 = here.point
+	if (pulse.has("motion") or pulse.has("collision")) and pulse.kind=="light":
+		var eye = port.eye(self,row_at(observer,basis).get("pose"))
+		if eye==null: return {"status":"missing_basis"}
+		origin += here.basis*eye
+	var distance: float = origin.distance_to(position)
 	if distance > pulse.radius or not port.allows_signal(self, observer, pulse.kind, basis, distance):
 		return {"status": "forbidden"}
-	return {"status": "ok", "source": {"basis": basis.duplicate(), "sense": pulse.kind, "position": pulse.point}}
+	return {"status": "ok", "source": {"basis": basis.duplicate(), "sense": pulse.kind, "position": position}}
 
 # E5 can retrieve just its recorded measurement at the supplied effect.
 func measurement(item: String, effect: Array, key: String) -> Dictionary:
@@ -440,6 +606,21 @@ func project_space(row: Dictionary) -> Dictionary:
 
 # Each source carries only committed founder fields across battles. Reverse links,
 # reservations, leases, permissions and messages never cross this boundary.
+func reserved_slots(port) -> Array:
+	if not issued(port) or port.owner()!="D2": return []
+	var result := []
+	for id in _log.entities:
+		var row: Dictionary = _log.entities[id]
+		if row.present and not row.get("reservation",{}).is_empty() and port.permits(self,id,cursor()):
+			result.append(id)
+	return result
+
+func origin_ids(owner: String) -> Array:
+	var ids := []
+	for id in _log.entities:
+		if _log.entities[id].origin==owner: ids.append(id)
+	return ids
+
 func export_origins(owners: Array) -> Dictionary:
 	if _open or not live:
 		return {}
@@ -470,9 +651,57 @@ func derived_from(source: String, cut: Dictionary) -> Array:
 	return out
 # W15. Read an immutable offer from exactly one issuer in the confirmed
 # group. Caller-declared branches, amounts or processed layers confer no rights.
+func vehicle_models(cut := {}) -> Dictionary:
+	var vehicles := {}
+	for id in _log.entities:
+		var row: Dictionary = _log.entities[id]
+		if row.get("kind")!="vehicle": continue
+		if not cut.is_empty(): row = row_at(id,cut)
+		if row.get("present",false): vehicles[id] = row.hull.model
+	return vehicles
+
+func flight_basis(cut: Dictionary, through: int) -> Dictionary:
+	if not running or cut!=cursor() or collective==null: return {"error":"expired_flight_basis"}
+	var motion: Dictionary = collective.moving_members(cut,through)
+	if motion.has("error"): return motion
+	return _populate_scene(motion,cut)
+
+# Private, at the evidence boundary only. Never grants future motion.
+func field_snapshot(cut: Dictionary) -> Dictionary:
+	if not live or cut!=cursor() or collective==null: return {"error":"missing_field_cut"}
+	return _populate_scene({"at":cut.at,"paths":{}},cut)
+
+func _populate_scene(motion: Dictionary,cut: Dictionary) -> Dictionary:
+	var live_ids := {}
+	for id in _log.entities:
+		var entity: Dictionary = _log.entities[id]
+		if entity.get("present",false) and entity.has("placement") and entity.has("geometry"):
+			live_ids[id] = entity.kind
+	motion.vehicles = vehicle_models()
+	motion.entities = live_ids
+	motion.cut = cut.duplicate()
+	return motion
+
+func confirmed_release(reference: Array, slot: String) -> Dictionary:
+	var entry: Dictionary = _log.effect(reference)
+	return entry.get("releases",{}).get(slot,{}).duplicate(true)
+
 func entitlement(reference: Array, slot: String, role: String) -> Dictionary:
+	return _issued_portion(reference,slot,role,false)
+
+# A closed H3 contribution can attest a receipt from before layer tracking.
+# Never return this form to the live entitlement operation.
+func prior_contact(reference: Array,slot: String) -> Dictionary:
+	if running: return {}
+	return _issued_portion(reference,slot,"H3",true)
+
+func _issued_portion(reference: Array,slot: String,role: String,prior: bool) -> Dictionary:
 	var result := {}
 	var entry: Dictionary = _log.effect(reference)
+	if entry.get("physical",{}).has("stopped"): return {}
+	var issued_output: Dictionary = entry.get("releases",{}).get(slot,{})
+	if not issued_output.is_empty():
+		return issued_output.duplicate(true) if role==issued_output.delegate else {}
 	for part in entry.get("intent",[]):
 		var offer: Dictionary = part.get("record",{}).get("issues",{}).get(slot,{})
 		if offer.is_empty():
@@ -485,7 +714,57 @@ func entitlement(reference: Array, slot: String, role: String) -> Dictionary:
 			return {}
 		result = offer.duplicate(true)
 		result.subject = part.subject
+		if part.owner in ["H4","E5"] and result.has("residual"):
+			result = _returned(part,result,slot,role,entry.intent,prior,reference[0])
+			if result.is_empty(): return {}
 	return result
+
+# A continuation carries only exclusions proven by the exact delivery the
+# recipient acknowledged. An arbitrary contact record cannot mint one.
+func _returned(part: Dictionary, result: Dictionary, slot: String, role: String, contributions: Array, prior: bool, published: int) -> Dictionary:
+	var original: Dictionary = result.get("residual",{})
+	if slot!=JSON.stringify([part.subject,original.get("key"),original.get("share")]): return {}
+	for seq in part.sources:
+		for letter in entry(seq).get("mail",[]):
+			if letter.id not in part.ack or letter.from!=role or letter.subject!=part.subject or letter.recipient!=part.owner: continue
+			var data: Dictionary = letter.data
+			if data.get("allocation")!=original.key or data.get("share")!=original.share: continue
+			if seq>=published or entry(published).ack.count(letter.id)!=1: return {}
+			if result.exit!=data.basis.get("exit") or result.amount>data.basis.work or result.until!=data.until: return {}
+			if result.unit!=data.unit or result.kind!=data.kind: return {}
+			if prior:
+				if data.has("incident") or data.has("continuous") or data.has("fragment"): return {}
+				return result
+			if not data.has_all(["incident","continuous","coverage"]): return {}
+			if role=="H5":
+				if preload("measure.gd").units(result.amount,data.quantum)<=0: return {}
+				result.quantum = data.quantum
+				result.profile = data.profile
+			if data.has("fragment"): result.fragment = data.fragment
+			result.incident = data.incident.duplicate(true)
+			result.continuous = data.continuous.duplicate()
+			result.layers = data.coverage.duplicate(true)
+			if part.owner=="H4":
+				for device in contributions:
+					if device.owner!="E5": continue
+					var stamp: Dictionary = device.record.get("protection",{}).get("processed",{}).get(slot,{})
+					if stamp.is_empty(): continue
+					if stamp.item!=device.subject or stamp.at!=letter.at or stamp.subject!=part.subject or data.zone not in stamp.zones: return {}
+					var layer := stamp.duplicate(true)
+					layer.face = JSON.stringify([part.subject,data.zone])
+					if layer.face not in result.continuous: return {}
+					layer.parent = data.parent
+					layer.portion = data.share
+					result.layers[JSON.stringify([layer.face,layer.item])] = layer
+			if result.has("coverage"):
+				var proof: Dictionary = result.coverage
+				if proof.item!=part.subject or proof.parent!=data.parent or proof.portion!=data.share or proof.at!=letter.at: return {}
+				if proof.face!=data.basis.face or proof.face!=JSON.stringify([part.subject,data.zone,proof.epoch]): return {}
+				if proof.point!=result.exit or proof.zones.any(func(zone):return zone not in data.basis.worn): return {}
+				result.layers[proof.face] = proof
+				result.erase("coverage")
+			return result
+	return {}
 
 func permits_exit(role: String, row: Dictionary) -> bool:
 	return row.get("origin") == role and row.kind in _policy.get(role,{}).get("exit",[])
@@ -504,6 +783,8 @@ func action_receipt(caller: String, query: Dictionary) -> bool:
 		var fact: Dictionary = part.get("record",{})
 		if caller=="D2" and part.owner=="D2" and part.subject==query.slot:
 			return fact.get("issued_seat")==query.grant
+		if caller=="D1" and part.owner=="E5" and fact.has("authorization") and fact.has("stage") and fact.get("expense")==query.attempt:
+			return not interrupted and fact.get("cost")==query.charge and fact.stage.get("cost")==query.charge
 		if part.owner!="E3": continue
 		if caller=="D1":
 			if fact.get("expense")!=query.attempt: continue
@@ -525,4 +806,15 @@ func action_receipt(caller: String, query: Dictionary) -> bool:
 		var required: String = query.get("owner","")
 		if required!="" and not group.intent.any(func(p): return p.owner==required): return false
 		return true
+	return false
+
+func paid_step(effect: Array,watch: Dictionary,stage: Dictionary,expense: String,lease: int,historical := false) -> bool:
+	if historical:
+		if effect.size()!=2 or entry(effect[0]).get("at")!=stage.due or stage.due>now: return false
+	elif not running or now!=stage.due: return false
+	for item in _log.effect(effect).get("intent",[]):
+		if item.owner!="E5" or item.subject!=watch.item: continue
+		var proof: Dictionary = item.record
+		if proof.get("authorization")!=watch.activation or proof.get("stage")!=stage: continue
+		return proof.get("expense")==expense and proof.get("lease")==lease and proof.get("cost")==stage.cost
 	return false

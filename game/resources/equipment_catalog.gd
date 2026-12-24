@@ -52,7 +52,18 @@ static func freeze(models: Dictionary) -> String:
 			var method: Dictionary = rule.methods[key]
 			if method.get("steps",[]).is_empty() or method.get("reach",0)<=0 or method.get("risk",0)<0:
 				return "invalid_method/"+name+"/"+key
-			for step in method.steps:
+			var linked := {}
+			for index in method.steps.size():
+				var step: Dictionary = method.steps[index]
+				if step.has("supplements"):
+					var prior = step.supplements
+					if not prior is int or prior<0 or prior>=index or linked.has(prior): return "invalid_supplement/"+key
+					var first: Dictionary = method.steps[prior]
+					if step.get("op") not in ["fire","intercept"] or first.op not in ["fire","intercept"]: return "missing_release_step/"+key
+					var current: Dictionary = functions.get(step.get("function"),{}).get("output",{})
+					var previous: Dictionary = functions[first.function].output
+					if current.get("kind")!=previous.kind or current.get("unit")!=previous.unit: return "incompatible_supplement/"+key
+					linked[prior] = true
 				if step.get("op") not in ACTIONS or not step.get("duration") is int or step.duration<=0 or step.get("count",0)<0:
 					return "invalid_step/"+key
 				if step.op in ["operate","enable","disable"] and not step.has("function"):

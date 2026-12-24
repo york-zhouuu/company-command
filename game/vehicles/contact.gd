@@ -8,12 +8,13 @@ static func divide(root: String,spec: Dictionary,state: Dictionary,inputs: Array
 	var routes := []
 	for input in inputs:
 		var lot: Dictionary = ports.available.call(input.source,input.slot)
+		if lot.has("error"): return lot
 		if lot.is_empty() or lot.claimed or lot.until<input.scene.cut.at: return {"error":"unassigned_contact"}
 		var hit: Dictionary = input.hit
 		var path: Dictionary = input.scene.path
 		var division := {"shares":{},"pass":{},"stopped":0.0}
 		var branch := {"source":input.source,"slot":input.slot,"division":division}
-		routes.append({"input":input,"allocation":branch,"amount":lot.amount,"layers":path.layers,"exit":path.exit})
+		routes.append({"input":input,"allocation":branch,"grant":lot,"amount":lot.amount,"layers":path.layers,"exit":path.exit})
 	# Advance only fronts that have reached the next fixed layer. A stopped
 	# branch has no claim on material deeper inside the vehicle.
 	var consumed := {}
@@ -28,6 +29,7 @@ static func divide(root: String,spec: Dictionary,state: Dictionary,inputs: Array
 			var start: float = route.layers[route.cursor].start
 			var speed: float = route.input.hit.get("speed",0)
 			if speed>0 and start>route.input.scene.epsilon+speed/1000000.0: continue
+			route.last_front = route.layers[route.cursor]
 			var parallel := []
 			var weight := 0.0
 			while route.cursor<route.layers.size():
@@ -95,16 +97,20 @@ static func divide(root: String,spec: Dictionary,state: Dictionary,inputs: Array
 				division.carry = true
 				pending.append({"source":input.source,"slot":input.slot,"token":"","kind":input.kind,"exterior":input.exterior})
 			else: division.stopped = rest
+		elif left>0 and input.exterior and (route.grant.get("halt",false) or route.grant.get("hard",-1)==input.scene.cut.at):
+			division.stopped = route.amount
 		elif left>0 and input.exterior and speed>0 and gap>threshold:
 			var due: int = input.scene.cut.at+ceili(gap*1000000.0/speed)
 			var direction: Vector3 = input.hit.normal.normalized()
 			var target: Vector3 = input.hit.point+direction*gap
-			var auth: Dictionary = ports.available.call(input.source,input.slot)
+			var auth: Dictionary = route.grant
 			if auth.until==input.scene.cut.at:
 				auth = ports.extend.call(input.source,input.slot,due)
-			if auth.get("until",-1)>input.scene.cut.at:
-				if due>auth.until:
-					due = auth.until
+			if auth.has("error"): return auth
+			var limit := mini(auth.get("until",-1),auth.get("edge",-1))
+			if limit>input.scene.cut.at:
+				if due>limit:
+					due = limit
 					target = input.hit.point+direction*(speed*float(due-input.scene.cut.at)/1000000.0)
 				division.transit = {"start":input.scene.cut.at,"origin":input.hit.point,"point":target,"due":due,"root":root,"direction":direction,"speed":speed,"visited":visited.duplicate()}
 				travel.append({"start":input.scene.cut.at,"origin":input.hit.point,"due":due,"hit":{"normal":direction,"point":target,"speed":speed},
@@ -114,11 +120,23 @@ static func divide(root: String,spec: Dictionary,state: Dictionary,inputs: Array
 				# it cannot become absorption or an invented outside exit.
 				return {"error":"pending_renewal"}
 		elif left>0 and input.exterior:
-			division.stopped = route.amount-left
-			division["pass"].outside = {"to":"H5","amount":left,"contact":{"point":route.exit,
-				"normal":input.hit.normal.normalized(),"subject":root,"error":input.scene.epsilon,"kind":input.kind}}
+			if not route.grant.has("quantum"): return {"error":"missing_vehicle_origin"}
+			var quantum: float = route.grant.quantum
+			var returned := preload("../world/measure.gd").transferable(left,quantum)
+			division.stopped = route.amount-returned
+			if returned>0:
+				division["pass"].outside = {"to":"H5","amount":returned,"contact":{"version":2,"at":input.scene.cut.at,
+					"point":route.exit,"direction":input.hit.normal,"speed":speed,
+					"subject":root,"error":input.scene.epsilon,"kind":input.kind}}
 		else:
 			division.stopped = route.amount
+		# A hard expiry or a sub-quantum remnant also ends an intact
+		# carrier. Never infer a stop from the hull envelope alone.
+		if input.exterior and route.grant.get("entry",false) and (not division.shares.is_empty() or division.stopped==route.amount and division["pass"].is_empty()):
+			if route.has("last_front") and route.last_front.get("exterior",false):
+				route.allocation.skin = route.last_front.exit
+			elif route.cursor==0 and not input.scene.path.get("inside_room",false):
+				route.allocation.skin = input.hit.point
 		route.allocation.visited = visited+targets.map(func(t):return t.token)
 		allocations.append(route.allocation)
 	for k in consumed: Fixed.absorb(state,spec,k,consumed[k],inputs.front().scene.cut.at)

@@ -272,3 +272,7 @@ func narrow(id: String, generation: int, keys: Array, owner: String) -> bool:
 	lease.units = retained
 	if not freed.is_empty(): _relinquish(freed)
 	return true
+
+func retained(id: String,generation: int,keys: Array,owner: String) -> bool:
+	var lease: Dictionary = _leases.get(_key([owner,id]),{})
+	return not _retired and lease.get("generation") == generation and lease.units==units(keys)

@@ -91,11 +91,40 @@ func adopt(id: String, generation: int, reference: String, corrects := "") -> bo
 	var job: Dictionary = _jobs.get(id, {})
 	if _phase != "running" or job.is_empty() or job.req.generation != generation or not job.reply.has("basis") or reference.is_empty():
 		return false
+	var query: Dictionary = job.req.duplicate(true)
+	query.erase("material")
 	for item in _records:
 		if item.reference == reference:
-			return item.reply == job.reply and item.corrects == corrects
-	_records.append({"reference": reference, "corrects": corrects, "reply": job.reply.duplicate(true)})
+			return item.get("query")==query and item.reply == job.reply and item.corrects == corrects
+	_records.append({"reference":reference,"corrects":corrects,"reply":job.reply.duplicate(true),"adopted":_at,"query":query})
 	return true
+
+func adoption(id: String,generation: int,reference: String) -> Dictionary:
+	for item in _records:
+		if item.reference!=reference or not item.has("adopted"): continue
+		if item.reply.id==id and item.reply.generation==generation:
+			return {"reference":reference,"adopted":item.adopted,"query":id,"query_generation":generation}
+	return {}
+
+func chosen_route(ref: Dictionary, packet: Dictionary, at: int) -> Dictionary:
+	if ref.get("actor")!=_actor or ref.get("set") not in ["routes","frontier"]: return {}
+	if not ref.get("index") is int or ref.index<0 or packet.get("package")!=ref.get("package"): return {}
+	for item in _records:
+		if item.reference!=ref.get("reference"): continue
+		if not item.get("adopted") is int or item.adopted>at or item.adopted!=ref.get("adopted"): return {}
+		if not item.get("query") is Dictionary or not item.get("reply") is Dictionary: return {}
+		var req: Dictionary = item.query.duplicate(true)
+		req.material = packet.material
+		if not _valid(req) or req.at<packet.at or req.at>item.adopted or req.until<at or item.reply.get("basis")!=req.material: return {}
+		if req.get("package")!=ref.package or req.get("term")!=ref.get("term"): return {}
+		var list: Array = item.reply.get(ref.set,[])
+		if ref.index>=list.size(): return {}
+		if req.id!=ref.get("query") or req.generation!=ref.get("query_generation") or req.id!=item.reply.get("id") or req.generation!=item.reply.get("generation"): return {}
+		if not list[ref.index] is Dictionary: return {}
+		var selected := Search.chosen(req,_methods,list[ref.index])
+		if ref.set!="routes": selected.erase("exit_zone")
+		return selected
+	return {}
 
 func history() -> Array:
 	return _records.duplicate(true) if _phase == "history" else []
@@ -115,6 +144,10 @@ func restore(data: Dictionary) -> bool:
 		if job.reply.get("status") == "partial" and not job.work.get("open") is Array:
 			return false
 	_jobs = data.jobs.duplicate(true)
+	var references := {}
+	for record in data.records:
+		if not record is Dictionary or not record.get("reference") is String or references.has(record.reference): return false
+		references[record.reference] = true
 	_records = data.records.duplicate(true)
 	return true
 
@@ -142,6 +175,9 @@ class Port:
 	func adopt(id: String, generation: int, reference: String, corrects := "") -> bool:
 		var account = _authorized()
 		return account != null and account.adopt(id, generation, reference, corrects)
+	func adoption(id: String,generation: int,reference: String) -> Dictionary:
+		var account = _authorized()
+		return account.adoption(id,generation,reference) if account!=null else {}
 	func history() -> Array:
 		var account = _authorized()
 		return account.history() if account != null else []

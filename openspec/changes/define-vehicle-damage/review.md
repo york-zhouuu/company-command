@@ -1,5 +1,9 @@
 # H3 正式版独立审阅与处置
 
+> **U1 正式版规则调整 · 提案待讨论。** [单场战斗与部队延续](../define-battle-extraction-and-unit-continuity/proposal.md) 取代下文所有与持续地点、战场跨局演进、旧座位继承及按结局名单发资格有关的旧约定。原版说明仅作既有行为与迁移依据。同局保存和历史权限不变。
+
+此前签署限未变范围。下列旧状态不能放行 U1，设计审阅、处置和用户决定见[共同审阅](../define-battle-extraction-and-unit-continuity/review.md)。
+
 **基线审阅曾阻塞，现按修订版分组实施。** `main@7cd0295` 的产品清单会在部署前遇到必需接口权限不匹配。原 26 项勾选不足以证明 H3 可用。下方基线意见保留原貌，当前代码处置见[正式 Apply 接续](#正式-apply-接续)，本次提交保留阶段回退点，H3 未归档。以下为静态证据，未运行游戏或测试。
 
 [影响分析](impact.md) · [交付修订](detailed-design.md#退回设计后的交付修订) · [任务](tasks.md) · [实施1分工](并行交接.md#与实施1的接续)
@@ -124,3 +128,35 @@
 | 真实空间与通行 | `spatial/{entry,queries,endpoint,attempt,basis,geometry,motion,review,structure_sweep,vehicle_contact}`、`traversal/{attempt,conditions,geometry}` |
 
 文档限本变更的提案、影响分析、概要和详细设计、增量规格、任务、审阅与交接附件，仓库根目录 `项目交接.md`、`游戏架构图谱.html` 及 `模块概要设计/` 中 `模块概要设计.md`、`跨模块交接.md`、`模块依赖图.html` 的 H3 相关段。无模型或美术研究文件、并行变更目录及其他会话的删除项。
+
+## 统一接续 bd61c45 加工作树
+
+6.6 独立只读 b_attendance 确认 E2 checkpoint_evidence → health/checkpoint、world/load_sources → health/entry.reconcile 按人、原键、介质、起时分别交 H2/H3.verify_loads。同点保存、恢复与结清均采用，空集也核，原 12 在该范围关闭。P8 跨场和 P11 未签。
+
+第四组 h3_implementation_456 首轮确认三项偏离 S.11。施救方和伤员承托根、车体传压和局部位移的坐标、装载失去工位后的停止。沿 4.1、4.2、4.5、4.7 修复。D2 唯一许可，E3 接输入及物理支承，H3 不篡改压力投递。
+
+第四组复阅通过。h3_implementation_456 在 bd61c45 加工作区追到上述三项及第四项停后载荷，另发现移动中装载恢复按新工位重算。E3 rescue 和 rescue_motion 以接起当刻的原宿主、臂力承托与轨迹原点为据，交接复核新团队独立承重，D2.reservations 统一复核，H3.service 与 E3.occupancy 统一空间方向。4.4、4.7 资源释放后按原决定重取。首次复阅仅余首次接触的后果丢失。末轮核 physical_cut、trajectory、publication 与 H2 destruction 共用实到段，保存首次破坏，在已损部件上核后续载荷，确认关闭。未覆盖 P8 或版本共同切换。
+
+6.8 仅时基供给。a2_read 以 bd61c45 加 E1.begin、Campaign.source/confirm/read_for 追至原方取用，初始根、已有点、恢复和重开未发现该范围阻塞。人车件关联时段未签。
+
+
+6.10 与 X2 2.2 供给通过。h3_implementation_456 对 bd61c45 加工作区独立审阅、定向复阅。H1 layout_entry、site 按原取件依据封存，空地重访保持生成修订。H2 damage_entry 先核对原件，destruction 保存实际接触。首轮发现解除仅存结论，无法排除错误时段和缺失解除。E2 projections.pressure_at 从实际 H2 → E3 投递逐件对齐同效果记录，H2 pressure 按前段起时、负荷、接触面判解除，恢复拒绝无依据的记录及仍有压力的解除。复阅关闭。仅覆盖地点原件和受压依据，不代表 6.11 跨场实际演进或整组启用。
+
+6.2 与 X2 2.1 同步退回一项取舍，见[无持久地点的留车去向](detailed-design.md#无持久地点的留车去向)。属原约定边界，尚未改现行规则。
+
+
+### 6.2 · U1.3 车辆抵达
+见 define-battle-extraction-and-unit-continuity/review.md 修订 5。u1_hull_gear 已复阅并关闭车辆实到与恢复供给问题。全组仍待 E2 原子确认及 E5、D4 按原序采用。
+
+
+### U1 第二组 · H3 6.2
+
+bd61c45 加 U1 修订 11a。withdraw_c、exit_vp、u1_integral 独立只读复阅见 [U1](../define-battle-extraction-and-unit-continuity/review.md)。车辆及牵引组按实际到区或真实后方接收形成依据，H3.intervention.handoff 仅交 E3 本组，E2 统一确认并保存最后版本。H3.evacuation 仅在暂停结清给 D4，D4 依 E5.carriers 只向 E5 分发实际固定件的根和保留结论。与 E3 原步骤、E2 原件、D4 分发同退。6.15–17 跨场与 H5 新版共同恢复另计。
+
+## 第四版联合交付 · U1 修订 14
+
+基线 bd61c45 加共享工作树。以下为独立只读审阅与主方处置，未运行测试。
+
+第六组 P8 由 final_assets 独立审阅，跨方由 final_personnel、final_command 审阅。6.1、6.8、6.9 采用 E1 确认的选定父点，H3 按 E2.cabin_balance 恢复原车真实待办。6.3、6.15–17 在 vehicles/continuity、equipment/continuity、action/occupancy 接实收车、原损、固定件与已终止身份，原座位不跨场，新部署按实际席位核准。补齐受损座位、新车登记与旧车不得复发。区域首次受阻的过期重申见 U1 修订 14，final_assets 整体复阅已关闭。6.4 双向交接与图谱同步。
+
+回退边界为本组原方、首次使用、存取声明及 Product 版本。已写第四版的档案保留，不用旧写方覆盖。未新增 Git 提交。本组沿用 [U1 双向协议](../../../模块概要设计/跨模块交接.md#单场战斗与部队延续)。

@@ -12,11 +12,11 @@ var _agenda = preload("agenda.gd").new(null,run)
 var _graph = preload("assembly.gd").new()
 var _driver
 var _archive
-var _storage
 var _build: Array
 var _source := {}
 var _prior := {}
 var _historical := false
+var _committed := false
 var _busy := false
 var _clock_state := {}
 var _stop := ""
@@ -24,43 +24,48 @@ var _checkpoint_issue := ""
 var _terminal := {}
 var _frozen := {}
 
-func _init(store, build: Array) -> void:
-	_storage = store
-	_archive = preload("../persistence/archive.gd").new(store)
+func _init(store, records, build: Array) -> void:
+	_archive = preload("../persistence/archive.gd").new(store,records,run)
 	_build = build
 
-func start(content: Dictionary, saved: Dictionary, history: bool) -> String:
+func start(content: Dictionary, saved: Dictionary, history: bool, reopening := {}, selection := {}) -> String:
 	if phase!="preparing" or not content.has("version") or not content.get("entities") is Dictionary or not Data.plain(content):
 		return "invalid_content"
 	if not saved.is_empty() and saved.get("content")!=content: return "incompatible_content"
 	_source = content.duplicate(true)
 	_historical = history
 	if history and not saved.has("branch"): return "history/no_conclusion"
+	if not reopening.is_empty() and not selection.is_empty(): return "multiple_sources"
+	if not saved.is_empty() and (not saved.get("battle") is String or not saved.get("branch") is String): return "invalid_identity"
 	var identity: Dictionary = _archive.identity(saved,history)
+	var pending: String = _archive.pin(saved,reopening if not reopening.is_empty() else selection,content,history)
+	if pending!="": return pending
+	identity.campaign_use = _archive.purpose()
 	identity.run = run
 	identity.restoring = not saved.is_empty()
+	identity.mode = "history" if history else ("resume" if identity.restoring else "new")
 	battle = identity.battle
 	branch = identity.branch
-	var issue: String = _graph.register(_build,identity,_agenda)
+	var issue: String = _graph.register(_build,identity,_agenda,preload("../product.gd").REGISTERS)
 	if issue!="": return issue
-	for key in ["driver","conclusion"]:
+	for key in ["driver","conclusion","end_display"]:
 		if _graph.role(key)==null: return "missing_role/"+key
 	_driver = _graph.role("driver")
 	_agenda.attach(_driver)
 	issue = _driver.define(_graph.contributors("schema"))
 	if issue!="": return issue
 	_archive.allow_history(_graph.contributors("history").keys())
-	_prior = _archive.decode(saved,history,_driver.versions(),_graph.versions(),_graph.contributors("import_prior"))
+	_prior = _archive.decode(saved,history,_driver.versions(),_graph.versions(),_graph.contributors("import_prior"),_graph.contributors("upgrade"))
 	if _prior.has("error"): return _prior.error
 	if not _prior.is_empty():
-		identity.sealed = _archive.sealed_info()
 		identity.admissions = _archive.admissions()
 		identity.prior_opening = _archive.imported_opening()
 		identity.empty_evidence = _prior.get("empty_evidence",{})
 		_clock_state = _prior.clock.duplicate()
 		if not _clock.restore(_clock_state,Time.get_ticks_usec()): return "invalid_clock"
 	issue = _graph.connect_all(_prior.get("owners",{}))
-	if issue=="": issue = _graph.start(_source,_storage)
+	if issue=="": issue = _graph.start(_source,_archive)
+	if issue=="" and not reopening.is_empty(): issue = check_reopening(reopening,content)
 	return "preparing" if issue=="" else issue
 
 func progress(amount: int) -> String:
@@ -81,7 +86,6 @@ func _prepare() -> String:
 	if problem!="": return problem
 	if not _prior.is_empty():
 		if not _agenda.recover(_prior.agenda,_clock.now,not _prior.has("manifest")): return "agenda/inconsistent_boundary"
-		if not _prior.has("manifest"): _graph.legacy_defaults(_prior.get("approved_empty",[]))
 		problem = _graph.restore_all(_prior.owners)
 		if problem!="": return problem
 	problem = _graph.ready_all()
@@ -118,8 +122,52 @@ func activate() -> void:
 		_graph.collect()
 		_advance(0)
 
+func confirm_source() -> String:
+	return _archive.finalize_opening()
+
+func publication() -> Dictionary:
+	return _archive.publication() if phase in ["settling","finished"] else {}
+
+func confirm_loss(displayed: Dictionary) -> String:
+	if phase!="settling" or displayed!=publication(): return "publication_changed"
+	match displayed.state:
+		"unknown": retry_finish() # A pending publication only performs the original lookup.
+		"unpublished": _archive.refresh_availability()
+		_: return "busy"
+	if phase!="settling" or displayed!=publication(): return "publication_changed"
+	return ""
+
+func reading(key: String) -> bool:
+	return _historical and _archive.terminal_id()==key
+
+func restricted() -> bool:
+	return not _historical and _archive.purpose()=="local"
+
+func commit_activation() -> void:
+	# Candidate activation and opening settlement may still fail. Only Battle
+	# can commit the new clock and enable effects outside the selected graph.
+	if _committed or phase not in ["running","paused","history"]: return
+	_committed = true
+	if phase == "running":
+		_clock.restore(_clock.save(),Time.get_ticks_usec())
+	for listener in _graph.contributors("committed").values():
+		listener.call(run)
+
+func restart_source() -> Dictionary:
+	if not _committed or _historical: return {"error":"restart/not_playable"}
+	if busy() or phase == "settling": return {"error":"busy"}
+	if phase not in ["running","paused","finished"]: return {"error":"obsolete"}
+	return _archive.restart_source(_source)
+
+func check_reopening(expected: Dictionary, opening: Dictionary) -> String:
+	if _committed or _historical or phase not in ["preparing","running","paused"]: return "restart/not_playable"
+	if _source != opening: return "restart/changed_content"
+	var actual: Dictionary = _archive.restart_source(_source)
+	if actual.has("error"): return actual.error
+	return "" if actual.origin == expected else "restart/changed_origin"
+
 func busy() -> bool:
-	return _busy
+	return _busy or (_accepted!="" and phase=="paused")
 
 func _refresh() -> String:
 	for operation in _graph.contributors("refresh").values():
@@ -127,36 +175,52 @@ func _refresh() -> String:
 		if error!="": return error
 	return ""
 
-func _advance(budget: int) -> void:
+func _advance(budget: int, allow_dispatch := false) -> void:
 	_busy = true
+	var cutoff := 0
+	if _committed and phase=="running":
+		# Seal all currently available replies before taking the clock sample.
+		# Only the owner sees its input. Future publications wait for the next cut.
+		var incoming := []
+		for collect_input in _graph.contributors("ingress").values():
+			incoming.append(collect_input.call())
+		var start: int = _clock.now
+		cutoff = Time.get_ticks_usec()
+		_clock.sample(run,cutoff)
+		for deliver in incoming:
+			deliver.call(run,start,_clock.now,cutoff)
 	_agenda.advance(_clock.now,budget)
 	_stop = _agenda.fault
 	if _stop=="" and _agenda.public_boundary(): _stop = _refresh()
+	if _stop=="" and allow_dispatch and _committed and phase=="running" and _agenda.public_boundary() and _driver.point().at==_clock.now:
+		for ready_to_send in _graph.contributors("caught_up").values():
+			ready_to_send.call(run,_clock.now,cutoff)
 	if _stop!="":
 		_clock.freeze()
 		_change("paused")
 	_busy = false
 
-func tick(budget := 0) -> void:
+func tick(budget := 0, allow_dispatch := true) -> void:
 	if _busy or phase!="running": return
-	_clock.sample(run,Time.get_ticks_usec())
-	_advance(budget)
+	_advance(budget,allow_dispatch)
 
 func pause() -> String:
 	if _busy or phase!="running": return "unavailable"
-	tick()
+	tick(0,false)
 	if phase=="running":
 		_clock.freeze()
 		_change("paused")
 	return phase
 
 func resume() -> String:
+	if _accepted!="": return "confirmation_pending"
+	_offer.clear()
 	if _busy or phase!="paused" or not _clock.resume(run,Time.get_ticks_usec()): return "unavailable"
 	_change("running")
 	if _stop!="": _advance(0)
 	if _stop!="": return _stop
 	_graph.collect()
-	_advance(0)
+	_advance(0,true)
 	return phase if _stop == "" else _stop
 
 func _snapshot() -> Dictionary:
@@ -182,28 +246,76 @@ func _snapshot() -> Dictionary:
 		evidence.records,_source,world,states,schedule)
 
 func save(path: String) -> Error:
-	if _busy: return ERR_BUSY
+	if busy(): return ERR_BUSY
 	if phase=="finished":
-		return _storage.save(path,_archive.slot()) if _permitted("outcome") else ERR_CANT_CREATE
+		return _archive.save_terminal(path) if not _authorized("outcome").is_empty() else ERR_CANT_CREATE
 	if phase not in ["paused","running"] or not _agenda.public_boundary(): return ERR_BUSY
-	tick()
+	tick(0,false)
 	var snapshot := _snapshot()
 	if snapshot.is_empty(): return ERR_BUSY
 	var result: Error = _archive.publish(snapshot,path)
 	if result != OK: _checkpoint_issue = "storage/" + error_string(result)
 	return result
 
-func finish(mode := "finish") -> String:
+# A proposal is private to this live instance. Never put its nonce into a
+# snapshot. A confirmed boundary can only be retried with the same reason.
+var _offer := {}
+var _accepted := ""
+
+func _end_view() -> Dictionary:
+	if phase!="paused" or _stop!="" or not _agenda.public_boundary(): return {"error":"unsettled_boundary"}
+	var view: Dictionary = _graph.role("end_display").end_display()
+	if view.has("error"): return view
+	view.options = _graph.role("conclusion").end_options()
+	view.at = _driver.point().at
+	return view
+
+func request_finish(mode: String) -> Dictionary:
+	if _busy or _accepted!="" or phase not in ["running","paused"]: return {"error":"unavailable"}
+	var running: bool = _offer.get("resume",phase=="running")
+	_offer.clear()
+	if phase=="running": pause()
+	var view := _end_view()
+	if view.has("error"):
+		if running and _stop=="": resume()
+		return view
+	if mode not in view.options:
+		if running: resume()
+		return {"error":"unavailable_reason","options":view.options}
+	var token := preload("vault.gd").identity()
+	_offer = {"token":token,"mode":mode,"resume":running,"cut":_driver.point(),"view":view.duplicate(true)}
+	view.token = token
+	view.reason = mode
+	return view
+
+func cancel_finish(token: String) -> String:
+	if _busy or phase!="paused" or token!=_offer.get("token"): return "obsolete"
+	var running: bool = _offer.resume
+	_offer.clear()
+	return resume() if running else phase
+
+func confirm_finish(token: String) -> String:
+	if _busy or phase!="paused" or token!=_offer.get("token"): return "obsolete"
+	if not Point.same(_offer.cut,_driver.point()) or _offer.view!=_end_view():
+		_offer.clear()
+		return "obsolete"
+	_accepted = _offer.mode
+	_offer.clear()
+	return retry_finish()
+
+func retry_finish() -> String:
 	if _busy: return "unavailable"
 	if phase=="finished": return phase
-	if phase=="running": pause()
+	if _accepted=="": return "confirmation_required"
 	if phase=="paused":
 		_frozen = _snapshot()
 		if _frozen.is_empty(): return _checkpoint_issue
 		for check in _graph.contributors("before_end").values():
 			var reason: String = check.call()
-			if reason != "": return reason
-		var proof: Dictionary = _graph.role("conclusion").conclude(mode,_driver.versions())
+			if reason!="": return reason
+		var parent: Dictionary = _archive.parent_disposition()
+		if parent.has("error"): return parent.error
+		var proof: Dictionary = _graph.role("conclusion").conclude(_accepted,_driver.versions(),parent)
 		if proof.has("error"): return proof.error
 		_terminal = proof
 		_change("settling")
@@ -212,30 +324,35 @@ func finish(mode := "finish") -> String:
 	var error: String = _archive.commit(_frozen,_terminal,_graph.registers())
 	_busy = false
 	if error!="": return error
+	_frozen.clear()
+	_terminal = {}
 	_agenda.close()
 	_change("finished")
 	return phase
 
-func _permitted(use: String) -> bool:
-	return phase in ["history","finished"] and _archive.permits(use,battle,branch,Point.saved(_driver.point()),_driver.versions())
+func _authorized(use: String) -> Dictionary:
+	if phase not in ["history","finished"]: return {}
+	return _archive.authorized(use,battle,branch,Point.saved(_driver.point()),_driver.versions())
 
 func history(use: String,args: Array = []) -> Dictionary:
-	if not _permitted(use): return {"status":"forbidden"}
-	if use=="outcome": return _archive.outcome()
+	var approval := _authorized(use)
+	if approval.is_empty(): return {"status":"forbidden"}
+	if use=="outcome": return preload("../visibility/service.gd").debrief(approval)
 	var consumers: Dictionary = _graph.contributors("history")
 	return consumers[use].callv(args) if consumers.has(use) else {"status":"forbidden"}
 
 func status() -> Dictionary:
-	return {"phase":phase,"run":run,"battle":battle,"branch":branch,"at":_driver.point().at,"settlement_fault":_stop,"checkpoint_fault":_checkpoint_issue}
+	return {"phase":phase,"run":run,"battle":battle,"branch":branch,"at":_driver.point().at,"settlement_fault":_stop,"checkpoint_fault":_checkpoint_issue,
+		"publication":publication(),"only_this_battle":restricted()}
 
 func close() -> void:
 	if phase=="closed": return
+	_committed = false
 	_clock.freeze()
 	phase = "closed"
 	_graph.close()
+	_archive.close()
 	_driver = null
 	_source.clear()
 	_prior.clear()
 
-func content() -> Dictionary:
-	return _source.duplicate(true)

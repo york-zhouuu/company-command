@@ -103,14 +103,28 @@ static func segment(box: AABB, a: Vector3, b: Vector3) -> Array:
 		return []
 	return [enter,leave]
 
+# Neighbours share one evaluated plane even for non-binary cell sizes.
+static func grid_box(address: Vector3i,step: float) -> AABB:
+	var low := Vector3(address)*step
+	var high := Vector3(address+Vector3i.ONE)*step
+	return AABB(low,high-low)
+
 static func cells(box: AABB, step: float) -> Array:
 	var out = []
 	var first = Vector3i((box.position/step).floor())
 	var stop = Vector3i((box.end/step).ceil())
+	# Division may round an interior point onto the adjacent plane.
+	# Compare in the same coordinates used to build the material boxes.
+	var low := Vector3(first)*step
+	var high := Vector3(stop)*step
+	for axis in 3:
+		if low[axis]>box.position[axis]: first[axis] -= 1
+		if high[axis]<box.end[axis]: stop[axis] += 1
 	for x in range(first.x,stop.x):
 		for y in range(first.y,stop.y):
 			for z in range(first.z,stop.z):
-				out.append(Vector3i(x,y,z))
+				var address := Vector3i(x,y,z)
+				if grid_box(address,step).intersects(box): out.append(address)
 	return out
 
 # Sutherland-Hodgman with a new cap after each half-space. Each plane is

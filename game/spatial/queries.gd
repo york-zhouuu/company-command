@@ -15,6 +15,7 @@ var _live := false
 var _ports := []
 var _precision := {}
 var _hosts: Callable
+var _models := {}
 
 static func authorize(scope: Dictionary):
 	return {"version": Timeline.VERSION} if scope == {"version": Timeline.VERSION} else null
@@ -35,6 +36,7 @@ func connect_owners(resources: Dictionary) -> String:
 	if not issue.is_empty():
 		return issue
 	_hosts = resources.moving_hosts
+	_models = resources.models
 	_basis = {"rules": RULES, "projection": Timeline.VERSION, "precision": _precision,
 		"catalog": resources.G6.capture()}
 	if not _restore.is_empty() and _restore != capture():
@@ -78,7 +80,7 @@ func context() -> Dictionary:
 	if not _live or _phase == "finished":
 		return {}
 	return {"phase": _phase, "point": _reader.cursor(), "timeline": _timeline,
-		"precision": _precision, "version": RULES,"moving_hosts":_hosts}
+		"precision": _precision, "version": RULES,"moving_hosts":_hosts,"models":_models}
 
 # Only an opaque local revision crosses into the execution service.
 func local_basis(area: AABB, after := -1, previous := "") -> String:
@@ -101,6 +103,7 @@ func _revoke() -> void:
 	_ports.clear()
 
 func close() -> void:
+	_models = {}
 	_live = false
 	_hosts = Callable()
 	_revoke()

@@ -114,6 +114,19 @@ static func duration(profile: Dictionary, party: Dictionary, edge: Dictionary, p
 		time = add(time, edge.get("turn_time", profile.get("turn_time")))
 	return add(add(time, edge.get("action_time", 0)), edge.get("wait", 0))
 
+# Walking pays once for the selected edge. The probe radius only bounds
+# how much of that trajectory may be examined in one spatial query.
+static func walking(profile: Dictionary, formation: String, metres: float) -> Dictionary:
+	if profile.is_empty() or formation not in profile.formations or "person" not in profile.kinds: return {}
+	if profile.min_people>1 or not is_finite(metres) or metres<0: return {}
+	var time := duration(profile,{},{"distance":metres,"action_time":profile.get("action_time",0)},[])
+	if time.is_empty() or not is_finite(time.back()) or time.back()>=9223372036854775807: return {}
+	var total := ceili(time.back())
+	if total<=0: return {}
+	var span_us := total if metres<=profile.radius else maxi(1,floori(total*(profile.radius/metres)))
+	return {"duration":total,"span":span_us,"revision":profile.revision,
+		"radius":profile.radius}
+
 # Crossing into another room changes the choice unless the actor already
 # delegated this precise variation. This never grants a resource or a route.
 static func adjustment(scope: Dictionary, variant: Dictionary) -> String:
@@ -137,3 +150,11 @@ static func adjustment(scope: Dictionary, variant: Dictionary) -> String:
 			if limit.is_empty() or actual.is_empty() or actual[1] > limit[0]:
 				return "decision_required"
 	return "allowed"
+
+static func can_use(person: Dictionary, resources: Array) -> bool:
+	for field in ["body_limits","stress_limits"]:
+		for limit in person.get(field,{}).values():
+			for blocked in limit.get("blocks",[]):
+				if blocked in resources:
+					return false
+	return true

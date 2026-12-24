@@ -3,10 +3,11 @@ const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
 	return {"id":"H3","after":["H4"],
-		"needs":["D1.vehicle_material","E1.address","E1.opening","E2.fleet","H2.verify_loads","E2.contact","E2.impact","G6.vehicle_targets","H4.station","E5.equipment","E5.vehicle_supply","D2.invalidate","G3.reach"],
-		"schema":schema,"register":"vehicles","seal":seal,"before_end":fleet.before_end,
+		"needs":["E2.layer","E2.field","G6.propagation","D1.vehicle_material","E1.address","E1.opening","E2.fleet","H2.verify_loads","E2.contact","E2.impact","G6.vehicle_targets","H4.station","E5.equipment","E5.vehicle_supply","D2.invalidate","G3.reach"],
+		"schema":schema,"registrations":{"vehicles":{"version":1,"seal":seal,"scope":_scope}},"before_end":fleet.before_end,
 		"import_prior":import_prior,
-		"give":{"verify_loads":[["H4","E5"],verify_loads,1,true],"hosts":[["E3"],fleet.component_hosts],
+		"check":[{"source":"E2","use":"cabin_balance","version":1,"fields":["tracks"],"request":_travel_request}],
+		"give":{"withdrawal":[["E3"],fleet.withdrawal],"withdrawn":[["E3"],fleet.withdrawn],"verify_loads":[["H4","E5"],verify_loads,1,true],"hosts":[["E3"],fleet.component_hosts],
 			"profiles":[["E3"],fleet.falling_profiles],
 			"constraints":[["E3"],fleet.constraints],
 			"fieldwork":[["E3"],fleet.fieldwork],
@@ -15,6 +16,12 @@ func manifest() -> Dictionary:
 			"evacuation":[["D4"],evacuation]}}
 
 var fleet = preload("service.gd").new()
+var _selection := {}
+var _driving := {}
+
+func _scope() -> Dictionary:
+	return _selection.duplicate(true)
+
 var _storage
 
 func begin(_content: Dictionary, storage) -> String:
@@ -22,18 +29,32 @@ func begin(_content: Dictionary, storage) -> String:
 	return ""
 
 func deploy(plan: Dictionary) -> String:
+	var fleet_rows: Dictionary = plan.modules.get("H3",{}).get("fleet",{})
+	var side: String = take("E1.opening").side
+	var deployed := []
+	for id in fleet_rows:
+		if fleet_rows[id].get("side")==side: deployed.append(id)
+		var model: Dictionary = plan.modules.get("G6",{}).get("vehicles",{}).get(fleet_rows[id].get("model"),{})
+		var uses := []
+		for method in model.get("methods",{}).values():
+			for step in method.steps:
+				if step.effect=="drive": uses.append(step.get("use","drive"))
+		_driving[id] = uses
+	_selection = {"deployed":deployed,"hosts":{},"local_only":fleet_rows.keys().filter(func(id): return id not in deployed)}
 	return fleet.deploy(plan,take("G6.vehicle_targets"),take("E1.address"),_storage,{"owners":previous} if restoring else {})
 
 func mount(_content: Dictionary) -> String:
 	var contact = preload("../action/structural_contact.gd").new(take("E2.contact"),queue,"H3")
 	parts["H3.material"] = contact
 	parts.H3 = fleet
+	fleet.layer = ports["E2.layer"]
 	var authority = take("E2.fleet")
 	return fleet.install(authority.fixed(),queue,take("E2.impact"),{
 		"authority":authority,"station":ports["H4.station"],
+		"field":ports["E2.field"],"profiles":take("G6.propagation").profiles,
 		"capacity":take("E5.equipment").capacity,"material":contact.port(),
 		"reach":ports["G3.reach"],"supply":ports["E5.vehicle_supply"],"reservation":take("D2.invalidate"),
-		"exits":take("E1.opening").exits})
+		"zones":take("E1.opening").zones,"own":_selection.deployed})
 
 var _point := {}
 var _loads := {}
@@ -89,8 +110,22 @@ func proof(saved: Dictionary) -> Dictionary:
 	_point = cut.duplicate()
 	return {}
 
-func reconcile(_records: Dictionary,point: Dictionary) -> String:
-	if point!=_point: return "obsolete_vehicle_point"
+func _travel_request() -> Dictionary:
+	return {"point":_evidence_cut}
+
+func reconcile(records: Dictionary,point: Dictionary) -> String:
+	if point!=_point or not at_evidence(point): return "obsolete_vehicle_point"
+	var outstanding: Dictionary = records.E2.tracks
+	var travel: Dictionary = _evidence_own.H3.travel
+	for root in travel:
+		for track in travel[root]:
+			var key := JSON.stringify([track.source,track.slot])
+			var proof: Dictionary = outstanding.get(key,{})
+			if proof.get("root")!=root: return "different_vehicle_track"
+			proof.erase("root")
+			if proof!=track: return "different_vehicle_interval"
+			outstanding.erase(key)
+	if not outstanding.is_empty(): return "unclaimed_vehicle_balance"
 	var issue: String = take("H2.verify_loads",[point,_external])
 	_external.clear()
 	return issue
@@ -108,14 +143,28 @@ func options(proof: Dictionary) -> Dictionary:
 	if known.is_empty(): return {"status":"forbidden"}
 	return {"status":"ok","ref":known.ref,"version":known.version,"until":known.until,"choices":fleet.options(known)}
 
-func evacuation() -> Dictionary:
-	var rows: Dictionary = take("E2.fleet").export_origins(["H3"]).get("H3",{})
+func evacuation(cut: Dictionary) -> Dictionary:
+	if stage!="paused" or not queue.public_boundary() or cut!=take("E2.fleet").cursor(): return {"error":"outside_end"}
+	var rows: Dictionary = fleet.closing_rows()
 	var result := {}
 	for id in rows:
 		var item: Dictionary = rows[id]
+		if item.kind=="component":
+			result[id] = {"kind":"component","root":item.placement.host,"trapped":item.hull.get("trapped",false)}
+			continue
+		var drivers := []
+		var operators := []
+		for name in item.hull.uses:
+			var use: Dictionary = item.hull.uses[name]
+			if not use.available or use.operator=="": continue
+			operators.append(use.operator)
+			if name in _driving[id]: drivers.append(use.operator)
 		var custody: Dictionary = item.hull.get("recovery",{})
-		result[id] = {"kind":item.kind,"placement":item.placement,"hull":{"recovery":custody,"current":item.kind=="vehicle" and take("E2.fleet").current_recovery(id,custody),"trapped":item.hull.get("trapped",false)}}
-	return result
+		var proven: bool = not item.has("departure") and (custody.get("completed","")!="" or custody.get("source")=="tow") and take("E2.fleet").current_recovery(id,custody)
+		result[id] = {"kind":"vehicle","own":id in _selection.deployed,"drivers":drivers,"operators":operators,
+			"receipt":custody.duplicate(true) if proven else {}}
+		if item.has("departure"): result[id].departure = item.departure
+	return {"rows":result}
 
 func seal(proof_data: Dictionary) -> Dictionary:
 	return fleet.seal(take("E2.fleet"),proof_data)
@@ -126,7 +175,7 @@ func schema() -> Dictionary:
 		{"relations":["component"],"read":S.SPACE+["support","passage","hull"],
 		"write":["geometry","placement","hull","support","passage"],"bounded":true,"evidence":true,"propose":true,"contact_source":true,
 		"spatial_writes":true,"receive":true,"issue":true,"emit":S.SIGNALS,"deliver":["D3","D4","E3","H4","E5"],"partition":true,
-		"creation":{"vehicle":S.source(hull+["pose"],S.PLACE+["pose"],true),"component":S.source(hull,S.PLACE,true)}})
+		"exit":["vehicle","component"],"creation":{"vehicle":S.source(hull+["pose"],S.PLACE+["pose"],true),"component":S.source(hull,S.PLACE,true)}})
 
 func import_prior(saved: Dictionary, versions: Dictionary, _storage) -> Dictionary:
 	if saved.versions.get("H3")!=2: return saved
@@ -135,6 +184,7 @@ func import_prior(saved: Dictionary, versions: Dictionary, _storage) -> Dictiona
 	if not modules.get("H3",{}).get("fleet",{}).is_empty(): return {}
 	for job in saved.agenda.jobs.values():
 		if job.owner in ["H3","H3.material","E3.vehicle"]: return {}
+	if not saved.owners.has("E3.vehicle"): saved.empty_evidence["E3.vehicle"] = "H3"
 	if not saved.owners.has("H3.material"):
 		if not preload("../runtime/agenda.gd").WorkScope.matches("H3.material",{},saved.agenda.generation,saved.agenda.jobs,saved.agenda.results): return {}
 		saved.owners["H3.material"] = preload("../action/structural_contact.gd").record("H3")

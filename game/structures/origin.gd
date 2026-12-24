@@ -94,7 +94,7 @@ func _query(kind: String, key: String, request: Dictionary, cut: Dictionary, per
 			var window: AABB = request.region.intersection(part.bounds)
 			var expanded = window.grow(step).intersection(part.bounds)
 			for addr in Solid.cells(expanded,step):
-				var region = AABB(Vector3(addr)*step,Vector3.ONE*step)
+				var region = Solid.grid_box(addr,step)
 				var samples = []
 				for piece in part.pieces:
 					if region.intersects(piece.box):

@@ -41,9 +41,17 @@ func start(id: String, row: Dictionary, at: int) -> void:
 		_clocks[key] = {"id":id,"name":name,"next":at+spec.period,"serial":0,"period":spec.period}
 		_buffers[key] = {"items":[],"bytes":0,"missed":0}
 
+func stop_absent(rows: Dictionary) -> void:
+	for key in _clocks:
+		if rows.has(_clocks[key].id): continue
+		_clocks[key].next = -1
+		var buffer: Dictionary = _buffers[key]
+		while not buffer.items.is_empty(): _drop(buffer,true)
+
 func next_at() -> int:
 	var at := -1
 	for clock in _clocks.values():
+		if clock.next<0: continue
 		at = clock.next if at<0 else mini(at,clock.next)
 	return at
 
@@ -59,7 +67,7 @@ func _read(id: String, row: Dictionary, spec: Dictionary, point: Dictionary):
 		"load":
 			var total := 0.0
 			for force in row.service.pressure.values():
-				total += force.load
+				if force.get("medium","pressure")=="pressure": total += force.load
 			return snappedf(total,spec.precision)
 		"function":
 			return row.functions.get(spec.get("observed",""))
@@ -75,7 +83,7 @@ func measure(rows: Dictionary, cut: Dictionary) -> Dictionary:
 	var result := {}
 	for key in _clocks:
 		var clock: Dictionary = _clocks[key]
-		if clock.next>cut.at:
+		if clock.next<0 or clock.next>cut.at:
 			continue
 		if clock.next!=cut.at or not rows.has(clock.id):
 			return {"error":"sensor_boundary"}
@@ -222,9 +230,14 @@ func restore(data: Dictionary) -> bool:
 	for key in _clocks:
 		var row: Dictionary = data.clocks.get(key,{})
 		var buffer: Dictionary = data.buffers.get(key,{})
-		if row.get("name")!=_clocks[key].name or row.get("id")!=_clocks[key].id or row.get("period")!=_clocks[key].period or row.get("next",-1)<cut.at or not buffer.get("items") is Array:
+		if row.get("name")!=_clocks[key].name or row.get("id")!=_clocks[key].id or row.get("period")!=_clocks[key].period or not buffer.get("items") is Array:
 			return false
-		var current: Dictionary = gear.row(row.id,cut)
+		var last: Dictionary = gear.facts.last_present(row.id,["service","model"])
+		if last.status!="present": return false
+		if last.has("departure"):
+			if row.get("next")!=-1 or not buffer.items.is_empty(): return false
+		elif row.get("next",-1)<cut.at: return false
+		var current: Dictionary = last.facts
 		if row.serial!=current.service.get("sampled",{}).get(row.name,0):
 			return false
 		var used := 0

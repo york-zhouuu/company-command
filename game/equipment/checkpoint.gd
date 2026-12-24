@@ -13,13 +13,15 @@ static func migrate(saved: Dictionary, storage) -> Dictionary:
 				return {}
 	if not owners.get("H4",{}).get("shares",{}).is_empty():
 		return {}
-	for name in owners:
-		if name.ends_with(".personnel") and owners[name]!={}:
-			return {}
-	for token in saved.get("agenda",{}).get("generation",{}):
-		var key = JSON.parse_string(token)
-		if key is Array and (key.front()=="E5" or str(key.front()).ends_with(".personnel")):
-			return {}
+	# The old transfer providers were explicitly registered. A matching
+	# suffix on an unknown fragment is never proof of an empty transfer.
+	var transfers := ["E3.personnel","E5.personnel","H3.personnel"]
+	if saved.versions.has("H5"): transfers.append("H5.personnel")
+	for name in transfers:
+		if owners.get(name,{})!={}: return {}
+	var agenda: Dictionary = saved.agenda
+	for name in transfers+["E5"]:
+		if not preload("../runtime/agenda.gd").WorkScope.matches(name,{},agenda.generation,agenda.jobs,agenda.results): return {}
 	for meta in saved.get("world",{}).get("segments",[]):
 		var block: Dictionary = storage.chunk.call(saved.battle,meta.key)
 		if not block.get("records") is Array:
@@ -32,9 +34,7 @@ static func migrate(saved: Dictionary, storage) -> Dictionary:
 				if message.recipient=="E5" or message.from=="E5":
 					return {}
 	var next := saved.duplicate(true)
-	for name in owners:
-		if name.ends_with(".personnel"):
-			next.owners.erase(name)
+	for name in transfers: next.owners.erase(name)
 	var address: Dictionary = saved.get("buildings",{}).get("address",{})
 	var id: String = content.get("modules",{}).get("C2",{}).get("campaign","")
 	if address.is_empty() and id!="":
@@ -42,38 +42,26 @@ static func migrate(saved: Dictionary, storage) -> Dictionary:
 	next.versions.E5 = 3
 	next.owners.E5 = {"version":3,"last":{},"samples":{"clocks":{},"buffers":{}},"exposure":{},"emissions":{},
 		"point":saved.point.seq,"campaign":{"version":1,"address":address,"prior":{},"seed":{}}}
-	next.owners["E2.portions"] = {"version":1,"requests":{}}
-	next.empty_evidence.get_or_add("E3",{})["E3.equipment"] = "E5"
+	next.empty_evidence["E2.portions"] = "E5"
+	next.empty_evidence["E3.equipment"] = "E5"
 	return next
 
-static func compatible(content: Dictionary, world) -> bool:
-	var initial: Dictionary = world.entry(1).get("patch",{})
-	var seed: Dictionary = content.entities.get("E5",{})
-	for id in initial:
-		if initial[id].get("origin")=="E5" and not seed.has(id):
-			return false
-	for id in seed:
-		var actual: Dictionary = initial.get(id,{})
-		if actual.get("origin")!="E5":
-			return false
-		for key in seed[id]:
-			if actual.get(key)!=seed[id][key]:
-				return false
-	return true
+static func compatible(content: Dictionary, opening: Dictionary) -> bool:
+	return opening.has("items") and opening.items==content.entities.get("E5",{})
 
-static func consistent(data: Dictionary, world) -> bool:
-	if data.get("point")!=world.cursor().seq or not world.mail("E5").is_empty():
-		return false
-	for key in data.get("exposure",{}):
+static func _issued(evidence: Callable, item: String, ref: Array) -> bool:
+	return evidence.call("effect",{"subject":item,"effect":ref}).get("matched",false)
+
+static func consistent(data: Dictionary, evidence: Callable) -> bool:
+	var basis: Dictionary = evidence.call("boundary",{})
+	if basis.is_empty() or basis.pending or data.get("point")!=basis.point.seq: return false
+	for key in data.exposure:
 		var source = JSON.parse_string(key)
-		var record: Dictionary = data.exposure[key]
-		if not source is Array or not world.owned_effect("E5",source[0],record.reply.confirmed):
-			return false
-	for output in data.get("emissions",{}).values():
-		if not world.owned_effect("E5",output.item,output.effect):
-			return false
-	for buffer in data.get("samples",{}).get("buffers",{}).values():
+		if not source is Array or source.is_empty() or not source[0] is String: return false
+		if not _issued(evidence,source[0],data.exposure[key].reply.confirmed): return false
+	for output in data.emissions.values():
+		if not _issued(evidence,output.item,output.effect): return false
+	for buffer in data.samples.buffers.values():
 		for sample in buffer.items:
-			if not world.owned_effect("E5",sample.item,sample.effect):
-				return false
+			if not _issued(evidence,sample.item,sample.effect): return false
 	return true

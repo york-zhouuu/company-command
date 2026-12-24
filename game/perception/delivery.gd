@@ -43,10 +43,11 @@ static func publish(book: Dictionary, picked: Dictionary) -> void:
 	picked.fragment = personal.id
 	if picked.experience.is_empty():
 		return
-	var group := JSON.stringify([personal.link, picked.experience])
-	if book.experiences.has(group):
-		return
-	book.experiences[group] = true
+	var keys := []
+	for stream in picked.get("shocks",[]): keys.append(JSON.stringify(["passage",stream]))
+	if keys.is_empty(): keys.append(JSON.stringify([personal.link, picked.experience]))
+	if book.experiences.has_all(keys): return
+	for key_id in keys: book.experiences[key_id] = true
 	book.C5.rows.append({"id": Vault.identity(), "link": personal.link, "from": personal.from, "to": personal.to,
 		"available": personal.available, "kind": picked.experience, "degree": picked.degree})
 

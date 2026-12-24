@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | C4 | 声明消费 `E4.personal` 和 `D1.eligibility`，按同一出勤依据调用 `take("E4.personal",[proof])`，取得该人的[个人端口](personal.gd) | `estimate(request, budget)` 给有依据的路线、条件、未知段和代价。C4 承接材料生产与采用。当前没有 C4 或真实 Agent 的调用 |
 | D2 | [预留与转让](../action/reservations.gd)的 `approach` 提供本次局部走法。声明了 passage 的资源必须带申请 | D2 通过 `assess(cut, application)` 取通行条件并发起本人用途的 overlap。资料不够只影响本次申请。有效许可绑定申请人、方式、队形、方向、人数与资源，入座时重新核对 |
-| E3 | [入离座](../action/occupancy.gd)的 `start` 接收位置曲线、目标挂接、实际姿态和 `choice` | `travel(cut, motion, plans)` 汇合 E4 净空与 E3 扫掠。共同时间段变短后重新取得本段证明。E3 只提议能确认的连续部分，E2 发布位置并和 D2 共同兑现。其他动作须由 E3 各自发起 |
+| E3 | [入离座](../action/occupancy.gd)的 `start` 接收位置曲线、目标挂接、实际姿态和 `choice` | `travel(cut, motion)` 汇合 E4 净空与 E3 扫掠。共同时间段变短后重新取得本段证明。E3 只提议能确认的连续部分，E2 发布位置并和 D2 共同兑现。其他动作须由 E3 各自发起 |
 
 [X4](../runtime/assembly.gd) 先装配 G6、G3、E4。每个实例建立独立的[签发记录](grants.gd)。E4 的时间读取端不含实体。现场按目的、时间和对象取得单次读取，几何按用途、时段、半径、参与者、宿主及轮廓另行申请。C4 没有现场端口。暂停只保留进度，结束与换局使旧端失效。没有请求时不创建动作。
 
@@ -74,3 +74,18 @@
 ## 救援组合通行
 
 [E3 搬运](../action/rescue_motion.gd)按实际动作提供主动人员、被动受助者、姿态、队形、路径和持有装备。失能者不作为行动能力来源，仍占据空间。悬抬时支承点随承载者计算，所有实际质量只计一次。复核后仅提交可达前段，暂停和中断保留位置。见 [H4](../health/README.md)。
+
+## U1 步行路线的个人依据
+
+[个人路线](personal.gd) 的查询仍属 C4。用于行动时，查询须引用本人的 package 与 term。C4 在原端口 adopt 后以 adoption 取回 reference、adopted、query、query_generation。该依据只说明哪份结果在何时被采用。本人仍需明确选择其中一条路线或已知前缀。
+
+C1 或 C3 的当次决定凭据将选中项放入 known。个人引用 personal_route v1 含上述四项、候选集合 set 和 index、actor、term、role、post、purpose、work、generation、package、revision 和 until。D1 在记录行动时从 B3.route_basis 取该包的个人空间材料，E4.chosen_route 仅重建选定连接，保留误差、未知项和前提。旧历史缺采纳时刻时仍可阅读，不可作为新的行进许可。
+
+可定位且已满足前提的连续段才属于可执行范围。未知边界、不同参考系和缺少端点只供判断。本人的完整候选终点必须带有已知 exit_zone 才能申请对应区域的交接，当前位置已在区内也要有该依据。实际抵达由 E3 与 E4 现场通行确认。S4 沿原包、原签名及采纳时刻核，不依赖当前是否仍记得该事。独立行进见 [E3.walk](../action/README.md#u1-独立步行)，真正离场见 [U1 未完交接](../../openspec/changes/define-battle-extraction-and-unit-continuity/tasks.md)。
+
+[出发简报](../memory/README.md#u1-出发简报)提供可定位的己方撤离点。只有本次个人材料包含该锚及已知路线，才能把它作为交接终点。地点别名只用于查找，不补出连接；跨场资料不能连接到本场撤离点。车辆协作见 [D1 签署依据](../action/README.md#u1-车辆撤离的个人依据)。
+
+
+E4.motion.walking 按方法、队形和实际距离给出版本、整边微秒、授权半径与粗分段上界。distance 是探查距离，不能用它代替可走距离。实际体积放不下时，G3 只向执行方回 shorten，E4 在原权限内收短到可实交的前缀，最小间隔仍不足时等待依据。D2 预约和真实越权保持原有语义。身体限制统一由 Rules.can_use 判定，恢复时沿原同点读取，不开放运行中的现场权限。
+
+E4.motion.travel(cut, motion) 只收本次实际行动。同行者及随身物随本组提交。对独立搬运物，E3 以 E4.motion.carried_paths 同点复用 Projection.group 和承运原曲线。其他在途者由 G3 沿受限排程用途取得，不能由调用者填写预测或把它交回个人认知。

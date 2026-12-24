@@ -119,6 +119,8 @@ func restore(saved: Dictionary, channels: Dictionary) -> bool:
 		var action = saved.actions[id]
 		if not id is String or id.is_empty() or not action is Dictionary or action.get("id") != id or not action.get("actor") is String or not action.get("op") is String:
 			return false
+		for name in ["actor","subject"]:
+			if not action.get(name) is String or view.reader.read(action[name],[]).status=="retired": return false
 		if not channels.has(action.get("channel")) or not device.recognizes(action,channels[action.channel]):
 			return false
 	if saved.get("completed",{}) != {} or not recognition.restore(saved.recognition,saved.reading):

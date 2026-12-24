@@ -59,7 +59,7 @@ func submit(book: Dictionary, s: Dictionary, op: String, args: Dictionary, now: 
 		if not previous.is_empty() and (previous.purpose != s.purpose or previous.term != s.term):
 			return {"status":"unavailable"}
 		for id in args.get("refs",[]):
-			if not book.rows.has(id) or book.rows[id].restricted:
+			if not book.rows.has(id) or book.rows[id].restricted or not Experience.received(book.work.get(owner,{}),book.rows[id]):
 				return {"status":"invalid_basis"}
 		if op == "reopen":
 			if previous.is_empty() or previous.parts.is_empty():

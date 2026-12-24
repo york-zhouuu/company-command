@@ -39,11 +39,14 @@ var spatial := {}
 var beneficiary := ""
 var correction := ""
 
+static func identifier(event: String, target: String, effect: String, step: String) -> String:
+	return JSON.stringify([event,target,effect,step])
+
 func _init(access, event: String, target: String, effect: String, step: String, base: Dictionary) -> void:
 	port = access
 	subject = target
 	point = base.duplicate()
-	key = JSON.stringify([event, target, effect, step])
+	key = identifier(event,target,effect,step)
 	if event.is_empty() or target.is_empty() or effect.is_empty():
 		error = "missing_source"
 
@@ -137,17 +140,17 @@ func emit_interval(id: String, kind: String, reach: float, detail: Dictionary, s
 	pulses.append({"id":id,"kind":kind,"anchor":subject,"radius":reach,
 		"data":detail.duplicate(true),"start":start,"end":finish})
 
-func emit_here(profiles: Dictionary, at: int) -> void:
+func emit_here(profiles: Dictionary, at: int, detail_id := "") -> void:
 	for kind in profiles:
 		var profile = profiles[kind]
 		if not kind is String or not profile is Dictionary or not profile.get("data") is Dictionary \
 				or not (profile.get("radius") is float or profile.get("radius") is int):
 			error = "invalid_stimulus"
 			return
-		emit_interval(JSON.stringify([key,kind]),kind,profile.radius,profile.data,at,at)
+		emit_interval(JSON.stringify([key,kind] if detail_id=="" else [key,kind,detail_id]),kind,profile.radius,profile.data,at,at)
 
-func feedback(data: Dictionary, at: int) -> void:
-	emit_here({"body": {"radius": 0.0, "data": data}}, at)
+func feedback(data: Dictionary, at: int, detail_id := "") -> void:
+	emit_here({"body": {"radius": 0.0, "data": data}}, at, detail_id)
 	pulses.back().recipient = subject
 
 func deliver(recipient: String, data: Dictionary) -> void:

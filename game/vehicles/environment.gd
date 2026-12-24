@@ -3,7 +3,7 @@ const Fixed = preload("structure.gd")
 const Geometry = preload("../spatial/vehicle_contact.gd")
 
 # A period is a content unit. Only a relevant topology change splits it.
-static func _connected(patch: Dictionary,rule: Dictionary) -> bool:
+static func connected(patch: Dictionary,rule: Dictionary) -> bool:
 	return patch.remaining<=rule.get("seal_loss",0) or (patch.open and (patch.free or patch.remaining>rule.strength*rule.get("jam",-1.0)))
 
 static func _edges(parts: Dictionary,spec: Dictionary,medium: String) -> Dictionary:
@@ -13,7 +13,7 @@ static func _edges(parts: Dictionary,spec: Dictionary,medium: String) -> Diction
 		var passage: Dictionary = p.get("passage",{})
 		var sides: Array = passage.get("sides",[])
 		var rate: float = passage.get("flow",{}).get(medium,0.0)
-		if sides.size()!=2 or rate<=0 or not _connected(parts[key],p): continue
+		if sides.size()!=2 or rate<=0 or not connected(parts[key],p): continue
 		for i in 2:
 			var outgoing: Dictionary = edges.get_or_add(sides[i],{})
 			outgoing[sides[1-i]] = outgoing.get(sides[1-i],0.0)+rate
@@ -44,24 +44,31 @@ static func _transport(s: Dictionary,rule: Dictionary,edges: Dictionary,isolated
 	s.since = at
 	if at==s.due: s.due += period
 
+static func _rule(spec: Dictionary,k:String,source:Dictionary) -> Dictionary:
+	if not source.has("external"): return spec.parts[k].release
+	var rule: Dictionary = spec.reservoirs[source.external].duplicate()
+	rule.type = source.external
+	return rule
+
 static func changed(state: Dictionary,spec: Dictionary,before: Dictionary,at: int) -> void:
 	for k in state.sources.keys():
-		var rule: Dictionary = spec.parts[k].release
 		var s: Dictionary = state.sources[k]
+		var rule := _rule(spec,k,s)
 		var edges := _edges(before,spec,rule.type)
 		var next := _edges(state.parts,spec,rule.type)
-		var isolated: bool = before[k].isolated
-		if isolated!=state.parts[k].isolated or s.rooms.keys().any(func(room):return edges.get(room,{})!=next.get(room,{})):
+		var isolated: bool = s.has("external") or before[k].isolated
+		var closed: bool = s.has("external") or state.parts[k].isolated
+		if isolated!=closed or s.rooms.keys().any(func(room):return edges.get(room,{})!=next.get(room,{})):
 			_transport(s,rule,edges,isolated,spec.period,at)
-		if state.parts[k].isolated: s.remaining = 0.0
+		if closed: s.remaining = 0.0
 		if s.remaining<=0 and s.rooms.is_empty(): state.sources.erase(k)
 
 static func advance(state: Dictionary,spec: Dictionary,at: int) -> void:
 	for k in state.sources.keys():
 		var s: Dictionary = state.sources[k]
 		if s.due>at: continue
-		var rule: Dictionary = spec.parts[k].release
-		_transport(s,rule,_edges(state.parts,spec,rule.type),state.parts[k].isolated,spec.period,s.due)
+		var rule := _rule(spec,k,s)
+		_transport(s,rule,_edges(state.parts,spec,rule.type),s.has("external") or state.parts[k].isolated,spec.period,s.due)
 		if s.remaining<=0 and s.rooms.is_empty(): state.sources.erase(k)
 	var due := {}
 	for p in state.pressure.values():
@@ -148,7 +155,7 @@ static func _add(output: Dictionary,root: String,source: String,id: String,kind:
 static func loads(root: String,state: Dictionary,spec: Dictionary,scene: Dictionary) -> Dictionary:
 	var result := {}
 	for k in state.sources:
-		var rule: Dictionary = spec.parts[k].release
+		var rule := _rule(spec,k,state.sources[k])
 		for room in state.sources[k].rooms:
 			var recipients: Dictionary = scene.inside.get(room,{})
 			var amount: float = state.sources[k].rooms[room]*rule.dose

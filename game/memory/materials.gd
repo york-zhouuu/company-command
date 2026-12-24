@@ -16,9 +16,23 @@ static func matches(book: Dictionary, s: Dictionary, packet: Dictionary) -> bool
 		return false
 	if s.package != "" and s.package != packet.view.package:
 		return false
+	if s.role=="X3" and (packet.role!=s.requester or s.work==""): return false
 	if s.role in ["C4","X3","D2"]:
 		return s.package != "" and packet.role in ["C1","C3"] and packet.post == s.post
 	return packet.owner == key(s)
+
+static func dependencies(book: Dictionary, packet: Dictionary) -> Dictionary:
+	var versions := {}
+	var pending: Array = packet.versions.keys()
+	while not pending.is_empty():
+		var ref = pending.pop_back()
+		if versions.has(ref): continue
+		var row: Dictionary = book.rows.get(ref,{})
+		if row.is_empty() or row.revision>packet.view.version or row.revision!=packet.versions.get(ref,row.revision):
+			return {"status":"changed"}
+		versions[ref] = row.revision
+		pending.append_array(row.causes)
+	return {"status":"current","basis":JSON.stringify(versions,"",true,true).sha256_text()}
 
 static func check(book: Dictionary, s: Dictionary, packet: Dictionary, now: int) -> Dictionary:
 	if not matches(book,s,packet):
@@ -32,9 +46,10 @@ static func check(book: Dictionary, s: Dictionary, packet: Dictionary, now: int)
 			changed.append(id)
 	if not changed.is_empty():
 		return {"status":"changed","refs":changed}
+	if dependencies(book,packet).status!="current": return {"status":"changed","refs":[]}
 	return {"status":"current","version":view.version,"package":view.package,"until":view.until}
 
-static func _group(book: Dictionary, s: Dictionary, id: String, now: int, p: Dictionary) -> Dictionary:
+static func _group(book: Dictionary, s: Dictionary, id: String, now: int, p: Dictionary, work: Dictionary) -> Dictionary:
 	var pending := [id]
 	var items := {}
 	var missing := false
@@ -42,6 +57,7 @@ static func _group(book: Dictionary, s: Dictionary, id: String, now: int, p: Dic
 		var ref = pending.pop_back()
 		if items.has(ref):
 			continue
+		if book.rows.has(ref) and not Experience.received(work,book.rows[ref]): continue
 		if not book.rows.has(ref) or not permits(s,book.rows[ref]):
 			missing = true
 			continue
@@ -66,6 +82,8 @@ static func describe(item: Dictionary) -> String:
 		qualifiers.append("事发 "+str(item.observed))
 	if item.get("subjective",false):
 		qualifiers.append("个人认识 "+str(item.confidence))
+	if item.get("complete",true)==false or not item.get("gaps",[]).is_empty(): qualifiers.append("仅知部分内容")
+	if item.has("experience_kind"): qualifiers.append("此前经历 "+str(item.experience_kind))
 	if item.stale:
 		qualifiers.append("可能过时")
 	if not item.uncertain.is_empty():
@@ -77,7 +95,7 @@ static func describe(item: Dictionary) -> String:
 			qualifiers.append(field+" "+str(item[field]))
 	var line: String = item.get("text","仅记得片段 "+str(item.traces))
 	if item.get("text","") == "" and item.traces.is_empty():
-		line = "无可复述文字"
+		line = "记得曾经读过，无法复述原文" if item.get("read_impression",false) else "无可复述文字"
 	return "- ["+item.id+"] "+line+" （"+"，".join(qualifiers)+"）"
 
 static func build(book: Dictionary, s: Dictionary, args: Dictionary, p: Dictionary, now: int) -> Dictionary:
@@ -102,14 +120,16 @@ static func build(book: Dictionary, s: Dictionary, args: Dictionary, p: Dictiona
 				return {"status":"unavailable"}
 			continue
 		var row: Dictionary = book.rows[id]
-		if work.get("incoming",false) and row.get("created",0)>work.start and not work.get("received",{}).has(id): continue
+		if not Experience.received(work,row): continue
 		var focus: Dictionary = book.focus.get(id,{})
 		var score := int(focus.get("owner") == owner) + int(book.attention.get(id,{}).get("owner") == owner)
-		if not fixed and row.kind in ["feeling","prior"] and score == 0 and (question == "" or not row.traces.values().any(func(values): return values.any(func(t): return question.contains(t)))):
-			continue
+		if not fixed and row.kind in ["feeling","prior"] and score==0 and question=="": continue
 		if question != "":
-			for facet in row.traces:
-				if not row.lost.has(facet) and row.traces[facet].any(func(t): return question.contains(t)):
+			var visible := Experience.retrieve(book,id,now,0,p)
+			if visible.is_empty(): continue
+			if not fixed and row.kind in ["feeling","prior"] and score==0 and not Experience.matches_cue(visible,question): continue
+			for facet in visible.traces:
+				if visible.traces[facet].any(func(t): return question.contains(t)):
 					score += 1
 		ranked.append({"id":id,"score":score,"rank":ranked.size()})
 	ranked.sort_custom(func(a,b): return a.score > b.score if a.score != b.score else a.rank < b.rank)
@@ -121,7 +141,7 @@ static func build(book: Dictionary, s: Dictionary, args: Dictionary, p: Dictiona
 		var id: String = candidate.id
 		if versions.has(id):
 			continue
-		var group := _group(book,s,id,now,p)
+		var group := _group(book,s,id,now,p,work)
 		if group.is_empty():
 			continue
 		var chunk := PackedStringArray()

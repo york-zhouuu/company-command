@@ -34,9 +34,22 @@ static func retain(view, request: Dictionary, result: Dictionary, purpose: Strin
 	var moving := {}
 	for id in result.get("moving_hosts",{}):
 		moving[id] = _digest(result.moving_hosts[id])
+	var nearby := {}
+	var ground: Dictionary = result.get("ground",{})
+	if not ground.is_empty():
+		var curves: Dictionary = result.moving_hosts.duplicate()
+		curves.merge(ground)
+		for region in ranges:
+			var span := Span.new(view,curves,region.from,region.to)
+			for id in ground:
+				if nearby.has(id): continue
+				for member in view.subtree([id]):
+					if _inside(span,member,[region]):
+						nearby[id] = _digest(ground[id])
+						break
 	return {"id": request.id, "actor": request.actor, "purpose": purpose, "point": view.point.duplicate(),
 		"version": version, "resources": view.revision(), "ranges": ranges.duplicate(true),
-		"scene": local_scene(view, ranges),"moving_hosts":moving,"paths": paths.duplicate(true), "request": _digest(request)}
+		"scene": local_scene(view, ranges),"moving_hosts":moving,"ground":nearby,"paths": paths.duplicate(true), "request": _digest(request)}
 
 static func _inside(span, id: String, ranges: Array) -> bool:
 	for piece in span.pieces(id):
@@ -79,6 +92,11 @@ static func recheck(view, held: Dictionary, actor: String, version: int, paths: 
 	for id in held.get("moving_hosts",{}):
 		if not paths.has(id) or _digest(paths[id])!=held.moving_hosts[id]: return "obsolete_geometry"
 		if changes.get(id,{}).get("placement")!=Track.placement(paths[id].back()): return "obsolete_geometry"
+		expected[id] = true
+	# Peers may complete an attachment at the endpoint. Their own group
+	# must prove the discrete target separately from this shared sweep.
+	for id in held.get("ground",{}):
+		if not paths.has(id) or _digest(paths[id])!=held.ground[id]: return "obsolete_geometry"
 		expected[id] = true
 	var unexpected := []
 	for id in changes:

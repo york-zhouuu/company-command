@@ -47,3 +47,12 @@ static func placement(sample: Dictionary) -> Dictionary:
 	location.erase("at")
 	location.erase("pose")
 	return location
+
+# The reached prefix remains in its original frame, before any transfer.
+static func reached(paths: Dictionary) -> Dictionary:
+	var patch := {}
+	for id in paths:
+		var end: Dictionary = paths[id].back()
+		patch[id] = {"placement":placement(end)}
+		if end.has("pose"): patch[id].pose = end.pose
+	return patch

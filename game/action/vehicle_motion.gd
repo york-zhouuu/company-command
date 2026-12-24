@@ -10,7 +10,6 @@ static func plan(reader,job: Dictionary,cut: Dictionary,due: int) -> Dictionary:
 	var subject: Dictionary = reader.read(root,["placement"],cut).get("facts",{})
 	if subject.is_empty() or not task.get("destination") is Vector3 or step.get("speed",0)<=0: return {"error":"movement_basis"}
 	var delta: Vector3 = task.destination-subject.placement.point
-	if delta.is_zero_approx() or delta.length()>step.speed*(due-cut.at)/1000000.0: return {"error":"distance"}
 	var paths := {}
 	for id in [root,driver]:
 		if paths.has(id): continue
@@ -24,7 +23,18 @@ static func plan(reader,job: Dictionary,cut: Dictionary,due: int) -> Dictionary:
 		last.point += delta
 		last.at = due
 		paths[id] = [first,last]
+	if job.rule.has("boundary") and arrival(job,paths,due)==cut.at:
+		var held := {}
+		for id in paths: held[id] = paths[id].front().point
+		return {"stationary":held}
+	if delta.is_zero_approx() or delta.length()>step.speed*(due-cut.at)/1000000.0: return {"error":"distance"}
 	return {"paths":paths,"direction":delta.normalized(),"rule":{"speed":step.speed,"tolerance":step.get("tolerance",0.001)}}
+
+# Keep the entire authorised line as the interpolation basis. Only the
+# prefix to the first joint arrival is ever booked or published.
+static func arrival(job: Dictionary, paths: Dictionary, through: int) -> int:
+	if not job.rule.has("boundary"): return through
+	return preload("../world/zone.gd").first_common(job.rule.boundary,paths)
 
 static func move(reader,ticket: Dictionary,at: int,draft,cut: Dictionary) -> Dictionary:
 	var basis := cut.duplicate()

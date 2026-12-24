@@ -3,11 +3,14 @@ const S = preload("../world/schema.gd")
 const Edition = preload("../runtime/edition.gd")
 
 func manifest() -> Dictionary:
-	return {"id":"B1","opening_guard":true,"after":["E5","B2"],
-		"needs":["D1.action_proof","B3.action_proof","D1.action_message","E2.read","E2.evidence","C2.roster","C2.directory","G6.channels","G6.visibility",{"name":"D2.media","version":3},"E5.endpoint","E5.samples","B2.register","D5.receive","D5.reply"],
+	return {"id":"B1","opening_guard":true,"version":2,"upgrade":{"prior":1,"call":preload("checkpoint.gd").prior},"after":["E5","B2"],
+		"needs":["D1.action_proof","B3.action_proof","D1.action_message","E2.read",{"name":"E2.evidence","version":2},"C2.roster","C2.directory","G6.channels","G6.visibility",{"name":"D2.media","version":3},"E5.endpoint","E5.samples","B2.register","D5.receive","D5.reply"],
 		"schema":schema,"history":history,
+		"projections":{"personal":{"to":["B3"],"version":2,"fields":["streams","terms"],"select":_personal},
+			"reports":{"to":["B4"],"version":1,"fields":["reports","coverage"]},
+			"device":{"to":["X3"],"version":1,"fields":["device"]}},
 		"import_prior":import_prior,
-		"give":{"action_proof":[["E3","B3","D1","D2"],action_proof,1,true],"action_send":[["E3"],send_batch],"read_close":[["B3"],read_close],
+		"give":{"withdrawal":[["E3"],withdrawal],"action_proof":[["E3","B3","D1","D2"],action_proof,1,true],"processing_events":[["X3"],processing_events],"finish_processing":[["X3"],finish_processing],"action_send":[["E3"],send_batch],"read_close":[["B3"],read_close],
 			"heard":[["B2"],heard],
 			"message":[["B3","C1","C3","D1","D3","D5","C2","E1","X3"],issue,2,true],
 			"contacts":[["B4"],contacts],
@@ -15,8 +18,18 @@ func manifest() -> Dictionary:
 
 var _links := {}
 var service
+var _converted_empty := false
+
+func withdrawal(key: String, ids: Array, cut: Dictionary) -> bool:
+	return service.withdrawal(key,ids,cut)
 
 func mount(content: Dictionary) -> String:
+	var empty: bool = previous.get("B1")=={"empty_history":true}
+	if empty!=_converted_empty: return "B1/invalid_import"
+	if empty:
+		if not restoring or not _prior_opening or not take("E2.evidence",["empty_history",{}]).get("empty",false):
+			return "B1/unproven_empty_history"
+	_converted_empty = false
 	service = preload("service.gd").new(take("C2.roster"),take("G6.channels"))
 	parts.B1 = service
 	service.next_round = queue.request_round
@@ -51,7 +64,7 @@ func history() -> Dictionary:
 
 func proof(saved: Dictionary) -> Dictionary:
 	var state: Dictionary = saved.B1
-	if not preload("checkpoint.gd").consistent(state,take("E2.evidence"),service.clock.pending_work()): return {"error":"inconsistent_history"}
+	if not preload("checkpoint.gd").consistent(state,ports["E2.evidence"],service.clock.pending_work()): return {"error":"inconsistent_history"}
 	var coverage: Dictionary = state.disclosure.coverage
 	if coverage.version != coverage.taken: return {"error":"unconfirmed_contact_period"}
 	var streams := {}
@@ -60,7 +73,35 @@ func proof(saved: Dictionary) -> Dictionary:
 		if not fields is Array or fields.size()!=4 or fields[2]!="B3": continue
 		var item: Dictionary = state.journal.streams[key]
 		streams[JSON.stringify([fields[0],int(fields[1]),fields[3]])] = {"cursor":item.cursor,"used":item.last!=""}
-	return {"reports":Edition.receipt(state.sharing.edition),"streams":streams,"coverage":coverage.taken}
+	var extra := preload("checkpoint.gd").device(state)
+	if extra.has("error"): return extra
+	return {"device":extra,"reports":Edition.receipt(state.sharing.edition),"streams":streams,"coverage":coverage.taken}
+
+# Only correlate the recipient's actual deliveries in the common cut.
+# No journal, source device or other recipient is projected.
+func _personal(record: Dictionary, caller: String, request: Dictionary) -> Dictionary:
+	if caller!="B3" or not request.has("point") or not at_evidence(request.point): return {}
+	var terms := {}
+	var state: Dictionary = _evidence_own.B1
+	var needed: Dictionary = request.portions
+	if not needed.is_empty():
+		for event in state.journal.history:
+			if event.event!="released": continue
+			var item: Dictionary = event.data.item
+			if not needed.has(item.id): continue
+			var link: Dictionary = needed[item.id]
+			var address := preload("../runtime/delivery.gd").address(link.actor,link.term,"B3","portions")
+			if event.data.address!=address or terms.has(item.id): return {}
+			if item.guard.get("part")!=link.part or item.guard.get("actor")!=link.actor or item.guard.get("term")!=link.term: return {}
+			for field in ["reference","version","part","read_at","attachment_version","operation","retain"]:
+				if link.get(field)!=item.data.get(field): return {}
+			var doc: Dictionary = state.records.docs.get(item.guard.get("doc"),{})
+			if not doc.get("parts",{}).has(link.part): return {}
+			var until := preload("records.gd").expiry(doc,link.part)
+			if item.guard.get("until")!=until: return {}
+			terms[item.id] = until
+	if terms.size()!=needed.size(): return {}
+	return {"streams":record.streams,"terms":terms}
 
 func schema() -> Dictionary:
 	return S.grant({"version":3},{"read":["placement","identity","environment"]+S.LIMITS,
@@ -69,8 +110,10 @@ func schema() -> Dictionary:
 func import_prior(saved: Dictionary, versions: Dictionary, _store) -> Dictionary:
 	if saved.owners.get("B1")=={"empty_history":true}: return {}
 	if saved.versions.get("B1")==2:
-		saved.approved_empty.append("C2.appointments")
-		return preload("checkpoint.gd").upgrade(saved,versions.B1)
+		saved.empty_evidence["C2.appointments"] = "B1"
+		var converted := preload("checkpoint.gd").upgrade(saved,versions.B1)
+		_converted_empty = not converted.is_empty()
+		return converted
 	var state: Dictionary = saved.owners.get("B1",{})
 	if saved.owners.has("B4") and not saved.owners.B4.has("legacy"):
 		var contact: Dictionary = state.get("disclosure",{}).get("coverage",{})
@@ -95,6 +138,14 @@ func read_close(actor: String, term: int, id: String, epoch: int) -> String:
 	if state=="stopped": row.stopped = true
 	elif state=="stopping": row.stopping = true
 	return state
+
+
+func processing_events(notify: Callable, verify: Callable) -> bool:
+	return service.reading.bind_processor(notify,verify)
+
+
+func finish_processing(id: String, cursor: String, digest: String) -> bool:
+	return running() and service.reading.close_unretained(id,cursor,digest)
 
 func opening_empty(key: String, data: Dictionary) -> bool:
 	return (key=="B1" and data=={"empty_history":true}) or super.opening_empty(key,data)

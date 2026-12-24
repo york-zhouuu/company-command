@@ -25,6 +25,16 @@ func direct(actor: String, id: String, intention: Dictionary, previous := 0) -> 
 	focus.load = load_value
 	return submit(JSON.stringify([actor, id]), facts.cursor().at + p.turn, {"actor": actor, "intent": focus}, previous)
 
+func withdraw_absent() -> void:
+	for job in clock.pending_work().values():
+		if facts.read(job.data.actor,[]).status=="retired": cancel(result(job.id))
+
+func restore(data: Dictionary) -> bool:
+	if not super.restore(data): return false
+	for job in clock.pending_work().values():
+		if facts.read(job.data.actor,[]).status!="present": return false
+	return true
+
 func prepare(job: Dictionary, at: int) -> Dictionary:
 	var actor: String = job.data.actor
 	var change = facts.begin(job.id, actor, "attention", facts.cursor(), str(job.generation))

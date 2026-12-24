@@ -46,6 +46,11 @@ func _account(actor: String):
 		_personal[actor].phase(_phase, _cursor.cursor().at)
 	return _personal[actor]
 
+func chosen_route(ref: Dictionary,packet: Dictionary,at: int) -> Dictionary:
+	var account = _personal.get(ref.get("actor"))
+	if account==null: return {}
+	return account.chosen_route(ref,packet,at)
+
 func bind_motion(sweep: Callable):
 	_motion.connect_geometry(_clearance, sweep)
 	return Site.Motion.new(_motion)

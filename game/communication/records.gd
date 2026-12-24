@@ -90,8 +90,10 @@ func derived(source: Dictionary, index: int, kind: String, text: String, at: int
 	row.retain = mini(retain,source.retain)
 	row.arrived = at
 	row.parts = {}
+	row.origin_part = index
+	row.count = 1
 	var piece: Dictionary = source.parts[index].value
-	row.parts[index] = {"attempt":source.parts[index].attempt,"channel":source.parts[index].channel,"value":{"type":kind,"text":text,"audience":piece.get("audience",[]),
+	row.parts[0] = {"attempt":source.parts[index].attempt,"channel":source.parts[index].channel,"value":{"type":kind,"text":text,"audience":piece.get("audience",[]),
 		"until":mini(row.retain,piece.get("until",source.retain))},"arrived":at}
 	docs[row.id] = row
 	return row
@@ -125,10 +127,11 @@ func describe(doc: Dictionary, actor: String, term: int) -> Dictionary:
 	var letter: Dictionary = originals[doc.original]
 	var result := {"reference":expose(doc,actor,term),"author":doc.author,"kind":doc.kind,
 		"arrived":doc.arrived,"version":doc.version,"observed":doc.observed,"retain":doc.retain}
-	if letter.has("source"):
-		result.source = letter.source
 	if doc.has("parent"):
 		result.derived = true
+		return result
+	if letter.has("source"):
+		result.source = letter.source
 	if letter.has("relation"):
 		var known: Dictionary = seen.get(individual(actor,term),{})
 		for id in known:
@@ -146,7 +149,7 @@ func portion(doc: Dictionary, actor: String, term: int, part: int, link: String,
 		result.judgement = message.judgement.duplicate(true)
 	# Only the custodian and B3 see this correlation key. Never export it as evidence.
 	result.family = message.get("original",message.id)
-	if message.kind == "mark" and part == 0 and message.has("mark"):
+	if not doc.has("parent") and message.kind == "mark" and part == 0 and message.has("mark"):
 		result.mark = message.mark
 		result.precision = message.get("precision","reported")
 	read[part] = now
@@ -155,6 +158,11 @@ func portion(doc: Dictionary, actor: String, term: int, part: int, link: String,
 		"read_at":now,"received":doc.parts[part].arrived})
 	if piece.has("version"):
 		result.attachment_version = piece.version
+	if doc.has("parent"):
+		result.gaps = doc.gaps.duplicate()
+		result.complete = false
+		result.coverage = "unknown"
+		return result
 	var letter: Dictionary = originals[doc.original]
 	var missing := []
 	var body_read := true
@@ -189,7 +197,7 @@ func restore(data: Dictionary) -> bool:
 		if not doc is Dictionary or doc.get("id") != id or not originals.get(doc.get("original")) is Dictionary or not doc.get("parts") is Dictionary:
 			return false
 		var letter: Dictionary = originals[doc.original]
-		if letter.get("id") != doc.original or not letter.get("units") is Array or doc.get("count") != letter.units.size() or not letter.get("attempts") is Array:
+		if letter.get("id") != doc.original or not letter.get("units") is Array or doc.get("count") != (1 if doc.has("parent") else letter.units.size()) or not letter.get("attempts") is Array:
 			return false
 		if doc.parts.is_empty() or not doc.get("recipient") is String or doc.get("target") != letter.get("target") or not letter.get("target") is Dictionary:
 			return false
@@ -214,7 +222,7 @@ func restore(data: Dictionary) -> bool:
 				var parent = docs.get(doc.parent)
 				if not parent is Dictionary or doc.parent == id or parent.get("original") != doc.original or not parent.get("parts") is Dictionary:
 					return false
-				var source = parent.parts.get(part)
+				var source = parent.parts.get(doc.get("origin_part"))
 				if not source is Dictionary or source.get("channel") != piece.channel or source.get("attempt") != piece.get("attempt"):
 					return false
 			# A document-wide attempt only proves the unit when unambiguous.

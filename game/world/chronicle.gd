@@ -1,7 +1,10 @@
 extends RefCounted
 ## A segment owns a state BEFORE its first record. Closed segments can leave RAM.
 ## Queries pin their upper sequence, not a live array of records.
-const FORMAT := "company-command/world/3"
+const FORMAT := "company-command/world/4"
+const FIXED := "company-command/world/3"
+const SignalPath = preload("../spatial/signal_path.gd")
+var _prior_format := FORMAT
 var entities := {}
 var head := 0
 var pending := {}
@@ -47,14 +50,14 @@ static func _merge(table: Dictionary, changes: Dictionary) -> void:
 			table[id] = {}
 		table[id].merge(changes[id], true)
 
-func _index(event: Dictionary) -> void:
+func _signals(event: Dictionary, seq: int) -> void:
+	for pulse in event.pulses:
+		_stimuli.get_or_add(pulse.kind,[]).append([seq,pulse.start,pulse.end,pulse.get("recipient","")])
+
+func _index(event: Dictionary, restoring := false) -> void:
 	head += 1
 	_merge(entities, event.patch)
-	for pulse in event.pulses:
-		if not _stimuli.has(pulse.kind):
-			_stimuli[pulse.kind] = []
-		var extent := Vector3.ONE * pulse.radius
-		_stimuli[pulse.kind].append([head, AABB(pulse.point - extent, 2.0 * extent), pulse.start, pulse.end, pulse.get("recipient", "")])
+	if not restoring: _signals(event,head)
 	for id in event.patch:
 		if not _events.has(id):
 			_events[id] = []
@@ -183,7 +186,7 @@ func row(id: String, seq: int) -> Dictionary:
 
 func _seal_base() -> Dictionary:
 	var key: String = _store.put_chunk.call(_battle, {"at_seq": head, "rows": entities,
-		"objects": _events, "signals": _stimuli, "members": _effects_by_entry, "versions": _latest, "effects": _keys, "pending": pending})
+		"objects": _events, "members": _effects_by_entry, "versions": _latest, "effects": _keys, "pending": pending})
 	return {} if key.is_empty() else {"key": key, "seq": head}
 
 func checkpoint() -> Dictionary:
@@ -195,37 +198,55 @@ func checkpoint() -> Dictionary:
 		return {}
 	return {"format": FORMAT, "base": _checkpoint.duplicate(), "count": head, "segments": _directory.duplicate(true)}
 
-func resume(saved: Dictionary, through: int) -> String:
-	if saved.get("format") != FORMAT or not saved.get("segments") is Array:
-		return "unsupported_history"
+# One directory interpretation for resume, informed exit and retention.
+static func references(saved, through) -> Dictionary:
+	if not saved is Dictionary or not through is int or saved.get("format") not in [FORMAT,FIXED] or not saved.get("segments") is Array:
+		return {"error":"unsupported_history"}
 	var prior := 0
 	var last_at := 0
+	var keys := []
 	for part in saved.segments:
-		if not part is Dictionary or part.get("first") != prior + 1 or not part.get("last") is int:
-			return "history_gap"
-		if part.last < part.first or part.begin < last_at or part.end > through or part.end < part.begin:
-			return "history_order"
-		if not _store.has_chunk.call(part.key):
-			return "missing_history"
+		if not part is Dictionary or part.get("first")!=prior+1 or not part.get("last") is int or not part.get("key") is String:
+			return {"error":"history_gap"}
+		if not part.get("begin") is int or not part.get("end") is int or part.last<part.first or part.begin<last_at or part.end>through or part.end<part.begin:
+			return {"error":"history_order"}
+		keys.append(part.key)
 		prior = part.last
 		last_at = part.end
-	if prior == 0 or prior != saved.get("count"):
-		return "incomplete_history"
-	if not saved.get("base") is Dictionary or not saved.base.get("seq") is int or saved.base.seq > prior or saved.base.seq < 1:
-		return "invalid_checkpoint"
+	if prior==0 or prior!=saved.get("count"): return {"error":"incomplete_history"}
+	if not saved.get("base") is Dictionary or not saved.base.get("key") is String or not saved.base.get("seq") is int or saved.base.seq>prior or saved.base.seq<1:
+		return {"error":"invalid_checkpoint"}
+	keys.append(saved.base.key)
+	return {"keys_used":keys,"last_at":last_at}
+
+static func _valid_base(data: Dictionary, seq: int) -> bool:
+	if data.get("at_seq")!=seq: return false
+	for name in ["rows","versions","effects","pending","objects","members"]:
+		if not data.get(name) is Dictionary: return false
+	return true
+
+static func readable(saved, through, read: Callable) -> bool:
+	if references(saved,through).has("error"): return false
+	if not _valid_base(read.call(saved.base.key),saved.base.seq): return false
+	for part in saved.segments:
+		if not _valid_section(read.call(part.key),part): return false
+	return true
+
+func resume(saved: Dictionary, through: int) -> String:
+	var refs := references(saved,through)
+	if refs.has("error"): return refs.error
+	for part in saved.segments:
+		if not _store.has_chunk.call(part.key): return "missing_history"
 	_checkpoint = saved.base.duplicate()
-	var checkpoint_data: Dictionary = _store.chunk.call(_battle, _checkpoint.get("key", ""))
-	if checkpoint_data.get("at_seq") != _checkpoint.seq:
-		return "invalid_checkpoint"
-	for name in ["rows", "versions", "effects", "pending", "objects", "signals", "members"]:
-		if not checkpoint_data.get(name) is Dictionary:
-			return "invalid_checkpoint"
+	var checkpoint_data: Dictionary = _store.chunk.call(_battle,_checkpoint.key)
+	if not _valid_base(checkpoint_data,_checkpoint.seq): return "invalid_checkpoint"
+	var prior: int = saved.count
 	head = prior
 	_directory = saved.segments.duplicate(true)
 	entities = checkpoint_data.rows
 	_latest = checkpoint_data.versions
 	_events = checkpoint_data.objects
-	_stimuli = checkpoint_data.signals
+	_prior_format = saved.format
 	_effects_by_entry = checkpoint_data.members
 	_keys = checkpoint_data.effects
 	pending = checkpoint_data.pending
@@ -237,11 +258,151 @@ func resume(saved: Dictionary, through: int) -> String:
 		tail.append(event)
 	head = _checkpoint.seq
 	for event in tail:
-		_index(event)
+		_index(event,true)
 	_base = entities.duplicate(true)
-	if record(head).get("at") != last_at:
+	if record(head).get("at") != refs.last_at:
 		return "invalid_boundary"
 	return ""
+
+# Only published pulses count. A cancelled action can still have an intent
+# with no corresponding pulse. A flight passage, by contrast, is itself a
+# measured effect and must have every one of its published signal channels.
+func reopen_sources(world, at: int) -> String:
+	_stimuli.clear()
+	var direct_mail := {}
+	var prior := 0
+	for meta in _directory:
+		var section := _segment(meta.first)
+		if section.is_empty(): return "missing_history"
+		var seq: int = meta.first
+		for event in section.records:
+			if event.at<prior or event.at>at: return "unordered_source"
+			if seq>1:
+				var exit_issue := preload("departure.gd").recover(event,seq,self,world)
+				if exit_issue!="": return exit_issue
+				for id in event.patch:
+					if event.patch[id].get("present")==false and (version(id,"present")!=seq or entities.get(id,{}).get("present")!=false):
+						return "inconsistent_exit_version"
+			var offset := 0
+			var index := 0
+			for group in event.effects.values():
+				if group.get("ref")!=[seq,index]: return "misplaced_source"
+				index += 1
+				if group.get("physical",{}).has("stopped"): continue
+				var item: Dictionary = group.intent.front()
+				if item.record.has("extraction") and not world.fields.withdraw(group.intent,event.at):
+					return "unsettled_intake"
+				if item.owner=="H5":
+					if item.record.has("passage"):
+						if _prior_format==FIXED or not _passage(world,group,seq): return "invalid_passage"
+					else:
+						var issue: String = world.fields.reopen(group,event)
+						if issue!="": return issue
+				for i in group.intent.size():
+					var part: Dictionary = group.intent[i]
+					for n in part.pulses.size():
+						if offset>=event.pulses.size(): return "missing_signal"
+						var raw: Dictionary = part.pulses[n]
+						var pulse: Dictionary = event.pulses[offset]
+						if not _published(group,part,i,n,raw,pulse,event.at): return "unbound_signal"
+						offset += 1
+			var heat_issue: String = world.fields.reopen_heat(event)
+			if heat_issue!="": return heat_issue
+			if not _exposure_mail(event,direct_mail): return "unproven_exposure_delivery"
+			if offset!=event.pulses.size(): return "extra_signal"
+			_signals(event,seq)
+			prior = event.at
+			seq += 1
+	if not direct_mail.is_empty(): return "unsettled_exposure_delivery"
+	for id in pending:
+		if _direct_id(id): return "pending_exposure_delivery"
+	return world.fields.recovered(at)
+
+# A checkpoint's pending mail omits completed deliveries. Reconcile each
+# direct envelope with its receiver's actual contribution in this pass.
+static func _direct_id(id: String) -> bool:
+	# Envelope id -> original contribution key -> operation.
+	if not id.contains('"H5"'): return false
+	var envelope = JSON.parse_string(id)
+	if not envelope is Array or envelope.size()!=4 or envelope[1]!="H5": return false
+	var key = JSON.parse_string(envelope[0])
+	return key is Array and key.size()==4 and key[2]=="field_change"
+
+static func _exposure_mail(event: Dictionary,trace: Dictionary) -> bool:
+	var receipts := {}
+	var origins := {}
+	for group in event.effects.values():
+		if group.get("physical",{}).has("stopped"): continue
+		var first: Dictionary = group.intent.front()
+		if first.owner=="H5" and first.record.has("distribution"): origins[group.ref[1]] = group.ref
+		for part in group.intent:
+			for id in part.ack:
+				if not trace.has(id):
+					if _direct_id(id): return false
+					continue
+				if trace[id]!=[part.owner,part.subject,event.at] or receipts.has(id): return false
+				receipts[id] = true
+	for id in event.ack:
+		if not trace.has(id):
+			if _direct_id(id): return false
+			continue
+		if not receipts.erase(id): return false
+		trace.erase(id)
+	for letter in event.mail:
+		if letter.from!="H5" or letter.data.get("type")!="pressure": continue
+		if not letter.get("effect") is Array or letter.effect.size()!=2 or origins.get(letter.effect[1])!=letter.effect or trace.has(letter.id): return false
+		trace[letter.id] = [letter.recipient,letter.subject,event.at]
+	return receipts.is_empty()
+
+func _passage(world, group: Dictionary, seq: int) -> bool:
+	var part: Dictionary = group.intent.front()
+	var start: Dictionary = part.record.passage
+	if not start.get("seq") is int or start.seq<1 or start.seq>=seq or not start.get("at") is int: return false
+	if record(start.seq).get("at",start.at+1)>start.at or record(start.seq+1).get("at",-1)<start.at: return false
+	if part.pulses.is_empty() or part.origin!=part.record.get("parent") or part.origin.size()!=2 or part.origin[0]>start.seq: return false
+	var key := SignalPath.passage_key(part.origin,part.record.slot,start)
+	if part.key!=preload("proposal.gd").identifier(key,part.subject,"passage",""): return false
+	for pulse in part.pulses:
+		if pulse.id!=key+"/"+pulse.kind: return false
+	var parent := effect(part.origin)
+	if parent.get("root")!=group.root: return false
+	var lot: Dictionary = world.entitlement(part.origin,part.record.get("slot",""),"H5")
+	return lot.get("subject")==part.subject
+
+func _published(group: Dictionary, part: Dictionary, i: int, n: int, raw: Dictionary, pulse: Dictionary, at: int) -> bool:
+	var expected := raw.duplicate()
+	expected.merge({"effect":group.ref,"root":group.root,"branch":raw.get("stream",group.ref)+[i,n]})
+	if part.owner=="H5" and part.record.has("passage"):
+		if not _measured(raw,part.record.passage,at): return false
+	elif raw.has("motion") or raw.has("flow"): return false
+	if raw.has("stream") and effect(raw.stream).get("root")!=group.root: return false
+	if raw.has("anchor"):
+		if part.owner=="E5" and part.record.has("projectile_output"):
+			var slot := JSON.stringify(["emission",part.key,part.record.projectile_output.ordinal])
+			var token: Dictionary = group.get("releases",{}).get(slot,{})
+			if not token.has("exit"): return false
+			expected.erase("anchor")
+			expected.point = token.exit
+		else:
+			var placed := {}
+			var id: String = raw.anchor
+			while id!="":
+				if placed.has(id): return false
+				placed[id] = row(id,group.ref[0])
+				if not placed[id].has("placement"): return false
+				id = placed[id].placement.get("host","")
+			expected.point = preload("releases.gd").pose(placed,{},raw.anchor).origin
+	return expected==pulse
+
+static func _measured(pulse: Dictionary, start: Dictionary, at: int) -> bool:
+	var curve: Dictionary = pulse.get("motion",{})
+	if curve.get("version")!=1 or curve.get("basis")!=start or not curve.get("at") is int or curve.at>start.at: return false
+	if pulse.get("start")!=start.at+1 or pulse.get("end")!=at or at<=start.at: return false
+	if not pulse.get("flow") is String or pulse.flow.is_empty(): return false
+	for key in ["point","velocity","acceleration"]:
+		if not curve.get(key) is Vector3 or not curve[key].is_finite(): return false
+	return curve.get("seconds") is float and curve.seconds>0 and curve.seconds<=(at-start.at)*0.000001 \
+		and pulse.point==SignalPath.position(curve,pulse.start)
 
 ## Select by publication order. Only the contact reader knows the observer's
 ## movement during a pulse. A location taken at either endpoint can miss it.
@@ -254,7 +415,7 @@ func signal_commits(senses: Array, after: int, through: int, observer: String, s
 			var row: Array = rows[i]
 			if row[0] > through:
 				break
-			if row[3] >= since and (row[4] == "" or row[4] == observer):
+			if row[2] >= since and (row[3] == "" or row[3] == observer):
 				sequences[row[0]] = true
 	var ordered := sequences.keys()
 	ordered.sort()

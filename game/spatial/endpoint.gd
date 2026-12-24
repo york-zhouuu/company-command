@@ -170,8 +170,9 @@ func _compute(ctx: Dictionary, req: Dictionary) -> Dictionary:
 		if not result.has("status") and result.uncovered.is_empty():
 			result.hold = Evidence.retain(loaded.view, req, result, _purpose, ctx.version)
 		result.erase("moving_hosts")
+		result.erase("ground")
 		return result
-	var observer = Observation.new(req, ctx.precision)
+	var observer = Observation.new(req, ctx.precision, _scope.get("field",{}), ctx.models)
 	observer.instant(loaded.view)
 	if req.has("through"):
 		var issue: String = timeline.walk(loaded.view, req.through, observer.during, observer.instant)

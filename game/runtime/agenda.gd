@@ -546,6 +546,12 @@ class WorkScope:
 				if receipt.get("at")!=claim.at or receipt.get("generation")!=claim.generation: return false
 		return true
 
+	func stamp() -> Dictionary:
+		var source = _ref.get_ref()
+		if source==null or source._closed or source._world==null: return {}
+		var cut: Dictionary = source._world.cursor()
+		return {"seq":cut.seq,"at":cut.at}
+
 	func matches_work(name: String,entries: Dictionary) -> bool:
 		var source = _ref.get_ref()
 		if name.get_slice(".",0)!=_owner or source==null or source._closed: return false

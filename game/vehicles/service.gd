@@ -9,6 +9,8 @@ var _models := {}
 var _facts
 var _authority
 var _ports := {}
+var layer: Callable
+var _waiting_for_origins := -1
 var _station: Callable
 var _capacity: Callable
 var _material := {}
@@ -22,6 +24,7 @@ var _preparing := {}
 var _member := {}
 var _active := false
 var _work = preload("intervention.gd").new()
+var _intake = preload("intake.gd").new()
 
 func deploy(content: Dictionary,targets: Dictionary,address: Dictionary,store,saved: Dictionary) -> String:
 	var kit: Dictionary = content.get("modules",{}).get("G6",{})
@@ -59,6 +62,7 @@ func install(facts,queue,ports: Dictionary,dependencies: Dictionary) -> String:
 	_capacity = dependencies.capacity
 	_station = dependencies.station
 	_material = dependencies.material
+	if not _intake.install(facts,_models,dependencies.profiles,dependencies.field): return "missing_vehicle_intake"
 	_work.install(_models,_facts,dependencies)
 	for id in _ledger.ids:
 		var initial: Dictionary = facts.read(id,["kind","hull","placement"],{"run":facts.cursor().run,"seq":1,"at":0}).get("facts",{})
@@ -96,7 +100,9 @@ func constraints(actor: String) -> Dictionary:
 	for root in _ledger.roots:
 		var state: Dictionary = _facts.read(root,["hull"]).get("facts",{}).get("hull",{})
 		for hit in state.get("loads",{}).values():
-			if hit.subject==actor and hit.medium=="pressure": out.append(hit.normal)
+			# Pressure travels away from its source. E3 needs the direction
+			# of further intrusion, as for direct H2 contacts.
+			if hit.subject==actor and hit.medium=="pressure": out.append(-hit.normal)
 	return {"normals":out,"trapped":trapped}
 
 func bound_interval(cut: Dictionary,through: int) -> Dictionary:
@@ -106,7 +112,9 @@ func bound_interval(cut: Dictionary,through: int) -> Dictionary:
 	for root in _ledger.roots:
 		var tracks: Array = _travel.get(root,[])
 		var state: Dictionary = _facts.read(root,["hull"],cut).get("facts",{}).get("hull",{})
-		if state.is_empty(): return {"error":"missing_hull"}
+		if state.is_empty():
+			if tracks.is_empty() and _facts.read(root,[],cut).status=="retired": continue
+			return {"error":"missing_hull"}
 		if tracks.is_empty() and state.sources.is_empty() and state.pressure.is_empty(): continue
 		var span: Dictionary = _authority.measure(root,cut,through,tracks)
 		if span.has("error"): return span
@@ -119,7 +127,7 @@ func bound_interval(cut: Dictionary,through: int) -> Dictionary:
 	return {"edge":edge}
 
 func next_at() -> int:
-	return Fixed.earlier(_deadline,_edge)
+	return Fixed.earlier(_waiting_for_origins,Fixed.earlier(_deadline,_edge))
 
 func _scene(root: String,point: Dictionary,full := true) -> Dictionary:
 	var spec: Dictionary = _models[_ledger.roots[root]]
@@ -171,6 +179,7 @@ func _collect(cut: Dictionary,initial: bool) -> Dictionary:
 		cursor = page.next
 		for packet in page.items:
 			var lot: Dictionary = _ports.available.call(packet.source,packet.slot)
+			if lot.has("error"): return lot
 			if lot.is_empty(): return {"error":"contact_grant"}
 			if lot.claimed: continue
 			var root: String = _member.get(packet.contact.get("subject"),"")
@@ -179,10 +188,13 @@ func _collect(cut: Dictionary,initial: bool) -> Dictionary:
 			var scene: Dictionary = _ports.contact.call(root,packet.source,packet.slot)
 			if scene.has("error"): return scene
 			work.get_or_add(root,{"mail":[],"contacts":[]}).contacts.append({"source":packet.source,"slot":packet.slot,
-				"hit":packet.contact,"kind":lot.kind,"exterior":true,"visited":[],"scene":scene})
+				"hit":scene.hit,"kind":lot.kind,"exterior":true,"visited":scene.visited,"scene":scene})
 	for root in _travel:
 		for track in _travel[root]:
-			if not _arrived(track,cut.at): continue
+			var grant: Dictionary = _ports.available.call(track.source,track.slot)
+			if grant.has("error"): return grant
+			if not grant.has("edge"): return {"error":"missing_travel_basis"}
+			if not _arrived(track,cut.at) and not grant.halt and grant.edge>=track.due: continue
 			var scene: Dictionary = _ports.contact.call(root,track.source,track.slot)
 			if scene.has("error"): return scene
 			var resumed: Dictionary = track.duplicate(true)
@@ -190,15 +202,25 @@ func _collect(cut: Dictionary,initial: bool) -> Dictionary:
 			resumed.scene = scene
 			resumed.visited = scene.visited
 			work.get_or_add(root,{"mail":[],"contacts":[]}).contacts.append(resumed)
-	return {"work":work}
+	# A newly arrived exterior pass can share the next material layer
+	# with confirmed interior returns. Resolve both in one vehicle cut.
+	var previous := _successors(cut)
+	if previous.has("error"): return previous
+	for root in previous.work:
+		var batch: Dictionary = work.get_or_add(root,{"mail":[],"contacts":[]})
+		batch.contacts.append_array(previous.work[root].contacts)
+	return {"work":work,"answered":previous.answered}
 
 func _arrived(track: Dictionary,at: int) -> bool:
 	return track.due<=at or _crossings.get(JSON.stringify([track.source,track.slot]),-1)==at
 
 func _successors(cut: Dictionary) -> Dictionary:
 	var work := {}
+	var answered := {}
 	for root in _awaiting.keys():
 		for track in _awaiting[root]:
+			if layer.call(cut,[track.source,track.slot])!="ready": continue
+			answered.get_or_add(root,[]).append(track)
 			var response: Dictionary = _ports.receipt.call(track.source,track.slot,track.token)
 			if track.token=="" and response.status=="applied":
 				response = {"confirmed":response.effect,"slot":response.slot,"remaining":response.balance}
@@ -209,7 +231,12 @@ func _successors(cut: Dictionary) -> Dictionary:
 			work.get_or_add(root,{"mail":[],"contacts":[]}).contacts.append({"source":response.confirmed,"slot":response.slot,
 				"kind":track.kind,"visited":scene.visited,"exterior":track.exterior,"scene":scene,
 				"hit":scene.hit})
-	return {"work":work}
+	return {"work":work,"answered":answered}
+
+func _retire(root: String, answered: Array) -> void:
+	if not _awaiting.has(root): return
+	for track in answered: _awaiting[root].erase(track)
+	if _awaiting[root].is_empty(): _awaiting.erase(root)
 
 func _project(root: String,state: Dictionary,scene: Dictionary,spec: Dictionary,group,cut: Dictionary) -> String:
 	for k in spec.parts:
@@ -288,7 +315,7 @@ func _resolve(root: String,work: Dictionary,cut: Dictionary) -> Dictionary:
 	Exposure.reschedule(state,spec,cut.at,affected)
 	for k in state.sources:
 		var fire: Dictionary = state.sources[k]
-		if prior.sources.has(k): continue
+		if prior.sources.has(k) or fire.has("external"): continue
 		var profiles: Dictionary = spec.parts[k].release.get("signals",{})
 		if profiles.is_empty(): continue
 		var sign = _facts.begin(group.key,Fixed.identity(root,k),"hazard",cut)
@@ -318,10 +345,22 @@ func _resolve(root: String,work: Dictionary,cut: Dictionary) -> Dictionary:
 	return {"group":group,"deadline":state.next}
 
 func distribute(cut: Dictionary) -> Dictionary:
-	return _batch(cut,true)
+	if layer.call(cut,"incoming")!="ready":
+		_waiting_for_origins = cut.at
+		return {}
+	_waiting_for_origins = -1
+	var batch := _batch(cut,true)
+	if not batch.has("error") and batch.groups.is_empty(): layer.call(cut,"collected")
+	return batch
 
 func collect_due(cut: Dictionary) -> Dictionary:
+	if _waiting_for_origins==cut.at:
+		var first := distribute(cut)
+		if first.has("error") or not first.get("groups",[]).is_empty() or _waiting_for_origins>=0: return first
 	if _awaiting.is_empty(): return {}
+	if layer.call(cut,"next")!="ready":
+		_waiting_for_origins = cut.at
+		return {}
 	return _batch(cut,false)
 
 func _batch(cut: Dictionary,initial: bool) -> Dictionary:
@@ -331,7 +370,8 @@ func _batch(cut: Dictionary,initial: bool) -> Dictionary:
 	if initial:
 		_edge = -1
 		_deadline = -1
-	for root in (_ledger.roots.keys() if initial else _awaiting.keys()):
+	for root in (_ledger.roots.keys() if initial else jobs.answered.keys()):
+		if not jobs.work.has(root) and _facts.read(root,[],cut).status=="retired": continue
 		var value := _resolve(root,jobs.work.get(root,{"contacts":[],"mail":[]}),cut)
 		if value.has("error"):
 			for pending in groups: _ports.complete.call(pending)
@@ -339,8 +379,9 @@ func _batch(cut: Dictionary,initial: bool) -> Dictionary:
 			return {"error":value.error+"/"+root}
 		if value.has("group"):
 			_preparing[value.group].initial = initial
+			_preparing[value.group].answered = jobs.answered.get(root,[])
 			groups.append(value.group)
-		elif not initial: _awaiting.erase(root)
+		else: _retire(root,jobs.answered.get(root,[]))
 		_deadline = Fixed.earlier(_deadline,value.deadline)
 	for tracks in _travel.values():
 		for track in tracks: _deadline = Fixed.earlier(_deadline,track.due)
@@ -361,14 +402,16 @@ func applied(receipts: Dictionary) -> String:
 			var ticket: Dictionary = _material.submit.call(receipts[group].effect,action.root,transfer.slot,transfer.target,transfer.measure,receipts[group].at)
 			if ticket.status in ["applied","already_applied"]: _returns.erase(key)
 			elif ticket.status not in ["scheduled","pending"]: failure = "material/"+ticket.status
-		var keep: Array = _travel.get(action.root,[]).filter(func(t):return not action.initial or not _arrived(t,receipts[group].at))
+		var keep: Array = _travel.get(action.root,[]).filter(func(t):return [t.source,t.slot] not in group.record.inputs)
 		for item in action.travel:
 			item.source = receipts[group].effect.duplicate()
 			keep.append(item)
 		if keep.is_empty(): _travel.erase(action.root)
 		else: _travel[action.root] = keep
-		if not action.initial: _awaiting.erase(action.root)
+		_retire(action.root,action.answered)
 		if not action.pending.is_empty(): _awaiting.get_or_add(action.root,[]).append_array(action.pending)
+	if failure=="" and _preparing.values().any(func(job):return job.initial):
+		layer.call(_facts.cursor(),"collected")
 	_preparing.clear()
 	return failure
 
@@ -385,29 +428,29 @@ func restore(saved: Dictionary) -> bool:
 	_deadline = saved.deadline
 	var expected := -1
 	if not _facts.inbox().is_empty() or not _awaiting.is_empty(): return false
-	var outstanding: Dictionary = _ports.continuing.call()
 	for root in _travel:
 		if not _ledger.roots.has(root): return false
 		for track in _travel[root]:
 			if not track.get("start") is int or track.start>saved.at or track.due<=saved.at or not track.hit.get("point") is Vector3 or not track.hit.get("normal") is Vector3: return false
-			var key := JSON.stringify([track.source,track.slot])
-			var proof: Dictionary = outstanding.get(key,{})
-			if proof.get("root")!=root: return false
-			proof.erase("root")
-			if proof!=track: return false
-			outstanding.erase(key)
 			expected = Fixed.earlier(expected,track.due)
-	if not outstanding.is_empty(): return false
 	for root in _ledger.roots:
-		var row: Dictionary = _facts.read(root,["hull"]).get("facts",{})
+		var last: Dictionary = _facts.last_present(root,["hull"])
+		var row: Dictionary = last.get("facts",{})
+		var retired := last.has("departure")
+		if retired and not _travel.get(root,[]).is_empty(): return false
 		if row.get("hull",{}).get("model")!=_ledger.roots[root]: return false
+		var recovery: Dictionary = row.hull.recovery
+		if not _authority.matches_recovery(root,recovery): return false
+		if not retired and recovery.has("operator") and not _authority.current_recovery(root,recovery): return false
 		if row.hull.progress.values().any(func(done): return not done is Dictionary): return false
 		if Exposure.deadline(row.hull)!=row.hull.next: return false
-		expected = Fixed.earlier(expected,row.hull.next)
+		if not retired: expected = Fixed.earlier(expected,row.hull.next)
 		for k in _models[row.hull.model].parts:
 			if not row.hull.parts.has(k): return false
 			var id := Fixed.identity(root,k)
-			var actual: Dictionary = _facts.read(id,["placement","geometry","support","passage","hull"]).get("facts",{})
+			var piece: Dictionary = _facts.last_present(id,["placement","geometry","support","passage","hull"])
+			if last.get("departure")!=piece.get("departure"): return false
+			var actual: Dictionary = piece.get("facts",{})
 			if actual.get("placement",{}).get("host")!=root: return false
 			var projected := Fixed.projection(root,k,_models[row.hull.model],row.hull)
 			for field in projected:
@@ -415,12 +458,48 @@ func restore(saved: Dictionary) -> bool:
 	return expected==_deadline
 
 func before_end() -> String:
-	return "H3/pending_contact" if not _returns.is_empty() or not _awaiting.is_empty() or not _preparing.is_empty() or not _travel.is_empty() else ""
+	if not _returns.is_empty() or not _awaiting.is_empty() or not _preparing.is_empty(): return "H3/pending_contact"
+	var now: int = _facts.cursor().at
+	for tracks in _travel.values():
+		for track in tracks:
+			if track.due<=now: return "H3/pending_contact"
+	return ""
+
+func withdrawal(key: String, members: Array, cut: Dictionary, root: String, effect: Array) -> bool:
+	if not _active or _facts.cursor()!=cut or not _preparing.is_empty() or not _returns.is_empty(): return false
+	var basis: Dictionary = _work.handoff(root,effect,cut)
+	if basis.is_empty(): return false
+	var parts := []
+	for id in members:
+		if not _member.has(id) or _member[id] not in basis.vehicles or _awaiting.has(_member[id]): return false
+		var part = _facts.begin(key,id,"leave_fleet",cut)
+		if _member[id]==id:
+			part.record.recovery = effect.duplicate()
+			var balances: Dictionary = _ports.withdrawal.call(id,_travel.get(id,[]),cut)
+			if balances.has("error"): return false
+			part.record.terminated = balances
+		part.retire(id)
+		parts.append(part)
+	return _facts.deposit_exit(key,parts)
+
+func withdrawn(roots: Array, effect: Array) -> void:
+	for root in roots:
+		var last: Dictionary = _facts.last_present(root,["kind"])
+		if last.get("departure",{}).get("effect")==effect: _travel.erase(root)
+
+func closing_rows() -> Dictionary:
+	var rows := {}
+	for id in _ledger.ids:
+		var last: Dictionary = _facts.last_present(id,["kind","placement","hull"])
+		if last.status!="present": continue
+		rows[id] = last.facts
+		if last.has("departure"): rows[id].departure = last.departure
+	return rows
 
 func seal(world,proof: Dictionary) -> Dictionary:
 	var pending := before_end()
 	if pending != "": return {"error":pending}
-	return _ledger.seal(world,proof)
+	return _ledger.seal(world,proof,closing_rows())
 
 func close() -> void:
 	_active = false

@@ -45,6 +45,7 @@ static func care(state: Dictionary, event: Dictionary, step: Dictionary, at: int
 		return
 	if step.op in ["handover","evacuate"]:
 		state.custody = {"action":event.action,"to":event.receiver,"at":at,"stage":step.op}
+		_drop_superseded_support(state)
 		if step.has("aftercare") and not state.dead:
 			state.support[event.action] = {"zone":event.zone,"amount":step.aftercare.strength,
 				"until":at+step.aftercare.duration,"custody":state.custody.duplicate()}
@@ -63,13 +64,19 @@ static func care(state: Dictionary, event: Dictionary, step: Dictionary, at: int
 			if not wound.is_empty():
 				wound.treated = maxf(step.strength,wound.treated)
 
-static func _rates(state: Dictionary, profile: Dictionary) -> Dictionary:
-	var rate := {"net":0.0,"regions":{}}
+static func exposure(state: Dictionary, profile: Dictionary) -> Dictionary:
+	var loads := {}
 	for pressure in state.pressure.values():
 		for zone in pressure.loads:
 			var medium: String = pressure.get("medium","pressure")
 			var rate_factor: float = profile.zones[zone].pressure if medium=="pressure" else profile.zones[zone].get("exposure",{}).get(medium,0.0)
-			rate.regions[zone] = rate.regions.get(zone,0.0)+pressure.loads[zone]*rate_factor
+			if rate_factor>0 and pressure.loads[zone]>0:
+				loads[zone] = loads.get(zone,0.0)+pressure.loads[zone]*rate_factor
+	return loads
+
+static func _rates(state: Dictionary, profile: Dictionary) -> Dictionary:
+	var rate := {"net":0.0,"regions":exposure(state,profile)}
+	var affected: bool = not rate.regions.is_empty()
 	for zone in state.regions:
 		var wound: Dictionary = state.regions[zone]
 		var aid := 0.0
@@ -79,7 +86,7 @@ static func _rates(state: Dictionary, profile: Dictionary) -> Dictionary:
 		rate.net += wound.bleed*(1.0-aid)
 		if not rate.regions.has(zone) and wound.bleed<=0 and wound.damage>0 and wound.treated>0:
 			rate.regions[zone] = -wound.treated*profile.zones[zone].heal
-	if rate.net==0 and state.loss>0 and state.pressure.is_empty():
+	if rate.net==0 and state.loss>0 and not affected:
 		rate.net = -profile.recover
 	return rate
 
@@ -142,6 +149,28 @@ static func advance(state: Dictionary, profile: Dictionary, at: int) -> void:
 		if through<at:
 			finish(state,profile)
 	state.at = at
+
+# Rebuild from the last on-field fact, never from a previous query.
+static func after_handoff(last: Dictionary, profile: Dictionary, at: int) -> Dictionary:
+	var state: Dictionary = last.facts.injuries.duplicate(true)
+	advance(state,profile,last.departure.at)
+	finish(state,profile)
+	leave_field(state)
+	advance(state,profile,at)
+	finish(state,profile)
+	return state
+
+static func _drop_superseded_support(state: Dictionary) -> void:
+	for id in state.support.keys():
+		var aid: Dictionary = state.support[id]
+		if aid.has("custody") and aid.custody!=state.get("custody"): state.support.erase(id)
+
+static func leave_field(state: Dictionary) -> void:
+	state.pressure.clear()
+	_drop_superseded_support(state)
+	for id in state.support.keys():
+		var support: Dictionary = state.support[id]
+		if not support.has("custody"): state.support.erase(id)
 
 static func limits(state: Dictionary, profile: Dictionary) -> Dictionary:
 	var disabled := []

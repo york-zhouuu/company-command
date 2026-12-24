@@ -193,7 +193,16 @@ func request(scope: Dictionary, op: String, args: Dictionary, token: String) -> 
 		if op not in ["notice","delivery","returned","portions","withdrawals","process"] or op == "process" and scope.role != "X3":
 			return {"status":"forbidden"}
 		journal.prune(valid)
-		return journal.page(Journal.address(scope.actor,scope.term,scope.owner,op),args,token,now)
+		var address := Journal.address(scope.actor,scope.term,scope.owner,op)
+		if op=="process": return reading.processing_page(scope,address,args,token)
+		var page: Dictionary = journal.page(address,args,token,now)
+		if op=="portions": reading.resolve_live(page)
+		return page
+	if scope.owner=="X3":
+		if op not in ["result","cancel"] or args.get("request")!=scope.evidence.process: return {"status":"forbidden"}
+		var outcome: Dictionary = reading.input(scope,op,args)
+		if outcome.status=="accepted": _wake(now)
+		return outcome
 	if op == "rebind":
 		var allowed := []
 		for ref in roster.rebind.call(scope.actor,scope.post,now):
@@ -269,7 +278,12 @@ func _wake(due: int) -> void:
 	if ticket.status != "scheduled":
 		fault = "B1/" + ticket.status
 
+var _resume_pages := false
+
 func collect() -> void:
+	if phase=="running" and _resume_pages:
+		_resume_pages = false
+		_wake(now)
 	if not started:
 		started = true
 		_wake(now)
@@ -360,6 +374,10 @@ func _permitted(task: Dictionary, action: Dictionary) -> bool:
 		return false
 	if task.has("guard") and not valid(task.guard):
 		return false
+	if task.domain=="reading" and (task.guard.has("endpoint") or task.stage in ["transcribe","summarize"]) and not reading.source_device(task,action): return false
+	if task.domain=="reading" and records.docs.get(task.doc,{}).has("parent"):
+		if not reading.same_device(task,action): return false
+		if task.stage=="store" and not authority.allows(action.actor,"store",task.channel,now): return false
 	if task.domain == "reading" and task.stage in ["record","transcribe","summarize"] and not authority.allows(action.actor,task.stage,task.channel,now):
 		return false
 	if task.domain == "sharing":
@@ -402,7 +420,20 @@ func settled(job: Dictionary, reply: Dictionary) -> void:
 	journal.log_event("committed",now,{"id":id,"effect":reply.effect,"operation":entry.action.op})
 	_claim()
 
+func withdrawal(key: String, ids: Array, cut: Dictionary) -> bool:
+	var parts := []
+	for entry in working.values():
+		var action: Dictionary = entry.action
+		if entry.has("effect") or not action.has("speech") or action.start>=cut.at: continue
+		if action.actor not in ids and action.subject not in ids: continue
+		var fragment = operations.interrupted_sound(action,cut.at,catalog.channels[action.channel])
+		fragment.record.withdrawal = {"group":key,"speaker":action.actor}
+		parts.append(fragment)
+	return facts.deposit_exit(key,parts)
+
 func _end_utterance(action: Dictionary) -> void:
+	# The departure bundle already contains the audible part of the utterance.
+	if facts.read(action.actor,[]).status=="retired" or facts.read(action.subject,[]).status=="retired": return
 	if not action.has("speech") or now<=action.start: return
 	var emission := {"id":action.id,"actor":action.actor,"subject":action.subject,"seq":action.seq,
 		"channel":action.channel,"start":action.start,"op":action.op,"speech":""}
@@ -627,10 +658,21 @@ func restore(saved: Dictionary) -> bool:
 			return false
 	if not network.within_capacity() or not _restore_arrivals() or not reading.matches_displays(state.execution.reading):
 		return false
+	_resume_pages = state.reading.pending.keys().any(func(id): return not state.reading.confirmed.has(id))
 	return _alarm_consistent()
 
 func history() -> Dictionary:
 	if not phase in ["finished","history"]:
 		return {"status":"forbidden"}
-	return {"status":"ok","format":FORMAT,"events":journal.history,"transmissions":records.originals,
-		"copies":records.docs,"reads":records.seen,"views":sharing.logs,"roles":roster.changes.call()}.duplicate(true)
+	var public_events := []
+	for event in journal.history:
+		if event.event in ["processing","processing_page","prior_processing"]: continue
+		if event.event=="released":
+			var parts = JSON.parse_string(event.data.address)
+			if parts is Array and parts.size()==4 and parts[2]=="X3": continue
+		public_events.append(event)
+	var copies: Dictionary = records.docs.duplicate(true)
+	for doc in copies.values():
+		if doc.has("parent"): doc.erase("receipt")
+	return {"status":"ok","format":FORMAT,"events":public_events,"transmissions":records.originals,
+		"copies":copies,"reads":records.seen,"views":sharing.logs,"roles":roster.changes.call()}.duplicate(true)

@@ -22,6 +22,11 @@ func _task(doc: Dictionary, actor: String, term: int, part: int, operation: Stri
 	if part >= 0:
 		task.channel = doc.parts[part].channel
 		task.guard.part = part
+		if operation in ["transcribe","summarize"] or (operation in ["record","store"] and not doc.has("parent") and doc.parts[part].has("endpoint")):
+			var piece: Dictionary = doc.parts[part]
+			task.guard.endpoint = piece.get("endpoint",{}).duplicate()
+			if task.guard.endpoint.is_empty() and piece.has_all(["saved","device_host"]):
+				task.guard.endpoint = {"item":piece.saved,"epoch":piece.epoch,"subject":piece.saved,"host":piece.device_host}
 		task.until = Records.expiry(doc,part)
 		task.guard.until = task.until
 	else:
@@ -34,6 +39,9 @@ func _read_op(doc: Dictionary, part: int) -> String:
 # A directory may refer to any permitted part on its channel. Opening,
 # quoting and processing always use the actual part.
 func can_use(actor: String, doc: Dictionary, use := "read", part := -1, channel := "") -> bool:
+	if doc.has("parent") and (actor!=doc.get("device_actor") or use!="read" or host.term_for(actor).get("term")!=doc.get("device_term")): return false
+	if doc.get("temporary",false):
+		if not _live.has(doc.id) or not host.operations.device.matches_endpoint(actor,doc.device_term,doc.parts[0].channel,doc.device,doc.device_host,doc.device_epoch,host.now): return false
 	if use not in doc.rights or (doc.target.kind != "post" and doc.recipient != actor and not doc.persistent):
 		return false
 	for index in (doc.parts.keys() if part == -1 else [part]):
@@ -92,9 +100,16 @@ func _saved(doc: Dictionary, task: Dictionary, action: Dictionary) -> void:
 	var actor: String = task.guard.actor
 	if piece.has("saved"):
 		return
+	if task.guard.has("endpoint") and not source_device(task,action): return
+	if doc.has("parent"):
+		if not _live.has(doc.id) or not same_device(task,action) or not s.authority.allows(actor,"store",task.channel,s.now): return
+		piece.value.text = _live[doc.id]
+		doc.temporary = false
+		_live.erase(doc.id)
 	var item: String = action.subject
 	piece.saved = item
 	piece.epoch = action.get("epoch",0)
+	if action.has("host"): piece.device_host = action.host
 	piece.extent = action.id
 	s.journal.log_event("stored",s.now,{"document":doc.id,"part":task.part,"item":item})
 	remind(doc.id,actor,task.guard.term,task.part)
@@ -200,6 +215,7 @@ func input(scope: Dictionary, op: String, args: Dictionary) -> Dictionary:
 	if op == "reference":
 		return _reference(scope,args,doc)
 	if op == "process":
+		if scope.owner!="B3" or doc.has("parent"): return {"status":"forbidden"}
 		var kind: String = args.get("kind","")
 		if not _can_access(doc,args.get("part",-1),scope.actor):
 			return {"status":"unavailable"}
@@ -287,7 +303,7 @@ func operation(task: Dictionary) -> Dictionary:
 			"utterance":[doc.original,task.part,part.attempt,task.channel],"recording":true}
 	elif op == "store" and host.catalog.channels[task.channel].mode != "courier":
 		extra.record_until = task.until
-		extra.record_bytes = doc.parts[task.part].value.text.to_utf8_buffer().size()
+		extra.record_bytes = doc.get("derived_bytes",doc.parts[task.part].value.text.to_utf8_buffer().size())
 	return {"actor":task.guard.actor,"op":op,"manual":op in ["play","display"],"extra":extra}
 
 func recognizes(task: Dictionary, action := {}) -> bool:
@@ -405,7 +421,7 @@ func completed(task: Dictionary, action: Dictionary, effect: Array) -> void:
 		"transcribe","summarize": _request_processing(task,action)
 	if task.has("read"):
 		var job: Dictionary = s.records.reads[task.read]
-		if job.index == 0 and task.part >= 0:
+		if not doc.has("parent") and job.index == 0 and task.part >= 0:
 			s.network.receipt(s.records.originals[doc.original],action.actor,doc.parts[task.part].attempt,task.channel,
 				"played" if task.stage == "play" else "opened")
 		job.index += 1
@@ -418,6 +434,7 @@ func completed(task: Dictionary, action: Dictionary, effect: Array) -> void:
 		_next(job)
 
 func failed(task: Dictionary, status: String) -> void:
+	if task.stage in ["store","display"]: _live.erase(task.doc)
 	host.journal.log_event(status,host.now,task)
 	if not task.has("read"):
 		return
@@ -458,58 +475,15 @@ func _adopt(page: Dictionary) -> void:
 			piece.source_gaps = doc.gaps
 		if task.get("live",false):
 			piece.temporary = true
+			piece.erase("text")
 		s.adopt_piece(s.records.originals[doc.original],actor,term,doc,piece,task.guard)
 		s.post(actor,term,"B3","portions",piece,task.guard)
 		var letter: Dictionary = s.records.originals[doc.original]
-		if letter.kind in ["reply","button"] and letter.has("relation"):
+		if not doc.has("parent") and letter.kind in ["reply","button"] and letter.has("relation"):
 			var parent: Dictionary = s.records.originals[letter.relation]
 			if actor == parent.actor and term == parent.term:
 				s.post(actor,term,parent.role,"returned",{"reference":piece.reference,"text":piece.text,
 					"version":piece.version,"part":piece.part,"event":letter.kind},task.guard)
-
-func _request_processing(task: Dictionary, action: Dictionary) -> void:
-	var s = host
-	var id := Vault.identity()
-	var guard: Dictionary = task.guard.duplicate(true)
-	guard.process = id
-	guard.generation = action.id
-	guard.part = task.part
-	guard.use = "read"
-	guard.processing = task.stage
-	guard.until = mini(task.until,s.now+s.catalog.channels[task.channel].get("processing_time",s.catalog.channels[task.channel].ttl))
-	pending[id] = guard
-	var piece: Dictionary = s.records.docs[task.doc].parts[task.part]
-	s.post(action.actor,action.term,"X3","process",{"request":id,"kind":task.stage,"part":task.part,
-		"generation_key":guard.generation,"source":piece.value.text,"version":s.records.docs[task.doc].version,"until":guard.until,"local_only":true},guard)
-
-func _answer(scope: Dictionary, op: String, args: Dictionary) -> Dictionary:
-	var s = host
-	var guard: Dictionary = pending.get(args.get("request",""),{})
-	if guard.get("actor") != scope.actor or guard.term != scope.term or not s.valid(guard):
-		return {"status":"obsolete"}
-	var doc: Dictionary = s.records.docs[guard.doc]
-	if args.get("generation_key") != guard.generation:
-		return {"status":"obsolete"}
-	if op == "cancel" or args.get("status") == "unavailable":
-		pending.erase(args.request)
-		return {"status":"cancelled"}
-	if not args.get("receipt") is String or args.receipt == "" or args.get("version") != doc.version or args.get("part") != guard.part or not args.get("text") is String or args.text.is_empty() or not args.get("gaps",[]) is Array:
-		return {"status":"missing_basis"}
-	pending.erase(args.request)
-	var channel: String = doc.parts[guard.part].channel
-	var rule: Dictionary = s.catalog.channels[channel]
-	var keep: bool = rule.get("functions",{}).has("store") and s.authority.allows(scope.actor,"store",channel,s.now)
-	var child: Dictionary = s.records.derived(doc,guard.part,guard.processing,args.text,s.now,doc.retain if keep else guard.until)
-	child.receipt = args.receipt
-	child.processing = guard.generation
-	child.gaps = args.get("gaps",[]).duplicate()
-	if keep:
-		s.enqueue(_task(child,scope.actor,scope.term,guard.part,"store"),s.now)
-	elif rule.get("effects",{}).has("display"):
-		var live := _task(child,scope.actor,scope.term,guard.part,"display")
-		live.live = true
-		s.enqueue(live,s.now)
-	return {"status":"accepted"}
 
 func update() -> void:
 	var s = host
@@ -518,9 +492,7 @@ func update() -> void:
 	for key in observations.keys():
 		if not s.valid(observations[key].guard):
 			observations.erase(key)
-	for id in pending.keys():
-		if not s.valid(pending[id]):
-			pending.erase(id)
+	_process_updates()
 	for id in permits.keys():
 		var guard: Dictionary = permits[id]
 		if not s.valid(guard) or not _can_access(s.records.docs[guard.doc],guard.part,guard.actor):
@@ -539,6 +511,7 @@ func update() -> void:
 
 func deadlines() -> Array:
 	var list := []
+	for id in _live: list.append(host.records.docs[id].retain)
 	for entry in pending.values() + permits.values():
 		list.append(entry.until)
 	for ref in host.records.refs.values():
@@ -548,7 +521,7 @@ func deadlines() -> Array:
 	return list
 
 func capture() -> Dictionary:
-	return {"observations":observations,"pending":pending,"permits":permits}
+	return {"observations":observations,"pending":pending,"permits":permits,"confirmed":_confirmed}
 
 func restore(data: Dictionary) -> bool:
 	for doc in host.records.docs.values():
@@ -566,8 +539,150 @@ func restore(data: Dictionary) -> bool:
 	for key in capture():
 		if not data.get(key) is Dictionary:
 			return false
-		set(key,data[key])
+		if key=="confirmed": _confirmed = data[key]
+		else: set(key,data[key])
 	for item in pending.values() + permits.values():
 		if not host.records.docs.has(item.doc):
 			return false
+	return true
+
+# Only a reference crosses the journal. The endpoint proof is reissued on
+# every access, including continuations and delivery after a device change.
+var _notify: Callable
+var _verify: Callable
+var _live := {}
+var _confirmed := {}
+
+func bind_processor(notify: Callable, verify: Callable) -> bool:
+	if _notify.is_valid() or not notify.is_valid() or not verify.is_valid(): return false
+	_notify = notify
+	_verify = verify
+	return true
+
+func source_device(task: Dictionary, action: Dictionary) -> bool:
+	var original: Dictionary = task.guard.get("endpoint",{})
+	if original.is_empty() or original.get("host")!=action.get("host") or original.get("item")!=action.get("item") or original.get("epoch")!=action.get("epoch") or original.get("subject")!=action.get("subject"): return false
+	var piece: Dictionary = host.records.docs[task.doc].parts[task.part]
+	if piece.has("endpoint"): return original==piece.endpoint
+	return original.item==piece.get("saved") and original.epoch==piece.get("epoch") and original.host==piece.get("device_host")
+
+func same_device(task: Dictionary, action: Dictionary) -> bool:
+	var doc: Dictionary = host.records.docs[task.doc]
+	return action.get("host")==doc.get("device_host") and action.get("item")==doc.get("device") and action.get("epoch")==doc.get("device_epoch") and action.get("subject")==doc.get("device")
+
+func approved(actor: String, term: int, guard: Dictionary) -> bool:
+	var id = guard.get("process")
+	if guard.is_empty() or pending.get(id)!=guard or actor!=guard.actor or term!=guard.term or not host.valid(guard): return false
+	var doc: Dictionary = host.records.docs[guard.doc]
+	if doc.version!=guard.version or doc.parts[guard.part].channel!=guard.channel: return false
+	if not source_device({"doc":doc.id,"part":guard.part,"guard":guard},guard): return false
+	return host.operations.device.matches_endpoint(actor,term,guard.channel,guard.item,guard.host,guard.epoch,host.now)
+
+func _request_processing(task: Dictionary, action: Dictionary) -> void:
+	var s = host
+	if not _notify.is_valid() or action.get("device")!=true or not action.has_all(["subject","item","epoch"]) or action.subject!=action.item: return
+	var doc: Dictionary = s.records.docs[task.doc]
+	if doc.has("parent") or not source_device(task,action): return
+	var rule: Dictionary = s.catalog.channels[task.channel]
+	var guard: Dictionary = task.guard.duplicate(true)
+	var id := Vault.identity()
+	guard.merge({"process":id,"generation":action.id,"processing":task.stage,"channel":task.channel,
+		"subject":action.subject,"item":action.item,"host":action.host,"epoch":action.epoch,"version":doc.version,
+		"retain":rule.get("functions",{}).has("store") and s.authority.allows(action.actor,"store",task.channel,s.now)})
+	guard.until = mini(task.until,s.now+rule.get("processing_time",rule.ttl))
+	pending[id] = guard
+	if not approved(action.actor,action.term,guard):
+		pending.erase(id)
+		return
+	s.post(action.actor,action.term,"X3","process",{"request":id},guard)
+
+func processing_page(scope: Dictionary, address: String, args: Dictionary, token: String) -> Dictionary:
+	var guard: Dictionary = scope.evidence
+	var s = host
+	var queue: Dictionary = s.journal.stream(address)
+	if not approved(scope.actor,scope.term,guard) or queue.rows.is_empty() or queue.rows.front().guard!=guard:
+		return {"status":"obsolete"}
+	if args.page=="take" and args.get("limit")!=1: return {"status":"invalid_range"}
+	var page: Dictionary = s.journal.page(address,args,token,s.now)
+	if args.page=="confirm" and page.status=="accepted":
+		_confirmed[guard.process] = page.cursor
+		s.journal.log_event("processing_page",s.now,{"address":address,"request":guard.process,"prior":args.cursor,"cursor":page.cursor})
+	if args.page=="take" and page.status=="ok" and page.items.size()==1:
+		var doc: Dictionary = s.records.docs[guard.doc]
+		page.items[0].data = {"request":guard.process,"generation_key":guard.generation,"version":doc.version,
+			"source":doc.parts[guard.part].value.text,"range":"whole_received_unit","gaps":[],
+			"kind":guard.processing,"part":guard.part,"until":guard.until,"local_only":true}
+	return page
+
+func _end(id: String, reason: String, output := "", attempt := "") -> void:
+	pending.erase(id)
+	_confirmed.erase(id)
+	host.journal.log_event("processing",host.now,{"request":id,"output":output,"status":reason,"attempt":attempt})
+
+func _process_updates() -> void:
+	var s = host
+	for doc in _live.keys():
+		var item: Dictionary = s.records.docs[doc]
+		var channel: String = item.parts[0].channel
+		var op := "store" if item.get("storing",false) else "display"
+		if not can_use(item.device_actor,item,"read",0) or (op=="store" and not s.authority.allows(item.device_actor,"store",channel,s.now)):
+			_live.erase(doc)
+	for id in pending.keys():
+		var guard: Dictionary = pending[id]
+		if not _notify.is_valid() or not approved(guard.actor,guard.term,guard):
+			_end(id,"revoked")
+			if _notify.is_valid(): _notify.call("withdraw",{"process":id})
+	s.journal.prune(s.valid)
+	for id in pending.keys():
+		if not pending.has(id) or _confirmed.has(id): continue
+		var guard: Dictionary = pending[id]
+		var address := preload("journal.gd").address(guard.actor,guard.term,"X3","process")
+		var rows: Array = s.journal.stream(address).rows
+		if rows.is_empty() or rows.front().guard!=guard: continue
+		var status = _notify.call("ready",guard.duplicate(true))
+		if status=="deferred": continue
+		if status!="queued" or not _confirmed.has(id): _end(id,"unavailable")
+
+func _answer(scope: Dictionary, op: String, args: Dictionary) -> Dictionary:
+	var s = host
+	var id: String = args.get("request","")
+	var guard: Dictionary = pending.get(id,{})
+	if scope.owner!="X3" or scope.evidence!=guard or not approved(scope.actor,scope.term,guard) or not _confirmed.has(id): return {"status":"obsolete"}
+	if args.get("generation_key")!=guard.generation: return {"status":"obsolete"}
+	if op=="cancel" or args.get("status")=="unavailable":
+		_end(id,"cancelled")
+		return {"status":"cancelled"}
+	if not args.get("receipt") is String or args.receipt=="" or args.get("part")!=guard.part or args.get("version")!=guard.version or args.get("gaps")!=[] or args.get("range")!="whole_received_unit":
+		return {"status":"missing_basis"}
+	if not args.get("text") is String or args.text.strip_edges()=="" or not _verify.is_valid() or _verify.call(guard.duplicate(true),args.duplicate(true))!=true:
+		return {"status":"missing_basis"}
+	var doc: Dictionary = s.records.docs[guard.doc]
+	var rule: Dictionary = s.catalog.channels[guard.channel]
+	var keep: bool = guard.retain and s.authority.allows(scope.actor,"store",guard.channel,s.now)
+	var child: Dictionary = s.records.derived(doc,guard.part,guard.processing,"",s.now,Records.expiry(doc,guard.part) if keep else guard.until)
+	child.merge({"receipt":args.receipt,"processing":guard.generation,"gaps":[],"device_actor":scope.actor,"device_term":scope.term,
+		"device":guard.item,"device_host":guard.host,"device_epoch":guard.epoch,"temporary":true,"storing":keep,"derived_bytes":args.text.to_utf8_buffer().size()})
+	_end(id,"accepted",child.id,args.attempt)
+	if keep:
+		_live[child.id] = args.text
+		s.enqueue(_task(child,scope.actor,scope.term,0,"store"),s.now)
+	elif rule.get("effects",{}).has("display"):
+		_live[child.id] = args.text
+		var live := _task(child,scope.actor,scope.term,0,"display")
+		live.live = true
+		s.enqueue(live,s.now)
+	return {"status":"accepted"}
+
+func resolve_live(page: Dictionary) -> void:
+	for row in page.get("items",[]):
+		if not row.data.has("part"): continue
+		var key = host.records.refs.get(row.data.reference,{}).get("doc")
+		var doc: Dictionary = host.records.docs[key]
+		row.data.part_until = Records.expiry(doc,row.data.part)
+		if row.data.get("temporary",false) and _live.has(key): row.data.text = _live[key]
+
+func close_unretained(id: String, cursor: String, digest: String) -> bool:
+	var guard: Dictionary = pending.get(id,{})
+	if guard.is_empty() or cursor=="" or _confirmed.get(id)!=cursor or JSON.stringify(guard,"",true,true).sha256_text()!=digest: return false
+	_end(id,"live_only" if approved(guard.actor,guard.term,guard) else "revoked")
 	return true

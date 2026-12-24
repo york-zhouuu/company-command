@@ -1,6 +1,7 @@
 extends RefCounted
 ## H2 binds this resolver to E2 for the lifetime of a candidate. Scope
 ## consists of affected physical components, never personal information.
+const Track = preload("trajectory.gd")
 const Sweep = preload("../spatial/structure_sweep.gd")
 const Data = preload("contract.gd")
 var _catalog
@@ -30,12 +31,34 @@ func initialize(cut: Dictionary) -> String:
 	return opening.get("error","")
 
 # At a checkpoint every moving structure must have a continuation.
-func matches_motion(air: Dictionary) -> bool:
+func moving_members(cut: Dictionary, through: int) -> Dictionary:
+	if _solver==null or fault!="": return {"error":"unresolved_motion"}
+	return _solver.moving_members(cut,through)
+
+# Only E2's material survey asks the registered owner for the common
+# lattice and the delta from its last committed reception.
+func material_step() -> float:
+	return _solver.material_step() if _solver.occupied_domain else 0.0
+
+func heating_change(coverage: Dictionary) -> Dictionary:
+	return _solver.heating_change(coverage)
+
+func heat_closed(cut: Dictionary,id: String,segment: Dictionary,record: Dictionary) -> bool:
+	return _solver.heat_closed(cut,id,segment,record)
+
+func matches_structure(air: Dictionary, held: Dictionary, matches_contact: Callable) -> bool:
+	var count := 0
+	var moving := 0
 	for id in _history.entities:
 		var row: Dictionary = _history.entities[id]
-		if row.get("present",false) and row.get("structure",{}).get("moving",false) != air.has(id):
-			return false
-	return true
+		if not row.get("present",false) or not row.has("structure"): continue
+		var part: Dictionary = row.structure
+		if not part.has("pieces") and (part.has("space") or part.has("opening")): continue
+		if part.get("moving",false)!=air.has(id): return false
+		if air.has(id): moving += 1
+		if held.has(id): count += 1
+		if not matches_contact.call(part,held.get(id,{})): return false
+	return count==held.size() and moving==air.size()
 
 func accepts(action: Dictionary) -> bool:
 	return _solver.accepts(action)
@@ -55,6 +78,7 @@ func _moving_surfaces(changed: Dictionary) -> Dictionary:
 	return active
 
 func limit(cut: Dictionary, end: int, paths: Dictionary) -> int:
+	if not _solver.occupied_domain: return end
 	for path in paths.values():
 		for sample in path:
 			if sample.at>cut.at:
@@ -168,32 +192,30 @@ func depends_on_cut(batch: Dictionary) -> bool:
 	return false
 
 func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dictionary:
-	# A stopped movement retains its reached path but not the proposed
-	# inventory draw. Recompute bearing from the surviving contributions.
+	if not _solver.occupied_domain: return {}
+	# Recalculate bearing from exactly the patch publication will keep.
+	# Reached motion remains, handoff and stock changes do not.
 	var stopped := {}
 	var effective := batches.duplicate()
+	var contacts := []
 	while true:
-		var outcome := _compose(cut,effective,conflicts)
+		var outcome := _compose(cut,effective,conflicts,contacts)
 		if not outcome.has("interruptions"): return outcome
 		var revised := false
 		for group in outcome.interruptions:
 			if stopped.has(group): continue
 			stopped[group] = outcome.interruptions[group]
-			var patch: Dictionary = batches[group].patch
-			var retained := patch.duplicate(true)
-			for id in patch:
-				if not patch[id].has("stock") or not _affects_body(id,{"stock":patch[id].stock}): continue
-				retained[id].erase("stock")
-				if retained[id].is_empty(): retained.erase(id)
-				revised = true
+			var retained := Track.reached(batches[group].paths)
+			if retained==batches[group].patch: continue
 			effective[group] = batches[group].duplicate()
 			effective[group].patch = retained
+			revised = true
 		if not revised:
 			outcome.interruptions = stopped
 			return outcome
 	return {}
 
-func _compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dictionary:
+func _compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary, contacts: Array) -> Dictionary:
 	_moving = {}
 	_candidate = {}
 	var valid = {}
@@ -261,6 +283,11 @@ func _compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Di
 	if bearing.has("error"):
 		return {"error":bearing.error}
 	_solver.include_loads(bearing.loads,seeds,changed,sampled)
+	# A failed transfer can remove the last final load on a support. Keep
+	# that surface and the first contact in scope until this cut closes.
+	for phase in contacts:
+		seeds.merge(phase.seeds)
+		sampled.merge(phase.surfaces)
 	var proof = {}
 	if not flight.paths.is_empty():
 		paths.merge(flight.paths)
@@ -305,7 +332,8 @@ func _compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Di
 	for id in rows:
 		if _solver.affected_root(id) and (not rows[id].get("present",false) or rows[id].placement!=_history.entities.get(id,{}).get("placement")):
 			departed[id] = true
-	var result: Dictionary = _solver.evaluate(cut,data,inputs,restricted,fresh,flight,proof,valid.keys(),releases,departed,seeds)
+	contacts.append({"loads":restricted,"seeds":seeds,"surfaces":sampled})
+	var result: Dictionary = _solver.evaluate(cut,data,inputs,contacts,fresh,flight,proof,valid.keys(),releases,departed,seeds)
 	if result.has("error") or result.is_empty():
 		return result
 	var ids = data.keys()
@@ -314,13 +342,18 @@ func _compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Di
 		if child.kind!="fixture" or not scope.has(child.parent_source) or rows.has(key):
 			return {"error":"unapproved_derivation"}
 		ids.append(key)
-	for subject in result.messages:
+	# The solver still removes support and redistributes the old loads. A
+	# pressure release for an absent surface has no on-map recipient.
+	for subject in result.messages.keys():
+		if rows.has(subject) and not rows[subject].present:
+			result.messages.erase(subject)
+			continue
 		if result.births.has(subject):
 			continue
 		if not rows.has(subject):
 			return {"error":"unbound_consequence"}
 		var contacted = proof.get("contacts",[]).any(func(hit): return hit.a==subject or hit.b==subject)
-		var attached = restricted.values().any(func(load): return load.members.has(subject))
+		var attached: bool = contacts.any(func(phase): return phase.loads.values().any(func(load): return load.members.has(subject)))
 		if not (scope.has(subject) or restricted.has(subject) or _solver.affected_root(subject) or (result.impacted.has(subject) and (contacted or attached))):
 			return {"error":"outside_consequence"}
 		ids.append(subject)

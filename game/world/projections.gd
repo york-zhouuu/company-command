@@ -13,14 +13,6 @@ class AtPoint:
 	func location(id: String, cut: Dictionary) -> Dictionary:
 		return _source.get_ref().location(id,cut)
 
-class Observer extends AtPoint:
-	func missing() -> bool:
-		return _source.get_ref().missing()
-	func interval(a: Dictionary,b: Dictionary) -> bool:
-		return _source.get_ref().interval(a,b)
-	func entry(seq: int) -> Dictionary:
-		return _source.get_ref().entry(seq)
-
 class Location extends AtPoint:
 	func entry(seq: int) -> Dictionary:
 		return _source.get_ref().entry(seq) if seq == 1 else {}
@@ -28,17 +20,23 @@ class Location extends AtPoint:
 		return _source.get_ref().derived_from(id,cut)
 
 class Structure extends AtPoint:
-	var now: int:
-		get: return _source.get_ref().now
-	var run: String:
-		get: return _source.get_ref().run
 	func subject_present(id: String) -> bool:
 		return _source.get_ref().subject_present(id)
 	func register_physics(solver, catalog, precision: float) -> void:
 		_source.get_ref().register_physics("H2",solver,catalog,precision)
-	func matches(motion) -> bool:
+	func supports_at(ref: Array, at: int) -> bool:
+		var world = _source.get_ref()
+		for seq in range(world.cursor().seq,0,-1):
+			var event: Dictionary = world.entry(seq)
+			if event.is_empty(): return false
+			for group in event.effects.values():
+				var lead: Dictionary = group.intent.front()
+				if lead.owner=="H2" and lead.record.has("measures"):
+					return event.at==at and group.ref==ref
+		return ref.is_empty() and at==0
+	func matches(motion: Dictionary, held: Dictionary, contacts: Callable) -> bool:
 		var solver = _source.get_ref().collective
-		return motion.is_empty() if solver == null else solver.matches_motion(motion)
+		return (motion.is_empty() and held.is_empty()) if solver==null else solver.matches_structure(motion,held,contacts)
 	func stop(reason: String) -> void:
 		_source.get_ref().collective.fault = reason
 
@@ -58,7 +56,7 @@ class Fleet:
 		return _source.get_ref().export_origins(["H3"])
 	func fixed():
 		var source = _source.get_ref()
-		return source.access("H3",{"ids":export_origins([]).get("H3",{}).keys()})
+		return source.access("H3",{"ids":source.origin_ids("H3")})
 	func returned(subject: String,source: Array,at: int,transfer: Dictionary) -> bool:
 		var world = _source.get_ref()
 		if world==null or source.size()!=2 or not source[0] is int or not world.owned_effect("H3",subject,source): return false
@@ -81,6 +79,8 @@ class Fleet:
 				return part.contacts==[{"target":data.target,"action":data.measure}]
 		return false
 
+	func matches_recovery(root: String, proof: Dictionary) -> bool:
+		return _source.get_ref().matches_recovery(root,proof)
 	func current_recovery(root: String,proof: Dictionary) -> bool:
 		var world = _source.get_ref()
 		if world==null or not world.live: return false
@@ -90,17 +90,30 @@ class Fleet:
 		var actual: String = proof.get("operator","")
 		var actor := false
 		var committed := false
+		var moved := {}
 		for part in basis.result.intent:
+			if part.owner=="E3" and part.subject in [root,proof.get("tractor","")]:
+				var path: Array = part.paths.get(part.subject,[])
+				if not path.is_empty() and path.back().at==proof.at: moved[part.subject] = path.back().point
 			if part.owner=="E3" and part.key==key and part.subject==actual and part.record.get("actor")==actual:
-				actor = not proof.has("recipient") or proof.recipient in part.record.team
+				if part.record.has("stationary"):
+					if not proof.has("zone") or part.record.from!=proof.at or part.record.to!=proof.at: return false
+					for id in part.record.stationary:
+						var row: Dictionary = world.row_at(id,{"at":proof.at,"seq":basis.seq-1,"run":world.run})
+						if not row.get("present",false) or row.get("placement",{}).get("point")!=part.record.stationary[id]: return false
+						moved[id] = part.record.stationary[id]
+				actor = (not proof.has("recipient") or proof.recipient in part.record.team) and part.record.get("zone")==proof.get("zone")
+				if proof.get("completed")=="received":
+					actor = actor and proof.has("rear") and part.record.get("rear")==proof.rear and proof.rear.get("action")==part.record.get("work")
 			if part.owner=="H3" and part.subject==root and part.record.get("operator")==actual:
-				committed = part.record.effect==proof.get("source","receive")
+				committed = part.record.get("zone")==proof.get("zone") and part.record.effect==proof.get("source","receive") and part.record.get("rear")==proof.get("rear") and part.record.get("recipient")==proof.get("recipient")
 		if not actor or not committed or world.latest_placement(root)>basis.seq: return false
+		if proof.has("motion") and moved.get(root)!=proof.point: return false
 		if proof.get("source")=="tow":
 			var tractor: String = proof.tractor
 			if not proof.attached or world.latest_placement(tractor)>basis.seq: return false
 			var where: Dictionary = world.location(tractor,world.cursor())
-			if where.is_empty() or where.point.distance_to(proof.point)>proof.coupling: return false
+			if where.is_empty() or moved.get(tractor)!=where.point or where.point.distance_to(proof.point)>proof.coupling: return false
 		return true
 	func seat(actor: String) -> String:
 		var world = _source.get_ref()
@@ -126,10 +139,12 @@ class Fleet:
 			pressure[JSON.stringify([m.subject,m.data.basis.part])] = m.data.basis
 		if through>=0:
 			if through<=cut.at or tracks.any(func(t):return not _split.transit(root,t)): return {"error":"expired_curve"}
-			return _cabin.call(root,row.hull.model,cut,through,tracks,pressure)
+			var measured_tracks := tracks.duplicate(true)
+			for track in measured_tracks: track.approach = _split.approaching(track.source,track.slot)
+			return _cabin.call(root,row.hull.model,cut,through,measured_tracks,pressure,world.vehicle_models())
 		var measured := {"inside":{},"rays":{},"cut":cut.duplicate(),"rows":{}}
 		if pressure.is_empty() and row.hull.sources.is_empty(): return measured
-		var scene: Dictionary = _cabin.call(root,row.hull.model,cut,-1,[])
+		var scene: Dictionary = _cabin.call(root,row.hull.model,cut,-1,[],{},world.vehicle_models())
 		if scene.has("error"): return scene
 		for source in row.hull.sources.values():
 			for room in source.rooms:
@@ -178,17 +193,6 @@ class Fleet:
 				for role in recipients: letters.append({"recipient":role,"data":{"type":"mount_lost","basis":{"mount":ref,"at":cut.at}}})
 		else: return false
 		return world.notify_bound(group,id,kind,cut,ref,letters)
-
-class Evidence extends AtPoint:
-	var owner: String
-	var now: int:
-		get: return _source.get_ref().now
-	func entry(seq: int) -> Dictionary:
-		return _source.get_ref().entry(seq)
-	func mail(role: String) -> Array:
-		return _source.get_ref().mail(owner) if role == owner else []
-	func owned_effect(role: String, actor: String, ref: Array) -> bool:
-		return role == owner and _source.get_ref().owned_effect(owner,actor,ref)
 
 class Contact:
 	var _source: WeakRef

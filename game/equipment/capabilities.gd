@@ -17,12 +17,12 @@ static func link(rows: Dictionary, ready: Dictionary, item: String, need: String
 		joined = a.get("vehicle")!=null and a.vehicle==b.get("vehicle") and b.get("part") in a.get("links",[]) and a.get("part") in b.get("links",[])
 	return joined and ready[target].get(pair[1],false)
 
-static func sound(row: Dictionary, rule: Dictionary, name: String, at: int) -> bool:
+static func sound(row: Dictionary, rule: Dictionary, name: String, at: int, required := -1) -> bool:
 	var spec: Dictionary = rule.functions[name]
 	var state: Dictionary = row.service
 	if state.scrap or state.cooldown.get(name,0)>at or state.get("isolated",[]).has(name):
 		return false
-	if row.stock<maxi(spec.get("minimum_stock",0),spec.get("cost",0)):
+	if row.stock<maxi(spec.get("minimum_stock",0),spec.get("cost",0) if required<0 else required):
 		return false
 	if spec.get("drain",0)>0 and row.stock==0:
 		return false
@@ -37,7 +37,7 @@ static func sound(row: Dictionary, rule: Dictionary, name: String, at: int) -> b
 			return false
 	return true
 
-static func resolve(rows: Dictionary, models: Dictionary, at: int, interfaces := {}) -> Dictionary:
+static func resolve(rows: Dictionary, models: Dictionary, at: int, interfaces := {}, payment := {}) -> Dictionary:
 	var ready := {}
 	var pending := []
 	for id in rows:
@@ -48,7 +48,7 @@ static func resolve(rows: Dictionary, models: Dictionary, at: int, interfaces :=
 			ready[id][name] = false
 			var fixed: Dictionary = interfaces.get(id,{})
 			if interfaces.has(id) and (not fixed.get("mounted",false) or name in fixed.get("blocked",[])): continue
-			if sound(row,rule,name,at):
+			if sound(row,rule,name,at,payment.get(id,{}).get(name,-1)):
 				pending.append([id,name])
 	while not pending.is_empty():
 		var deferred := []

@@ -16,15 +16,32 @@ func configure(roster: Dictionary, attendance: Callable) -> String:
 			return "invalid_appointment/" + str(actor)
 	return ""
 
-func appoint(actor: String, grant: Dictionary, now: int) -> bool:
-	var old: Dictionary = terms.get(actor, {})
-	if not grant.get("term") is int or grant.term <= old.get("term", 0) or grant.get("until", now + 1) <= now:
-		return false
+static func valid_grant(grant: Dictionary, now: int, last: int) -> bool:
+	if not grant.get("term") is int or grant.term<=last: return false
+	if grant.has("until") and (not grant.until is int or grant.until<=now): return false
 	for field in ["posts","groups","rights","channels","contacts","fields"]:
-		if not grant.get(field, []) is Array:
-			return false
-	if not grant.get("devices", {}) is Dictionary:
-		return false
+		if not grant.get(field,[]) is Array: return false
+	for post in grant.get("posts",[]):
+		if not post is String or post=="": return false
+	return grant.get("devices",{}) is Dictionary and grant.get("acting",false) is bool
+
+static func conflicts(plan: Dictionary) -> String:
+	var intervals := {}
+	for actor in plan.assigned:
+		var grant: Dictionary = plan.assigned[actor]
+		var at: int = plan.reserves.get(actor,0)
+		if not valid_grant(grant,at,0): return "invalid_appointment/"+actor
+		var finish: int = grant.get("until",9223372036854775807)
+		for post in grant.get("posts",[]):
+			var prior: Array = intervals.get_or_add(post,[])
+			for term in prior:
+				if term.start<finish and at<term.finish: return "appointment_conflict/"+post
+			prior.append({"start":at,"finish":finish})
+	return ""
+
+func appoint(actor: String, grant: Dictionary, now: int) -> bool:
+	var old: Dictionary = terms.get(actor,{})
+	if not valid_grant(grant,now,old.get("term",0)): return false
 	for post in grant.get("posts", []):
 		var current: String = holder(post, now)
 		if current != "" and current != actor:
@@ -91,13 +108,8 @@ func history_at(now: int) -> Dictionary:
 	for term in changes:
 		if not term is Dictionary or not term.get("actor") is String or not term.get("term") is int or not term.get("since") is int:
 			return {}
-		for field in ["posts","groups","rights","channels","contacts","fields"]:
-			if not term.get(field,[]) is Array:
-				return {}
 		var prior: Dictionary = current.get(term.actor,{})
-		if term.term <= prior.get("term",0) or term.since < prior.get("since",0) or term.since > now:
-			return {}
-		if not term.get("until",term.since + 1) is int or term.get("until",term.since + 1) <= term.since:
+		if not valid_grant(term,term.since,prior.get("term",0)) or term.since < prior.get("since",0) or term.since > now:
 			return {}
 		if not prior.is_empty():
 			known[term.actor][prior.term].end = term.since
@@ -115,6 +127,8 @@ func capture() -> Dictionary:
 func restore(state: Dictionary) -> bool:
 	if not state.get("terms") is Dictionary or not state.get("posts") is Dictionary or not state.get("directory") is Dictionary or not state.get("changes") is Array:
 		return false
+	for term in state.changes+state.terms.values():
+		if not term is Dictionary or not term.get("since") is int or not valid_grant(term,term.since,0): return false
 	for post in state.posts:
 		if not post in state.terms.get(state.posts[post], {}).get("posts", []):
 			return false

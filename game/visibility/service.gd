@@ -148,6 +148,12 @@ func _resolve(cut: Dictionary) -> String:
 	_tickets.clear()
 	return ""
 
+func end_display() -> Dictionary:
+	if _phase!="paused" or not available() or not _ports.settled.call(): return {"error":"display_unavailable"}
+	var view: Dictionary = _exports.end_display()
+	view.zones = _map.extraction.duplicate(true)
+	return view
+
 func available() -> bool:
 	return _live and (_due<0 or _ports.time.call().at<_due)
 
@@ -196,3 +202,15 @@ func close() -> void:
 	_tickets.clear()
 	_views = null
 	_clock = null
+
+# Only a result already released by X2 can enter the post-battle view.
+static func debrief(result: Dictionary) -> Dictionary:
+	if result.has("error") or not result.has("persons"): return result
+	var view := {"at":result.at,"reason":result.reason,"published":result.published.duplicate(true),
+		"takeover":result.takeover,"final":result.get("final",false),"persons":{},"revealed":{}}
+	for id in result.persons:
+		var row: Dictionary = result.persons[id]
+		view.persons[id] = {"outcome":row.outcome,"basis":row.basis}
+	for id in result.revealed:
+		view.revealed[id] = result.revealed[id]
+	return view

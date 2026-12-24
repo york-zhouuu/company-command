@@ -5,7 +5,7 @@ func manifest() -> Dictionary:
 	return {"id":"D2","opening_guard":true,"after":["D1","E4"],
 		"needs":["E2.action_proof","E3.action_proof","B1.action_proof","E2.read",{"name":"D1.reserve","version":2},"G6.method_terms","D1.action_cost","E4.assessment"],
 		"schema":schema,
-		"give":{"action_proof":[["E3","B2"],action_proof,1,true],"wait":[["D1"],wait_here],
+		"give":{"withdrawal":[["E3"],withdrawal],"action_proof":[["E3","B2"],action_proof,1,true],"wait":[["D1"],wait_here],
 			"feedback":[["B2"],feedback],
 			"movement":[["E3"],movement,3],
 			"media":[["B1","E3"],media,3,true],
@@ -14,6 +14,9 @@ func manifest() -> Dictionary:
 			"invalidate":[["H3"],invalidator]}}
 
 const Reservations = preload("reservations.gd")
+
+func withdrawal(key: String, ids: Array, cut: Dictionary) -> bool:
+	return parts.D2.withdrawal(key,ids,cut)
 
 func mount(_content: Dictionary) -> String:
 	parts.D2 = Reservations.new(take("D1.reserve"))
@@ -43,7 +46,7 @@ func media(use: String, caller: String):
 	return {}
 
 func resources(use: String) -> Dictionary:
-	return parts.D2.resources(use) if use in ["E3.vehicle","E3.equipment","signal"] else {}
+	return parts.D2.resources(use) if use in ["E3.walk","E3.vehicle","E3.equipment","signal"] else {}
 
 func assistance() -> Dictionary:
 	return parts.D2.assistance()

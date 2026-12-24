@@ -2,7 +2,6 @@ extends RefCounted
 const Projection = preload("projection.gd")
 const Conditions = preload("conditions.gd")
 const Corridor = preload("corridor.gd")
-const Track = preload("../world/trajectory.gd")
 var _probe
 var _facts: Callable
 var _grants
@@ -20,28 +19,6 @@ func _init(probe, issue: Callable, grants, purpose: String, point: Dictionary, p
 
 func _failure(status: String, source: String) -> Dictionary:
 	return {"status": status, "at": _point.at, "source": source}
-
-func _peers(motion: Dictionary, plans: Array) -> Dictionary:
-	var others := {}
-	var first: Dictionary = motion.samples.front()
-	for peer in plans:
-		if peer.get("actor") == motion.actor or peer.get("actor") in motion.get("participants", []):
-			continue
-		var path: Array = peer.get("samples", [])
-		if not Track.valid(path) or path.front().get("host") != first.get("host"):
-			continue
-		if path.front().at > motion.from or path.back().at < motion.to:
-			continue
-		var segment := Track.section(path, motion.from, motion.to)
-		# Distant motions are still covered by G3's final unplanned-path review.
-		var near := true
-		for knot in segment:
-			if first.point.distance_to(knot.point) + _profile.distance > _profile.radius:
-				near = false
-				break
-		if near:
-			others[peer.actor] = segment
-	return others
 
 func _measure(motion: Dictionary) -> Dictionary:
 	var facts = Projection.new(_facts, _grants, _point)
@@ -117,9 +94,9 @@ func _prefix(motion: Dictionary, full: Dictionary) -> Dictionary:
 	var acquisition: bool = full.status == "clear" and not full.boundaries.is_empty()
 	if full.status == "clear" and (not acquisition or motion.to - motion.from == 1):
 		return full
-	if full.get("at") == motion.from and not full.has("coverage"):
+	if full.status != "shorten" and full.get("at") == motion.from and not full.has("coverage"):
 		return full
-	if not acquisition and not full.status in ["partial", "blocked", "missing_basis", "conditional"]:
+	if not acquisition and not full.status in ["partial", "blocked", "missing_basis", "conditional", "shorten"]:
 		return full
 	var low: int = motion.from
 	var high: int = motion.to
@@ -142,6 +119,7 @@ func _prefix(motion: Dictionary, full: Dictionary) -> Dictionary:
 		confirmed.status = "boundary"
 		return confirmed
 	if confirmed.is_empty():
+		if stop.status=="shorten": return _failure("missing_basis","G3")
 		stop.at = motion.from
 		stop.erase("holds")
 		return stop
@@ -149,7 +127,7 @@ func _prefix(motion: Dictionary, full: Dictionary) -> Dictionary:
 	confirmed.limit = {"status": stop.status, "at": high, "reason": stop.get("reason", []), "source": stop.get("source", "E4")}
 	return confirmed
 
-func run(motion: Dictionary, plans: Array) -> Dictionary:
+func run(motion: Dictionary) -> Dictionary:
 	var candidates := Corridor.candidates(motion)
 	if candidates.paths.is_empty():
 		return _failure(candidates.decision, "E3" if _purpose == "sweep" else "D2")
@@ -157,7 +135,7 @@ func run(motion: Dictionary, plans: Array) -> Dictionary:
 	for path in candidates.paths:
 		var variant := motion.duplicate(true)
 		variant.samples = path
-		variant.others = _peers(variant, plans)
+		variant.erase("others")
 		var full := _measure(variant)
 		if full.status == "clear":
 			return _prefix(variant, full) if _purpose == "sweep" else full

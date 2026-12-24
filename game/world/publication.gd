@@ -1,6 +1,8 @@
 extends RefCounted
 ## Stage every independent group against the same committed input. A collision
 ## refuses the contending groups, never a winner chosen by iteration order.
+const Track = preload("trajectory.gd")
+const Releases = preload("releases.gd")
 const Data = preload("contract.gd")
 var _log
 var _rules
@@ -11,6 +13,43 @@ var _changes := {}
 var _answers := {}
 var _physical = null
 var _joint = {}
+var _flights := []
+
+func _reached(prediction: Dictionary) -> Dictionary:
+	var paths := {}
+	var final := {}
+	for group in _changes:
+		if _conflicts.has(group): continue
+		var batch: Dictionary = _changes[group]
+		paths.merge(batch.paths)
+		var effective: Dictionary = Track.reached(batch.paths) if prediction.get("interruptions",{}).has(group) else batch.patch
+		for id in effective:
+			var state: Dictionary = _world.project_space(effective[id])
+			if state.has("placement") and effective[id].get("service",{}).has("epoch"):
+				state.installation_epoch = effective[id].service.epoch
+			if not state.is_empty(): final.get_or_add(id,{}).merge(state,true)
+	if prediction.has("draft"):
+		var local = prediction.draft
+		paths.merge(local.transit)
+		# H2 edits, fractures and births are consequences of this same
+		# joint cut. They become contact candidates after publication.
+	return {"paths":paths,"final":final}
+
+# Movement is settled on the material that preceded the incoming contact.
+# The response can stop a transfer, never erase the reached prefix.
+func _flight_cut() -> String:
+	if _world.flight==null or not _world.flight.active(): return ""
+	var preview: Dictionary = _world.collective.compose(_world.cursor(),_changes,_conflicts)
+	if preview.has("error"): return preview.error
+	var reached := _reached(preview)
+	var resolved: Dictionary = _world.flight.resolve(_world.cursor(),reached)
+	if resolved.has("error"): return resolved.error
+	_flights = resolved.groups
+	for group in _flights:
+		var issue := _prepare(group)
+		if issue!="" or not _changes.has(group) or _conflicts.has(group):
+			return issue if issue!="" else "conflicting_flight"
+	return ""
 
 func _cohere() -> String:
 	if _world.collective==null:
@@ -18,6 +57,12 @@ func _cohere() -> String:
 	_joint = _world.collective.compose(_world.cursor(),_changes,_conflicts)
 	if _joint.has("error"):
 		return _joint.error
+	if _world.fields!=null and _world.fields.approaching(_world.cursor()):
+		var coverage: String = _world.fields.confirm_reached(_reached(_joint).paths)
+		if coverage!="": return coverage
+	if _world.flight!=null:
+		var response: String = _world.flight.materialize(_changes,_joint)
+		if response!="": return response
 	if not _joint.has("draft"):
 		return ""
 	_physical = _joint.draft
@@ -31,15 +76,7 @@ func _cohere() -> String:
 		# Keep the portion already travelled. A reservation redemption and
 		# the final host transition require a successful landing.
 		var batch: Dictionary = _changes[group]
-		var reached = {}
-		for id in batch.paths:
-			var end: Dictionary = batch.paths[id].back().duplicate()
-			end.erase("at")
-			var pose = end.get("pose")
-			end.erase("pose")
-			reached[id] = {"placement":end}
-			if pose!=null:
-				reached[id].pose = pose
+		var reached := Track.reached(batch.paths)
 		batch.patch = reached
 		batch.entries.clear()
 		batch.pulses.clear()
@@ -87,6 +124,11 @@ func _edit(group, staged: Dictionary, id: String, field: String, value) -> Strin
 	staged.touches.append([id, field])
 	return ""
 
+static func envelope(group: String,role: String,subject: String,part: int,portion: int,letter: Dictionary,seq: int,at: int) -> Dictionary:
+	var id := JSON.stringify([group,role,letter.recipient,portion])
+	return {"id":id,"subject":subject,"from":role,"recipient":letter.recipient,
+		"part":part,"portion":portion,"data":letter.data,"seq":seq,"at":at}
+
 func _prepare_part(group, part, staged: Dictionary) -> String:
 	var role: String = part.port.owner()
 	if not part.port.permits_message(group,part,_world.cursor()): return "expired_delivery"
@@ -98,6 +140,9 @@ func _prepare_part(group, part, staged: Dictionary) -> String:
 		for packet in part.contacts:
 			if not _owned(group,part,packet.target) or not _log.entities[packet.target].get("structure",{}).has("pieces"):
 				return "missing_material"
+			if packet.action.has("heating") and (role!="H5" or _world.fields==null or not _world.fields.owns(part)):
+				return "invalid_heating_issuer"
+			if packet.action.has("projectile") and (role!="H5" or not _world.partitioned(part.port)): return "invalid_material_issuer"
 			if not _world.collective.accepts(packet.action):
 				return "invalid_contact"
 			if _log.version(packet.target,"structure")>part.point.seq:
@@ -112,7 +157,7 @@ func _prepare_part(group, part, staged: Dictionary) -> String:
 	if part.valid_until >= 0 and part.valid_until < _world.now:
 		return "expired"
 	var transient: bool = not part.pulses.is_empty() and not part.sources.is_empty() and part.edits.is_empty() and part.entries.is_empty() and part.letters.is_empty()
-	if not transient and not _owned(group, part, part.subject) and not part.births.has(part.subject) and not (group==_physical and group.births.has(part.subject)) and part.acks.is_empty():
+	if not transient and not _owned(group, part, part.subject) and not part.births.has(part.subject) and not (group==_physical and group.births.has(part.subject)) and part.acks.is_empty() and not _world.independent_origin(part):
 		return "missing_subject"
 	if part.record.has("issues") and not _world.partitioned(part.port) and role not in ["E5","H4"]:
 		return "unissued_quantity"
@@ -216,7 +261,10 @@ func _prepare_part(group, part, staged: Dictionary) -> String:
 		var pulse: Dictionary = part.pulses[i].duplicate(true)
 		if pulse.id.is_empty() or (pulse.has("recipient") and not _owned(group, part, pulse.recipient)):
 			return "invalid_stimulus"
-		if not _world.can_stimulate(role, pulse) or (pulse.start < part.point.at and group!=_physical) or pulse.end < pulse.start or pulse.end > _world.now or pulse.radius < 0.0:
+		if pulse.has("collision") and (role!="H5" or not _world.partitioned(part.port) or not part.record.has("meetings")): return "unmeasured_collision"
+		var passage: bool = group in _flights and part==group and part.record.has("passage")
+		if (pulse.has("motion") or pulse.has("flow")) and not passage: return "unmeasured_signal"
+		if not _world.can_stimulate(role, pulse) or (pulse.start < part.point.at and group!=_physical and not passage) or pulse.end < pulse.start or pulse.end > _world.now or pulse.radius < 0.0:
 			return "invalid_stimulus"
 		if pulse.has("anchor"):
 			if pulse.anchor != part.subject or pulse.end != _world.now or not _log.entities.get(part.subject, {}).has("placement"):
@@ -241,9 +289,7 @@ func _prepare_part(group, part, staged: Dictionary) -> String:
 				return "missing_allocation"
 		if not _rules.routes[role].has(letter.recipient):
 			return "forbidden_delivery"
-		var id := JSON.stringify([group.key, role, letter.recipient, staged.mail.size()])
-		staged.mail.append({"id": id, "subject": part.subject, "from": role, "recipient": letter.recipient,
-			"part": staged.part, "portion": staged.mail.size(), "data": letter.data, "seq": _log.head + 1, "at": _world.now})
+		staged.mail.append(envelope(group.key,role,part.subject,staged.part,staged.mail.size(),letter,_log.head+1,_world.now))
 	for id in part.acks:
 		if _log.pending.get(id, {}).get("recipient") != role or _log.pending[id].subject != part.subject:
 			return "unknown_delivery"
@@ -273,6 +319,8 @@ func _prepare(group) -> String:
 			return "effect_conflict"
 		_answers[group] = {"status": "already_applied", "seq": prior.seq, "at": prior.at,
 			"effect": prior.result.ref.duplicate(), "root": prior.result.root.duplicate()}
+		if prior.result.has("releases"):
+			_answers[group].releases = prior.result.releases.duplicate(true)
 		if prior.result.has("physical"):
 			_answers[group].physical = prior.result.physical.duplicate(true)
 		return ""
@@ -293,7 +341,14 @@ func _prepare(group) -> String:
 		var issue := _prepare_part(group, part, staged)
 		if not issue.is_empty():
 			return issue
-	if not (_world.partitioned(group.port) and (group.record.get("stopped",0)>0 or not group.record.get("issues",{}).is_empty())) and staged.entries.is_empty() and staged.patch.is_empty() and staged.pulses.is_empty() and staged.mail.is_empty() and staged.ack.is_empty() and group!=_physical and not bundle.any(func(item): return not item.contacts.is_empty()):
+	var withdrawal := preload("departure.gd").read(bundle,_log.head+1,_world.now,_log,_world)
+	if withdrawal.has("error"): return withdrawal.error
+	if not withdrawal.is_empty():
+		if not _world.publishing_exit(group): return "unauthorized_extraction"
+		if not _world.exit_slots(bundle): return "unconfirmed_transit"
+		staged.departing = withdrawal.ids
+	var field_change: bool = _world.fields!=null and _world.fields.owns(group)
+	if not field_change and not (_world.partitioned(group.port) and (group.record.has("sampling") or group.record.get("stopped",0)>0 or not group.record.get("issues",{}).is_empty())) and staged.entries.is_empty() and staged.patch.is_empty() and staged.pulses.is_empty() and staged.mail.is_empty() and staged.ack.is_empty() and group!=_physical and not bundle.any(func(item): return not item.contacts.is_empty()):
 		return "empty_effect"
 	for id in staged.patch:
 		for field in staged.patch[id]:
@@ -303,6 +358,8 @@ func _prepare(group) -> String:
 				projected.merge(staged.patch[id],true)
 				if not constraint.call(projected):
 					return "inconsistent_quantity"
+	var release_error := Releases.authorize(staged,_log.entities,_world.now,_world)
+	if release_error!="": return release_error
 	var relation_error: String = _world.relations.stage(staged, _log.entities)
 	if not relation_error.is_empty():
 		return relation_error
@@ -363,6 +420,15 @@ func _defer_cut(reason: String, prior: Dictionary) -> void:
 		_changes.erase(group)
 		_answers[group] = {"status":"unsettled","deferred":true}
 
+# An exit is published on a successor round after paid work. Never
+# drop it after the physical owner has already computed the new loads.
+func _defer_departures() -> void:
+	var paid: bool = (_world.flight!=null and _world.flight.active()) or (_world.collective!=null and _world.collective.due(_world.now))
+	for group in _changes:
+		if not _changes[group].has("departing"): continue
+		if paid or _changes.keys().any(func(other): return not _changes[other].has("departing")):
+			_conflicts[group] = true
+
 func settle(groups: Array) -> Dictionary:
 	var equal := {}
 	var unique := {}
@@ -379,6 +445,7 @@ func settle(groups: Array) -> Dictionary:
 		var issue := _prepare(group)
 		if not issue.is_empty():
 			_answers[group] = {"status": issue}
+	_defer_departures()
 	# Rejecting a coupled move may leave its original volume occupied.
 	# Only a smaller set of contenders can require another spatial cut.
 	while not _changes.is_empty():
@@ -390,8 +457,19 @@ func settle(groups: Array) -> Dictionary:
 		if _changes.size() == candidates:
 			break
 	var prior_conflicts := _conflicts.duplicate()
-	var domain_error := _cohere()
+	var flying: bool = _world.flight!=null and _world.flight.active()
+	var domain_error := _flight_cut()
+	if domain_error=="": domain_error = _cohere()
+	# A single immediate reservation set can be retried only as a whole.
+	var immediate: bool = _world.flight!=null and _world.flight.immediate_batch(groups)
+	if immediate and domain_error=="" and groups.any(func(group):return not _changes.has(group) or _conflicts.has(group)):
+		domain_error = "incomplete_arrivals"
 	if not domain_error.is_empty():
+		if flying or immediate or (_world.fields!=null and _world.fields.approaching(_world.cursor())):
+			_world.collective.defer_cut(domain_error)
+			for group in groups:
+				if _changes.has(group): _answers[group] = {"status":"unsettled","deferred":true}
+			return _answers
 		_defer_cut(domain_error,prior_conflicts)
 	var entry := {"at": _world.now, "patch": {}, "paths": {}, "effects": {}, "mail": [], "ack": [], "pulses": []}
 	var edges := {}
@@ -454,16 +532,33 @@ func settle(groups: Array) -> Dictionary:
 			entry.effects[key].physical = consequence
 			_answers[source].physical = consequence.duplicate(true)
 	if not entry.effects.is_empty():
+		Releases.seal(entry,_log.entities)
 		var issue: String = _world.relations.apply(_log.entities, entry.patch, edges)
 		if issue.is_empty():
 			for pulse in entry.pulses:
 				if pulse.has("anchor"):
 					pulse.point = _at_publication(pulse.anchor, entry.patch)
+			for group in _answers:
+				if _answers[group].status!="applied" or not entry.effects.has(group.key): continue
+				var result: Dictionary = entry.effects[group.key]
+				if result.has("releases"):
+					_answers[group].releases = result.releases.duplicate(true)
 			_log.append(entry.duplicate(true))
+			for group in entry.effects.values():
+				if group.intent.front().record.has("extraction"):
+					_world.fields.withdraw(group.intent,entry.at)
 		else:
 			for group in _changes:
 				if _answers[group].status == "applied":
 					_answers[group] = {"status": issue}
+	if flying:
+		if _flights.any(func(item): return _answers[item].status!="applied"):
+			_world.collective.defer_cut("unconfirmed_flight")
+			for group in groups:
+				if _changes.has(group): _answers[group] = {"status":"unsettled","deferred":true}
+			return _answers
+		_world.flight.accept(_flights,_answers)
+		for group in _flights: _answers.erase(group)
 	if _physical!=null:
 		_world.collective.accept(_answers[_physical])
 		_answers.erase(_physical)
@@ -477,12 +572,7 @@ func settle(groups: Array) -> Dictionary:
 # Relations were resolved as one group above. For a concurrent retirement
 # the last physical placement remains the site of the instantaneous effect.
 func _at_publication(id: String, patch: Dictionary) -> Vector3:
-	var position := Vector3.ZERO
-	while not id.is_empty():
-		var placement: Dictionary = patch.get(id, {}).get("placement", _log.entities.get(id, {}).get("placement"))
-		position = placement.get("basis", Basis.IDENTITY) * position + placement.point
-		id = placement.get("host", "")
-	return position
+	return Releases.pose(_log.entities,patch,id).origin
 
 func _same(a, b) -> bool:
 	if a.others.size() != b.others.size() or not _world.issued(a.port) or a.identity() != b.identity():

@@ -69,6 +69,7 @@ static func projection(root: String,k: String,spec: Dictionary,state: Dictionary
 	var clear: bool = s.open and not trapped
 	if p.has("passage"):
 		var link: Dictionary = p.passage.duplicate(true)
+		link.erase("exterior")
 		link.open = clear or s.remaining<=0
 		link.width = maxf(0.0,link.width-s.strain) if not s.free else link.width
 		link.key = identity(root,k)

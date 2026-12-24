@@ -4,7 +4,8 @@ const Edition = preload("../runtime/edition.gd")
 
 func manifest() -> Dictionary:
 	return {"id":"B2","after":["G3","D2"],
-		"needs":["E2.action_proof","D2.action_proof","E3.action_proof","E2.senses","E2.point","E2.observation","E2.surface","G6.geometry","G6.visibility","D2.feedback","E3.feedback","B1.heard","G3.sync"],
+		"needs":["E2.action_proof","D2.action_proof","E3.action_proof",{"name":"E2.senses","version":2},"E2.point",
+			{"name":"E2.observation","version":2},{"name":"E2.surface","version":2},"G6.visibility","D2.feedback","E3.feedback","B1.heard","G3.sync"],
 		"schema":schema,"history":service.history,
 		"import_prior":import_prior,
 		"give":{"action_proof":[["B3"],action_proof,1,true],"profile":[["E3","D1","B3"],_observers.profile],
@@ -22,11 +23,10 @@ var _grants = preload("../runtime/credentials.gd").new()
 
 func mount(content: Dictionary) -> String:
 	parts.B2 = service
-	var error: String = _observers.open(take("E2.senses"),content)
-	if error != "": return error
-	error = _observers.bind_geometry(take("G6.geometry"))
-	if error != "": return error
-	_access = take("E2.observation",[_observers.light_at])
+	var error: String = _observers.open(take("E2.senses"),take("E2.point"))
+	if error!="": return error
+	_access = take("E2.observation",[_observers.light_at,_observers.ranges])
+	if _access.is_empty(): return "E2/missing_observation"
 	queue.after_settlement(_observe)
 	return service.install(_reader,queue.bind("B2",service),content.get("modules",{}).get("B2",{}),restoring)
 
@@ -40,17 +40,17 @@ func ready() -> String:
 	if not surface.is_valid(): return "B2/missing_surface"
 	if not heard.is_valid(): return "B2/missing_receipt"
 	return service.connect_owners(settings.rules,surface,{"heard":heard,"point":ports["E2.point"],"attendance":_observers.attendance,
-		"conditions":_observers.conditions,"windows":_observers.windows,
-		"G3":_observers.observe.bind(_access.observe),"D2":_access.feedback.bind(take("D2.feedback")),
+		"conditions":_observers.conditions,"windows":_observers.windows,"begin":_access.begin,"finish":_access.finish,"changed":_access.changed,
+		"G3":_access.observe,"D2":_access.feedback.bind(take("D2.feedback")),
 		"E3":_access.feedback.bind(take("E3.feedback"))})
 
 func _reader(request: Dictionary):
-	var approved = _observers.approve(request)
+	var approved = _observers.approve(request,take("E2.point"))
 	return _access.reader.call(approved) if approved is Dictionary else null
 
 func _observe(cut: Dictionary, serial: int) -> String:
 	var error: String = take("G3.sync")
-	if error == "": error = _observers.refresh()
+	if error == "": error = _observers.refresh(cut)
 	return service.observe_boundary(cut,serial) if error == "" else error
 
 func actors() -> Array:
@@ -99,9 +99,9 @@ func schema() -> Dictionary:
 func import_prior(saved: Dictionary, _versions: Dictionary, _storage) -> Dictionary:
 	if saved.owners.get("B2",{}).has("legacy_boundary"): return {}
 	if saved.owners.has("B2"): return saved
-	if saved.agenda.has("round") or saved.owners.has("E3.attention"): return {}
+	if saved.agenda.has("round"): return {}
 	saved.owners.B2 = {"legacy_boundary":true}
-	saved.owners["E3.attention"] = {}
+	saved.empty_evidence["E3.attention"] = "B2"
 	return saved
 
 func collect() -> void:
@@ -122,7 +122,7 @@ func reconcile(_records: Dictionary, point: Dictionary) -> String:
 				if not row.has(field): continue
 				var trace: Dictionary = row[field]
 				if not trace.has_all(["action","step","version"]): return "unknown_trace"
-				if field=="action_trace" and trace.action.begins_with("joint/"):
+				if field=="action_trace" and (trace.action.begins_with("joint/") or trace.action.begins_with("E3.walk/")):
 					var source := "D2" if trace.get("outcome") in ["blocked","waiting"] else "E3"
 					if not take(source+".action_proof",[point,{"actor":actor,"trace":trace}]): return "motion_feedback"
 				else:

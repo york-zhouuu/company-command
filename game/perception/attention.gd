@@ -61,20 +61,30 @@ func _pool(cues: Array) -> Array:
 		# Keep simultaneous visual evidence within B2. Merging a flash and the
 		# visible operator into one impression must not erase their attribution.
 		if cue.sense=="light" and cue.source=="direct" and cue.proof[0] in ["pulse","surface"]:
-			cue.visual = [{"proof":cue.proof,"place":cue.location,"features":cue.features.duplicate()}]
-		var key := JSON.stringify([cue.sense, cue.region])
+			cue.visual = [{"ticket":cue.ticket,"proof":cue.proof,"place":cue.location,"features":cue.features.duplicate()}]
+		if cue.has("stream") and cue.experience=="shock": cue.shocks = [cue.stream]
+		# A layer and a surface cannot lend one another a location ticket.
+		var key := JSON.stringify([cue.sense, cue.region,"medium"]) if cue.proof[0]=="medium" else JSON.stringify([cue.sense, cue.region])
 		# Samples at the same resolution are one impression. Never reveal
 		# object counts from pieces or traces that cannot be separated.
 		var prior: Dictionary = groups.get(key, {})
 		if prior.is_empty():
-			cue.track = key
-			cue.duration = cue.to - cue.from
+			cue.track = cue.get("stream",key)
+			cue.duration = cue.to - cue.from + int(cue.get("integral",false))
 			groups[key] = cue
 			continue
 		for field in ["action_trace","signal_cue"]:
 			if prior.get(field)!=cue.get(field): prior.erase(field)
-		var overlap := maxi(0, mini(prior.to, cue.to) - maxi(prior.from, cue.from))
-		prior.duration += maxi(0, cue.to - cue.from - overlap)
+		if cue.has("shocks"): prior.get_or_add("shocks",[]).append_array(cue.shocks)
+		if cue.has("stream") and not prior.has("stream") and not prior.has("multiple_streams"):
+			prior.stream = cue.stream
+			prior.track = cue.stream
+		elif cue.has("stream") and prior.get("stream")!=cue.stream:
+			prior.erase("stream")
+			prior.multiple_streams = true
+			prior.track = key
+		# All cues in this competition have the same slice endpoints.
+		prior.duration = maxi(prior.duration,cue.to-cue.from+int(cue.get("integral",false)))
 		prior.from = mini(prior.from, cue.from)
 		prior.to = maxi(prior.to, cue.to)
 		prior.level = maxf(prior.level, cue.level)
@@ -109,6 +119,11 @@ func _rank(cue: Dictionary) -> void:
 	cue.invested = duration + cue.duration
 	cue.cost = _p.channels[cue.sense].cost
 	cue.sudden = cue.original[0] == cue.from and cue.level >= _p.capture and held.get("level", 0) < _p.capture
+	if cue.has("stream"):
+		var levels: Dictionary = _state.get_or_add("stream_levels",{})
+		var level: Dictionary = levels.get(cue.track,{})
+		cue.sudden = cue.level>=_p.capture and (level.get("to",-1)+1!=cue.from or level.get("level",0)<_p.capture)
+		levels[cue.track] = {"level":cue.level,"to":cue.to}
 	cue.priority = 3 if cue.sudden else (2 if duration > 0 else (1 if cue.focus.get("sense") == cue.sense else 0))
 	cue.score = [cue.priority, cue.level, duration, cue.alignment]
 
@@ -117,6 +132,19 @@ static func _before(a: Dictionary, b: Dictionary) -> bool:
 		if a.score[i] != b.score[i]:
 			return a.score[i] > b.score[i]
 	return false
+
+# A time slice uses the sample that closed its portion of the exposure.
+# Sample boundaries themselves do not create new attention opportunities.
+static func _portion(cue: Dictionary, right: int) -> Dictionary:
+	if not cue.has("frames"): return cue.duplicate(true)
+	var part := cue.duplicate()
+	part.erase("frames")
+	var frames: Array = cue.frames
+	var index := frames.bsearch_custom(right,func(frame, at): return frame.to < at)
+	if index < frames.size():
+		part.ticket = frames[index].ticket
+		part.proof = frames[index].proof
+	return part.duplicate(true)
 
 func resolve(cues: Array, now: int, awake: bool) -> void:
 	# A sudden sound may take the rest of an utterance, never its past.
@@ -141,7 +169,7 @@ func resolve(cues: Array, now: int, awake: bool) -> void:
 			continue
 		var portion := []
 		for cue in active:
-			var slice: Dictionary = cue.duplicate(true)
+			var slice := _portion(cue,right)
 			slice.from = left
 			slice.to = right
 			slice.original = [cue.from, cue.to]
@@ -149,6 +177,8 @@ func resolve(cues: Array, now: int, awake: bool) -> void:
 				slice.features = slice.features.filter(func(f): return not f.has("end") or f.end >= left and f.end <= right)
 			portion.append(slice)
 		_compete(portion, now)
+	for stream in _state.get("stream_levels",{}).keys():
+		if _state.stream_levels[stream].to<now or not awake: _state.stream_levels.erase(stream)
 	if not awake:
 		_state.held.clear()
 		_state.recover = 0
@@ -218,20 +248,20 @@ func _compete(cues: Array, now: int) -> void:
 			var material := {"from": cue.from, "to": cue.to, "formed": cue.to, "available": now, "sense": cue.sense, "source": cue.source,
 				"location": cue.location, "features": details, "limits": ["sampled_only"] if not details.is_empty() else ["unresolved"], "resolution": "impression" if details.is_empty() else "partial"}
 			var visual := []
-			if cue.source=="direct" and cue.get("visual",[]).size()>1:
+			if cue.source=="direct" and cue.has("visual") and not cue.get("related",[]).is_empty():
 				for sample in cue.visual:
 					for f in sample.features:
 						if f.exposure>cue.invested or f.kind in ["instrument","contact_marker","travel","relative_shift"]: continue
 						if details.any(func(detail): return detail.kind==f.kind and detail.value==f.value):
-							visual.append({"proof":sample.proof,"place":sample.place})
+							visual.append({"ticket":sample.ticket,"proof":sample.proof,"place":sample.place})
 							break
 			if cue.has("action_trace") and details.any(func(d):return d.kind in ["sensation","finding","travel","movement_ended"]):
 				material.action_trace = cue.action_trace.duplicate(true)
 			if cue.has("signal_cue") and cue.source=="direct" and cue.get("related",[]).is_empty() and details.any(func(d):return d.kind=="gesture" and d.value==cue.signal_cue.signal):
 				if not cue.signal_cue.has("slot") or details.any(func(d):return d.kind=="pointing" and d.value==cue.signal_cue.get("direction")):
 					material.signal_cue = cue.signal_cue.duplicate(true)
-			noticed.append({"visual":visual,"exposed":cue.get("exposed",[]),"heard":cue.get("heard",[]),"contacts":contacts,"contact": cue.get("contact", cue.original), "material": material, "proof": cue.proof, "related": cue.get("related", []),
-				"cause": cue.cause, "experience": cue.experience, "degree": "strong" if cue.level >= _p.capture else "felt"})
+			noticed.append({"ticket":cue.get("ticket"),"visual":visual,"exposed":cue.get("exposed",[]),"heard":cue.get("heard",[]),"contacts":contacts,"contact": cue.get("contact", cue.original), "material": material, "proof": cue.proof, "related": cue.get("related", []),
+				"cause": cue.cause, "shocks":cue.get("shocks",[]), "experience": cue.experience, "degree": "strong" if cue.level >= _p.capture else "felt"})
 			available -= cue.cost
 		i = j
 	for key in _state.held:

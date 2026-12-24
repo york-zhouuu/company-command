@@ -135,58 +135,5 @@ static func interpret(book: Dictionary, s: Dictionary, packet: Dictionary, args:
 			 "context":args.get("context",""),"relation":args.get("relation","")})
 	return {"status":"accepted","id":id,"receipt":data.receipt,"version":book.revision}
 
-static func processing(book: Dictionary, s: Dictionary, op: String, args: Dictionary, packet: Dictionary, now: int, available: bool) -> Dictionary:
-	var view: Dictionary = packet.view
-	if s.role != "X3" and op == "organize" and not args.has("operation"):
-		if not available or not "organize" in s.permissions:
-			return {"status":"original","material":view}
-		var until := mini(view.until,args.get("until",view.until))
-		if until <= now:
-			return {"status":"expired"}
-		var request := {"id":Vault.identity(),"status":"queued","package":view.package,"until":until,"at":now,
-			"owner":packet.owner,"term":s.term,"generation":s.generation,"external":"external" in s.permissions}
-		book.processing[request.id] = request
-		return {"status":"queued","operation":request.id,"until":until}
-	var operation: String = args.get("operation","")
-	if s.role == "X3" and op == "organize" and operation == "":
-		for waiting in book.processing.values():
-			if waiting.status == "queued" and waiting.package == view.package:
-				operation = waiting.id
-				break
-	var job: Dictionary = book.processing.get(operation,{})
-	if job.get("package") != view.package or job.generation != s.generation or job.until <= now:
-		return {"status":"unavailable"}
-	if op == "cancel":
-		job.status = "cancelled"
-	if s.role != "X3" or job.status in ["expired","cancelled","adopted","original"]:
-		return {"status":job.status,"material":job.get("material",view)}
-	if op == "organize" and job.status == "queued":
-		if args.get("external",false) and (not job.external or "external" not in s.permissions):
-			return {"status":"forbidden"}
-		job.status = "claimed"
-		job.claimed = Vault.identity()
-		return {"status":"claimed","claim":job.claimed,"operation":job.id,"until":job.until,"material":view}
-	if op != "result" or job.status != "claimed" or args.get("claim") != job.claimed:
-		return {"status":"unavailable"}
-	var input := false
-	for r in book.receipts:
-		if r.id == args.get("receipt") and r.owner == Materials.key(s) and r.package == view.package and r.outcome == "input" and r.claim == job.claimed and r.at >= job.at:
-			input = packet.versions.keys().all(func(ref): return ref in r.refs)
-	var order: Array = args.get("order",[])
-	# Extractive results can reorder evidence, never manufacture a qualifier.
-	if not input or order.size() != packet.versions.size() or not packet.versions.keys().all(func(ref): return ref in order):
-		job.status = "original"
-		return {"status":"original"}
-	var by_id := {}
-	for item in view.items:
-		by_id[item.id] = item
-	var result := view.duplicate(true)
-	result.items = order.map(func(ref): return by_id[ref])
-	result.text = "\n".join(PackedStringArray(result.items.map(func(item): return Materials.describe(item))))
-	job.status = "adopted"
-	job.material = result
-	job.receipt = args.receipt
-	return {"status":"adopted"}
-
 static func changed(book: Dictionary, packet: Dictionary) -> bool:
-	return packet.get("closed",false) or packet.versions.keys().any(func(id): return book.rows[id].revision != packet.versions[id])
+	return packet.get("closed",false) or Materials.dependencies(book,packet).status!="current"

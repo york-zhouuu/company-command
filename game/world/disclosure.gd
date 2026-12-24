@@ -9,50 +9,43 @@ var _edition = preload("../runtime/edition.gd").new()
 func _init(world) -> void:
 	_world = world
 
-# A fire contribution belongs to the same accepted E3 step as its E5
-# emission. The item alone says nothing about a particular operator.
-static func _operator(effect: Dictionary, gear: String) -> String:
-	var action := ""
-	for part in effect.intent:
-		if part.owner=="E5" and part.subject==gear and part.record.has("emission"):
-			action = part.record.emission.id
-	if action!="":
+# Only E2's sealed output links an actual emission to its E3 operator.
+# The slot belongs to the emitting contribution, never to an aim alone.
+static func _operator(effect: Dictionary, producer: Dictionary) -> String:
+	if producer.owner!="E5" or not producer.record.has("projectile_output"): return ""
+	var output: Dictionary = producer.record.projectile_output
+	for issued in effect.get("releases",{}).values():
+		if issued.subject!=producer.subject or issued.ordinal!=output.ordinal or issued.id!=output.id: continue
 		for part in effect.intent:
-			if part.owner=="E3" and part.key==action and part.record.has("team"):
+			if part.owner!="E3" or part.key!=issued.id: continue
+			var aim: Dictionary = part.record.get("aim",{})
+			if aim.get("operator")==part.subject and aim.get("operation")==issued.operation and part.subject in part.record.get("team",[]):
 				return part.subject
 	return ""
 
-func observe(observer: String, proof: Array, impression: Dictionary, exposed: Array, rules: Dictionary) -> Dictionary:
-	if proof.is_empty() or proof[0] not in ["surface","pulse"]: return {}
-	var source := ""
-	var part := ""
+func observe(sample: Dictionary, impression: Dictionary, exposed: Array, rules: Dictionary) -> Dictionary:
+	var source: String = sample.get("subject","")
+	var part: String = sample.get("part","")
 	var exchange := false
-	var basis := {}
-	if proof[0]=="surface":
-		basis = {"run":_world.run,"at":proof[3],"seq":proof[2]}
-		source = proof[1][0]
-		part = proof[1][1]
-	else:
-		var event: Dictionary = _world.entry(proof[1][0])
+	var basis: Dictionary = sample.basis
+	if sample.has("ref"):
+		var event: Dictionary = _world.entry(sample.ref[0])
 		if event.is_empty(): return {}
-		var pulse: Dictionary = event.pulses[proof[1][1]]
+		var pulse: Dictionary = event.pulses[sample.ref[1]]
 		if pulse.has("recipient") or pulse.data.has("sentence") or pulse.data.has("interrupted") or pulse.data.has("contact"): return {}
-		basis = _world.point_at(impression.to)
 		for effect in event.effects.values():
 			if effect.ref!=pulse.effect: continue
 			var producer: Dictionary = effect.intent[pulse.branch[-2]]
+			if producer.owner=="H5": continue
 			source = producer.subject
-			if producer.owner=="E5" and producer.record.has("emission"):
-				var operator := _operator(effect,source)
-				if operator!="":
-					source = operator
-					exchange = impression.sense=="light"
-			elif producer.owner=="E3":
-				exchange = producer.record.get("outward")=="fire" and impression.sense=="light"
+			var operator := _operator(effect,producer)
+			if operator!="":
+				source = operator
+				exchange = impression.sense=="light"
 	var location := {}
 	var patch := {}
 	var sensed: Dictionary = impression.location
-	var pose: Dictionary = _world.location(observer,basis)
+	var pose: Dictionary = sample.frame
 	if not sensed.is_empty() and not pose.is_empty():
 		var step := maxf(rules.step,sensed.error)
 		var offset: Vector3 = pose.basis*sensed.relative
@@ -65,8 +58,8 @@ func observe(observer: String, proof: Array, impression: Dictionary, exposed: Ar
 				if row.has("structure"):
 					var samples := []
 					for point in exposed:
-						var sample: Vector3 = point.snapped(Vector3.ONE*step)
-						if not samples.has(sample): samples.append(sample)
+						var hit: Vector3 = sample.points[point].snapped(Vector3.ONE*step)
+						if not samples.has(hit): samples.append(hit)
 					patch = {"seq":basis.seq,"at":basis.at,"version":row.geometry.version,
 						"entity":source,"part":part,"samples":samples,"error":step}
 	return {"subject":source,"part":part,"engaged":exchange,"location":location,"patch":patch}
@@ -74,13 +67,12 @@ func observe(observer: String, proof: Array, impression: Dictionary, exposed: Ar
 func _commit(event: Dictionary) -> void:
 	for effect in event.effects.values():
 		for part in effect.intent:
-			if part.owner=="E5" and part.record.has("emission"):
-				var operator := _operator(effect,part.subject)
-				if operator!="":
-					_acts[operator] = {"action":"fire","from":event.at,"to":event.at,"ended":true}
+			var operator := _operator(effect,part)
+			if operator!="":
+				_acts[operator] = {"action":"fire","from":event.at,"to":event.at,"ended":true}
 			if part.owner!="E3": continue
 			var action: Dictionary = part.get("record",{})
-			if action.get("outward") not in ["motion","rescue","fire"]: continue
+			if action.get("outward") not in ["motion","rescue"]: continue
 			var stopped: bool = effect.get("physical",{}).has("stopped")
 			var finish: int = mini(event.at,action.to)
 			if finish<action.from: continue
@@ -114,13 +106,39 @@ func outward(scope: Dictionary, links: Dictionary, cut: Dictionary, step: float,
 	return _edition.port()
 
 func fact(condition: Dictionary, cut: Dictionary) -> Dictionary:
+	if cut!=_world.cursor(): return {}
 	var id: String = condition.subject
 	var row: Dictionary = _world.row_at(id,cut)
-	if row.is_empty() or _world.missing(): return {}
+	if _world.missing(): return {}
+	var exit := {}
+	if not row.is_empty() and not row.get("present",false):
+		exit = _world.departure(id,cut)
+		if exit.has("error"): return {}
+	if condition.kind=="extracted":
+		var matches: bool = not exit.is_empty()
+		if matches and condition.has("zone"): matches = condition.zone==exit.action.get("zone")
+		return {"met":matches and exit.at==cut.at,"at":cut.at,"seq":exit.seq if matches else cut.seq,
+			"event":{"seq":exit.seq,"at":exit.at} if matches else {}}
+	if row.is_empty(): return {}
+	var value := _match_row(condition,cut,row)
+	if value.is_empty() or exit.is_empty(): return value
+	value.event = {"seq":exit.seq,"at":exit.at}
+	if exit.at!=cut.at: return value
+	var prior := {"run":cut.run,"seq":exit.seq-1,"at":exit.at}
+	var source: Dictionary = _world.row_at(id,prior)
+	if not source.get("present",false): return {}
+	var before := _match_row(condition,prior,source)
+	if before.is_empty() or _world.missing(): return {}
+	value.before = before
+	value.exit_seq = exit.seq
+	return value
+
+func _match_row(condition: Dictionary, cut: Dictionary, row: Dictionary) -> Dictionary:
+	var id: String = condition.subject
 	var result: bool = row.get("present",false)
 	match condition.kind:
 		"zone":
-			var pose: Dictionary = _world.location(id,cut)
+			var pose: Dictionary = _world.location(id,cut) if result else {}
 			if result and pose.is_empty(): return {}
 			result = result and condition.bounds.has_point(pose.point)
 		"structure","functions","hull","passage","pose":

@@ -53,4 +53,4 @@ E1 为登记消费 `B4` 的正式所有者交 `resources.B4.call(operation, args
 
 普通存档按整点材料固化，续玩换运行代与分支，旧引用、续页和镜头票不再授权。恢复时按同一来源基线接续，既往声音不补播。旧档仅在能证明没有在用的玩家联系、任务、消息或待辨认依据时接续，未知的历史显示未记录，缺少连续依据拒绝该候选。
 
-`Battle.finish("rules")` 要求目标已结清。`finish("abandon")` 正式放弃。无参 `finish()` 在任务未结时按放弃处理。暂存、暂停和退出不视为正式结束。结束成功后 `save` 保存封存档，`load_slot(path,true)` 仅接收该档。所有全局用途按终局证明、对局、分支、版本与时点核对，不能用全局事实回填玩家视野。
+`Battle.request_finish("rules")` 只接受已公开关闭的必要目标，`request_finish("abandon")` 请求放弃。只展示 B4 已有的 A1 信息和授权区域。用 `confirm_finish(token)` 确认或 `cancel_finish(token)` 取消。暂存、暂停和退出不视为正式结束。结束成功后 `save` 保存封存档，`load_slot(path,true)` 仅接收该档。所有全局用途按终局证明、对局、分支、版本与时点核对，不能用全局事实回填玩家视野。

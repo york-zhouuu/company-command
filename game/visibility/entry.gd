@@ -1,9 +1,10 @@
 extends "../runtime/participant.gd"
 
 func manifest() -> Dictionary:
-	return {"id":"B4","after":["D4"],
-		"needs":["C2.player","G6.visibility","E2.point","E2.outward","B1.contacts","B2.exterior","B3.briefing","D1.choices","D4.goals","D5.board","D5.restrictions","H2.surface"],
-		"check":["E2","D4","D5","B3","B1","B2"],"history":service.history,
+	return {"id":"B4","after":["D4"],"roles":["end_display"],
+		"needs":["E1.opening","C2.player","G6.visibility","E2.point","E2.outward","B1.contacts","B2.exterior","B3.briefing","D1.choices","D4.goals","D5.board","D5.restrictions","H2.surface"],
+		"check":[{"source":"E2","version":1,"use":"motion","fields":["motion"],"request":_motion_request},"D4","D5","B2",{"source":"B3","version":1,"use":"briefing","fields":["briefing"]},
+			{"source":"B1","version":1,"use":"reports","fields":["reports","coverage"]}],"history":service.history,
 		"import_prior":import_prior,
 		"give":{"available":[["D5"],service.available],
 			"changed":[["D5"],service.changed],
@@ -23,12 +24,17 @@ func mount(_content: Dictionary) -> String:
 	if restoring and previous.get("B4",{}).get("legacy",false) != true and previous.get("B4",{}).get("branch") != source_branch:
 		return "foreign_branch"
 	parts.B4 = service
-	var error: String = service.install(queue.bind("B4",service),take("G6.visibility"),{
+	var content: Dictionary = take("G6.visibility")
+	content.map.extraction = take("E1.opening").zones
+	var error: String = service.install(queue.bind("B4",service),content,{
 		"directory":take("C2.player"),"contacts":take("B1.contacts"),"reports":ports["B3.briefing"],
 		"orders":ports["D5.board"],"restrictions":ports["D5.restrictions"],"goals":ports["D4.goals"],
 		"surface":ports["H2.surface"],"outward":take("E2.outward"),"exterior":take("B2.exterior"),
 		"time":ports["E2.point"],"settled":queue.public_boundary,"authority":take("D1.choices")},branch)
 	return error
+
+func end_display() -> Dictionary:
+	return service.end_display()
 
 func ready() -> String:
 	queue.after_settlement(service.advance,"display","D4.goals")
@@ -46,6 +52,9 @@ func proof(saved: Dictionary) -> Dictionary:
 	_scope = saved.B4.scope
 	_contact = saved.B4.contact_revision
 	return {"adopted":_adopted,"baseline":_baseline,"contact":_contact,"scope":_scope}
+
+func _motion_request() -> Dictionary:
+	return {} if _import_opening and stage=="preparing" else {"scope":_scope}
 
 func reconcile(inputs: Dictionary,_cut: Dictionary) -> String:
 	if _import_opening and stage=="preparing": return ""
@@ -69,13 +78,12 @@ func import_prior(saved: Dictionary, _versions: Dictionary, _storage) -> Diction
 	var modules: Dictionary = saved.content.get("modules",{})
 	if modules.get("E1",{}).get("player_post","")!="" or not modules.get("D5",{}).get("initial",[]).is_empty() or not modules.get("D4",{}).get("objectives",[]).is_empty(): return {}
 	for id in ["D1.command","E2.disclosure","D3","D4","D5"]:
-		if saved.owners.has(id): return {}
+		saved.empty_evidence[id] = "B4"
 	var messages: Dictionary = saved.owners.get("B1",{})
 	if not messages.get("working",{}).is_empty() or not messages.get("waiting",[]).is_empty(): return {}
 	if not messages.get("sharing",{}).get("latest",{}).is_empty() or not messages.get("records",{}).get("originals",{}).is_empty(): return {}
 	for book in saved.owners.get("B2",{}).get("books",{}).values():
 		if not book.get("contacts",{}).is_empty(): return {}
-	saved.approved_empty.append_array(["D1.command","E2.disclosure","D3","D4","D5"])
 	saved.opening_boundary = true
 	saved.owners.B4 = {"legacy":true}
 	return saved

@@ -3,35 +3,69 @@ extends RefCounted
 const Vault = preload("../runtime/vault.gd")
 var appointments
 var reader
-var store
-var campaign := ""
+var _source: Callable
+var _deployed := []
+var _own := []
+var _returning := []
+var _requested := []
+var start := 0
 var profiles := {}
 var command := []
 var documents := {}
 var directory := {}
-var prior := {}
-var continuity := {}
+var _pending := {}
+var _available := []
 var log := []
 
-func configure(settings: Dictionary, source, roster, archive) -> String:
+func configure(settings: Dictionary, source, roster, source_records: Callable, deployed: Array, restoring: bool, own: Array, returning: Array) -> String:
 	reader = source
 	appointments = roster
-	store = archive
+	_source = source_records
+	_deployed = deployed
+	_own = own
+	_returning = returning
 	profiles = settings.get("memory",{}).duplicate(true)
 	command = settings.get("command_posts",[]).duplicate()
-	campaign = settings.get("campaign","")
+	if settings.get("continuity",{})!={} and not restoring: return "unproven_continuity"
+	if restoring: return ""
 	for entry in settings.get("records",[]):
 		if not entry is Dictionary or not publish(entry,0):
 			return "invalid_personal_file"
-	for person in settings.get("continuity",{}):
-		var ticket: Dictionary = settings.continuity[person]
-		if campaign == "" or not ticket.has("battle") or not ticket.has("key"):
-			return "missing_continuity_grant"
-		var row: Dictionary = store.chunk.call(ticket.battle,ticket.key)
-		if row.get("format") != "settled-memory/1" or row.campaign != campaign or row.person != person or not row.get("experiences") is Array:
-			return "foreign_continuity"
-		prior[person] = row.experiences
+	return "" if not _source.is_valid() else _fetch(_own,false)
+
+func scope() -> Dictionary:
+	return {"deployed":_requested,"roster":_own,"hosts":{}}
+
+func _fetch(ids: Array, resuming: bool) -> String:
+	_requested = ids
+	var selected: Dictionary = _source.call()
+	_requested = []
+	if selected.has("error"): return selected.error
+	start = selected.start
+	if resuming:
+		_available = selected.available
+		for id in _returning:
+			if id not in _available: return "missing_personal_history/"+id
+	for id in ids:
+		var row: Dictionary = selected.records[id]
+		if not resuming and row.status=="unseen" and id not in _returning: continue
+		if row.status!="found" or row.version!=2 or row.destination!="party" or row.data.get("person")!=id:
+			return "invalid_continuity"
+		_pending[id] = {"profile":profiles.get(id,""),"data":row.data,"at":row.at,"start":start}
 	return ""
+
+func pending(adopted: Array) -> Dictionary:
+	for person in _available:
+		if not _pending.has(person) and person not in adopted: return {"error":"missing_continuity"}
+	_available = []
+	var required := {}
+	for id in _deployed: required[id] = profiles.get(id,"")
+	return {"records":_pending.duplicate(),"profiles":required}
+
+func consume(person: String) -> Dictionary:
+	var original: Dictionary = _pending.get(person,{})
+	_pending.erase(person)
+	return original
 
 func grant(actor: String, now: int) -> Dictionary:
 	var row: Dictionary = reader.call(actor).read(actor,["identity"]).get("facts",{})
@@ -41,6 +75,28 @@ func grant(actor: String, now: int) -> Dictionary:
 	return {"person":row.identity,"profile":profiles.get(row.identity,""),"term":term.get("term",0),
 		"until":term.get("until",9223372036854775807),"posts":term.get("posts",[]).duplicate(),
 		"command":command,"channels":term.get("channels",[]).duplicate()}
+
+static func _valid_maps(input: Dictionary) -> bool:
+	if not input.get("maps",{}) is Dictionary: return false
+	for index in input.get("maps",{}):
+		if not index is int or index < 0 or index >= input.get("parts",[]).size():
+			return false
+		if not input.maps[index] is Array: return false
+		for detail in input.maps[index]:
+			if not detail is Dictionary or detail.get("kind") not in ["anchor","connection","area"] or not detail.get("value") is Dictionary:
+				return false
+			var feature: Dictionary = detail.value
+			if feature.has("exit_zone") or (detail.kind=="anchor" and preload("../resources/extraction_catalog.gd").reserved(feature.get("id"))):
+				return false
+			if not feature.get("id") is String:
+				return false
+			if detail.kind == "anchor" and (not feature.get("aliases",[]) is Array or feature.has("point") and (not feature.point is Vector3 or not feature.has("frame") or not feature.has("floor") or not feature.has("error"))):
+				return false
+			if detail.kind == "connection" and (not feature.get("from") is String or not feature.get("to") is String):
+				return false
+			if detail.kind == "area" and (not feature.get("bounds") is AABB or not feature.get("anchors") is Array or not feature.has("frame") or not feature.has("floor")):
+				return false
+	return true
 
 func publish(input: Dictionary, now: int) -> bool:
 	if not input.get("id") is String or input.id == "" or not input.get("version") is int or input.get("until",now) <= now:
@@ -60,21 +116,7 @@ func publish(input: Dictionary, now: int) -> bool:
 		var selected: Dictionary = appointments.terms.get(ref.get("actor"),{})
 		if selected.is_empty() or selected.term!=ref.get("term") or ref.get("post") not in selected.get("posts",[]): return false
 		if now<selected.since or now>=selected.get("until",9223372036854775807): return false
-	for index in input.get("maps",{}):
-		if not index is int or index < 0 or index >= input.get("parts",[]).size():
-			return false
-		for detail in input.maps[index]:
-			if not detail is Dictionary or detail.get("kind") not in ["anchor","connection","area"] or not detail.get("value") is Dictionary:
-				return false
-			var feature: Dictionary = detail.value
-			if not feature.get("id") is String:
-				return false
-			if detail.kind == "anchor" and (not feature.get("aliases",[]) is Array or feature.has("point") and (not feature.point is Vector3 or not feature.has("frame") or not feature.has("floor") or not feature.has("error"))):
-				return false
-			if detail.kind == "connection" and (not feature.get("from") is String or not feature.get("to") is String):
-				return false
-			if detail.kind == "area" and (not feature.get("bounds") is AABB or not feature.get("anchors") is Array or not feature.has("frame") or not feature.has("floor")):
-				return false
+	if not _valid_maps(input): return false
 	var item := input.duplicate(true)
 	for proof in item.get("appointments",{}).values():
 		var issued: Dictionary = appointments.terms[proof.actor]
@@ -129,33 +171,18 @@ func _lookup(actor: String, ref: String, version: int, now: int) -> Dictionary:
 			return documents[id]
 	return {}
 
-func transfer(person: String, decision: String, entries: Array) -> bool:
-	if campaign.is_empty() or decision == "" or continuity.has(person):
-		return false
-	continuity[person] = {"format":"settled-memory/1","campaign":campaign,"person":person,
-		"decision":decision,"experiences":entries.duplicate(true)}
-	return true
-
-func seal(battle: String, survivors: Array) -> Dictionary:
-	var tickets := {}
-	for person in continuity:
-		if person not in survivors:
-			continue
-		var key: String = store.put_chunk.call(battle,continuity[person])
-		if key.is_empty():
-			return {"error":"C2/continuity_write"}
-		tickets[person] = {"battle":battle,"key":key}
-	return {"tickets":tickets}
-
 func capture() -> Dictionary:
-	return {"documents":documents,"directory":directory,"prior":prior,"continuity":continuity,"log":log}
+	return {"documents":documents,"directory":directory,"pending":_pending.keys(),"log":log}
 
 func restore(saved: Dictionary) -> bool:
-	for key in capture():
-		if typeof(saved.get(key)) != typeof(get(key)):
-			return false
+	if saved.get("prior",{})!={} or saved.get("continuity",{})!={}: return false
+	for key in ["documents","directory","log"]:
+		if typeof(saved.get(key))!=typeof(get(key)): return false
 		set(key,saved[key])
-	return true
-
-func inherited(person: String) -> Array:
-	return prior.get(person,[]).duplicate(true)
+	for document in documents.values():
+		if not document is Dictionary or not _valid_maps(document): return false
+	if not _source.is_valid(): return saved.get("pending",[])==[]
+	if not saved.get("pending") is Array: return false
+	for id in saved.pending:
+		if not id in _own: return false
+	return _fetch(saved.pending,true)=="" and _pending.size()==saved.pending.size()

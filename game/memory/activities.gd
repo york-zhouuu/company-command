@@ -38,18 +38,11 @@ static func start(book: Dictionary, s: Dictionary, op: String, args: Dictionary,
 	var owner := Materials.key(s)
 	var mode: String = "recall" if op == "recall" else args.get("mode","focus")
 	var refs: Array = args.get("refs",[])
-	if mode == "recall" and refs.is_empty() and args.get("cue","") != "":
-		refs = []
-		for row in book.rows.values():
-			if row.traces.values().any(func(tags): return tags.has(args.cue)):
-				if not Experience.retrieve(book,row.id,now,mini(p.reserve,args.get("effort",1)),p).is_empty():
-					refs.append(row.id)
-		if refs.is_empty():
-			return {"status":"unavailable"}
 	if args.has("operation") and book.jobs.has(args.operation):
 		refs = book.jobs[args.operation].refs
 		mode = book.jobs[args.operation].mode
-	if mode not in ["recall","focus","rehearse","organize"] or refs.is_empty():
+	var cue: String = args.get("cue","") if mode=="recall" and refs.is_empty() else ""
+	if mode not in ["recall","focus","rehearse","organize"] or (refs.is_empty() and cue=="" and not args.has("operation")):
 		return {"status":"invalid_range"}
 	if op == "release":
 		for id in refs:
@@ -69,7 +62,7 @@ static func start(book: Dictionary, s: Dictionary, op: String, args: Dictionary,
 		return {"status":"invalid_range"}
 	var unique := {}
 	for id in refs:
-		if unique.has(id) or not book.rows.has(id) or Experience.retrieve(book,id,now,effort if mode == "recall" else 0,p).is_empty():
+		if unique.has(id) or not book.rows.has(id) or not Experience.received(book.work.get(owner,{}),book.rows[id]) or (mode!="recall" and Experience.retrieve(book,id,now,0,p).is_empty()):
 			return {"status":"unavailable"}
 		unique[id] = true
 	var slots: Dictionary = book.focus.duplicate()
@@ -88,16 +81,28 @@ static func start(book: Dictionary, s: Dictionary, op: String, args: Dictionary,
 	var job := {"id":Vault.identity(),"actor":book.actor,"owner":owner,"term":book.term,"at":now,"elapsed":0,
 		"until":until,"refs":refs,"mode":mode,"index":0,"remaining":p[mode],"effort":effort,
 		"paid":false,"spent":0,"step":0,"results":[],"status":"created"}
+	if cue!="":
+		job.refs = []
+		job.cue = cue
 	book.jobs[job.id] = job
 	_start(book,job,now)
 	return state(book,s,job.id,now)
 
 static func _apply(book: Dictionary, job: Dictionary, at: int, catalog) -> void:
-	var id: String = job.refs[job.index]
 	var p: Dictionary = catalog.profiles[book.profile]
+	var work: Dictionary = book.work.get(job.owner,{})
+	# A cue spends the first recall interval even when nothing comes back.
+	if job.refs.is_empty():
+		for key in book.rows:
+			if Experience.matches_cue(Experience.retrieve(book,key,at,job.effort,p,work),job.cue):
+				job.refs.append(key)
+		if job.refs.is_empty():
+			job.results.append({"status":"unavailable","at":at})
+			return
+	var id: String = job.refs[job.index]
 	var row: Dictionary = book.rows[id]
 	var recall: bool = job.mode == "recall"
-	var value := Experience.retrieve(book,id,at,job.effort if recall else 0,p)
+	var value := Experience.retrieve(book,id,at,job.effort if recall else 0,p,work)
 	if value.is_empty():
 		job.results.append({"ref":id,"status":"unavailable","at":at})
 		return
@@ -106,8 +111,11 @@ static func _apply(book: Dictionary, job: Dictionary, at: int, catalog) -> void:
 		for confusion in value.basis:
 			causes.append(confusion.from)
 		var data := {"family":row.family,"text":value.get("text",""),"confidence":"subjective",
-			"source":value.get("source",""),"recollection":value,"at":at}
+			"source":value.get("source",""),"recollection":value,"at":at,"disputes":value.conflicts}
+		for field in ["observed","received","read_at","sent_at"]: data[field] = value.get(field)
 		var new_id := Experience.add(book,"recall",data,at,catalog,causes)
+		book.rows[new_id].stale_at = row.stale_at
+		book.rows[new_id].stale = row.stale or row.stale_at<=at
 		book.rows[new_id].traces = value.traces.duplicate(true)
 		job.results.append({"ref":id,"status":"recalled","id":new_id,"at":at})
 	else:
@@ -145,9 +153,9 @@ static func advance(book: Dictionary, now: int, catalog, schedule: Callable) -> 
 				_apply(book,job,now,catalog)
 				job.step = 0
 				job.index += 1
-			if job.index == job.refs.size():
-				job.status = "finished"
-				continue
+				if job.index >= job.refs.size():
+					job.status = "finished"
+					continue
 			job.paid = false
 			job.remaining = p[job.mode]
 		if job.status == "waiting":

@@ -54,6 +54,9 @@ func apply(rows: Dictionary, patch: Dictionary, edges: Dictionary) -> String:
 				return "invalid_attachment"
 			if policy.has("fits") and not policy.fits.call(item, parent):
 				return "incompatible_attachment"
+			if policy.has("admit") and (old.get("host")!=incoming.host or old.get("relation")!=incoming.relation):
+				var admission: String = policy.admit.call(parent,true)
+				if admission!="ok": return admission
 			var visited := {id: true}
 			var ancestor: String = incoming.host
 			while not ancestor.is_empty():

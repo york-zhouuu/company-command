@@ -154,7 +154,7 @@ static func _round(body: Dictionary, origin: Vector3, ray: Vector3) -> Dictionar
 	var spans := [0.0, 1.0]
 	var z := axis.dot(delta)
 	var dz := axis.dot(ray)
-	if absf(dz) > ZERO:
+	if dz != 0.0:
 		for t in [-z / dz, (length - z) / dz]:
 			if t > 0 and t < 1:
 				spans.append(t)
@@ -176,9 +176,9 @@ static func _round(body: Dictionary, origin: Vector3, ray: Vector3) -> Dictionar
 		var bb := base.dot(direction)
 		var cc: float = base.length_squared() - body.radius * body.radius
 		var disc := bb * bb - aa * cc
-		if disc < 0 or (aa < ZERO and cc > 0):
+		if disc < 0 or (aa == 0.0 and cc > 0):
 			continue
-		if aa >= ZERO:
+		if aa > 0.0:
 			low = maxf(low, (-bb - sqrt(disc)) / aa)
 			high = minf(high, (-bb + sqrt(disc)) / aa)
 		if high >= low:
@@ -209,7 +209,7 @@ static func clip(body: Dictionary, origin: Vector3, target: Vector3) -> Dictiona
 		var n: Vector3 = body.normals[i]
 		var length := n.dot(points[body.faces[i][0]] - origin)
 		var speed := ray.dot(n)
-		if absf(speed) < ZERO:
+		if speed == 0.0:
 			if length < 0:
 				return {}
 			continue
@@ -278,7 +278,7 @@ static func box_span(box: AABB,point: Vector3,ray: Vector3) -> Vector2:
 	var lo := 0.0
 	var hi := INF
 	for axis in 3:
-		if is_zero_approx(ray[axis]):
+		if ray[axis]==0.0:
 			if point[axis]<box.position[axis] or point[axis]>box.end[axis]: return Vector2(-1,-1)
 			continue
 		var a := (box.position[axis]-point[axis])/ray[axis]

@@ -9,7 +9,7 @@ func manifest() -> Dictionary:
 			"assessment":[["D2"],assessment],
 			"position":[["E3"],service.work_position],
 			"vehicle":[["E3"],vehicle],
-			"personal":[["C4"],personal,1,true]}}
+			"chosen_route":[["D1"],chosen_route],"personal":[["C4"],personal,1,true]}}
 
 var _grants = preload("grants.gd").new()
 var service = preload("service.gd").new(_grants)
@@ -38,6 +38,12 @@ func assessment():
 
 func vehicle() -> Callable:
 	return service.vehicle_motion.bind(ports["G3.sweep"])
+
+func chosen_route(ref: Dictionary, packet: Dictionary, at: int, original: Dictionary) -> Dictionary:
+	if original.is_empty():
+		if not running(): return {}
+	elif not at_evidence(original): return {}
+	return service.chosen_route(ref,packet,at)
 
 func personal(proof: Dictionary, caller: String):
 	var current: Callable = ports["D1.decision"].bind(proof.duplicate(true),caller)

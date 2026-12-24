@@ -3,7 +3,23 @@ extends RefCounted
 var _terms := {}
 
 func freeze(modules: Dictionary, equipment: Dictionary, medical) -> String:
+	var walks = modules.get("E3",{}).get("walking",{})
+	if not walks is Dictionary: return "invalid_walk_catalog"
+	if not walks.is_empty():
+		var traversal: Dictionary = modules.get("E4",{})
+		var rules = preload("../traversal/rules.gd")
+		var issue: String = rules.configure(traversal)
+		if issue!="": return "walk/"+issue
+		for method in walks:
+			var walk = walks[method]
+			var profile: Dictionary = traversal.get("methods",{}).get(method,{})
+			if not walk is Dictionary or profile.is_empty() or walk.get("people",1)!=1: return "invalid_walk_method/"+str(method)
+			if not walk.get("steps",[{}]) is Array or walk.get("steps",[{}]).size()!=1: return "invalid_walk_steps/"+method
+			if not walk.get("steps",[{}]).front() is Dictionary: return "invalid_walk_step/"+method
+			if not profile.formations.all(func(id): return id is String and id!=""): return "invalid_walk_formation/"+method
+			if rules.walking(profile,profile.formations.front(),profile.distance).is_empty(): return "invalid_walk_rate/"+method
 	var sources := {"motion":{"":{"methods":modules.get("E3",{}).get("methods",{}),"version":modules.get("E3",{}).get("version",1)}},
+		"walk":{"":{"methods":modules.get("E3",{}).get("walking",{}),"version":modules.get("E3",{}).get("version",1)}},
 		"rescue":{"":{"methods":medical.methods,"version":medical.version}},"equipment":equipment,
 		"vehicle":modules.get("G6",{}).get("vehicles",{})}
 	for family in sources:
@@ -30,8 +46,12 @@ func freeze(modules: Dictionary, equipment: Dictionary, medical) -> String:
 						if step.has(field) or m.has(field): phase[field] = step.get(field,m.get(field))
 					phase.duration_unit = "us"
 					phase.inputs = inputs(step)
+				if family=="walk":
+					if phases.front().op!="walk" or not phases.front().inputs.is_empty(): return "invalid_walk_step/"+name
+					for resources in [m.get("resources",[]),phases.front().resources]:
+						if not resources is Array or not resources.all(func(k): return k is String and k!=""): return "invalid_walk_resources/"+name
 				var risk = m.get("risk",0)
-				if family=="motion" and m.has("risk"):
+				if family in ["motion","walk"] and m.has("risk"):
 					var span := preload("../traversal/rules.gd").span(risk)
 					if span.is_empty(): return "method_risk/"+name
 					risk = span.back()
@@ -66,6 +86,13 @@ static func stages(rule: Dictionary) -> Array:
 			"people":step.get("people",rule.get("people",1)),"roles":step.get("roles",rule.get("roles",{})).duplicate(true),
 			"resources":step.get("resources",rule.get("resources",[])).duplicate(true)})
 	return phases
+
+# The actor performing a vehicle step is a declared assignment, never
+# the first element of a multi-person signature list.
+static func vehicle_operator(plan: Dictionary, index: int) -> String:
+	var assigned: String = plan.get("operators",{}).get(index,plan.get("operator",""))
+	if assigned=="" and plan.team.size()==1: return plan.team.front()
+	return assigned
 
 static func valid_sharing(rule: Dictionary) -> bool:
 	var sharing = rule.get("sharing",{})

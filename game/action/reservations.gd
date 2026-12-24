@@ -19,13 +19,43 @@ func configure_batch(wake: Callable, budgets: Callable, terms: Callable) -> void
 
 var _methods: Callable
 
+func withdrawal(key: String, ids: Array, point: Dictionary) -> bool:
+	var parts := []
+	for slot in facts.reserved_slots():
+		var grant: Dictionary = facts.read(slot,["reservation"],point).facts.reservation
+		var users: Array = [slot,grant.holder]+grant.get("assistance",{}).get("team",[])
+		users.append_array(grant.get("approach",{}).get("constraints",{}).get("participants",[]))
+		if not users.any(func(id): return id in ids): continue
+		var part = facts.begin(key,slot,"withdraw_reservation",point)
+		part.set_fact(slot,"reservation",{})
+		part.record = {"token":grant.token}
+		parts.append(part)
+	return facts.deposit_exit(key,parts)
+
+func _departed(data: Dictionary) -> bool:
+	var names: Array = [data.get("actor",""),data.get("slot",data.get("stop",{}).get("slot",""))]
+	names.append_array(data.get("approach",{}).get("participants",[]))
+	names.append_array(data.get("assistance",{}).get("plan",{}).get("team",[]))
+	return names.any(func(id): return id!="" and facts.read(id,[]).status=="retired")
+
+func _obsolete(data: Dictionary) -> bool:
+	if data.op=="wait": return not _holding(data.actor,data.stop)
+	if data.op=="expire":
+		return facts.read(data.slot,["reservation"]).get("facts",{}).get("reservation",{}).get("token")!=data.token
+	return _departed(data)
+
 func adjudicate(point: Dictionary, serial: int) -> String:
+	for actor in _stops.keys():
+		if not _holding(actor,_stops[actor]): _stops.erase(actor)
+	for job in clock.pending_work().values():
+		if _obsolete(job.data) and cancel(result(job.id))=="cancelled" and job.data.has("lease"):
+			_media.release(job.id,job.data.lease,"reservation")
 	for id in _offers.keys():
 		var input: Dictionary = _offers[id]
 		var row: Dictionary = facts.read(input.slot,["kind","capacity","reservation","members","hull"],point)
 		var fields: Dictionary = row.get("facts",{})
 		if row.status=="missing_basis": continue
-		if row.status=="present" and Seat.admission(fields,true)=="ok" and fields.get("reservation",{}).get("until",-1)<point.at and fields.get("members",[]).size()<fields.get("capacity",0): continue
+		if not _departed(input) and row.status=="present" and Seat.admission(fields,true)=="ok" and fields.get("reservation",{}).get("until",-1)<point.at and fields.get("members",[]).size()<fields.get("capacity",0): continue
 		_offers.erase(id)
 		_media.cancel(id,"reservation")
 		_declined[id] = {"status":"unavailable"}
@@ -261,17 +291,26 @@ func settled(job: Dictionary, reply: Dictionary) -> void:
 	if grant.until < 9223372036854775807:
 		submit("expiry/" + grant.token, grant.until + 1, {"op": "expire", "slot": slot, "token": grant.token})
 
+static func _redemption(row: Dictionary, actor: String, token: String, through: int, care: Dictionary) -> String:
+	var reason := Seat.admission(row,true)
+	if reason!="ok": return reason
+	var permit: Dictionary = row.get("reservation",{})
+	if permit.get("assistance",{})!=care or permit.get("token")!=token or permit.get("holder")!=actor:
+		return "obsolete_permit"
+	return "ok" if Deadlines.through(through,permit.until) else "expired"
+
+func loading(actor: String, slot: String, token: String, point: Dictionary, through: int, care: Dictionary) -> String:
+	var basis: Dictionary = facts.read(slot,["kind","reservation","capacity","hull"],point)
+	if basis.status!="present": return basis.status
+	return _redemption(basis.facts,actor,token,through,care)
+
 func redeem(id: String, actor: String, slot: String, token: String, point: Dictionary, care := {}):
 	var draft = facts.begin(id, slot, "redeem", point)
 	var row: Dictionary = draft.read(slot, ["kind","reservation", "capacity", "members","hull"])
 	if draft.error!="": return {"status":draft.error}
-	var reason := Seat.admission(row,true)
+	var reason := _redemption(row,actor,token,point.at,care)
 	if reason!="ok": return {"status":reason}
-	var permit: Dictionary = row.get("reservation", {})
-	if permit.get("assistance",{})!=care: return {"status":"obsolete_permit"}
-	if permit.get("token") != token or permit.get("holder") != actor:
-		return {"status":"obsolete_permit"}
-	if not Deadlines.through(point.at,permit.until): return {"status":"expired"}
+	var permit: Dictionary = row.reservation
 	draft.valid_until = permit.until
 	draft.beneficiary = actor
 	draft.require("E3")
@@ -341,10 +380,11 @@ func restore(saved: Dictionary) -> bool:
 		var stop = saved.stops[actor]
 		if not stop is Dictionary or not stop.get("action") is String or not stop.get("slot") is String or not stop.get("token") is String or not stop.get("until") is int:
 			return false
-		if not stop.get("term") is int or stop.term < 1 or not facts.confirmed(actor, stop):
+		if not stop.get("term") is int or stop.term < 1 or not facts.confirmed(actor, stop) or not _holding(actor,stop):
 			return false
 	for job in clock.pending_work().values():
 		var data: Dictionary = job.data
+		if _departed(data): return false
 		if data.get("op") != "wait":
 			continue
 		var actor = data.get("actor")
@@ -356,7 +396,7 @@ func restore(saved: Dictionary) -> bool:
 			return false
 	for id in saved.get("offers",{}):
 		var row: Dictionary = saved.offers[id]
-		if not importing or row.get("op")!="reserve" or row.has("lease") or row.get("until",-1)<facts.cursor().at: return false
+		if _departed(row) or not importing or row.get("op")!="reserve" or row.has("lease") or row.get("until",-1)<facts.cursor().at: return false
 		if clock.pending_work().has(id) or _apply_for(id,row).status!="scheduled": return false
 	_stops = saved.stops.duplicate(true)
 	return true
@@ -373,11 +413,14 @@ func close() -> void:
 func resources(use: String) -> Dictionary:
 	var operations := {"listen":_media.listen.bind(use),"request":_media.request.bind(use),"cancel_claim":_media.cancel.bind(use),
 		"recover":_media.recover.bind(use),"release":_media.release.bind(use)}
+	if use=="E3.equipment":
+		operations.narrow = _media.narrow.bind(use)
+		operations.retained = _media.retained.bind(use)
 	return operations
 
 func assistance() -> Dictionary:
 	var uses := resources("assistance")
-	uses.merge({"narrow":_media.narrow.bind("assistance"),"reserve":assist,"cancel":cancel_reservation,"result":reservation_result,"withdraw":withdraw,"admission":admission,"redeem":redeem,"scope":movement_scope})
+	uses.merge({"narrow":_media.narrow.bind("assistance"),"reserve":assist,"cancel":cancel_reservation,"result":reservation_result,"withdraw":withdraw,"admission":admission,"loading":loading,"redeem":redeem,"scope":movement_scope})
 	return uses
 
 # An invalidated claim never clears the E3 occupant relation.

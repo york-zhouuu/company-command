@@ -8,9 +8,9 @@ B1 保存原话、谁实际发出了哪一段、它经什么渠道到达、接�
 
 ## 建局与使用范围
 
-R2　B1 构建期先用 B2.register v1 关联阅读，完成命令接线后提供 B1.heard v1。[B2 自行接入](../perception/README.md#运行与写入权)，仅对实际辨认的整句交本人、原件与片段、用途、实际频道和时点。B1 对应到原接收资格和任期后才按完整范围通知 D5。与玩家取得观察、本人理解及执行分别处理。
+R2　B1 构建期先用 B2.register v1 关联阅读，完成命令接线后提供 B1.heard v1。[B2 自行接入](../perception/README.md#运行与写入权)，仅对实际辨认的整句交本人、原件号、片段号、发送尝试号、实际频道和辨认时点。B1 对应到原接收资格和任期后才按完整范围通知 D5。与玩家取得观察、本人理解及执行分别处理。
 
-协议 `battle-message-delivery/1`，对局存档中的 B1 版本为 3。`modules.B1.version` 如提供须为 1。时间使用 X1 有效微秒，`until` 是首个失效时刻。未配置通信的对局没有默认频段、设备、任职或共享。
+协议 `battle-message-delivery/1`，E2 世界来源版本为 3。B1 装配清单版本为 2，旧清单 1 的迁移按 [X3 同点核对](../inference/README.md#保存与恢复) 办理。`modules.B1.version` 如提供须为 1。时间使用 X1 有效微秒，`until` 是首个失效时刻。未配置通信的对局没有默认频段、设备、任职或共享。
 
 | 提供者 | 内容与条件 |
 | --- | --- |
@@ -41,7 +41,7 @@ R2　B1 构建期先用 B2.register v1 关联阅读，完成命令接线后提�
 | B3 | T5 `portions` 交实际目录、空目录、辨认的片段、可见出处和缺口。`finished` 仅表示查阅操作结束，实际辨认可能晚到。内部 `family` 仅用于同源关联，禁止展示或外发。按 `link` 与 B2 本人经历关联。听清的词由 B2 交付。T6 `reference` 带 `reference / version / use`。`bookmark` 只留引用，`onsite / quote / forward` 须带已读 `part`。`withdrawals` 收回失效引用和许可。转交 `forward` 或节选 `excerpt` 用 `source_version` 和有序 `permits` 再核权。 |
 | C2 | T7 `appoint` 给 `actor / appointment`。只把限期岗位引用登记到 C2。`rebind` 依签发岗位取现任有权接触的引用，`deposit` 可按登记号查询登记状态。目录查阅仍经 T4。一次群发固定发布名单，持续公告按当前资格开放。 |
 | E1、E5、D5、B4 | T8 `subscribe` 给 `subscription` 定义，`revoke` 给订阅号。E2 仅按授权提供位置、楼层和身体概况。人数和独立读数由 [E5 P7](../equipment/README.md#独立观测和-b4)经 E5.samples v1 绑定。独立的 sample 操作只允许 D5 提供进度。提交 `subscription / field / value / at / version / precision`。不同来源并列，按各自采样时刻和版本判新旧。B4 通过 [T8 v2](sharing.gd)按接收任期取有效报告快照。B4 已通过 `contacts.shared` 采用，过时和撤权按当前资格处理。[U10](coverage.gd)另交有效联系和延迟。 |
-| B3、X3 | T11 设备的 `processing` 可分别启用 `transcribe / summarize`。获准语音片段可以实时处理，B3 也能用 `process` 指定已存原件、版本、片段和用途。X3 只领 `process` 页的指定输入，`local_only` 禁止外送。`result` 带 `request / generation_key / version / part / receipt / text`，可附 `gaps`。`cancel` 或不可用关闭申请。只在有效期内采用。结果单列加工来源与缺口，显示与保存分开。未接调度时无替代内容。 |
+| B3、X3 | T11 设备的 transcribe、summarize 仅按原设备、当时持有者和处理授权发出。B1.message 装配 v2，凭据 v1。[X3](../inference/README.md#限定的本地加工) 逐项确认 process 页，本地处理。result 须与本次实送、原片段和版本相符，含 request、generation_key、attempt、version、part、receipt、text，range 为 whole_received_unit，gaps 为空。失败或撤权关闭，显示与真实保存分别核令，派生件不能代原件回执。 |
 
 ## 时间、恢复与终局
 
@@ -65,3 +65,9 @@ T9 由[服务](service.gd)登记 X4 工作，E2 一起确认真实操作、设�
 C2 独立保管方可在 C2 入口声明消费 `E3.media`。通过 `submit.call(actor, term, mode, args, until)` 申请 `directory`（频道）或 `file`（引用、版本及可选片段和重读）。受理后返回操作号，失权、设备不可用或超期不开始。用 `cancel.call(id, actor, term)` 取消本方工作，`take.call()` 一次领走本方已结结果，按本人和任期交付。该入口无权写笔记、控制设备或领取 B1、B3 的结果。C2 的独立调用待接入。
 
 T10 使用 [X2 共同保存](../communication/checkpoint.gd)。候选局须同时取得相同内容版本、时间、E2 序号、待领项、调度工作、任期和业务进度。暂停不推进操作。恢复后旧端口和旧页确认失效，未确认页可重领。v2 只迁移可证明没有通信活动的空历史，无法证明时拒绝候选，保留原局原档。终局或历史模式可由 `Battle.communication_history()` 取得当时的原件、投递、可见页、接触记录和共享样本，局内不能取用。
+
+## R6 工作区接入
+
+X4 绑定的 E2.evidence v2 在构建时只为本候选确实转换的旧空片核完整历史。同点按待件、认领、实际工作和闹钟逐笔核对。已发出的取件必须对应即时票、原主体与已成效果。缺项或余项退候选，不补发。设备原读数、J16 加工进度与 B4 披露仍按原方独立核对。
+
+[共同切换及并行归属](../../openspec/changes/fix-runtime-dependencies-and-access/tasks.md#r6-实施依据) · [跨模块交接](../../模块概要设计/跨模块交接.md#x4-归档后第一批修复)

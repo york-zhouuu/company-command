@@ -1,5 +1,6 @@
 extends RefCounted
 ## Physical evidence is private. Resolved features are the only part exported.
+const Measure = preload("sensitivity.gd")
 var _actor: String
 var _p: Dictionary
 var _ports: Dictionary
@@ -32,17 +33,14 @@ func _condition(cut: Dictionary) -> Dictionary:
 func _omit(at: int, cause: String, proof: Array) -> void:
 	omissions.append({"at": at, "reason": cause, "proof": proof})
 
-func _cue(sense: String, first: int, last: int, level: float, state: Dictionary, proof: Array, delta := Vector3.ZERO) -> Dictionary:
+func _cue(sense: String, first: int, last: int, level: float, state: Dictionary, proof: Array, delta := Vector3.ZERO, offset := Vector3.ZERO) -> Dictionary:
 	var channel: Dictionary = _p.channels[sense]
-	var strength: float = level * state.gain.get(sense, 1.0) / channel.threshold
+	var strength := Measure.strength(_p,state,sense,level)
 	if strength < 1:
 		_omit(first, "below_threshold", proof)
 		return {}
-	var local: Vector3 = state.frame.inverse() * delta
-	var precision: float = _p.precision * maxf(1.0, ceilf(local.length() * channel.resolution / (sqrt(strength) * _p.precision)))
-	var coord := {}
-	if local.length() > precision:
-		coord = {"relative": local.snapped(Vector3.ONE * precision), "error": precision, "frame": "self"}
+	var local := delta
+	var coord := Measure.location(_p,sense,strength,local,offset)
 	var heading: Vector3 = state.focus.get("direction", Vector3.FORWARD)
 	var alignment := heading.dot(local.normalized())
 	var region := str(local.normalized().snapped(Vector3.ONE * channel.resolution))
@@ -89,12 +87,20 @@ func feedback(items: Array, run: String, receipts: Dictionary) -> void:
 		cues.append(cue)
 
 func _light(sample: Dictionary, cut: Dictionary, key: Array, state: Dictionary, complete: bool) -> Dictionary:
+	if sample.has("medium"):
+		key[0] = "medium"
+		var smoke := _cue("light",cut.at,cut.at,sample.level,state,key,sample.direction*sample.bounds[0],sample.origin)
+		if not smoke.is_empty():
+			smoke.ticket = null
+			_detail(smoke,"smoke",{"bearing":sample.direction,"range":sample.bounds},"approximate")
+		return smoke
+	if sample.get("obscured",false): return {}
 	if sample.surface.is_empty():
 		_probe.gaps.append({"at": cut.at, "reason": "missing_surface"})
 		return {}
 	var best := {}
 	var valid_rays := []
-	var climate: Dictionary = state.climate
+	var climate: Dictionary = sample.climate
 	for ray in sample.rays:
 		if not ray.has("transmission"):
 			_probe.gaps.append({"at": cut.at, "reason": "missing_medium"})
@@ -102,18 +108,19 @@ func _light(sample: Dictionary, cut: Dictionary, key: Array, state: Dictionary, 
 			continue
 		var delta: Vector3 = ray.position - sample.origin
 		var distance := maxf(_p.precision, delta.length())
-		var light: float = climate.brightness * ray.transmission * exp(-climate.extinction * distance)
-		var exposure: float = light * state.gain.get("light", 1.0) / _p.channels.light.threshold
+		var light := Measure.reflected(_p,climate,ray.transmission,distance)
+		var exposure := Measure.strength(_p,state,"light",light)
 		if exposure < 1:
 			continue
 		valid_rays.append({"ray": ray, "distance": distance, "exposure": exposure})
 		if best.is_empty() or exposure > best.level:
-			best = _cue("light", cut.at, cut.at, light, state, key, delta)
+			best = _cue("light", cut.at, cut.at, light, state, key, delta, sample.origin)
 	if best.is_empty():
 		return {}
 	var visible_points := []
 	for hit in valid_rays: visible_points.append(hit.ray.position)
 	best.exposed = visible_points
+	best.ticket = sample.ticket
 	var seen := []
 	var names := []
 	for feature in sample.surface.features:
@@ -144,8 +151,7 @@ func _light(sample: Dictionary, cut: Dictionary, key: Array, state: Dictionary, 
 	if complete and sample.contact != "uncertain" and state.focus.get("scan", false) and not best.location.is_empty() and valid_rays.size() >= 2:
 		best.patch = {"extent": _p.spacing, "samples": []}
 		for hit in valid_rays:
-			var delta: Vector3 = state.frame.inverse() * (hit.ray.position - sample.origin)
-			var spot := delta.snapped(Vector3.ONE * best.location.error)
+			var spot: Vector3 = hit.ray.position.snapped(Vector3.ONE * best.location.error)
 			if hit.ray.transmission == 1.0 and not best.patch.samples.has(spot):
 				best.patch.samples.append(spot)
 	return best
@@ -174,30 +180,134 @@ func vision(frames: Array) -> void:
 				if not previous.features.has(feature):
 					feature.exposure = maxi(feature.exposure, cue.to - previous.to)
 			cue.from = previous.to
-			if previous.to == cue.to and previous.features == cue.features:
+			# Equal local features are one exposure. The observer's world
+			# frame can still change between these samples.
+			var same := true
+			for property in ["features","location","level","alignment","region","patch","exposed"]:
+				if cue.get(property)!=previous.get(property):
+					same = false
+					break
+			if same:
+				if previous.to < cue.to:
+					previous.get_or_add("frames",[]).append({"to":previous.to,"proof":previous.proof,"ticket":previous.ticket})
+				previous.to = cue.to
+				previous.proof = proof
+				previous.ticket = cue.ticket
 				continue
 		tracking[key] = cue
 		cues.append(cue)
 
-func signals(reader, items: Array, receipts: Dictionary, floor_at: int) -> void:
-	var run: String = reader.cursor().run
+# Compare the actual observer and the intervening materials on either side
+# of a publication. Continuous distance attenuation is sampled separately.
+func _changed(reader,prior: Dictionary,part: Dictionary,run: String) -> bool:
+	var a := {"at":prior.to,"seq":prior.seq,"run":run}
+	var b := {"at":part.from,"seq":part.seq,"run":run}
+	var left := _condition(a)
+	var right := _condition(b)
+	if left.awake!=right.awake: return true
+	if not left.awake: return false
+	for key in ["gain","focus","load","eye"]:
+		if left[key]!=right[key]: return true
+	var before: Dictionary = _probe.path(reader,prior.item,a)
+	var after: Dictionary = _probe.path(reader,part.item,b)
+	# Never integrate across an unavailable old propagation path.
+	if before.has("closed_gap") or after.has("closed_gap"): return true
+	var result: Dictionary = _ports.changed.call(reader,prior.item.ref,a,part.item.ref,b)
+	if result.has("error"):
+		fault = "E2/"+result.error
+		return false
+	return result.changed
+
+# A stream can cross more than one attention period. Keep onset independent
+# of effect ordinals. The active listener is the only owner of this progress.
+static func _unpaid(parts: Array, floor_at: int, progress: Dictionary) -> Array:
+	parts.sort_custom(func(a,b): return a.from<b.from)
+	var item: Dictionary = parts.front().item
+	var flow: String = item.get("flow","")
+	var prior: Dictionary = progress.get(flow,{})
+	var paid: int = maxi(floor_at,prior.get("to",floor_at)) if flow!="" else (-1 if item.data.has("sentence") or item.data.get("interrupted",false) else floor_at-1)
+	var onset: int = prior.get("start",paid+1)
+	for part in parts:
+		part.first = maxi(part.from,paid+1)
+		if part.first>part.to: continue
+		if part.first>paid+1 or prior.get("to",-1)!=paid: onset = part.first
+		part.start = onset
+		paid = part.to
+		prior = {"start":onset,"to":paid}
+		if flow!="": progress[flow] = prior
+	return parts
+
+func _exposure(reader, parts: Array, run: String, receipts: Dictionary, floor_at: int, progress: Dictionary) -> void:
+	var stretches := []
+	var item: Dictionary = parts.front().item
+	var flow: String = item.get("flow","")
+	var moving := not flow.is_empty()
+	for part in _unpaid(parts,floor_at,progress):
+		if not part.has("start"):
+			if not moving: _omit(part.to,"late",item.ref)
+			continue
+		var boundary: bool = stretches.is_empty() or stretches.back().start!=part.start or stretches.back().data!=part.item.data
+		if not boundary and item.kind!="body":
+			var preceding: Dictionary = stretches.back().slices.back()
+			boundary = _changed(reader,preceding,part,run)
+		if boundary: stretches.append({"from":part.first,"start":part.start,"data":part.item.data,"slices":[]})
+		var span: Dictionary = stretches.back()
+		span.slices.append(part)
+		span.to = part.to
+	for span in stretches:
+		var left: int = span.from
+		var i := 0
+		while left<=span.to:
+			var right := mini(span.to,left+_p.period-1)
+			var mid := left+((right-left)>>1)
+			# Include the middle of a pass, where the listener may be
+			# closest. The three samples cover disjoint portions of time.
+			var samples := [left]
+			if moving and mid>left: samples.append(mid)
+			if item.kind!="body" and right>left: samples.append(right)
+			var begin := left
+			for j in samples.size():
+				var at: int = samples[j]
+				while span.slices[i].to<at: i += 1
+				var piece: Dictionary = span.slices[i]
+				var end: int = right if j+1==samples.size() else at+((samples[j+1]-at)>>1)
+				var count := cues.size()
+				_signal(reader,piece.item,begin,end,{"at":at,"seq":piece.seq,"run":run},receipts)
+				if moving and cues.size()>count:
+					var cue: Dictionary = cues.back()
+					cue.proof.append([piece.seq,at])
+					cue.cause = ["passage",flow]
+					cue.contact = [span.start]
+					cue.stream = JSON.stringify([flow,span.start])
+					cue.integral = true
+				begin = end+1
+			left = right+1
+
+static func _streams(items: Array) -> Dictionary:
+	var streams := {}
 	for item in items:
+		var parts: Array = streams.get_or_add(item.get("flow",JSON.stringify(item.ref)),[])
 		for segment in item.contacts:
-			var begin: int = segment.from if item.data.has("sentence") else maxi(floor_at, segment.from)
-			if begin > segment.to:
-				_omit(segment.to, "late", item.ref)
-				continue
-			while begin <= segment.to:
-				var finish := mini(segment.to, begin + _p.period - 1)
-				if item.kind != "body" and begin < finish:
-					# Use a separate authorized path at either end of a moving contact.
-					var middle: int = begin + ((finish - begin) >> 1)
-					_signal(reader, item, begin, middle, {"at": begin, "seq": segment.seq, "run": run}, receipts)
-					_signal(reader, item, middle + 1, finish, {"at": finish, "seq": segment.seq, "run": run}, receipts)
-					begin = finish + 1
-					continue
-				_signal(reader, item, begin, finish, {"at": begin, "seq": segment.seq, "run": run}, receipts)
-				begin = finish + 1
+			parts.append({"from":segment.from,"to":segment.to,"seq":segment.seq,"item":item})
+	return streams
+
+# The original exposure is checked without judging direction, clarity,
+# attention or memory for a second time.
+static func paid_intervals(items: Array, floor_at: int, through: int, progress: Dictionary) -> void:
+	for parts in _streams(items).values():
+		if parts.front().item.has("flow"): _unpaid(parts,floor_at,progress)
+	_expire(progress,through)
+
+func signals(reader, items: Array, receipts: Dictionary, floor_at: int, attention: Dictionary, through: int) -> void:
+	var run: String = reader.cursor.call().run
+	var streams := _streams(items)
+	var actual: Dictionary = attention.get_or_add("passages",{})
+	for parts in streams.values(): _exposure(reader,parts,run,receipts,floor_at,actual)
+	_expire(actual,through)
+
+static func _expire(actual: Dictionary, through: int) -> void:
+	for flow in actual.keys():
+		if actual[flow].to<through: actual.erase(flow)
 
 func _signal(reader, item: Dictionary, first: int, last: int, cut: Dictionary, receipts: Dictionary) -> void:
 	var state := _condition(cut)
@@ -213,29 +323,31 @@ func _signal(reader, item: Dictionary, first: int, last: int, cut: Dictionary, r
 		return
 	var level: float = intensity
 	var delta := Vector3.ZERO
+	var ray := {}
 	if sense != "body":
 		if sense == "vibration" and not data.get("medium") in state.climate.media:
 			_omit(first, "no_support", proof)
 			return
-		var ray: Dictionary = _probe.path(reader, item, cut)
-		if ray.is_empty():
+		ray = _probe.path(reader, item, cut)
+		if ray.is_empty() or ray.has("closed_gap"):
 			_omit(first, "no_path", proof)
 			return
-		delta = item.position - ray.origin
+		if ray.has("below_threshold"):
+			_omit(first,"below_threshold",proof)
+			return
+		delta = ray.delta
 		if sense == "light" and delta.length() > 0:
-			var look: Vector3 = state.frame * state.focus.get("direction", Vector3.FORWARD)
+			var look: Vector3 = state.focus.get("direction", Vector3.FORWARD)
 			if look.angle_to(delta) > _p.half_angle:
 				return
-		level *= ray.transmission / (1.0 + delta.length_squared())
-		if sense == "sound":
-			level /= 1.0 + state.climate.noise
-		if sense == "light":
-			level *= exp(-state.climate.extinction * delta.length())
+		level = Measure.signal_level(sense,level,ray.transmission,delta.length(),state.climate)
 	else:
 		level *= state.gain.get(data.get("area", ""), 1.0)
-	var cue := _cue(sense, first, last, level, state, proof, delta)
+	var eye: Vector3 = state.eye if sense=="light" else Vector3.ZERO
+	var cue := _cue(sense, first, last, level, state, proof, delta,eye)
 	if cue.is_empty():
 		return
+	if not ray.is_empty(): cue.ticket = ray.ticket
 	cue.cause = [item.root, item.effect]
 	cue.contact = [item.segment[0], item.segment[1]]
 	cue.experience = "shock" if cue.level >= _p.capture else ("contact" if sense == "body" else "")

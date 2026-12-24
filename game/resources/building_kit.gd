@@ -80,11 +80,14 @@ func strata(profile: String, box: AABB) -> Array:
 		result.append({"box": region, "material": layer.material, "layer": result.size(), "damage": 0.0})
 	return result
 
+static func slice_key(piece: Dictionary,index: int) -> String:
+	return str(piece.layer)+"/"+str(index)
+
 func geometry(id: String, pieces: Array, sequence: int) -> Dictionary:
 	var parts = {}
 	for piece in pieces:
 		var mat: Dictionary = data.materials[piece.material]
-		var key = str(piece.layer) + "/" + str(parts.size())
+		var key := slice_key(piece,parts.size())
 		parts[key] = {"box": piece.box, "material": mat.medium, "layer": piece.layer,
 			"features": mat.get("features", []), "uses": mat.get("uses", ["physical","light","sound","vibration"])}
 	return {"id": id, "version": revision + "/" + str(sequence), "physical": not parts.is_empty(),

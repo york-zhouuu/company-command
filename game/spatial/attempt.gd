@@ -190,30 +190,43 @@ func _reservations(view, claims: Array) -> Dictionary:
 	result.windows = windows
 	return result
 
-# Limit concurrent host curves to the moving shapes that can reach this
-# grant. The caller cannot supply a replacement trajectory for a host.
-func _hosts(view,provider: Callable) -> Dictionary:
-	if _from==_to: return {"paths":{}}
+# Only the world-side query sees other scheduled bodies. The caller's
+# own party always uses the submitted curve, including shortened prefixes.
+func _concurrent(view,provider: Callable) -> Dictionary:
+	var hosts := {}
+	var ground := {}
+	if _from==_to: return {"hosts":hosts,"ground":ground}
 	var live: Dictionary = provider.call(view.point,_to)
 	if live.has("error"): return live
-	var chosen := {}
 	for id in live.paths:
+		if _tracks.has(id): continue
 		var segment := Track.section(live.paths[id],_from,_to)
-		if not Track.valid(segment): return {"error":"host_interval"}
-		var path := {id:segment}
-		var span := Span.new(view,path,_from,_to)
-		if not span.missing.is_empty(): return {"error":"host_shape"}
-		for member in span.changed:
-			if _roots.has(member):
-				chosen[id] = segment
-				break
-			for shape in span.pieces(member):
-				var point := _center.clamp(shape.box.position,shape.box.end)
-				if point.distance_to(_center)<=_grant.radius+_precision.meters:
-					chosen[id] = segment
+		if not Track.valid(segment): return {"error":"motion_interval"}
+		if live.ground.has(id): ground[id] = segment
+		else: hosts[id] = segment
+	var paths := hosts.duplicate()
+	paths.merge(ground)
+	var nearby := {}
+	for interval in Span.intervals(_from,_to,paths):
+		var span := Span.new(view,paths,interval[0],interval[1])
+		if not span.missing.is_empty(): return {"error":"motion_shape"}
+		for id in paths:
+			if nearby.has(id): continue
+			for member in view.subtree([id]):
+				if _roots.has(member):
+					nearby[id] = true
 					break
-			if chosen.has(id): break
-	return {"paths":chosen}
+				for shape in span.pieces(member):
+					var point := _center.clamp(shape.box.position,shape.box.end)
+					if point.distance_to(_center)<=_grant.radius+_precision.meters:
+						nearby[id] = true
+						break
+				if nearby.has(id): break
+	for id in paths:
+		if nearby.has(id): continue
+		hosts.erase(id)
+		ground.erase(id)
+	return {"hosts":hosts,"ground":ground}
 
 func execute(view, op: String, req: Dictionary,hosts: Callable) -> Dictionary:
 	var issue := _setup(view, op, req)
@@ -225,13 +238,17 @@ func execute(view, op: String, req: Dictionary,hosts: Callable) -> Dictionary:
 		return _reservations(view, req.claims)
 	var requested := _tracks.keys()
 	var moving := {}
-	if (op=="sweep" or (op=="clearance" and req.get("execution",false))) and req.has("samples"):
-		var actual := _hosts(view,hosts)
+	var ground := {}
+	var execution: bool = (op=="sweep" or (op=="clearance" and req.get("execution",false))) and req.has("samples")
+	if execution:
+		var actual := _concurrent(view,hosts)
 		if actual.has("error"): return {"status":"missing_basis","source":actual.error}
-		moving = actual.paths
-		for id in moving:
-			if _tracks.has(id) and _tracks[id]!=moving[id]: return {"status":"obsolete"}
-			_tracks[id] = moving[id]
+		moving = actual.hosts
+		ground = actual.ground
+		_tracks.merge(moving)
+		_tracks.merge(ground)
+		for id in ground: _rivals[id] = true
+	var outside := "shorten" if execution else "forbidden"
 	for region in Span.intervals(_from, _to, _tracks):
 		var span = Span.new(view, _tracks, region[0], region[1])
 		var extras := []
@@ -244,7 +261,7 @@ func execute(view, op: String, req: Dictionary,hosts: Callable) -> Dictionary:
 		for id in view.subtree(_roots + requested):
 			for piece in span.pieces(id):
 				if not _allowed_volume(piece.box):
-					return {"status": "forbidden"}
+					return {"status":outside}
 		if op=="clearance" and req.has("assistance"):
 			var contact: Dictionary = req.assistance
 			for id in contact.helpers+[contact.patient]:
@@ -254,10 +271,11 @@ func execute(view, op: String, req: Dictionary,hosts: Callable) -> Dictionary:
 				var allowance: float = Space.motion(links,offset.length()).turn
 				for t in [0.0,1.0]:
 					var tip: Vector3 = Space.transform(links,t)*offset
-					if tip.distance_to(_center)+allowance>_grant.radius: return {"status":"forbidden"}
+					if tip.distance_to(_center)+allowance>_grant.radius: return {"status":outside}
 		if not _motion.probe_allowed(span, _actor, _center, _grant.radius):
-			return {"status": "forbidden"}
+			return {"status":outside}
 		_motion.scan(span, _roots, _ignore, view.subtree(_rivals.keys()), extras)
 	var result: Dictionary = _motion.result(_from)
 	result.moving_hosts = moving
+	result.ground = ground
 	return result

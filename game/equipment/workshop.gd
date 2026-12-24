@@ -44,6 +44,7 @@ func method(plan: Dictionary, cut: Dictionary) -> Dictionary:
 	var result := {"method":plan.method,"index":index,"epoch":item.service.epoch,"version":item.service.version,
 		"rule":rule.duplicate(true),"model":item.model}
 	var stage: Dictionary = result.rule.steps[index]
+	if plan.has("protection") and index==rule.steps.size()-1 and not gear.defense.permits(plan,item,stage): return {}
 	if stage.op in ["fire","intercept","operate"]:
 		var basis: Dictionary = gear.operating_basis(plan.item,cut)
 		if basis.is_empty(): return {}
@@ -53,6 +54,10 @@ func method(plan: Dictionary, cut: Dictionary) -> Dictionary:
 		stage.resources = stage.get("resources",[]).duplicate()
 		for name in mode.resources:
 			if name not in stage.resources: stage.resources.append(name)
+	if stage.op in ["fire","intercept"] and item.placement.get("relation")=="mounted":
+		var link: Dictionary = gear.facts.read(item.placement.host,["kind"],cut).get("facts",{})
+		if link.is_empty(): return {}
+		if link.kind=="component": result.emitter_mount = item.placement.host
 	return result
 
 func resources(plan: Dictionary, rule: Dictionary, index: int) -> Array:
@@ -70,11 +75,14 @@ func resources(plan: Dictionary, rule: Dictionary, index: int) -> Array:
 	for field in ["station","socket"]:
 		if plan.has(field):
 			list.append(["place",plan[field]])
+	for tool in rule.get("supporting_station",{}).get("tools",[]):
+		if ["device",tool.id] not in list: list.append(["device",tool.id])
 	for code in step.get("resources",[]):
 		var required := [rule.get("operator",plan.team.front()),code]
 		if required not in list: list.append(required)
 	var exclusive := [["device",plan.item]]
 	for name in step.get("materials",{}): exclusive.append(["device",plan.materials[name]])
+	for tool in rule.get("supporting_station",{}).get("tools",[]): exclusive.append(["device",tool.id])
 	return preload("../resources/action_methods.gd").demands(list,rule,step,exclusive)
 
 func _near(actor: String, id: String, limit: float, cut: Dictionary) -> bool:
@@ -301,16 +309,20 @@ func perform(action: Dictionary, key: String, include: Callable, cut: Dictionary
 				gear.write(supply,tool.row,updated)
 				include.call(supply)
 			if step.op!="operate":
-				var direction: Vector3 = plan.get("direction",Vector3.ZERO)
-				if not direction.is_normalized():
-					return {"status":"interrupted"}
-				var pose: Dictionary = gear.facts.position(plan.item,cut).pose
-				var output: Dictionary = model.functions[charge.mode.function].output.duplicate(true)
-				output.merge({"delegate":"H5","until":cut.at+output.life,"exit":pose.point+pose.basis*step.get("offset",Vector3.ZERO)},true)
-				emission = {"id":key,"item":plan.item,"start":output.exit,"at":cut.at,
-					"direction":direction,"mode":charge.mode.mode,"kind":output.kind,"unit":output.unit}
-				part.record.issues = {"emission":output}
-				part.record.emission = emission
+				var aim: Dictionary = action.aim
+				if aim.is_empty() or aim.operator!=action.rule.operator or aim.at!=cut.at or aim.step!=action.index:
+					return {"status":"missing_aim"}
+				emission = output_record(action,row,aim,charge.mode,key)
+				if emission.is_empty(): return {"status":"missing_output"}
+				if step.has("supplements"):
+					emission.supplements = step.supplements
+					var recent := {}
+					for previous in _outputs.values():
+						if previous.item!=plan.item or previous.get("method")!=plan.method or previous.get("ordinal")!=step.supplements: continue
+						if recent.is_empty() or recent.effect[0]<previous.effect[0]: recent = previous
+					if recent.get("action")==emission.action:
+						emission.prior = {"source":recent.effect.duplicate(),"slot":recent.slot}
+				part.record.projectile_output = emission
 	if step.has("isolate"):
 		state.isolated = step.isolate.duplicate()
 	if step.has("connect"):
@@ -343,20 +355,35 @@ func perform(action: Dictionary, key: String, include: Callable, cut: Dictionary
 	if action.has("contact"): result.contact = action.contact
 	return result
 
+func output_record(action: Dictionary,row: Dictionary,aim: Dictionary,mode: Dictionary,key: String) -> Dictionary:
+	var plan: Dictionary = action.plan
+	var step: Dictionary = action.rule.steps[action.index]
+	var fn: String = step.function
+	var output: Dictionary = gear.definition(row.model).functions[fn].output
+	if gear.propagation.outputs.get(JSON.stringify([row.model,fn]))!=output.profile: return {}
+	var offset = step.get("offset",Vector3.ZERO)
+	if not offset is Vector3: return {}
+	var definition: Dictionary = gear.propagation.profiles[output.profile]
+	return {"id":key,"item":plan.item,"ordinal":action.index,
+		"supported":plan.has("protection") and action.index+1==action.step_count,
+		"credits":definition.sensor.budget if definition.get("support",{}).get("source")=="onboard" else 0,"operation":aim.operation,
+		"model":row.model,"version":row.service.version,"epoch":row.service.epoch,"function":fn,"mode":mode.mode,
+		"host":row.placement.get("host",""),"offset":offset,"direction":aim.direction,"frame":aim.frame,
+		"rule_version":gear.propagation.revision,"profile":output.profile,
+		"quantum":gear.propagation.profiles[output.profile].quantum,
+		"action":[action.id,action.revision],"method":plan.method,
+		"amount":output.amount,"unit":output.unit,"kind":output.kind,"life":output.life}
+
 func acknowledge(entry: Dictionary, receipt: Dictionary) -> void:
 	if entry.is_empty():
 		return
-	var item := entry.duplicate(true)
-	item.effect = receipt.effect
-	_outputs[item.id] = item
-
-func emissions(after: int, limit: int) -> Dictionary:
-	var page := []
-	if gear==null or after<0 or after>_outputs.size() or limit<=0:
-		return {"status":"unavailable"}
-	for i in range(after,mini(after+limit,_outputs.size())):
-		page.append(_outputs.values()[i].duplicate(true))
-	return {"status":"ok","next":after+page.size(),"items":page}
+	for slot in receipt.get("releases",{}):
+		var issued: Dictionary = receipt.releases[slot]
+		if issued.operation!=entry.operation or issued.subject!=entry.item: continue
+		_outputs[entry.id] = {"id":entry.id,"item":issued.subject,"effect":receipt.effect.duplicate(),
+			"action":issued.action.duplicate(),"method":issued.method,"ordinal":issued.ordinal,
+			"slot":slot,"start":issued.exit,"direction":issued.direction,"at":issued.at,
+			"mode":issued.mode,"kind":issued.kind,"unit":issued.unit}
 
 func capture() -> Dictionary:
 	return _outputs.duplicate(true)
@@ -399,11 +426,23 @@ func step_basis(action: Dictionary, cut: Dictionary) -> Dictionary:
 	measures.charge = amount
 	return measures
 
-# Quote and publication resolve exactly the same physical uses.
+# Quote and publication resolve exactly the same physical uses. A station
+# may mention the operator's own device again. A material use is additive.
 func _operation(action: Dictionary, original: Dictionary, cut: Dictionary) -> Dictionary:
 	var step: Dictionary = action.rule.steps[action.index]
 	var primary: String = action.plan.item
+	var station: Dictionary = action.rule.get("supporting_station",{})
 	var uses := {primary:{"purpose":step.function,"quantity":step.get("count",0),"row":original}}
+	if not station.is_empty():
+		if station.mount!=original.placement.get("host"): return {}
+		uses[primary].mode = station.mode
+		for tool in station.tools:
+			var installed: Dictionary = gear.row(tool.id,cut)
+			if installed.is_empty() or installed.placement.get("host")!=tool.mount: return {}
+			if uses.has(tool.id):
+				if uses[tool.id].mode!=tool.mode: return {}
+				continue
+			uses[tool.id] = {"purpose":tool.purpose,"mode":tool.mode,"quantity":0,"row":installed}
 	var materials := {}
 	for kind in step.get("materials",{}):
 		var id: String = action.plan.get("materials",{}).get(kind,"")

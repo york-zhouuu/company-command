@@ -159,11 +159,14 @@ func stimuli(after: Dictionary, through: Dictionary, radius: float, senses: Arra
 	var since: int = _grant.get("since", 0)
 	if through.at < since or not _visible(world, _grant.observer, through):
 		return {"status": "forbidden"}
-	var page: Dictionary = world.local_events(_grant.observer, since, radius, senses, after, through, limit, _grant.precision)
+	var page: Dictionary = world.local_events(_grant.observer, since, radius, senses, after, through, limit, _grant.precision,_grant.eyes)
 	for item in page.get("items", []):
 		if item.kind != "body":
 			_exposures.get_or_add(item.ref[0], {})[item.ref[1]] = item.contacts.duplicate(true)
 	return page
+
+func eye(world,pose):
+	return _grant.eyes.get(pose) if _origin.get_ref()==world else null
 
 func release_stimuli(through_seq: int) -> void:
 	for seq in _exposures.keys():
@@ -183,6 +186,18 @@ func exposed(reference: Array, basis: Dictionary) -> bool:
 func allows_signal(world, observer: String, sense: String, at: Dictionary, distance: float) -> bool:
 	return _grant.get("observer") == observer and sense in _grant.get("senses", []) \
 		and permits(world, observer, at) and distance <= _grant.range
+
+func request_exit(lead) -> bool:
+	var world = _origin.get_ref()
+	return valid(world) and world.request_exit(self,lead)
+
+func deposit_exit(key: String, parts: Array) -> bool:
+	var world = _origin.get_ref()
+	return valid(world) and world.deposit_exit(self,key,parts)
+
+func discard_exit(lead) -> void:
+	var world = _origin.get_ref()
+	if valid(world): world.discard_exit(self,lead)
 
 func begin(event: String, subject: String, effect: String, basis: Dictionary, step := ""):
 	if not valid(_origin.get_ref()) or not _grant.get("propose", false):
@@ -272,7 +287,7 @@ func delivered(id: String) -> Dictionary:
 		if item.id != id or not item.has("branch") or not item.has("effect"):
 			continue
 		var cut := {"run":world.run,"seq":item.seq,"at":item.at}
-		if item.from=="H3" and item.data.get("type")=="impact" and item.data.has("allocation"):
+		if item.from in ["H3","H5"] and item.data.get("type")=="impact" and item.data.has("allocation"):
 			cut.seq = item.data.get("original",item.seq)
 			if cut.seq>item.seq: return {}
 		if not permits(world,item.subject,cut):
@@ -282,6 +297,10 @@ func delivered(id: String) -> Dictionary:
 
 # Historical access is restricted to the caller's existing projection and
 # the last active point for a named, retired attendance.
+func reserved_slots() -> Array:
+	var world = _origin.get_ref()
+	return world.reserved_slots(self) if valid(world) and "reservation" in _grant.fields else []
+
 func last_present(id: String, fields: Array) -> Dictionary:
 	var world = _origin.get_ref()
 	if not valid(world) or not _grant.get("evidence",false) or not permits(world,id,world.cursor()):
@@ -289,21 +308,12 @@ func last_present(id: String, fields: Array) -> Dictionary:
 	var current := read(id,fields)
 	if current.status!="retired":
 		return current
-	var end: int = world.cursor().seq
-	var lo := 1
-	while lo<end:
-		var mid := lo+((end-lo)>>1)
-		var item: Dictionary = world.entry(mid)
-		if item.is_empty():
-			return {"status":"missing_basis"}
-		var earlier := {"seq":mid,"at":item.at,"run":world.run}
-		if world.row_at(id,earlier).get("present",true):
-			lo = mid+1
-		else:
-			end = mid
-	if end<=1:
-		return {"status":"missing_basis"}
-	return read(id,fields,{"seq":end-1,"at":world.entry(end).at,"run":world.run})
+	var receipt: Dictionary = world.departure(id,world.cursor())
+	if not receipt.get("ids",{}).has(id): return {"status":"missing_basis"}
+	var result := read(id,fields,{"seq":receipt.seq-1,"at":receipt.at,"run":world.run})
+	if result.status=="present":
+		result.departure = {"at":receipt.at,"seq":receipt.seq,"effect":receipt.effect}
+	return result
 
 # Presence changes only, bounded by the current grant. A recipient need
 # not rescan every person's body on an unrelated publication.

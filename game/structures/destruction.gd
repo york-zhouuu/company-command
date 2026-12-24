@@ -4,14 +4,16 @@ extends RefCounted
 const Stability = preload("stability.gd")
 const Dynamics = preload("dynamics.gd")
 const Fracture = preload("fracture.gd")
+const Thermal = preload("thermal.gd")
 const Frame = preload("frame.gd")
 const Outcome = preload("consequences.gd")
 const Solid = preload("solids.gd")
 var _kit
 var _permit
 var _fixed = {}
-var _work = {"at":0,"rates":{},"since":{},"air":{},"loads":{},"held":{},"revision":0,"last":[]}
+var _work = {"at":0,"heat":{},"rates":{},"since":{},"air":{},"loads":{},"held":{},"revision":0,"last":[]}
 var _initial = {}
+var occupied_domain := false
 var _world
 var _generation = 0
 var _closed = false
@@ -20,22 +22,25 @@ var _deadlines := {}
 
 # P6 returns only the patches resolved at observation, never the whole component.
 func surface(grant: Dictionary) -> Dictionary:
-	var basis := {"run":_world.run,"seq":grant.seq,"at":grant.at}
+	var basis := {"run":_world.cursor().run,"seq":grant.seq,"at":grant.at}
 	if not _world.valid_point(basis): return {}
 	var row: Dictionary = _world.row_at(grant.entity,basis)
 	if not row.has("structure") or row.geometry.version!=grant.version: return {}
 	return {"samples":grant.samples.duplicate(),"error":grant.error,"at":grant.at}
 
-func install(world, sites, catalog, restoring: bool) -> String:
+func install(world, sites, catalog, _restoring: bool) -> String:
 	_kit = sites.kit
 	_world = world
 	_permit = sites.permit
 	var root: Dictionary = sites.origin
 	_fixed = root.loads
 	_generation = sites.revision
+	_work.revision = _generation
 	if root.revision!=_kit.revision:
 		return "incompatible_materials"
-	if root.origins.is_empty():
+	occupied_domain = not root.origins.is_empty()
+	if not occupied_domain:
+		world.register_physics(self,catalog,0.0)
 		return ""
 	for id in root.origins:
 		var adopted = world.row_at(id,world.cursor())
@@ -44,33 +49,17 @@ func install(world, sites, catalog, restoring: bool) -> String:
 		if not root.graph.nodes.has(id):
 			return "missing_initial_support/"+id
 		_initial[id] = true
-	if not restoring:
-		for row in sites.previous.get("H2",{}).values():
-			if not root.origins.has(row.get("parent_source","")):
-				return "missing_fragment_source"
-	var prior = sites.prior
-	if not restoring and not sites.previous.is_empty():
-		if prior.get("format") not in [1,2] or prior.get("kit")!=_kit.revision or prior.get("revision")!=_generation-1:
-			return "incompatible_campaign_structure"
-		_work.revision = prior.revision
-		if not prior.get("air") is Dictionary or (prior.format == 1 and not prior.air.is_empty()):
-			return "missing_campaign_flight"
-		_work.air = prior.air.duplicate(true)
-		for id in _work.air:
-			if not _valid_interval(id,_work.air[id],0):
-				return "inconsistent_campaign_flight"
-		_work.rates = prior.rates.duplicate(true)
-		for id in _work.rates:
-			_work.since[id] = 0
-		# New personnel and attachments are brought in by their sources. Re-establish
-		# all current support before the first clock interval.
-	_work.revision = _generation
 	world.register_physics(self,catalog,_kit.data.precision)
-	if not restoring and not sites.previous.is_empty() and not world.matches(_work.air):
-		return "inconsistent_campaign_flight"
 	return ""
 
+func material_step() -> float:
+	return _kit.data.cell
+
+func heating_change(coverage: Dictionary) -> Dictionary:
+	return Thermal.changes(_work.heat,coverage)
+
 func accepts(action: Dictionary) -> bool:
+	if action.has("heating"): return action.heating is Dictionary
 	return Fracture.accepts(action)
 
 func due(at: int) -> bool:
@@ -126,19 +115,26 @@ func forecast(cut: Dictionary, through: int) -> Dictionary:
 		stop = mini(stop,leg.due)
 	return Dynamics.predict(_work.air,cut.at,stop)
 
+# The same legs used by travel, restricted to the caller's common cut.
+func moving_members(cut: Dictionary, through: int) -> Dictionary:
+	if through<cut.at or _work.at>cut.at: return {"error":"stale_structure_motion"}
+	var segment := forecast(cut,through)
+	if segment.at<cut.at: return {"error":"overdue_structure_motion"}
+	return {"at":segment.at,"paths":segment.get("paths",{}),"revision":_work.revision}
+
 func travel(at: int) -> Dictionary:
 	return Dynamics.predict(_work.air,_work.at,at)
 
 # Use the load paths before cutting. An opening can need other fragments of
 # the same source for its projection without sharing any of their wear.
-func _age(parts: Dictionary, affected_ids: Dictionary, at: int, out) -> void:
-	if affected_ids.is_empty() or not parts.keys().any(func(id): return _work.rates.has(id)):
+func _age(parts: Dictionary, affected_ids: Dictionary, at: int, out, loads: Dictionary) -> void:
+	if affected_ids.is_empty() or not parts.keys().any(func(id): return _work.rates.has(id) or _work.heat.has(id)):
 		return
 	var links := {}
 	for joint in Frame.connections(parts,_kit.data).joints:
 		links.get_or_add(joint.a,[]).append(joint.b)
 		links.get_or_add(joint.b,[]).append(joint.a)
-	for load in _work.loads.values():
+	for load in _work.loads.values()+loads.values():
 		var supports: Array = load.shares.keys()
 		if supports.size() < 2 or not parts.has(supports.front()):
 			continue
@@ -165,13 +161,20 @@ func _age(parts: Dictionary, affected_ids: Dictionary, at: int, out) -> void:
 			Dynamics.release(p,Vector3.ZERO)
 			out.stimulus(p,"break",p.frame*Solid.extent(p.pieces).get_center(),at)
 
-func _cut(inputs: Array, parts: Dictionary, incident: Dictionary, cutter, out, affected_ids: Dictionary) -> String:
+func _cut(inputs: Array, parts: Dictionary, incident: Dictionary, cutter, out, affected_ids: Dictionary, loads: Dictionary, heat: Dictionary) -> String:
+	var at: int = out.result.record.at
+	var updates := {}
 	var requests = incident.impacts.duplicate(true)
 	var impulses = {}
 	for packet in inputs:
 		if not parts.has(packet.target):
 			return "missing_contact"
 		out.result.record.sources.append(packet.source)
+		if packet.action.has("heating"):
+			updates[packet.target] = packet.action.heating
+			if heat.has(packet.target) and heat[packet.target].get("since",at)<at:
+				affected_ids[packet.target] = true
+			continue
 		if packet.action.has("impulse"):
 			var piece = parts[packet.target]
 			var local: Vector3 = piece.frame.affine_inverse()*packet.action.point
@@ -182,10 +185,38 @@ func _cut(inputs: Array, parts: Dictionary, incident: Dictionary, cutter, out, a
 			out.result.responses.get_or_add(packet.source.event,[]).append({"id":packet.id,"status":"contact"})
 		else:
 			requests.get_or_add(packet.target,[]).append(packet)
+	# Resolve the old connected load path before considering new support.
+	# A material change, including one below a whole step, may remove it.
+	var samples := {}
+	for id in requests:
+		var prepared: Dictionary = cutter.prepare(parts[id],requests[id])
+		if prepared.has("error"): return prepared.error
+		samples[id] = prepared.samples
+		if prepared.touched: affected_ids[id] = true
+	affected_ids.merge(incident.contacts)
+	for id in impulses: affected_ids[id] = true
+	_age(parts,affected_ids,at,out,loads)
+	var pools := {}
+	for id in heat.keys():
+		if not parts.has(id) or not affected_ids.has(id) or heat[id].has("ended"): continue
+		var accrued := Thermal.accrue(parts[id],heat[id],at,_kit.data,cutter.original)
+		if accrued.has("error"): return accrued.error
+		if accrued.pool.is_empty(): continue
+		pools[id] = accrued.pool
+		out.result.record.get_or_add("thermal",{})[id] = accrued.record
+		requests.get_or_add(id,[])
+		heat.erase(id)
+	for id in updates:
+		if updates[id].is_empty():
+			heat.erase(id)
+		else:
+			var segment := {"since":at,"lines":updates[id]}
+			if Thermal.deadline(parts[id],segment,_kit.data)<=at: return "invalid_material_segment"
+			heat[id] = segment
 	var cuts := {}
 	for id in requests:
 		var p = parts[id]
-		var cut = cutter.apply(p,requests[id])
+		var cut = cutter.apply(p,requests[id],samples.get(id,{}),pools.get(id,{}))
 		if cut.has("error"):
 			return cut.error
 		for key in cut.receipts:
@@ -193,19 +224,19 @@ func _cut(inputs: Array, parts: Dictionary, incident: Dictionary, cutter, out, a
 			out.result.record.intervals[key] = receipt
 			if receipt.source.has("event"):
 				out.result.responses.get_or_add(receipt.source.event,[]).append({"id":key,
-					"remaining":receipt.remaining,"exit":receipt.get("exit"),"spent":receipt.spent,"lost":receipt.lost})
+					"remaining":receipt.remaining,"exit":receipt.get("exit"),"spent":receipt.spent,"lost":receipt.lost,
+					"reached":receipt.get("reached")})
 		if cut.changed:
 			cuts[id] = cut
 			affected_ids[id] = true
-	affected_ids.merge(incident.contacts)
-	for id in impulses:
-		affected_ids[id] = true
-	_age(parts,affected_ids,out.result.record.at,out)
 	for id in impulses:
 		var p = parts[id]
 		var mass = Frame.describe(p,_kit.data).mass
 		Dynamics.release(p,p.get("velocity",Vector3.ZERO)+impulses[id]/mass)
 	for id in cuts:
+		# The next face, including each detached island, must earn its
+		# own coverage from the new geometry at this same instant.
+		if heat.get(id,{}).has("lines"): heat.erase(id)
 		var p = parts[id]
 		var cut = cuts[id]
 		out.result.record.removed_mass[id] = cut.lost_mass
@@ -219,7 +250,7 @@ func _cut(inputs: Array, parts: Dictionary, incident: Dictionary, cutter, out, a
 		out.stimulus(p,"cut",cut.locations.front(),out.result.record.at)
 	return ""
 
-func evaluate(cut: Dictionary, rows: Dictionary, packets: Array, loads: Dictionary, fresh: Dictionary, flight: Dictionary, proof: Dictionary, origins: Array, releases: Dictionary, departed: Dictionary, affected_ids: Dictionary) -> Dictionary:
+func evaluate(cut: Dictionary, rows: Dictionary, packets: Array, contacts: Array, fresh: Dictionary, flight: Dictionary, proof: Dictionary, origins: Array, releases: Dictionary, departed: Dictionary, affected_ids: Dictionary) -> Dictionary:
 	if _closed or cut!=_world.cursor() or rows.is_empty():
 		return {"error":"obsolete_structure"}
 	var out = Outcome.new(_kit,rows,cut,_generation)
@@ -245,7 +276,9 @@ func evaluate(cut: Dictionary, rows: Dictionary, packets: Array, loads: Dictiona
 	for id in incident.strikes:
 		for hit in incident.strikes[id]:
 			out.lost(id,hit.kind,"impact",hit)
-	var issue = _cut(packets,parts,incident,cutter,out,affected_ids)
+	var next = _work.duplicate(true)
+	var loads: Dictionary = contacts.front().loads
+	var issue = _cut(packets,parts,incident,cutter,out,affected_ids,loads,next.heat)
 	if issue!="":
 		return {"error":issue}
 	var previous = {}
@@ -275,6 +308,24 @@ func evaluate(cut: Dictionary, rows: Dictionary, packets: Array, loads: Dictiona
 	if final.has("error"):
 		return final
 	broken.merge(final.drops)
+	# The first landing can fracture a support even if the transfer fails.
+	# Redistribute the retained loads on those same, already broken parts.
+	# No second impact, aging interval or elapsed time is introduced.
+	var landings := []
+	for index in range(1,contacts.size()):
+		landings.append({"loads":loads,"applied":combined,"failures":final.drops.keys()})
+		for root in loads:
+			if not final.loads.has(root) and not out.result.interrupt.has(root):
+				out.lost(root,loads[root].kind,"support_failed",{"contact":loads[root].footprint})
+		loads = contacts[index].loads
+		combined = {}
+		for root in loads:
+			var retained := solver.contact(loads[root],parts)
+			if not retained.is_empty(): combined[root] = retained
+		final = solver.settle(parts,combined)
+		if final.has("error"): return final
+		broken.merge(final.drops)
+	if not landings.is_empty(): out.result.record.landings = landings
 	for root in loads:
 		if not parts.has(root):
 			continue
@@ -292,7 +343,7 @@ func evaluate(cut: Dictionary, rows: Dictionary, packets: Array, loads: Dictiona
 		if not final.loads.has(root) and not out.result.interrupt.has(root):
 			out.lost(root,loads[root].kind,"support_failed",{"contact":loads[root].footprint})
 	for root in _work.loads:
-		if loads.has(root) or root in departed:
+		if loads.has(root) or root in departed or out.result.interrupt.has(root):
 			continue
 		var prior: Dictionary = _work.loads[root]
 		if prior.shares.keys().any(func(k): return broken.has(k) or parts.get(k,{}).get('moving',false)) and _world.subject_present(root):
@@ -300,11 +351,11 @@ func evaluate(cut: Dictionary, rows: Dictionary, packets: Array, loads: Dictiona
 	out.result.record.measures = {"from":_work.at,"to":cut.at,"loads":loads,"applied":combined,
 		"remaining":final.graph.balance.remaining,"allocation":final.graph.balance.allocation,
 		"excess":final.graph.balance.excess,"failures":broken.keys(),"contributors":origins}
-	var next = _work.duplicate(true)
 	var sampled := {}
 	next.at = cut.at
 	for id in parts:
 		var part = parts[id]
+		if part.pieces.is_empty() and next.heat.get(id,{}).has("lines"): next.heat.erase(id)
 		next.held.erase(id)
 		next.air.erase(id)
 		if affected_ids.has(id) or not _work.rates.has(id):
@@ -333,16 +384,20 @@ func evaluate(cut: Dictionary, rows: Dictionary, packets: Array, loads: Dictiona
 		if next.loads[root].shares.keys().any(func(k): return parts.has(k)):
 			next.loads.erase(root)
 	next.loads.merge(final.loads,true)
+	Thermal.retire(_work.heat,next.heat,out.result.record)
 	out.publish(parts,final.graph,query,sampled)
 	out.result.next = next
 	return out.result
 
 func _valid_interval(id: String, leg, at: int) -> bool:
+	return _matches_interval(_world.row_at(id,_world.cursor()).get("structure",{}),leg,at)
+
+func _matches_interval(member: Dictionary, leg, at: int) -> bool:
 	if not leg is Dictionary or not leg.get("start") is int or not leg.get("due") is int or leg.start > at or leg.due <= at:
 		return false
 	if not leg.get("frame") is Transform3D or not leg.get("velocity") is Vector3 or not leg.frame.is_finite() or not leg.velocity.is_finite():
 		return false
-	var p: Dictionary = _world.row_at(id,_world.cursor()).get("structure",{}).duplicate()
+	var p: Dictionary = member.duplicate()
 	if not p.get("moving",false):
 		return false
 	var current: Dictionary = Dynamics.sample(leg,at) if leg.get("finish") is Transform3D and leg.get("speed") is Vector3 else {}
@@ -355,11 +410,21 @@ func _valid_interval(id: String, leg, at: int) -> bool:
 func _bind() -> bool:
 	_deadline = -1
 	_deadlines.clear()
-	for id in _work.air.keys()+_work.rates.keys():
+	var involved: Dictionary = _work.heat.duplicate()
+	involved.merge(_work.air)
+	involved.merge(_work.rates)
+	for id in involved:
 		var row = _world.row_at(id,_world.cursor())
 		if not row.get("present",false) or not row.has("structure"):
 			return false
 		var p = row.structure
+		if _work.heat.has(id) and not (_work.heat[id] is Dictionary and _work.heat[id].has("ended")):
+			var segment = _work.heat[id]
+			if not segment is Dictionary: return false
+			var heat_at := Thermal.deadline(p,segment,_kit.data)
+			if heat_at<_work.at or heat_at<0 or segment.since<0 or segment.since>_work.at: return false
+			_deadlines[id] = heat_at
+			_deadline = heat_at if _deadline<0 else mini(_deadline,heat_at)
 		if _work.air.has(id):
 			if not p.get("moving",false):
 				return false
@@ -370,31 +435,63 @@ func _bind() -> bool:
 			if not (rate is float or rate is int) or not is_finite(rate) or rate<=0 or not _work.since.get(id) is int or _work.since[id]<0 or _work.since[id]>_work.at:
 				return false
 			var due_at = _work.since[id]+maxi(1,ceili((1-p.wear)*Dynamics.US/rate))
-			_deadlines[id] = due_at
+			_deadlines[id] = mini(_deadlines.get(id,due_at),due_at)
 			_deadline = due_at if _deadline<0 else mini(_deadline,due_at)
 	return true
 
 func adopt(candidate: Dictionary, reply: Dictionary) -> void:
 	_work = candidate.next
 	_work.last = reply.effect.duplicate()
+	for id in candidate.record.get("thermal_ends",{}): _work.heat[id].proof = reply.effect.duplicate()
 	_initial.clear()
 	if not _bind():
 		_world.stop("lost_confirmed_support")
 
+# Inspect the member immediately before the actual physical commit.
+# No cutting, support recomputation, or publication during recovery.
+func heat_closed(cut: Dictionary,id: String,segment: Dictionary,record: Dictionary) -> bool:
+	if not _world.valid_point(cut): return false
+	var member: Dictionary = _world.row_at(id,cut).get("structure",{})
+	if member.is_empty(): return false
+	var original: Callable = _permit.material_use(cut,[member.source])
+	if segment.since==cut.at:
+		return record.is_empty() and not Thermal.material_cells(member,segment.lines,_kit.data,original).has("error")
+	var charged := Thermal.accrue(member,segment,cut.at,_kit.data,original)
+	return charged.has("record") and charged.record==record
+
+func heat_settled(at: int) -> bool:
+	for id in _work.heat:
+		if _work.heat[id].has("ended") or _deadlines.get(id,-1)<=at: return false
+		var cut: Dictionary = _world.cursor()
+		var member: Dictionary = _world.row_at(id,cut).get("structure",{})
+		if member.is_empty(): return false
+		var original: Callable = _permit.material_use(cut,[member.source])
+		if Thermal.material_cells(member,_work.heat[id].lines,_kit.data,original).has("error"): return false
+	return true
+
 func capture() -> Dictionary:
-	return {"format":4,"kit":_kit.revision,"work":_work.duplicate(true),"initial":_initial.duplicate()}
+	return {"format":5,"kit":_kit.revision,"work":_work.duplicate(true),"initial":_initial.duplicate()}
+
+func _matches_contact(part: Dictionary, held: Dictionary) -> bool:
+	if not part.get("pieces") is Array or not part.get("resting",{}) is Dictionary: return false
+	for contact in part.get("resting",{}).values():
+		if not contact is Dictionary or not contact.get("normal") is Vector3 or not contact.get("point") is Vector3 or not contact.has("kind"): return false
+	return preload("pressure.gd").contacts_for(part,held,_world.cursor().at,_kit.data)==held
 
 func restore(saved: Dictionary) -> bool:
-	if saved.get("format") not in [1,2,3,4] or saved.get("kit")!=_kit.revision or not saved.get("work") is Dictionary:
+	if saved.get("format") not in [1,2,3,4,5] or saved.get("kit")!=_kit.revision or not saved.get("work") is Dictionary:
 		return false
 	if not saved.get("initial") is Dictionary or not saved.work.get("at") is int or not saved.work.get("revision") is int:
 		return false
 	for key in ["loads","air","rates","held"]:
 		if not saved.work.get(key) is Dictionary:
 			return false
-	if not _world.matches(saved.work.air):
-		return false
-	if not saved.work.air.is_empty() and (saved.format < 4 or saved.work.at != _world.now):
+	if not _world.supports_at(saved.work.get("last",[]),saved.work.at): return false
+	for root in saved.work.loads:
+		if not _world.subject_present(root): return false
+		for id in saved.work.loads[root].members:
+			if not _world.subject_present(id): return false
+	if not saved.work.air.is_empty() and (saved.format < 4 or saved.work.at != _world.cursor().at):
 		return false
 	for id in saved.work.air:
 		if not id is String or not _valid_interval(id,saved.work.air[id],saved.work.at):
@@ -407,7 +504,13 @@ func restore(saved: Dictionary) -> bool:
 		for contact in supports.values():
 			if not contact is Dictionary or not contact.get("since") is int or contact.since < 0 or contact.since > saved.work.at or contact.get("load",0)<=0:
 				return false
+	if not _world.matches(saved.work.air,saved.work.held,_matches_contact): return false
+	if saved.format>=5 and not saved.work.get("heat") is Dictionary: return false
+	if saved.format<5 and saved.work.has("heat"): return false
 	_work = saved.work.duplicate(true)
+	if saved.format<5: _work.heat = {}
+	for segment in _work.heat.values():
+		if not segment is Dictionary or segment.has("ended"): return false
 	if _work.at < 0:
 		return false
 	if saved.format == 1:
@@ -417,18 +520,33 @@ func restore(saved: Dictionary) -> bool:
 	if not _work.get("since") is Dictionary or _work.since.size() != _work.rates.size():
 		return false
 	_initial = saved.initial.duplicate()
-	return _work.revision==_generation and _work.at<=_world.now and _bind() and (_deadline < 0 or _deadline >= _world.now)
+	return _work.revision==_generation and _work.at<=_world.cursor().at and _bind() and (_deadline < 0 or _deadline >= _world.cursor().at)
 
-func campaign() -> Dictionary:
-	# Settle time accrued after the last event, even on a quiet boundary.
-	var pending = {}
-	for id in _work.rates:
-		pending[id] = (_world.now-_work.since[id])*_work.rates[id]/Dynamics.US
-	var air: Dictionary = _work.air.duplicate(true)
-	for leg in air.values():
-		leg.start -= _world.now
-		leg.due -= _world.now
-	return {"format":2,"kit":_kit.revision,"revision":_generation,"air":air,"rates":_work.rates.duplicate(),"accrued":pending}
+# The closing interval is historical material use, not a new E2 event.
+func material_history() -> Dictionary:
+	var cut: Dictionary = _world.cursor()
+	var at: int = cut.at
+	if due(at): return {"error":"unsettled_structure"}
+	var revisions := {}
+	for id in _work.heat:
+		var segment: Dictionary = _work.heat[id]
+		if segment.has("ended"): return {"error":"unsettled_heat/"+id}
+		var row: Dictionary = _world.row_at(id,cut)
+		var member: Dictionary = row.structure
+		var original: Callable = _permit.material_use(cut,[member.source])
+		var accrued := Thermal.accrue(member,segment,at,_kit.data,original)
+		if accrued.has("error"): return accrued
+		if accrued.pool.is_empty(): continue
+		var result := Fracture.new(_kit,original).apply(member,[],{},accrued.pool)
+		if result.has("error"): return result
+		if result.lost_mass>0.0: return {"error":"unsettled_fracture/"+id}
+		if not result.changed: continue
+		var updated := member.duplicate()
+		updated.pieces = result.pieces.duplicate(true)
+		updated.revision += 1
+		revisions[id] = {"heat":accrued.record,"owner":row.origin,"source":member.source,"prior":member.revision,
+			"revision":updated.revision,"pieces":updated.pieces,"geometry":_kit.geometry(id,updated.pieces,updated.revision).duplicate(true)}
+	return {"format":1,"point":preload("../world/point.gd").saved(cut),"kit":_kit.revision,"revisions":revisions}
 
 func constraints(id: String) -> Array:
 	var normals = []

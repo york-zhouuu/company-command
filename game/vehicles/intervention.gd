@@ -7,7 +7,10 @@ var _station: Callable
 var _reach: Callable
 var _supply: Callable
 var _reservation: Callable
-var _exits := []
+var _zones := {}
+var _own := []
+var _seat: Callable
+var _current: Callable
 
 func install(models: Dictionary,facts,ports: Dictionary) -> void:
 	_models = models
@@ -16,10 +19,60 @@ func install(models: Dictionary,facts,ports: Dictionary) -> void:
 	_reach = ports.reach
 	_supply = ports.supply
 	_reservation = ports.reservation
-	_exits = ports.exits.duplicate()
+	_zones = ports.zones.duplicate()
+	_own = ports.own.duplicate()
+	_seat = ports.authority.seat
+	_current = ports.authority.current_recovery
 
 func port() -> Dictionary:
-	return {"step_basis":step_basis,"method":method,"can":eligible,"step":perform,"reserve":resources}
+	return {"handoff":handoff,"station_use":station_use,"step_basis":step_basis,"method":method,"can":eligible,"step":perform,"reserve":resources}
+
+# E3 presents only the reference of its own completed movement/transfer.
+# This is evidence for a group proposal. No change to presence occurs here.
+func handoff(root: String, effect: Array, cut: Dictionary) -> Dictionary:
+	if not _current.is_valid() or root not in _own or cut!=_facts.cursor(): return {}
+	var state: Dictionary = _facts.read(root,["hull"],cut).get("facts",{}).get("hull",{})
+	var receipt: Dictionary = state.get("recovery",{})
+	var key: String = receipt.get("motion",receipt.get("receipt",""))
+	if key=="" or _facts.receipt(key).get("effect")!=effect or not _current.call(root,receipt): return {}
+	var roots := [root]
+	var basis := {"effect":effect.duplicate(),"at":receipt.at,"vehicles":roots,"operator":receipt.operator}
+	if receipt.get("completed")=="received" and receipt.has("rear"):
+		basis.rear = receipt.rear.post
+		return basis
+	if not _zones.has(receipt.get("zone")): return {}
+	var box: AABB = _zones[receipt.zone]
+	if receipt.source=="tow":
+		if receipt.tractor not in _own: return {}
+		roots.append(receipt.tractor)
+	for id in roots:
+		var pose: Dictionary = _facts.position(id,cut)
+		if pose.status!="ok" or not preload("../world/zone.gd").contains(box,pose.pose.point): return {}
+	basis.zone = receipt.zone
+	return basis
+
+# P3. An installed operation is bound to its real station operator and
+# the same generations as the other devices contributing to that use.
+func station_use(mount: String, item: String, operator: String, name: String, fn: String, cut: Dictionary) -> Dictionary:
+	var socket: Dictionary = _facts.read(mount,["hull"],cut).get("facts",{}).get("hull",{}).get("interface",{})
+	if not socket.get("mounted",false): return {}
+	var state: Dictionary = _facts.read(socket.vehicle,["hull"],cut).get("facts",{}).get("hull",{})
+	var use: Dictionary = state.get("uses",{}).get(name,{})
+	if not use.get("available",false) or use.operator!=operator or operator=="": return {}
+	var spec: Dictionary = _models[state.model].uses[name]
+	if not spec.has("station"): return {}
+	if _station.call(operator,spec.get("action",name),cut).get("status")!="ok": return {}
+	var selected: Dictionary = use.devices.get(socket.part,{})
+	if selected.get("item")!=item or selected.get("mode",{}).get("function")!=fn: return {}
+	var tools := []
+	for k in use.devices:
+		var tool: Dictionary = use.devices[k]
+		if not tool.has("mode"): return {}
+		if k==socket.part: continue
+		tools.append({"id":tool.item,"mount":Fixed.identity(socket.vehicle,k),
+			"purpose":tool.mode.function,"mode":tool.mode.duplicate(true),"cost":tool.mode.cost})
+	return {"station":Fixed.identity(socket.vehicle,spec.station),"mount":mount,
+		"epoch":selected.mode.epoch,"mode":selected.mode.duplicate(true),"tools":tools}
 
 func invalidate(id: String,seat: String,cut: Dictionary):
 	return _reservation.call(id,seat,cut)
@@ -28,6 +81,10 @@ func method(plan: Dictionary,cut: Dictionary) -> Dictionary:
 	var state: Dictionary = _facts.read(plan.item,["hull"],cut).get("facts",{}).get("hull",{})
 	var rule: Dictionary = _models.get(state.get("model"),{}).get("methods",{}).get(plan.method,{})
 	if rule.is_empty(): return {}
+	if plan.has("exit_zone"):
+		if plan.item not in _own or not _zones.has(plan.exit_zone): return {}
+		if rule.steps.back().effect not in ["drive","tow"]: return {}
+		if rule.steps.back().effect=="tow" and plan.get("tractor") not in _own: return {}
 	var patch: Dictionary = state.parts[rule.part]
 	var done: Dictionary = state.progress.get(plan.method,{})
 	var index := 0
@@ -47,7 +104,9 @@ func method(plan: Dictionary,cut: Dictionary) -> Dictionary:
 			"drive","tow":
 				valid = state.recovery.get("motion")==prior.key and state.recovery.get("source")==effect and state.recovery.operator==prior.operator
 				valid = valid and state.recovery.get("point")==plan.get("destination") and state.recovery.get("tractor","")==plan.get("tractor","")
-			"receive": valid = state.recovery.get("receipt")==prior.key and state.recovery.recipient==plan.get("recipient")
+			"receive":
+				valid = state.recovery.get("receipt")==prior.key and state.recovery.recipient==plan.get("recipient")
+				valid = valid and state.recovery.get("rear",{}).get("post")==plan.get("rear_post") and prior.operator==_operator(plan,index)
 			_: valid = prior.remaining==patch.remaining and prior.team==plan.team and prior.operator==_operator(plan,index)
 		if not valid: break
 		index += 1
@@ -79,12 +138,12 @@ func method(plan: Dictionary,cut: Dictionary) -> Dictionary:
 	current.operator = actor
 	if station!="": current.driver_station = station
 	current.mounted = tools
+	if plan.has("exit_zone") and index==rule.steps.size()-1:
+		current.boundary = _zones[plan.exit_zone]
 	return {"model":state.model,"index":index,"rule":current,"epoch":patch.revision}
 
 func _operator(plan: Dictionary,index: int) -> String:
-	var assigned: String = plan.get("operators",{}).get(index,plan.get("operator",""))
-	if assigned=="" and plan.team.size()==1: return plan.team[0]
-	return assigned
+	return preload("../resources/action_methods.gd").vehicle_operator(plan,index)
 
 func resources(plan: Dictionary,rule: Dictionary,index: int) -> Array:
 	var need := [["vehicle",plan.item],["place",Fixed.identity(plan.item,rule.part)]]
@@ -132,7 +191,15 @@ func eligible(job: Dictionary,cut: Dictionary) -> Dictionary:
 	for actor in plan.team:
 		var status: Dictionary = _station.call(actor,step.get("action","service"),cut)
 		if status.status!="ok": return {"status":"conditions_changed"}
-		if actor==driver: continue
+		if movement:
+			# Assistants on this step must travel with the group. Passengers
+			# do not participate in the active team or supply a signature.
+			if actor!=driver:
+				var seat: String = _seat.call(actor)
+				var station: Dictionary = _facts.read(seat,["placement"],cut).get("facts",{})
+				var root: String = station.get("placement",{}).get("host","")
+				if root!=plan.item and (step.effect!="tow" or root!=plan.tractor): return {"status":"not_aboard"}
+			continue
 		var anchor: Dictionary = job.anchors[actor]
 		if anchor.status!="ok": return {"status":"conditions_changed"}
 		if step.effect=="inspect" and actor==rule.operator:
@@ -190,27 +257,25 @@ func perform(job: Dictionary,key: String,include: Callable,cut: Dictionary) -> D
 			patch.open = step.effect=="open"
 		"isolate": patch.isolated = true
 		"drive","tow":
-			state.recovery = {"completed":"","source":step.effect,"point":plan.destination,"operator":rule.operator,"at":cut.at,"motion":key,"coupling":step.get("coupling",0.0),
+			var reached: Vector3 = job.reached
+			state.recovery = {"completed":"","source":step.effect,"point":reached,"operator":rule.operator,"at":cut.at,"motion":key,"coupling":step.get("coupling",0.0),
 				"tractor":plan.get("tractor",""),"attached":step.effect=="tow"}
+			if rule.has("boundary"):
+				if not preload("../world/zone.gd").contains(rule.boundary,reached): return {"status":"outside_zone"}
+				state.recovery.zone = plan.exit_zone
 		"release": state.recovery = {"completed":""}
 		"receive":
 			var pose: Dictionary = _facts.position(plan.item,cut)
 			if pose.status!="ok": return {"status":"missing_position"}
-			state.recovery = {"completed":"received","recipient":plan.recipient,"operator":rule.operator,"receipt":key,
-				"at":cut.at,"team":plan.team.duplicate(),"point":pose.pose.point}
-		"withdraw":
-			var proof: Dictionary = state.recovery
-			var pose: Dictionary = _facts.position(plan.item,cut)
-			if pose.status!="ok" or proof.get("point")!=pose.pose.point or not _exits.any(func(area):return area.has_point(pose.pose.point)):
-				return {"status":"not_withdrawn"}
-			if proof.get("source")=="tow":
-				if not proof.get("attached",false) or plan.get("tractor")!=proof.tractor: return {"status":"released"}
-				var tractor: Dictionary = _facts.position(proof.tractor,cut)
-				if tractor.status!="ok" or tractor.pose.point.distance_to(pose.pose.point)>step.get("coupling",rule.reach): return {"status":"not_attached"}
-				proof.completed = "towed"
-			elif proof.get("source")=="drive": proof.completed = "self"
-			else: return {"status":"missing_motion"}
-			proof.at = cut.at
+			if job.has("rear"):
+				var grant: Dictionary = job.rear
+				if grant.at!=cut.at or grant.item!=plan.item or grant.operator!=rule.operator or grant.actor!=plan.recipient or grant.step!=job.index:
+					return {"status":"conditions_changed"}
+				state.recovery = {"completed":"received","recipient":plan.recipient,"operator":rule.operator,"receipt":key,
+					"at":cut.at,"rear":grant.duplicate(true),"point":pose.pose.point}
+			else:
+				# A local exchange grants no custody to the rear.
+				state.recovery = {"completed":"","recipient":plan.recipient,"operator":rule.operator,"receipt":key,"at":cut.at}
 	if step.effect in ["open","close","brace","free","isolate"]: patch.revision += 1
 	if job.index+1<job.step_count:
 		var completed: Dictionary = state.progress.get_or_add(plan.method,{})
@@ -227,6 +292,10 @@ func perform(job: Dictionary,key: String,include: Callable,cut: Dictionary) -> D
 	Exposure.reschedule(state,spec,cut.at,affected)
 	state.next = Exposure.deadline(state)
 	part.record = {"operator":rule.operator,"part":k,"effect":step.effect,"method":plan.method,"step":job.index,"team":plan.team.duplicate(),"spent":cost}
+	if rule.has("boundary"): part.record.zone = plan.exit_zone
+	if step.effect=="receive":
+		part.record.recipient = plan.recipient
+		if job.has("rear"): part.record.rear = job.rear.duplicate(true)
 	part.set_fact(plan.item,"hull",state)
 	var local_id := Fixed.identity(plan.item,k)
 	var local = _facts.begin(key,local_id,"local_work",cut,str(job.index))
@@ -244,6 +313,8 @@ func perform(job: Dictionary,key: String,include: Callable,cut: Dictionary) -> D
 		"rescue":step.get("outward",false) and step.effect in ["free","brace"]}
 
 func close() -> void:
+	_seat = Callable()
+	_current = Callable()
 	_facts = null
 	_station = Callable()
 	_reach = Callable()

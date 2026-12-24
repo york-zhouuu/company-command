@@ -1,5 +1,9 @@
 # H3 载具损伤 · 正式版影响分析
 
+> **U1 正式版规则调整 · 已确认并接入第四版。** [单场战斗与部队延续](../define-battle-extraction-and-unit-continuity/proposal.md) 取代下文所有与持续地点、战场跨局演进、旧座位继承及按结局名单发资格有关的旧约定。原版说明仅作既有行为与迁移依据。同局保存和历史权限不变。
+
+continuity.seal 的 missing_vehicle_site 不再阻止发布，deploy 退出地点车与旧占位导入。保留固定件、形变、已成维修、局内交接和 R7 实际接触。
+
 ## 起点与范围
 
 本次接续 [define-vehicle-damage](proposal.md) 的既有 Apply。基线为 `main@7cd0295`，已含 X4 归档。保留原 spec-driven 变更、编号和历史。以下按当前代码反查，属于事后补齐，不能当成当年写前已做过独立审阅的证据。原方修改依据见[原始记录](评审与交接.md)，设计约定见[详细设计](detailed-design.md)，是否兑现看[审阅处置](review.md)。

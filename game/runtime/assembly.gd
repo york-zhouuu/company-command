@@ -1,5 +1,6 @@
 extends RefCounted
 ## One isolated graph per candidate. Construction dependencies are distinct from runtime imports.
+const Participant = preload("participant.gd")
 var _entries := {}
 var _order := []
 var _deployment := []
@@ -13,7 +14,7 @@ var _queue
 var _started := []
 var _identity: Dictionary
 
-func register(build: Array, identity: Dictionary, agenda) -> String:
+func register(build: Array, identity: Dictionary, agenda, required: Dictionary) -> String:
 	_queue = agenda
 	_identity = identity
 	for script in build:
@@ -25,10 +26,17 @@ func register(build: Array, identity: Dictionary, agenda) -> String:
 		_entries[id] = owner
 		_specs[id] = spec
 		_version[id] = spec.get("version",1)
-		if spec.has("seal"):
-			var target: String = spec.register
-			if _registers.has(target): return "duplicate_register/" + target
-			_registers[target] = spec.seal
+		var declarations = spec.get("registrations",{})
+		if not declarations is Dictionary or spec.has("register") or spec.has("seal"): return "invalid_register/"+id
+		for target in declarations:
+			var declaration = declarations[target]
+			if required.get(target)!=id or not declaration is Dictionary or declaration.get("version")!=1:
+				return "invalid_register/"+id
+			if _registers.has(target): return "duplicate_register/"+target
+			for operation in ["scope","seal"]:
+				if not declaration.get(operation) is Callable or not declaration[operation].is_valid():
+					return "missing_register_operation/"+target+"/"+operation
+			_registers[target] = declaration.seal
 		for role in spec.get("roles",[]):
 			if _roles.has(role): return "duplicate_role/" + role
 			_roles[role] = id
@@ -37,6 +45,8 @@ func register(build: Array, identity: Dictionary, agenda) -> String:
 			var offer: Array = spec.give[label]
 			if _exports.has(name) or offer.size()<2 or not offer[0] is Array or not offer[1] is Callable or not offer[1].is_valid(): return "invalid_offer/" + name
 			_exports[name] = offer
+	for target in required:
+		if not _registers.has(target): return "missing_register/" + target
 	var waiting := _entries.keys()
 	while not waiting.is_empty():
 		var count := waiting.size()
@@ -80,37 +90,49 @@ func connect_all(saved: Dictionary) -> String:
 			_entries[source].supplied.get_or_add(name,[]).append(id)
 			if spec.has("authorize") and name in spec.get("proof_for",[]):
 				_specs[source].get_or_add("approvals",{})[id] = spec.authorize
+		var selected := {}
+		for need in spec.get("check",[]):
+			if not need is String:
+				if not need is Dictionary or not need.has_all(["source","use","fields","version"]): return "incomplete_proof_request/"+id
+				if not need.source is String or not need.use is String or not need.fields is Array or not need.version is int: return "invalid_proof_request/"+id
+			var origin: String = need if need is String else need.source
+			if selected.has(origin) or not _specs.has(origin): return "invalid_proof_source/"+id+"/"+origin
+			var offers: Dictionary = _specs[origin].get("projections",{})
+			if need is String:
+				if not offers.is_empty(): return "missing_proof_purpose/"+id+"/"+origin
+			else:
+				var grant: Dictionary = offers.get(need.use,{})
+				if grant.has("select") and (not grant.select is Callable or not grant.select.is_valid()): return "invalid_selector/"+origin
+				if grant.has("select") and (not need.get("request") is Callable or not need.request.is_valid()): return "missing_proof_request/"+id+"/"+origin
+				if grant.get("version")!=need.version or id not in grant.get("to",[]) or grant.get("fields",[])!=need.fields or need.fields.is_empty():
+					return "unapproved_proof/"+id+"/"+origin
+			selected[origin] = need
+		spec.selected = selected
 		spec.links = links
 	# Pass only immutable instance facts. Sealed records are scoped separately.
 	var identity := _identity.duplicate()
-	identity.erase("sealed")
 	identity.erase("admissions")
 	identity.erase("prior_opening")
 	identity.erase("empty_evidence")
 	for id in _order:
 		var spec: Dictionary = _specs[id]
-		var own := {}
-		for key in saved:
-			if key.get_slice(".",0) == id: own[key] = saved[key]
-		if spec.has("register"):
-			_entries[id].sealed_info = _identity.get("sealed",{}).get(spec.register,{})
+		var own := Participant.fragments(id,saved)
 		var own_identity := identity.duplicate()
 		own_identity.admission = _identity.get("admissions",{}).get(id,"")
 		if spec.get("opening_guard",false):
 			own_identity.prior_opening = _identity.get("prior_opening",false)
-			own_identity.empty_evidence = _identity.get("empty_evidence",{}).get(id,{}).duplicate()
+		var empty := Participant.fragments(id,_identity.get("empty_evidence",{}))
+		for key in empty:
+			if spec.get("empty_from",{}).get(key)!=empty[key]: return "unproven_empty/"+key
+		own_identity.empty_parts = empty.keys()
 		own_identity.make_read_only()
 		_entries[id].attach(own_identity,_queue.scope(id),spec.links,spec.get("approvals",{}),own)
 	return ""
 
-func legacy_defaults(keys: Array) -> void:
-	for id in _order:
-		_entries[id].restore_defaults(keys)
-
 func start(content: Dictionary, storage) -> String:
 	for id in _order:
 		_started.append(id)
-		var error: String = _entries[id].begin(content,storage.scope(id))
+		var error: String = _entries[id].begin(content,storage.scope(id,_specs[id].get("registrations",{})))
 		if error != "": return id + "/" + error
 	return ""
 
@@ -181,18 +203,30 @@ func evidence(states: Dictionary, point: Dictionary) -> Dictionary:
 func _collect_evidence(states: Dictionary, point: Dictionary) -> Dictionary:
 	var records := {}
 	for id in _order:
-		var own := {}
-		for key in states:
-			if key.get_slice(".",0) == id: own[key] = states[key]
+		var own := Participant.fragments(id,states)
 		_entries[id].begin_evidence(point,own)
 		var record: Dictionary = _entries[id].proof(own)
 		if record.has("error"): return {"error":id + "/" + record.error}
 		records[id] = record
 	for id in _order:
 		var receipts := {}
-		for source in _specs[id].get("check",[]):
+		for source in _specs[id].selected:
 			if not records.has(source): return {"error":"missing_proof/" + source}
-			receipts[source] = records[source]
+			var need = _specs[id].selected[source]
+			if need is String:
+				receipts[source] = records[source]
+				continue
+			var grant: Dictionary = _specs[source].projections[need.use]
+			var public := {}
+			if grant.has("select"):
+				var requested: Dictionary = need.request.call()
+				public = grant.select.call(records[source],id,requested)
+			else:
+				for field in grant.fields:
+					if records[source].has(field): public[field] = records[source][field]
+			if public.size()!=need.fields.size() or not public.has_all(need.fields):
+				return {"error":"incomplete_projection/"+source+"/"+id}
+			receipts[source] = public.duplicate(true)
 		var error: String = _entries[id].reconcile(receipts,point)
 		if error != "": return {"error":id + "/" + error}
 	return {"records":records}

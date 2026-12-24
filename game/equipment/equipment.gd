@@ -11,6 +11,8 @@ const Continuity = preload("continuity.gd")
 const FIELDS = ["kind","model","placement","stock","owner","functions","service","inscriptions","mass","mobility","geometry","socket"]
 var facts
 var _models := {}
+var propagation := {}
+var defense = preload("defense.gd").new()
 var _ids := []
 var _last := {}
 var _wear := {}
@@ -21,7 +23,9 @@ var _sensors = Sensors.new()
 var _exposure = Exposure.new()
 var _continuity = Continuity.new()
 var _staged := {}
-var _layer_demands: Callable
+var _batch: Callable
+var joint: Callable
+var _confirmed := {}
 var _ready := false
 
 static func declaration() -> Dictionary:
@@ -59,7 +63,7 @@ func deploy(content: Dictionary, address: Dictionary, storage, saved: Dictionary
 	if issue!="":
 		return issue
 	var rows: Dictionary = content.entities.get("E5",{})
-	issue = _continuity.open(address,storage,rows,content,saved)
+	issue = _continuity.open(address,storage,rows,content,saved,propagation.profiles)
 	if issue!="":
 		return issue
 	issue = Catalogue.deploy(_models,rows,coverage)
@@ -84,17 +88,17 @@ func deploy(content: Dictionary, address: Dictionary, storage, saved: Dictionary
 func install(reader, agenda, reach: Callable, sample: Callable) -> String:
 	facts = reader
 	_work.install(self,reach)
+	defense.attach(self,_work,agenda)
 	_exposure.install(self)
 	_sensors.install(self,sample)
 	var current := snapshot(facts.cursor())
-	if current.size()!=_ids.size():
-		return "E5/missing_deployment"
 	var point: Dictionary = facts.cursor()
-	for id in current:
-		if not balanced(current[id]):
-			return "E5/inconsistent_item"
-		_last[id] = point.at
-		_sensors.start(id,current[id],point.at)
+	for id in _ids:
+		var last: Dictionary = facts.last_present(id,FIELDS)
+		if last.status!="present": return "E5/missing_deployment"
+		if not balanced(last.facts): return "E5/inconsistent_item"
+		_last[id] = last.get("departure",{}).get("at",point.at)
+		_sensors.start(id,last.facts,_last[id])
 	_plan(current,point.at)
 	agenda.before_observation(self)
 	_ready = true
@@ -104,7 +108,7 @@ func endpoint(directory):
 	return Device.new(self,directory)
 
 func bind_layers(demands: Callable) -> void:
-	_layer_demands = demands
+	_batch = demands
 
 func layer_receipt(subject: String, allocation: String, share: String, owner: String) -> Dictionary:
 	return _exposure.receipt(subject,allocation,share,owner) if _ready else {"status":"obsolete"}
@@ -129,29 +133,42 @@ func media_protection(actor: String,medium: String,loads: Dictionary,cut: Dictio
 	return {"loads":adjusted}
 
 func medical() -> Dictionary:
-	return {"protect":_exposure.protect,"apply":_exposure.apply_layers,"supply":_work.supply,"available":_work.available}
+	return {"supply":_work.supply,"available":_work.available}
 
 func fieldwork() -> Dictionary:
-	return {"step_basis":_work.step_basis,"physical":_work.physical,"method":_work.method,"step":_work.perform,"can":_work.eligible,"reserve":_work.resources,"confirm":_work.acknowledge}
+	return {"watch":defense.open,"order":defense.order,"reserve_step":defense.reserve,"cease":defense.cease,"holding":defense.holding,"step_basis":_work.step_basis,"physical":_work.physical,"method":_work.method,"step":_work.perform,"can":_work.eligible,"reserve":_work.resources,"confirm":_work.acknowledge}
 
 func consumer(role: String) -> Dictionary:
 	if role=="C4":
 		return {"methods":_work.options}
-	if role in ["H3","H5"]:
-		var port := {"capacity":capability.bind(role)}
-		if role=="H5":
-			port.emissions = _work.emissions
-		return port
+	if role=="H3": return {"capacity":capability.bind(role)}
 	return {}
 
-func operating_basis(id: String, cut: Dictionary, without_cooldown := "") -> Dictionary:
+func release_proof(source: Dictionary) -> Dictionary:
+	var model: Dictionary = _models.get(source.model,{})
+	if model.get("version")!=source.version or source.rule_version!=propagation.revision: return {}
+	var op: Dictionary = model.functions.get(source.function,{})
+	if op.get("mode",source.function)!=source.mode: return {}
+	var output: Dictionary = op.get("output",{})
+	for field in ["kind","unit","amount","life","profile"]:
+		if output.get(field)!=source.get(field): return {}
+	var accepted := {"version":source.rule_version,"profile":source.profile,"epoch":source.epoch,
+		"amount":source.amount,"unit":source.unit,"kind":source.kind,"until":source.until}
+	accepted.supported = source.get("supported",false)
+	if source.has("guidance") and propagation.profiles[source.profile].has("support"): accepted.guidance = source.guidance.duplicate(true)
+	return accepted
+
+# Use the continuous owner's same cut. Only operation debits are written
+# here. The elapsed drain and residue remain with collect_due.
+func operating_basis(id: String, cut: Dictionary, standby := "", expenditure := -1, ignore_cooldown := false) -> Dictionary:
 	var rows := snapshot(cut)
 	if not rows.has(id): return {}
 	for item in rows:
 		if energy_due(item,rows[item],cut.at)>rows[item].stock and item==id: return {}
 		_elapsed(item,rows[item],cut.at)
-	if without_cooldown!="": rows[id].service.cooldown.erase(without_cooldown)
-	rows[id].functions = Rules.resolve(rows,_models,cut.at,_connections(rows,cut))[id]
+	if ignore_cooldown: rows[id].service.cooldown.erase(standby)
+	var payment := {id:{standby:expenditure}} if expenditure>=0 else {}
+	rows[id].functions = Rules.resolve(rows,_models,cut.at,_connections(rows,cut),payment)[id]
 	return rows[id]
 
 
@@ -162,6 +179,22 @@ func row(id: String, cut: Dictionary) -> Dictionary:
 	if id not in _ids or facts==null:
 		return {}
 	return facts.read(id,FIELDS,cut).get("facts",{})
+
+func direct_match(proof: Dictionary,active: Dictionary) -> bool:
+	if active.size()!=proof.rows.size(): return false
+	for label in proof.rows:
+		var recipients: Dictionary = active.get(label,{})
+		if recipients.size()!=proof.rows[label].size(): return false
+		for id in proof.rows[label]:
+			if not recipients.has(id): return false
+			var hit: Dictionary = proof.rows[label][id]
+			var device := row(id,hit.cut)
+			if device.is_empty(): return false
+			var measure := Exposure.distribution(definition(device.model),hit,"H5",facts.position(id,hit.cut))
+			if measure.has("error"): return false
+			if recipients[id]!={"since":hit.since,"load":hit.load,"medium":hit.medium,"point":hit.point,"weights":measure.weights}:
+				return false
+	return true
 
 func snapshot(cut: Dictionary) -> Dictionary:
 	var all := {}
@@ -268,6 +301,7 @@ func _damage(origin: Dictionary, at: int) -> float:
 func _plan(rows: Dictionary, at: int) -> void:
 	_next = -1
 	var previous := _wear
+	var standby: Dictionary = defense.standby(rows,_models,_connections(rows,facts.cursor()),at)
 	_wear = {}
 	_power.clear()
 	for id in rows:
@@ -287,7 +321,7 @@ func _plan(rows: Dictionary, at: int) -> void:
 		var use := false
 		for name in rule.functions:
 			var fn: Dictionary = rule.functions[name]
-			if Rules.active(item,name,fn):
+			if Rules.active(item,name,fn) or standby.get(id)==name:
 				power += fn.get("drain",0)
 				use = true
 		var prior: Dictionary = previous.get(id,{})
@@ -311,11 +345,15 @@ func _plan(rows: Dictionary, at: int) -> void:
 		if power>0:
 			_power[id] = power
 			_edge(_last[id]+maxi(1,ceili((1000000.0-state.get("residue",0))/power)))
+	_sensors.stop_absent(rows)
 	var sample := _sensors.next_at()
 	if sample>=0:
 		_edge(sample)
 
+var _deferred_layer := -1
+
 func next_at() -> int:
+	if _deferred_layer>=0: return _deferred_layer
 	return _next
 
 func energy_due(id: String,item: Dictionary,at: int) -> int:
@@ -360,8 +398,27 @@ func write(part, before: Dictionary, after: Dictionary) -> void:
 		after.service.revision += 1
 		part.set_fact(id,"service",after.service)
 
+var layer_status: Callable
+
+# Resolve a delivery against its signed installation and the effective
+# rates at that time. A concurrent remount changes only later contacts.
+func incident(id: String,cut: Dictionary,cache: Dictionary) -> Dictionary:
+	if not cache.has(cut.seq):
+		var rows := snapshot(cut)
+		for key in rows: _elapsed(key,rows[key],cut.at)
+		var active := Rules.resolve(rows,_models,cut.at,_connections(rows,cut))
+		for key in rows: rows[key].functions = active[key]
+		cache[cut.seq] = rows
+	return cache[cut.seq].get(id,{})
+
 func collect_due(cut: Dictionary) -> Dictionary:
-	_staged.clear()
+	if not _confirmed.is_empty():
+		var pending_issue := _receive_confirmed()
+		if pending_issue!="": return {"error":pending_issue}
+	if layer_status.call(cut,"receive")!="ready":
+		_deferred_layer = cut.at
+		return {}
+	_deferred_layer = -1
 	var current := snapshot(cut)
 	var prior := current.duplicate(true)
 	var notices := {}
@@ -379,25 +436,29 @@ func collect_due(cut: Dictionary) -> Dictionary:
 	if sampled.has("error"):
 		return sampled
 	var effects := {}
-	var limits: Dictionary = _exposure.divide(notices,cut,_layer_demands)
+	var pending: Dictionary = _batch.call("demand",cut,{})
+	if pending.has("error"): return pending
+	var versions := {}
+	var limits := preload("wear.gd").allocate(self,notices,cut,pending.actors,current,versions)
 	if limits.has("error"):
 		return limits
 	for id in notices:
-		var info: Dictionary = _exposure.receive(id,current[id],notices[id],cut,limits.direct)
+		var info: Dictionary = _exposure.receive(id,current[id],notices[id],cut,limits.direct,versions)
 		if info.has("error"):
 			return info
 		effects[id] = info
 	var ready := Rules.resolve(current,_models,cut.at,_connections(current,cut))
-	var groups := []
+	var drafts := {}
 	for id in current:
 		var after: Dictionary = current[id]
 		after.functions = ready[id]
-		if prior[id]==after and not notices.has(id) and not sampled.has(id):
+		if prior[id]==after and not notices.has(id) and not sampled.has(id) and not limits.ledger.has(id):
 			_last[id] = cut.at
 			continue
 		var part = facts.begin("E5/"+str(cut.seq+1),id,"condition",cut)
 		var changes: Dictionary = effects.get(id,{})
 		part.record = changes.get("record",{}).duplicate(true)
+		if limits.ledger.has(id): part.record.protection = limits.ledger[id]
 		for letter in notices.get(id,[]):
 			part.acknowledge(letter.id)
 			part.cause(letter.seq)
@@ -417,11 +478,48 @@ func collect_due(cut: Dictionary) -> Dictionary:
 			if not after.inscriptions.has(key):
 				part.set_entry(id,"inscriptions",key,null)
 		write(part,prior[id],after)
-		_staged[part] = {"id":id,"effects":changes,"samples":sampled.get(id,[])}
-		groups.append(part)
+		drafts[id] = {"part":part,"id":id,"effects":changes,"samples":sampled.get(id,[])}
+	var groups := []
+	for batch in limits.groups:
+		var items := batch.items.keys()
+		items.sort()
+		var root = drafts[items.front()].part
+		var merged := []
+		for id in items:
+			var work: Dictionary = drafts[id]
+			if work.part!=root: root.include(work.part)
+			merged.append(work)
+			drafts.erase(id)
+		var handle = joint.call(cut,null,root)
+		if handle==null:
+			_discard_unpublished()
+			return {"error":"missing_device_group"}
+		var attached: Dictionary = _batch.call("include",cut,{"actors":batch.actors,"handle":handle})
+		if attached.has("error"):
+			joint.call(cut,handle,null)
+			_discard_unpublished()
+			return attached
+		_staged[handle] = {"members":merged,"actors":batch.actors.keys(),"cut":cut.duplicate()}
+		groups.append(handle)
+	for work in drafts.values():
+		_staged[work.part] = {"members":[work]}
+		groups.append(work.part)
 	if groups.is_empty():
 		_plan(current,cut.at)
 	return {"groups":groups,"again":not groups.is_empty()}
+
+func settled() -> bool:
+	return _staged.is_empty()
+
+# X4 omits deferred drafts from the returned set. They have no effect,
+# unlike accepted drafts still awaiting a complete medical receipt.
+func _discard_unpublished() -> void:
+	for key in _staged.keys():
+		if _confirmed.has(key): continue
+		var batch: Dictionary = _staged[key]
+		if batch.has("actors"):
+			joint.call(batch.cut,key,null)
+		_staged.erase(key)
 
 func applied(receipts: Dictionary) -> String:
 	var problem := ""
@@ -429,32 +527,54 @@ func applied(receipts: Dictionary) -> String:
 		var result: Dictionary = receipts[part]
 		if result.status not in ["applied","already_applied"]:
 			problem = "equipment/"+result.status
-			continue
-		var change: Dictionary = _staged[part]
-		_last[change.id] = result.at
-		_exposure.confirm(change.effects,result)
-		_sensors.confirm(change.id,change.samples,result)
+		elif _staged.has(part):
+			_confirmed[part] = result
+	_discard_unpublished()
+	var issue := _receive_confirmed()
+	return issue if issue!="" else problem
+
+func _receive_confirmed() -> String:
+	var problem := ""
+	for part in _confirmed.keys():
+		var result: Dictionary = _confirmed[part]
+		var batch: Dictionary = _staged[part]
+		if batch.has("actors"):
+			var confirmed: Dictionary = _batch.call("accept",batch.cut,{"handle":part,"actors":batch.actors,"effect":result.effect})
+			if confirmed.has("error"):
+				problem = confirmed.error
+				continue
+		for change in batch.members:
+			_last[change.id] = result.at
+			_exposure.confirm(change.effects,result)
+			_sensors.confirm(change.id,change.samples,result)
+		_confirmed.erase(part)
 		_staged.erase(part)
 	# Deferred devices still owe the old interval at its original rates.
-	if _staged.is_empty():
-		_plan(snapshot(facts.cursor()),facts.cursor().at)
+	var now: int = facts.cursor().at
+	var active := snapshot(facts.cursor())
+	if _staged.is_empty() and active.keys().all(func(id): return _last[id]==now):
+		_plan(active,now)
 	return problem
 
 func seal(battle: String, branch: String, proof: Dictionary) -> Dictionary:
 	return _continuity.seal(self,battle,branch,proof)
 
 func capture() -> Dictionary:
-	return {"version":3,"last":_last.duplicate(),"wear":_wear.duplicate(true),"exposure":_exposure.capture(),"samples":_sensors.capture(),
+	return {"version":5,"defense":defense.capture(),"last":_last.duplicate(),"wear":_wear.duplicate(true),"exposure":_exposure.capture(),"samples":_sensors.capture(),
 		"campaign":_continuity.capture(),"emissions":_work.capture(),"point":facts.cursor().seq}
 
 func restore(state: Dictionary) -> bool:
 	var point: Dictionary = facts.cursor()
-	if state.get("version")!=3 or state.get("point")!=point.seq or state.get("campaign")!=_continuity.capture():
+	if state.get("version") not in [3,4,5] or state.get("point")!=point.seq or state.get("campaign")!=_continuity.capture():
 		return false
 	for id in _ids:
-		if state.last.get(id,-1)<0 or state.last[id]>point.at:
+		var last: Dictionary = facts.last_present(id,FIELDS)
+		if last.status!="present" or state.last.get(id,-1)!=last.get("departure",{}).get("at",point.at):
 			return false
 	_last = state.last.duplicate()
+	if state.version==5:
+		if not defense.restore(state.get("defense",{})): return false
+	elif not state.get("emissions",{}).is_empty(): return false
 	if not _sensors.restore(state.samples) or not _work.restore(state.emissions) or not _exposure.restore(state.exposure):
 		return false
 	var saved = state.get("wear",{})
@@ -472,9 +592,13 @@ func restore(state: Dictionary) -> bool:
 
 func close() -> void:
 	_ready = false
-	_layer_demands = Callable()
+	_batch = Callable()
+	joint = Callable()
+	layer_status = Callable()
+	_confirmed.clear()
 	_staged.clear()
 	facts = null
+	defense.close()
 	_work = null
 	_sensors.close()
 	_sensors = null
@@ -490,10 +614,24 @@ func falling_profiles() -> Dictionary:
 			var rule: Dictionary = _models[item.model]
 			result[id] = {"device":true,"gravity":rule.get("gravity",9.81),"tolerance":rule.get("tolerance",0.01)}
 	return result
+func withdrawal(key: String, devices: Array, cut: Dictionary) -> bool:
+	if not settled() or cut!=facts.cursor(): return false
+	var parts := []
+	for id in devices:
+		if id not in _ids or _last.get(id)!=cut.at: return false
+		var part = facts.begin(key,id,"leave_equipment",cut)
+		part.retire(id)
+		parts.append(part)
+	return facts.deposit_exit(key,parts)
+
 func closing_rows(cut: Dictionary) -> Dictionary:
 	var rows := snapshot(cut)
 	for id in rows:
 		_elapsed(id,rows[id],cut.at)
+	for id in _ids:
+		if rows.has(id): continue
+		var last: Dictionary = facts.last_present(id,FIELDS)
+		if last.has("departure"): rows[id] = last.facts
 	return rows
 
 func occupied(id: String,cut: Dictionary):
@@ -503,4 +641,4 @@ func occupied(id: String,cut: Dictionary):
 	var model: Dictionary = _models[original.model]
 	for name in model.get("parts",{}):
 		if model.parts[name].has("region"): regions[name] = model.parts[name].region
-	return {"regions":regions,"required":Catalogue.needs_coverage(model)}
+	return {"regions":regions,"required":Catalogue.needs_coverage(model),"epoch":original.service.epoch}

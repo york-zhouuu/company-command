@@ -12,6 +12,60 @@ static func _mapped(action,bodies: Dictionary) -> bool:
 		if not body.get("functions",{}).has(action): return false
 	return not bodies.is_empty()
 
+# All ports into a compartment use the same local stock definition.
+# The outer side is the signed face of the gate's own axis.
+static func _positive(value) -> bool:
+	return (value is int or value is float) and is_finite(value) and value>0
+
+static func _reservoirs(spec: Dictionary,materials: Dictionary,rooms: Dictionary) -> String:
+	var media = spec.get("reservoirs",{})
+	if not media is Dictionary: return "invalid_storage"
+	for medium in media:
+		var rule = media[medium]
+		if not medium is String or medium in ["","pressure"] or not materials.has(medium) or not rule is Dictionary: return "unknown_cabin_medium"
+		if not rule.get("unit") is String or rule.unit.is_empty(): return "missing_cabin_unit"
+		for label in ["quantum","decay","resolution","dose"]:
+			if not _positive(rule.get(label)): return "invalid_cabin_"+label
+		if rule.decay>1 or rule.dose>1 or rule.resolution>=rule.quantum: return "invalid_cabin_rate"
+		if not rule.get("rooms") is Dictionary or rule.rooms.is_empty(): return "missing_storage_limits"
+		for room in rule.rooms:
+			if not rooms.has(room) or not _positive(rule.rooms[room]): return "unknown_storage_room"
+			if preload("../world/measure.gd").units(rule.rooms[room],rule.quantum)<1: return "invalid_cabin_capacity"
+	return ""
+
+static func mouth(part: Dictionary) -> Dictionary:
+	var axis: int = part.passage.get("axis",part.get("axis",0))
+	var normal := Vector3.ZERO
+	normal[axis] = part.passage.exterior.side
+	return {"normal":normal,"probe":part.box.get_center()+normal*(part.box.size[axis]*0.5)}
+
+static func _outside(gate: Dictionary,spec: Dictionary,part: Dictionary) -> String:
+	var outside = gate.exterior
+	if not outside is Dictionary or not outside.get("side") is int or outside.side not in [-1,1]:
+		return "invalid_outer_face"
+	if not outside.get("media") is Dictionary or outside.media.is_empty(): return "missing_admission"
+	var ends: Array = gate.get("sides",[])
+	if ends.size()!=1 or not spec.rooms.has(ends.front()): return "ambiguous_outer_room"
+	if not gate.get("flow",{}).is_empty(): return "mixed_internal_external_flow"
+	var face := mouth(part)
+	var point: Vector3 = part.frame*face.probe
+	var normal: Vector3 = part.frame.basis*face.normal
+	if normal.dot(spec.rooms[ends.front()].get_center()-point)>=0: return "inward_opening"
+	for room in spec.rooms.values():
+		if point!=point.clamp(room.position,room.end): continue
+		var outward := false
+		for axis in 3:
+			if (room.position[axis]==point[axis] and normal[axis]<0) or (room.end[axis]==point[axis] and normal[axis]>0):
+				outward = true
+		if not outward: return "opening_inside_cabin"
+	for medium in outside.media:
+		var incoming = outside.media[medium]
+		var room: Dictionary = spec.get("reservoirs",{}).get(medium,{})
+		if not room.get("rooms",{}).has(ends.front()): return "missing_cabin_capacity"
+		if not incoming is Dictionary or not _positive(incoming.get("fraction")) or incoming.fraction>1 or not _positive(incoming.get("limit")):
+			return "invalid_opening_rate"
+	return ""
+
 static func freeze(models: Dictionary,materials: Dictionary,bodies: Dictionary,equipment: Dictionary) -> String:
 	for name in models:
 		var spec: Dictionary = models[name]
@@ -24,6 +78,8 @@ static func freeze(models: Dictionary,materials: Dictionary,bodies: Dictionary,e
 			if not _volume(rooms[r]) or not spec.bounds.encloses(rooms[r]): return "compartment/"+r
 			for other in rooms:
 				if r!=other and rooms[r].intersects(rooms[other]): return "ambiguous_compartment"
+		var storage := _reservoirs(spec,materials,rooms)
+		if storage!="": return storage+"/"+name
 		var seats := {}
 		for id in spec.parts:
 			var p: Dictionary = spec.parts[id]
@@ -60,6 +116,13 @@ static func freeze(models: Dictionary,materials: Dictionary,bodies: Dictionary,e
 				if sides.size()>2 or (sides.size()==2 and sides[0]==sides[1]): return "invalid_connection/"+id
 				for side in sides:
 					if not rooms.has(side): return "unknown_compartment"
+				if gate.has("exterior"):
+					var reason := _outside(gate,spec,p)
+					if reason!="": return reason+"/"+id
+				elif sides.size()==2:
+					for medium in gate.get("flow",{}):
+						if spec.get("reservoirs",{}).has(medium) and not spec.reservoirs[medium].rooms.has_all(sides):
+							return "missing_connected_storage/"+id
 			if p.has("release"):
 				var source: Dictionary = p.release
 				if source.get("threshold",0)<0 or source.get("threshold",0)>p.strength or source.get("resolution",0.000001)<=0: return "invalid_release_limit/"+id
@@ -85,7 +148,8 @@ static func freeze(models: Dictionary,materials: Dictionary,bodies: Dictionary,e
 				if not _mapped(step.get("action","service"),bodies): return "unmapped_action"
 				if not step.get("cost",0) is int or not step.get("quantity",1) is int or step.get("quantity",1)<=0 or step.get("load",0)<0: return "vehicle_use"
 				if not step.get("duration") is int or step.duration<=0 or step.get("cost",0)<0 or (step.get("cost",0)>0 and not step.has("tool")): return "work_step"
-				if step.get("effect") not in ["inspect","brace","open","close","free","isolate","tow","drive","release","receive","withdraw"]: return "unsupported_intervention"
+				if step.get("effect") not in ["inspect","brace","open","close","free","isolate","tow","drive","release","receive"]: return "unsupported_intervention"
+				if step.get("op",step.effect)!=step.effect: return "conflicting_vehicle_step"
 				if step.effect=="inspect":
 					var face = step.get("normal")
 					if face!=null and (not face is Vector3 or not face.is_normalized() or face.abs()[face.abs().max_axis_index()]!=1.0): return "inspection_face"

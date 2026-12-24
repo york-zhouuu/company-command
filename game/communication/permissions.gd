@@ -41,6 +41,7 @@ func scope(proof: Dictionary, role: String) -> Dictionary:
 	var term: Dictionary = service.term_for(actor)
 	if term.is_empty() or term.term != result.get("term",term.term):
 		return {}
+	if role=="X3" and not service.reading.approved(actor,term.term,result.get("evidence",{})): return {}
 	var use := "D1" if role in ["C1","C3"] else role
 	return {"role":use,"owner":role,"actor":actor,"term":term.term,
 		"until":mini(result.get("until",9223372036854775807),term.get("until",9223372036854775807)),
@@ -50,7 +51,9 @@ func scope(proof: Dictionary, role: String) -> Dictionary:
 func issue(proof: Dictionary, version: int, role: String):
 	var approved := scope(proof,role)
 	if approved.is_empty(): return null
-	var grant = _book.issue("B1",role,version,approved,[approved.post,approved.uses],scope.bind(proof.duplicate(true),role))
+	var replace := [approved.post,approved.uses]
+	if role=="X3": replace.append_array([approved.evidence.process,approved.evidence.item,approved.evidence.epoch,approved.evidence.generation])
+	var grant = _book.issue("B1",role,version,approved,replace,scope.bind(proof.duplicate(true),role))
 	return Port.new(self,grant) if grant != null else null
 
 func close() -> void:

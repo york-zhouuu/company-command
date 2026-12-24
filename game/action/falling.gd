@@ -163,12 +163,23 @@ func settled(job: Dictionary, reply: Dictionary) -> void:
 	_observed.erase(actor)
 	_planned.erase(actor)
 
+func departed(ids: Array) -> void:
+	for actor in ids:
+		if not _jobs.has(actor): continue
+		var ticket: Dictionary = _channel.result(_jobs[actor])
+		if _channel.cancel(ticket)!="cancelled":
+			_blocked = "unresolved_fall/"+actor
+			continue
+		_jobs.erase(actor)
+		_observed.erase(actor)
+		_planned.erase(actor)
+
 func capture() -> Dictionary:
 	return _jobs.duplicate()
 
 func restore(saved: Dictionary) -> bool:
 	for actor in saved:
-		if not _profiles.has(actor) or _channel.result(saved[actor]).status!="pending":
+		if not _profiles.has(actor) or _facts.read(actor,[]).status!="present" or _channel.result(saved[actor]).status!="pending":
 			return false
 	_jobs = saved.duplicate()
 	return true

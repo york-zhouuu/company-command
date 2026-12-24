@@ -140,7 +140,8 @@ func reply(attempt: String, actor: String, term: int, report: Dictionary, now: i
 	if not record.feedback.has(item): record.feedback.append(item)
 
 func conduct(grant: Dictionary, id: String, version: int, op: String) -> Dictionary:
-	var now: int = _time.call().at
+	var origin: Dictionary = _time.call()
+	var now: int = origin.at
 	var duty: Dictionary = _duties.get(id,{})
 	if grant.is_empty() or duty.get("version")!=version or not duty.active or now<duty.since or now>=duty.until: return {"status":"unavailable"}
 	var holder: Dictionary = directory.holder.call(duty.post,now)
@@ -152,18 +153,25 @@ func conduct(grant: Dictionary, id: String, version: int, op: String) -> Diction
 		"sign":
 			if duty.signed: return {"status":"accepted"}
 			duty.signed = true
+			duty.signed_seq = origin.seq
 		"open","covert","end":
 			if op=="covert" and (not duty.authorized or not directory.certified.call(duty.post)): return {"status":"unavailable"}
 			if op!="end" and duty.secret==(op=="covert"): return {"status":"accepted"}
 			duty.active = op!="end"
+			if not duty.active: duty.ended_seq = origin.seq
 			duty.secret = op=="covert"
 			duty.phase = Vault.identity()
 			duty.changed = now
 		_: return {"status":"invalid_request"}
 	refresh_scope({"at":now},0)
-	_events.append({"order":id,"at":now,"duty":duty.duplicate(true)})
+	_events.append({"order":id,"at":now,"seq":origin.seq,"duty":duty.duplicate(true)})
 	_notify.call()
 	return {"status":"accepted"}
+
+static func qualifications(duty: Dictionary, seq: int) -> Dictionary:
+	if (duty.signed and not duty.get("signed_seq") is int) or (not duty.active and not duty.get("ended_seq") is int):
+		return {}
+	return {"active":duty.active or duty.ended_seq>=seq,"signed":duty.signed and duty.signed_seq<seq}
 
 func update(now: int) -> Dictionary:
 	_dispatch(now)

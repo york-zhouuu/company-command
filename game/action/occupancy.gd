@@ -28,7 +28,7 @@ static func declaration() -> Dictionary:
 	return {"version": 3, "fields": {
 		"placement": {"writers": ["E3", "E5", "H2", "H3"], "type": TYPE_DICTIONARY, "accept": _placement},
 		"pose": {"type": TYPE_STRING}},
-		"relations": {"occupant": {"writer": "E3", "fits": _fits, "capacity": _capacity, "requires": _redeemed}}}
+		"relations": {"occupant": {"writer": "E3", "fits": _fits, "admit": preload("../vehicles/seat.gd").admission, "capacity": _capacity, "requires": _redeemed}}}
 
 # The approved method defines what can actually be felt during a joint
 # movement. An action request cannot declare another character helped it.
@@ -647,6 +647,17 @@ func reservation_valid(job: Dictionary) -> bool:
 		if sample.is_empty() or actual.get("placement")!=Track.placement(sample): return false
 	return true
 
+func scheduled_paths(job: Dictionary, through: int) -> Dictionary:
+	var leg := _section(job.data,job.start,through)
+	var paths: Dictionary = leg.choice.together.duplicate()
+	paths[leg.actor] = leg.samples
+	if not leg.choice.get("cargo",[]).is_empty():
+		var motion: Dictionary = leg.choice
+		motion.merge({"actor":leg.actor,"samples":leg.samples,"from":job.start,"to":through,
+			"carrier_samples":job.data.get("carrier_samples",job.data.samples)},true)
+		paths.merge(passage.carried_paths(facts.cursor(),motion))
+	return paths
+
 func physical_paths(job: Dictionary) -> Dictionary:
 	# limit() has already chosen and measured the exact publishable interval.
 	var report: Dictionary = _queries[job.id]
@@ -654,7 +665,7 @@ func physical_paths(job: Dictionary) -> Dictionary:
 	paths[job.data.actor] = report.samples
 	return paths
 
-func limit(job: Dictionary, start_at: int, through: int, plans: Array) -> int:
+func limit(job: Dictionary, start_at: int, through: int, _plans: Array) -> int:
 	_discard(job.id)
 	_serial += 1
 	var motion := _motion(job, start_at, through)
@@ -667,6 +678,13 @@ func limit(job: Dictionary, start_at: int, through: int, plans: Array) -> int:
 	for actor in [job.data.actor] + motion.get("participants",[]):
 		var path: Array = motion.samples if actor == job.data.actor else motion.together[actor]
 		var displacement: Vector3 = path.back().point-path.front().point
+		var host: String = path.front().get("host","")
+		if host!="":
+			var frame: Dictionary = facts.position(host,facts.cursor())
+			if frame.status!="ok":
+				_queries[job.id] = {"status":"missing_basis","reason":[frame.status],"source":"E2"}
+				return start_at
+			displacement = frame.pose.basis * displacement
 		var limits: Dictionary = _constraint.call(actor)
 		if limits.has("error"):
 			_queries[job.id] = {"status":"missing_basis","reason":[limits.error],"source":"G3"}
@@ -675,11 +693,7 @@ func limit(job: Dictionary, start_at: int, through: int, plans: Array) -> int:
 			if displacement.dot(normal)>0:
 				_queries[job.id] = {"status":"blocked","reason":["contact"],"source":"E3"}
 				return start_at
-	var peers := []
-	for plan in plans:
-		if plan.id != job.id:
-			peers.append({"actor": plan.data.actor, "samples": plan.data.samples})
-	var report: Dictionary = passage.travel(facts.cursor(), motion, peers)
+	var report: Dictionary = passage.travel(facts.cursor(), motion)
 	report.serial = _serial
 	report.actor = motion.actor
 	report.motion = motion

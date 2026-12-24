@@ -3,10 +3,11 @@ const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
 	return {"id":"G3","after":["E2"],
-		"needs":["E2.read","E2.moving_load","G6.geometry","H4.occupied","E5.occupied","E3.curves"],
+		"needs":[{"name":"H5.contours","optional":true},"G6.propagation","E2.read","E2.moving_load","G6.geometry","H4.occupied","E5.occupied",{"name":"E3.curves","version":2},"E2.flight_basis"],
 		"schema":schema,"refresh":refresh,
-		"give":{"vehicle_limits":[["E3"],vehicle_limits],"cabin":[["E2"],cabin],"carried":[["E3"],carried],"sync":[["B2"],refresh],"review":[["E2"],query.review],
-			"observe":[["E2"],observe],
+		"give":{"track_measure":[["E5"],_sensor.device],"onboard":[["E2"],_sensor.onboard],"flight_span":[["H5"],_flight.certify],"flight_resolve":[["E2"],_flight.resolve],
+			"vehicle_limits":[["E3"],vehicle_limits],"cabin":[["E2"],cabin],"carried":[["E3"],carried],"sync":[["B2"],refresh],"review":[["E2"],query.review],
+			"observe":[["E2"],observe],"field_light":[["E2"],field_light],"field_exposure":[["E2"],_flight.field_exposure],
 			"geometry":[["E4"],geometry],
 			"sweep":[["E3","E4"],query.body_sweep],
 			"basis":[["E3"],query.local_basis],
@@ -15,7 +16,9 @@ func manifest() -> Dictionary:
 
 const Queries = preload("queries.gd")
 var query = Queries.new()
+var _flight = preload("flight_span.gd").new()
 var _models := {}
+var _sensor = preload("flight_sensor.gd").new()
 
 func mount(content: Dictionary) -> String:
 	parts.G3 = query
@@ -27,7 +30,10 @@ func _read(scope: Dictionary):
 	return take("E2.read",[permit]) if permit is Dictionary else null
 
 func ready() -> String:
-	return query.connect_owners({"G6":take("G6.geometry"),"moving_hosts":ports["E3.curves"].bind(true)})
+	var regions = preload("vehicle_contact.gd").new(take("G6.geometry"),ports["H4.occupied"],ports["E5.occupied"])
+	_sensor.install(query,take("G6.propagation").profiles,ports.get("H5.contours",Callable()))
+	_flight.install(query,regions,ports["E3.curves"],ports["E2.flight_basis"],take("G6.propagation"),_models)
+	return query.connect_owners({"G6":take("G6.geometry"),"models":_models,"moving_hosts":ports["E3.curves"].bind(true)})
 
 func phase(next: String) -> void:
 	super.phase(next)
@@ -43,17 +49,36 @@ func vehicle_limits(actor: String) -> Dictionary:
 func carried(id: String,cut: Dictionary) -> Dictionary:
 	return take("E2.moving_load",[id,cut])
 
-func cabin(root: String,model: String,cut: Dictionary,through: int,tracks: Array,pressure := {}) -> Dictionary:
+func cabin(root: String,model: String,cut: Dictionary,through: int,tracks: Array,pressure := {},fleet := {}) -> Dictionary:
 	if not _models.has(model) or query.synchronize()!="": return {"error":"missing_spatial_basis"}
 	var context: Dictionary = query.context()
 	if context.is_empty(): return {"error":"obsolete"}
 	var result: Dictionary = context.timeline.at(cut)
 	if result.has("error"): return result
 	var local = preload("vehicle_contact.gd").new(take("G6.geometry"),ports["H4.occupied"],ports["E5.occupied"])
-	if through<0: return local.measure(result.view,root,_models[model],cut)
+	if through<0:
+		var partition = null
+		if not fleet.is_empty():
+			partition = preload("exposure_partition.gd").new()
+			var issue: String = partition.open(result.view,fleet,_models,cut.at)
+			if issue!="": return {"error":issue}
+		return local.measure(result.view,root,_models[model],cut,partition)
 	var curves: Dictionary = take("E3.curves",[cut,through])
 	if curves.has("error"): return curves
-	return local.interval(result.view,root,_models[model],curves.paths,cut,through,tracks,pressure)
+	return local.interval(result.view,root,_models[model],curves.paths,cut,through,tracks,pressure,fleet,_models)
+
+func field_light(cut: Dictionary,fleet: Dictionary,origin: Vector3,end: Vector3,regions: Array,paths: Dictionary) -> Dictionary:
+	var context: Dictionary = query.context()
+	if context.is_empty(): return {"error":"missing_optical_cut"}
+	var result: Dictionary = context.timeline.at(cut)
+	if result.has("error"): return result
+	var box := AABB(origin,Vector3.ZERO).expand(end)
+	for region in regions: box = box.expand(region.point)
+	var span = preload("span.gd").new(result.view,paths,cut.at,cut.at)
+	if not span.missing.is_empty(): return {"error":"missing_optical_motion"}
+	var barriers := preload("field_geometry.gd").obstacles(result.view,fleet,_models,box.grow(context.precision.meters),cut.at,span)
+	if barriers.has("error"): return barriers
+	return preload("field_geometry.gd").optics(origin,end,regions,barriers.items)
 
 func observe(check: Callable, request: Dictionary):
 	return query.scope("B2",check,request)

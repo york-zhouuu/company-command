@@ -176,6 +176,17 @@ func _following(token: String, args: Dictionary) -> Dictionary:
 		return {"status":"stopped"}
 	return {"status":"ok","follow":token,"sample":_external("F3",item)}
 
+# End confirmation is limited to what the command view can display now.
+# Never use the simulation roster to count missing people.
+func end_display() -> Dictionary:
+	var visible := []
+	for row in _current.A1.rows.values():
+		if row.data.kind in ["objective","device","briefing"]:
+			visible.append(row.data.duplicate(true))
+	return {"revision":_current.A1.version,"visible":visible,
+		"can_continue":true,
+		"warning":"可以继续指挥或组织撤离。报告可能过时。结束时区内存活人员全部归队。正常结束且满足关卡接管条件时，接收现场本队存活人员和实控装备。其余区外未撤人员可能伤亡或失踪，未回收装备会损失。主动放弃不能接管现场。"}
+
 func request(role: String, operation: String, args: Dictionary, now: int) -> Dictionary:
 	if role not in ROLES or not Data.plain(args): return {"status":"unavailable"}
 	match operation:

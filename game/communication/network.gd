@@ -210,7 +210,7 @@ func completed(task: Dictionary, action: Dictionary, effect: Array) -> void:
 		_event(task,"arrived")
 		var recipient: String = task.hops.pop_front()
 		if task.hops.is_empty():
-			_receive(letter,task,recipient,action.term)
+			_receive(letter,task,recipient,action)
 		else:
 			task.from = recipient
 			task.custody = action.term
@@ -380,7 +380,8 @@ func _arrive(task: Dictionary) -> void:
 	task.tries = 0
 	dispatch(task)
 
-func _receive(letter: Dictionary, task: Dictionary, actor: String, term: int) -> void:
+func _receive(letter: Dictionary, task: Dictionary, actor: String, action: Dictionary) -> void:
+	var term: int = action.term
 	var s = host
 	if term != s.term_for(actor).get("term") or not s.authority.receiving(actor,letter.target,task.channel,s.now):
 		return
@@ -406,6 +407,8 @@ func _receive(letter: Dictionary, task: Dictionary, actor: String, term: int) ->
 	var doc: Dictionary = s.records.accept(letter,actor,term,task,s.now)
 	if not doc.is_empty():
 		returns[key] = doc.id
+		if action.get("device")==true:
+			doc.parts[task.part].endpoint = {"item":action.item,"host":action.host,"epoch":action.epoch,"subject":action.subject}
 		s.reading.receive(letter,task,doc)
 
 # Telemetry has one transport unit. A source record alone proves no arrival.

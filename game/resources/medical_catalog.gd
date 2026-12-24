@@ -28,6 +28,11 @@ func freeze(content: Dictionary) -> String:
 			for key in ["capacity","disable","impact","pressure","loss","heal","critical"]:
 				if not positive(tissue.get(key)):
 					return "response/"+zone+"/"+key
+			if not tissue.get("exposure",{}) is Dictionary: return "invalid_exposure/"+zone
+			for medium in tissue.get("exposure",{}):
+				var rate = tissue.exposure[medium]
+				if not medium is String or medium in ["","pressure"] or not (rate is float or rate is int) or not is_finite(rate) or rate<0:
+					return "invalid_exposure/"+zone
 			if tissue.disable>=tissue.critical or not tissue.get("signs") is Dictionary:
 				return "regional_thresholds/"+zone
 			for feature in tissue.signs.values():

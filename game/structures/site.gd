@@ -1,21 +1,17 @@
 extends RefCounted
-## A single H1 candidate. Campaign state is separate from a battle checkpoint.
+## A single H1 candidate. Only restoration of this exact battle may supply an origin.
 const Generator = preload("../structures/generator.gd")
 const Origin = preload("../structures/origin.gd")
 var generator = Generator.new()
 var permit
 var address = {}
 var revision = 0
-var previous = {}
 var run: String
-var _store
 var _frozen = {}
 var _request = {}
-var _prior = {}
 
-func _init(vault, instance: String) -> void:
+func _init(instance: String) -> void:
 	run = instance
-	_store = vault
 
 func begin(plan: Dictionary, location: Dictionary, resources: Dictionary, saved: Dictionary) -> String:
 	address = location.duplicate()
@@ -24,28 +20,6 @@ func begin(plan: Dictionary, location: Dictionary, resources: Dictionary, saved:
 	_request = plan.duplicate(true)
 	if not saved.is_empty():
 		return _recover(saved,resources)
-	if not address.is_empty():
-		var slot: Dictionary = _store.place.call(address)
-		if slot.has("error"):
-			return slot.error
-		if not slot.is_empty():
-			var issue = _recover(slot,resources)
-			if not issue.is_empty():
-				return issue
-			previous = slot.get("sources",{})
-			if not previous.has("H1") or not slot.get("evolution") is Dictionary:
-				return "incomplete_location"
-			_prior = slot.evolution
-			for owner in previous:
-				for key in previous[owner]:
-					var p: Dictionary = previous[owner][key].get("structure",{})
-					if _prior.get("accrued",{}).has(key):
-						p.wear += _prior.accrued[key]
-					if p.has("resting"):
-						for host in p.resting.keys():
-							if p.resting[host].kind not in ["terrain","fixture","ground","building"]:
-								p.resting.erase(host)
-			return ""
 	return generator.prepare(run,plan,resources)
 
 func _recover(bundle: Dictionary, resources: Dictionary) -> String:
@@ -62,11 +36,6 @@ func advance(amount: int) -> String:
 
 func initial(entities: Dictionary) -> String:
 	entities.H1 = generator.adopted.rows.duplicate(true)
-	if not previous.is_empty():
-		for owner in previous:
-			if owner not in ["H1","H2"]:
-				return "foreign_campaign_owner"
-			entities[owner] = previous[owner].duplicate(true)
 	for id in generator.adopted.spaces:
 		if not entities.H1.has(id):
 			return "missing_campaign_space/"+id
@@ -93,17 +62,6 @@ func capture() -> Dictionary:
 func restore(saved: Dictionary) -> bool:
 	# Geometry has already been rebuilt from this owner's saved origin.
 	return saved == capture()
-
-func campaign(sources: Dictionary, evolution: Dictionary) -> Dictionary:
-	if address.is_empty(): return {}
-	if not sources.has("H1"): return {"error":"unconfirmed_location"}
-	var bundle := capture()
-	bundle.sources = sources
-	bundle.evolution = evolution
-	return bundle
-
-func prior_state() -> Dictionary:
-	return _prior.duplicate(true)
 
 func close() -> void:
 	if permit != null:

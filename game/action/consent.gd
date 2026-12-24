@@ -10,6 +10,8 @@ var _choices := {}
 var _versions := {}
 var _expiry := -1
 var _attending: Callable
+var route_for: Callable
+var exit_for: Callable
 var _term_for: Callable
 var _votes := {}
 var _delegations := {}
@@ -348,8 +350,26 @@ func _grant(proof: Dictionary, role: String) -> Dictionary:
 	if role not in ["C1","C3"] or not _active.call() or not Data.plain(proof): return {}
 	return _attending.call(proof,role)
 
+# The expense survives completion. It proves the paid movement, not an
+# indefinite right to submit a new group after a blocked arrival.
+static func covers_arrival(paid: Dictionary, effect: Array, at: int) -> bool:
+	return paid.get("effect")==effect and paid.at<=at and at<=paid.scope.until
+
+func vehicle_exit(attempt: String, effect: Array, plan: Dictionary, at: int) -> bool:
+	var paid: Dictionary = _attempts.get(attempt,{})
+	if not covers_arrival(paid,effect,at): return false
+	var ref: Dictionary = paid.scope
+	var terms: Dictionary = _terms.call("vehicle",plan.model,plan.method)
+	if terms.is_empty() or ref.step>=terms.steps.size(): return false
+	for actor in ref.signers:
+		var term: int = ref.signers[actor]
+		if _term(actor)!=term: return false
+		for resource in resources_for(plan,terms.steps[ref.step]):
+			if not _task(actor,term,ref.action,plan,resource,at).ok: return false
+	return true
+
 func work_authority() -> Dictionary:
-	return {"backup":backup,"grant":_grant,"submit":_submit,"step":step,"status":status,"owner":owner,"stop":release_motion,"events":events,"subscriptions":subscriptions,"pause":paused,"start_before":start_before,"exchange":exchange,"support":support,"end_exchange":end_exchange,"suspend":suspend,"invited":_invited,"decline":decline,"prior":prior_decision,"trace":trace_scope,"can_finish":can_finish,"adopt":adopt_scope}
+	return {"vehicle_exit":vehicle_exit,"backup":backup,"grant":_grant,"submit":_submit,"step":step,"status":status,"owner":owner,"stop":release_motion,"events":events,"subscriptions":subscriptions,"pause":paused,"start_before":start_before,"exchange":exchange,"support":support,"end_exchange":end_exchange,"suspend":suspend,"invited":_invited,"decline":decline,"prior":prior_decision,"trace":trace_scope,"can_finish":can_finish,"adopt":adopt_scope}
 
 func owner(id: String, actor: String, term: int) -> bool:
 	var row: Dictionary = _choices.get(id,{}).get(actor,{})
@@ -426,9 +446,30 @@ func _submit(kind: String, id: String, revision: int, plan: Dictionary, choice: 
 	else:
 		var team: Array = plan.get("team",[])
 		if not _roles(plan,team) or actor not in team or not team.all(func(a): return a is String and team.count(a)==1): return "invalid_team"
-		if plan.has("token") or plan.has("motion"): return "invalid_subject"
+		if plan.has("token") or plan.has("motion") or plan.has("exit_basis"): return "invalid_subject"
 		var terms: Dictionary = _terms.call(kind,plan.get("model",""),plan.get("method",""))
 		if terms.is_empty() or plan.get("version")!=terms.version or team.size()<terms.people: return "unknown_method"
+		if plan.has("exit_zone") and (kind not in ["vehicle","walk","rescue"] or not plan.exit_zone is String): return "invalid_exit"
+		if plan.has("route") or kind=="walk":
+			if kind!="walk" or not id.begins_with("E3.walk/") or team!=[actor] or plan.get("actor")!=actor or plan.has("slot"): return "invalid_walk"
+			if not plan.get("route") is Dictionary or plan.route not in grant.known: return "unconfirmed"
+			if not route_for.call(plan,actor,grant.term,role,now,{}): return "unknown_route"
+		if kind=="rescue" and plan.has("exit_zone"):
+			var last: Dictionary = terms.steps.back()
+			if last.op!="move" or not last.get("carry",false) or plan.patient in team: return "invalid_extraction_method"
+			var reference = choice.get("exit_basis")
+			if not reference is Dictionary or reference not in grant.known: return "unconfirmed"
+			if not exit_for.call(reference,plan.exit_zone,actor,grant.term,role,now,{}): return "unknown_exit"
+		if kind=="vehicle":
+			for index in terms.steps.size():
+				if preload("../resources/action_methods.gd").vehicle_operator(plan,index)=="": return "missing_operator"
+			if plan.has("exit_zone"):
+				if plan.has("rear_post"): return "ambiguous_handoff"
+				var basis = choice.get("exit_basis")
+				if not basis is Dictionary or basis not in grant.known: return "unconfirmed"
+				if not exit_for.call(basis,plan.exit_zone,actor,grant.term,role,now,{}): return "unknown_exit"
+				var legs: Array = terms.steps.filter(func(phase): return phase.op in ["drive","tow"])
+				if legs.size()!=1 or terms.steps.back().op not in ["drive","tow"]: return "invalid_extraction_method"
 		if plan.get("patient","") in team and (kind!="rescue" or terms.steps.any(func(s): return s.op in ["lift","carry","load","unload","lower"] or s.get("carry",false))): return "passive_subject"
 		var request := _task(actor,grant.term,id,plan,"",now)
 		if not request.get("ok",false): return "not_authorized"
@@ -443,6 +484,7 @@ func _submit(kind: String, id: String, revision: int, plan: Dictionary, choice: 
 		var required: Array = team+targets+plan.get("cargo",[])+plan.get("tools",{}).values()+plan.get("materials",{}).values()
 		for key in ["patient","item","tractor","obstacle","slot"]:
 			if plan.get(key,"")!="": required.append(plan[key])
+		if kind=="equipment" and plan.has("protection"): required.append(plan.protection.protect)
 		if not required.all(knows): return "unconfirmed"
 		if kind=="vehicle" and not grant.known.any(func(k): return k is Dictionary and k.get("kind")=="vehicle" and k.get("actor")==actor and k.get("term")==grant.term and k.get("item")==plan.item and k.get("until",-1)>now and plan.method in k.get("methods",[])): return "unconfirmed"
 		if not choice.has("assessor") and not _bounded(choice.get("known_risk")): return "risk_required"
@@ -486,6 +528,14 @@ func _submit(kind: String, id: String, revision: int, plan: Dictionary, choice: 
 		_history[key] = {"actor":actor,"action":id,"term":grant.term,"revision":revision,"at":now,"index":_choices[id][actor].index,
 			"until":_choices[id][actor].until,"posts":_term_for.call(actor).get("posts",[]).duplicate(),"duty":plan.get("duty",""),"duty_version":plan.get("duty_version",0),
 			"limits":choice.get("limits",{}).duplicate(true),"backup":choice.get("backup",{}).duplicate(true)}
+		if kind=="walk":
+			_history[key].walk = {"route":plan.route.duplicate(true),"method":plan.method,"formation":plan.formation,"role":role}
+			if plan.has("exit_zone"): _history[key].walk.exit_zone = plan.exit_zone
+		if kind in ["rescue","vehicle"] and plan.has("exit_zone"):
+			_history[key]["vehicle_exit" if kind=="vehicle" else "rescue_exit"] = {"role":role,"zone":plan.exit_zone,"basis":choice.exit_basis.duplicate(true)}
+		if kind=="vehicle" and plan.has("rear_post"):
+			_history[key].receipt = {"post":plan.rear_post,"item":plan.item,"recipient":plan.get("recipient",""),
+				"operator":plan.get("operator",plan.team.front()),"operators":plan.get("operators",{}).duplicate()}
 	_dirty[id] = true
 	_clock.earlier("received",now,{})
 	return reply
@@ -508,6 +558,7 @@ func _delegate_now(row: Dictionary, rule: Dictionary, team: Dictionary) -> Dicti
 
 func _accepts(row: Dictionary, team: Dictionary, plan: Dictionary, terms: Dictionary, index: int, id: String, now: int) -> bool:
 	var limits: Dictionary = row.permission
+	if row.kind=="walk" and (plan!=row.plan or plan.team!=[row.actor]): return false
 	if row.get("ended",false) or row.until<now or row.term!=_term(row.actor) or _purpose(row.plan)!=_purpose(plan): return false
 	if not _task(row.actor,row.term,id,plan,plan.get("slot",plan.get("item","")),now).get("ok",false): return false
 	if plan.method not in limits.get("methods",[row.plan.method]) or terms.version!=plan.version or row.plan.get("model","")!=plan.get("model",""): return false
@@ -515,6 +566,9 @@ func _accepts(row: Dictionary, team: Dictionary, plan: Dictionary, terms: Dictio
 	var assignment: String = plan.get("roles",{}).get(row.actor,"")
 	if assignment!=row.plan.get("roles",{}).get(row.actor,""): return false
 	var operator: String = plan.get("operators",{}).get(index,plan.get("operator",plan.team.front()))
+	if row.kind=="vehicle":
+		operator = preload("../resources/action_methods.gd").vehicle_operator(plan,index)
+		if operator=="" or operator!=preload("../resources/action_methods.gd").vehicle_operator(row.plan,index): return false
 	if operator==row.actor and row.plan.get("operators",{}).get(index,row.plan.get("operator",row.plan.team.front()))!=row.actor: return false
 	if row.plan.get("target")!=plan.get("target"):
 		if not plan.has("slot") or not row.plan.get("target") is Dictionary or not plan.get("target") is Dictionary: return false
@@ -522,13 +576,13 @@ func _accepts(row: Dictionary, team: Dictionary, plan: Dictionary, terms: Dictio
 		if destination.get("host")!=row.plan.slot or row.plan.slot==plan.slot: return false
 		destination.host = plan.slot
 		if destination!=plan.target: return false
-	for key in ["backup","direction","frame","region","formation","receiver","examiner","recipient","destination","area","position","tools","materials","station","socket","tractor"]:
+	for key in ["route","backup","protection","direction","frame","region","formation","receiver","examiner","recipient","rear_post","exit_zone","destination","area","position","tools","materials","station","socket","tractor"]:
 		if row.plan.get(key)!=plan.get(key): return false
 	var current: Dictionary = terms.steps[index]
 	var skills: Array = current.skills.get("all",[]).duplicate()
 	if assignment!="": skills.append_array(current.skills.get(assignment,[]))
 	if operator==row.actor: skills.append_array(current.skills.get("operator",[]))
-	if _staff.call("current",row.actor,row.term,{"skills":skills})<0: return false
+	if _staff.call("current",row.actor,row.term,{"skills":skills,"extraction":plan.has("exit_zone")})<0: return false
 	for other in team:
 		if other in row.plan.team: continue
 		var replacement: Dictionary = limits.get("partners",{})
@@ -599,7 +653,23 @@ func step(id: String, plan: Dictionary, index: int, now: int, support_only := fa
 			limit = mini(limit,scoped.until)
 			if not scoped.allocations.is_empty(): allocations[resource] = scoped.allocations
 	if limit<now: return {}
-	return {"intent":plan.duplicate(true),"start_before":start_before(id,plan),"signatures":signatures,"until":limit,"risk":risk,"signers":team.keys(),"appointments":appointments,"allocations":allocations,"method_version":terms.version}
+	var receiving := {}
+	if terms.steps[index].op=="receive" and team.values()[0].kind=="vehicle":
+		var receiver = plan.get("recipient")
+		var operator = plan.get("operators",{}).get(index,plan.get("operator",plan.team.front()))
+		if receiver==operator or not team.has(receiver) or not team.has(operator): return {}
+		if plan.has("rear_post"):
+			if not plan.rear_post is String or plan.rear_post=="": return {}
+			for signer in [receiver,operator]:
+				var chosen: Dictionary = team[signer].plan
+				if chosen.get("operators",{}).get(index,chosen.get("operator",chosen.team.front()))!=operator: return {}
+				if chosen.get("recipient")!=receiver or chosen.get("item")!=plan.item: return {}
+			receiving = _staff.call("rear",receiver,appointments[receiver],{"post":plan.rear_post,"operator":operator,"item":plan.item})
+			if receiving.is_empty(): return {}
+			receiving.signatures = {receiver:signatures[receiver],operator:signatures[operator]}
+			receiving.action = id
+			receiving.step = index
+	return {"rear":receiving,"intent":plan.duplicate(true),"start_before":start_before(id,plan),"signatures":signatures,"until":limit,"risk":risk,"signers":team.keys(),"appointments":appointments,"allocations":allocations,"method_version":terms.version}
 
 func agreement(id: String) -> Dictionary:
 	var token := ""
@@ -803,6 +873,7 @@ func _quote_scope(id: String,index: int,attempt: String,demands: Dictionary,scop
 			var tag := JSON.stringify([id,actor,row.term,unit])
 			items[tag] = {"key":tag,"amount":amount,"unit":unit,"limit":limits.get(unit,9223372036854775807),"actor":actor,"revision":row.revision}
 	var ref := {"action":id,"step":index,"began":_facts.cursor().at,"attempt":attempt,"items":items,"until":scope.until,"signers":scope.appointments}
+	if not scope.get("rear",{}).is_empty(): ref.rear = scope.rear.signatures.duplicate(true)
 	if not disallowed({attempt:ref}).is_empty(): return {}
 	_quotes[attempt] = ref
 	return {"attempt":attempt}

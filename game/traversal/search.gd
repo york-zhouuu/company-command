@@ -180,3 +180,42 @@ static func advance(work: Dictionary, req: Dictionary, profiles: Dictionary, bud
 	return {"status": status, "routes": choices, "frontier": work.frontier, "blocked": work.blocked,
 		"basis": req.material, "targets": work.targets, "unlocated": work.unlocated,
 		"coverage": {"complete": complete, "expanded": work.expanded}, "limits": req.get("limits", {})}
+
+# Reconstruct only a selected series of connections. The original query
+# constraints still apply. No second search or physical-space query.
+static func chosen(req: Dictionary, profiles: Dictionary, choice: Dictionary) -> Dictionary:
+	var graph := begin(req)
+	if graph.is_empty() or graph.open.is_empty() or not choice.get("legs") is Array: return {}
+	var label: Dictionary = graph.open.pop_front()
+	var anchors: Array = [label.node]
+	for leg in choice.legs:
+		if not leg is Dictionary or label.node!=leg.get("from") or req.material.nodes[label.node].get("frontier",false): return {}
+		var matches: Array = graph.edges[label.node].filter(func(edge):
+			return edge.id==leg.get("id") and edge.to==leg.get("to") and edge.source==leg.get("source"))
+		if matches.size()!=1 or not _expand(label,matches.front(),req,profiles,graph): return {}
+		if graph.open.size()!=1: return {}
+		label = graph.open.pop_front()
+		if label.legs.back()!=leg: return {}
+		anchors.append(label.node)
+	if label!=choice: return {}
+	var nodes := []
+	var usable := 0
+	var bounded := true
+	for id in anchors:
+		var anchor: Dictionary = req.material.nodes[id]
+		var node := {"id":id,"source":anchor.source}
+		for field in ["point","frame","floor","error","frontier","doubt","stale"]:
+			if anchor.has(field): node[field] = anchor[field]
+		var exit = anchor.get("exit_zone")
+		if exit is String and exit!="": node.exit_zone = exit
+		bounded = bounded and node.get("frame")=="world" and node.get("point") is Vector3 and node.point.is_finite()
+		if bounded and not nodes.is_empty():
+			var edge: Dictionary = label.legs[nodes.size()-1]
+			bounded = edge.requires.is_empty() and edge.method==req.party.method
+			if bounded: usable += 1
+		nodes.append(node)
+	var selected := {"nodes":nodes,"legs":label.legs,"unknown":label.unknown,"requires":label.requires,
+		"usable":usable,"method":req.party.method,"formation":req.party.get("formation","")}
+	if bounded and label.node in graph.targets and nodes.back().has("exit_zone"):
+		selected.exit_zone = nodes.back().exit_zone
+	return selected

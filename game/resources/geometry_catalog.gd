@@ -254,6 +254,7 @@ func resolve(ref: Dictionary, pose: String) -> Dictionary:
 static func contact_boxes(parts: Array) -> Dictionary:
 	var regions := {}
 	for part in parts:
+		if "physical" not in part.uses: continue
 		var box := AABB(part.points.front(),Vector3.ZERO)
 		for p in part.points: box = box.expand(p)
 		box = box.grow(part.radius)

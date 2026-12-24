@@ -3,7 +3,7 @@ extends RefCounted
 ## take their share too. A change closes the previous interval at this cut.
 const Frame = preload("frame.gd")
 
-static func redistribute(id: String, part: Dictionary, prior: Dictionary, held: Dictionary, at: int, kit: Dictionary, out) -> void:
+static func contacts_for(part: Dictionary, prior: Dictionary, at: int, kit: Dictionary) -> Dictionary:
 	var contacts: Dictionary = part.get("resting",{}) if not part.get("moving",false) and not part.pieces.is_empty() else {}
 	var vertical := 0.0
 	for hit in contacts.values():
@@ -19,6 +19,10 @@ static func redistribute(id: String, part: Dictionary, prior: Dictionary, held: 
 			next.load = weight*hit.normal.y/vertical
 			next.since = prior.get(other,{}).get("since",at)
 			current[other] = next
+	return current
+
+static func redistribute(id: String, part: Dictionary, prior: Dictionary, held: Dictionary, at: int, kit: Dictionary, out) -> void:
+	var current := contacts_for(part,prior,at,kit)
 	var keys := prior.keys()
 	for other in current:
 		if not prior.has(other):
