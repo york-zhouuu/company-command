@@ -40,14 +40,14 @@ E1 为登记消费 `B4` 的正式所有者交 `resources.B4.call(operation, args
 
 | 消费方 | 已提供的交付与消费责任 | 接入状态 |
 | --- | --- | --- |
-| O1 A1 | 任务板分列 `contacts` 和 `assignments`，按版本显示命令与可知反馈。另订阅 `D5`，用 `resources.D5.call(proof,message)` 交 D1 核权。证明绑定当前观察人、任期、运行代 | 服务已接 D1、D5、B1。指挥界面待 A1 |
-| O2 A2 | 人员、岗位、外显状态、可见报告及 `lookup` 查阅资格。引用限当前版本与任期。实际阅读仍经 C2、B3 | 人员界面待 A2 |
+| O1 A1 | 任务板分列 `contacts` 和 `assignments`，按版本显示命令与可知反馈。另订阅 `D5`，用 `D5.publish v2` 交 D1 核权。证明绑定当前观察人、任期、运行代 | 服务已接 D1、D5、B1。指挥界面待 A1 |
+| O2 A2 | 人员、岗位、外显状态、可见报告及 `lookup` 查阅资格。引用限当前版本与任期。B4.desk 的 profiles 提供限量履历摘要，实际阅读仍经 C2、B3 | 人员界面待 A2 |
 | O3 A3 | `query` 可按 `bounds/floor/types` 筛公开样本。点选调 `select`，附 `ref/revision/to`，接收方用 `redeem` 领取 `selection`。A1 仅领获准地点或方向、误差与时刻 | 地图交互待 A3 |
 | O4 A4 | 按视域领取获准场景和方向音。一次声音先复核再提交实际反馈，不能重播。资源异常交 G6 | 音画组织和实际渲染播放待 A4、F2、F4、F5、G4、G5 |
 | O5 F3 | 领取 A3 转交的定位后用 `follow` 和跟随票续取，`camera` 交 `bounds/listener` 给 A4。失联或失权清锁，重联须重选 | 镜头待 F3 |
 | O6 X2 | `Battle.player_history(at,role)` 只读当时许可的 `permitted`、已呈现的 `presented` 和包括停止及失败在内的 `feedback`。`Battle.outcome()` 取获准终局结果 | 会话存取和只读查询已接。回放播放器待 X2 |
 
-正式命令给 `id/version/order/kind/target/channel/parts/constraints/until`，`kind` 为 `order/amend/cancel`。`target` 必须是获准岗位，`named` 可限定具体在任者。`post_owned` 决定可否按岗继承。`report/request` 可联络普通成员，不创建任务。所有可传达的文字都须由发送者表达。不能把地图引用当成自动瞄准或收件权限。对有权接任的角色，C1、C3 在本人的授权范围内调 D5 的 `assume/sign/open/covert/end`，履职决策由各角色作出。命令中的 `secret` 授予进入秘密阶段的资格，实际进入由在任者选择 `covert`。重复声明同一阶段不会重置既有暴露。开局内容声明的秘密任务按其生效期开始。角色决策后端未接入。
+正式命令包含 id、version、order、kind、target、channel、parts、constraints 和 until。发令和改令另交 goal。玩家只能向有权的岗位下令，点名限定本人。普通联络不产生责任。接手者实际取得材料后，经 B3 处理并调用 D5.process。签收用 D5.sign，阶段切换用 D5.phase，解除用 D5.release。开局待领的秘密任务尚未进入保密阶段。换任时原页面失效。见[任期与任务](../command/README.md)。
 
 ## 存档和分支
 

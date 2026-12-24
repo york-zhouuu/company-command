@@ -7,14 +7,16 @@ var _reader
 var _channel
 var _medical: Dictionary
 var _activate: Callable
+var _qualification: Callable
 var vacancies := {}
 var missing_medical := false
 
-func install(plan: Dictionary, reserves: Dictionary, reader, queue, medical: Dictionary, activate: Callable) -> void:
+func install(plan: Dictionary, reserves: Dictionary, reader, queue, medical: Dictionary, activate: Callable, qualification: Callable) -> void:
 	actors = plan.actors
 	_arrivals = reserves
 	_medical = medical
 	_activate = activate
+	_qualification = qualification
 	_reader = reader
 	_channel = queue.bind("C2.attendance",self)
 
@@ -41,6 +43,9 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 		return {"result":{"status":"unavailable","body":state,"identity":data.identity,"at":at}}
 	data.injuries = state
 	data.body_limits = contribution.body_limits
+	data.erase("skills")
+	data.erase("duties")
+	data.qualifications = _qualification.call(job.id)
 	var draft = _reader.begin(job.id,job.id,"deployment",_reader.cursor())
 	draft.create(job.id,data)
 	return {"group":draft}

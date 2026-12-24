@@ -11,6 +11,24 @@ var _restart_origin := {}
 enum Switch { IDLE, COMMITTING, LOOKUP }
 var _switch_state := Switch.IDLE
 var _store = Vault.new()
+var _preparation
+var _management := ""
+
+func select_force(selection: Dictionary, definition := {}) -> Dictionary:
+	if _current!=null or _candidate!=null or _switch_state!=Switch.IDLE: return {"status":"busy"}
+	_management = ""
+	_preparation = preload("../persistence/preparation.gd").new()
+	if not _preparation.select(selection,definition,preload("../persistence/campaign.gd").new()): return {"status":"read_only"}
+	_management = Vault.identity()
+	return {"status":"selected","credential":_management}
+
+func prepare_personnel(credential: String, branch: String, previous: int, batch: String, requests: Array) -> Dictionary:
+	if _management=="" or _management!=credential or _candidate!=null or _current!=null: return {"status":"unavailable"}
+	return _preparation.edit(branch,previous,batch,requests)
+
+func prepared_personnel(credential: String, reference: Dictionary) -> Dictionary:
+	if _management=="" or _management!=credential: return {"status":"unavailable"}
+	return _preparation.view(reference)
 
 func _process(_delta: float) -> void:
 	if _current != null:
@@ -37,6 +55,8 @@ func _begin(content: Dictionary,saved: Dictionary,history: bool,reopening := {},
 	if _candidate != null:
 		_candidate.close()
 	_restart_origin = reopening.duplicate(true)
+	_management = ""
+	_preparation = null
 	_candidate = Session.new(_store,_records,Product.BUILD)
 	var issue: String = _candidate.start(content,saved,history,_restart_origin.get("origin",{}),selection)
 	var id: String = _candidate.run
@@ -226,6 +246,17 @@ func personnel(key: String, person := "") -> Dictionary:
 	if not _legacy_key(key): source = Records.personnel(key)
 	else: source = preload("../persistence/archive.gd").legacy_personnel(key,_store)
 	return preload("../people/unit.gd").consult(source,person)
+
+func personnel_page(key: String, query: Dictionary) -> Dictionary:
+	if key=="" or key==_withheld(): return {"error":"publication_unconfirmed"}
+	var source := Records.personnel(key) if not _legacy_key(key) else preload("../persistence/archive.gd").legacy_personnel(key,_store)
+	var prior := {}
+	if query.has("compare_with"):
+		var other = query.compare_with
+		if not other is String or other=="" or other==_withheld(): return {"error":"publication_unconfirmed"}
+		prior = Records.personnel(other) if not _legacy_key(other) else preload("../persistence/archive.gd").legacy_personnel(other,_store)
+		if prior.is_empty() or prior.has("error"): return {"error":"unavailable_comparison"}
+	return preload("../people/unit.gd").query(source,query,prior)
 
 func clear_history(key: String) -> Dictionary:
 	if Product.WRITE_VERSION!=4: return {"error":"history/unavailable"}

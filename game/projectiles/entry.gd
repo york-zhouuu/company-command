@@ -9,8 +9,8 @@ func manifest() -> Dictionary:
 		matches.append({"source":source,"use":"flight_match","version":1,"fields":["direct"],"request":_match_request})
 	return {"id":"H5","after":["E2","G3","H3","E5"],"schema":schema,"check":matches,
 		"upgrade":{"prior":0,"call":prior},"history":effect_history,"before_end":traffic.before_end,
-		"give":{"contours":[["G3"],traffic.contours]},
-		"needs":["E2.flight_history","E5.support_window","E2.layer","G3.flight_span","G6.propagation","E2.flight",{"name":"E2.portions","version":2},"E5.release_proof"]}
+		"give":{"provenance":[["D3"],provenance],"contours":[["G3"],traffic.contours]},
+		"needs":["E2.emission","E2.flight_history","E5.support_window","E2.layer","G3.flight_span","G6.propagation","E2.flight",{"name":"E2.portions","version":2},"E5.release_proof"]}
 
 func _match_request() -> Dictionary:
 	return {"point":_evidence_cut}
@@ -63,3 +63,10 @@ func effect_history() -> Dictionary:
 	var history: Dictionary = take("E2.flight_history")
 	if history.has("error"): return history
 	return traffic.history(history)
+
+func provenance(root: Array, cut: Dictionary) -> Dictionary:
+	var emission: Dictionary = take("E2.emission",[root,cut])
+	if emission.is_empty(): return {}
+	emission.work = "E3.equipment/"+emission.action[0]
+	emission.erase("action")
+	return emission

@@ -103,11 +103,14 @@ func capture() -> Dictionary:
 	var entry = _entry.get_ref()
 	if not _frozen.is_empty():
 		var original := _frozen.duplicate(true)
-		# Re-saving a paused candidate cannot wake its claim holders. Only
-		# the branch envelope changes. The attempts keep their original IDs.
+		# U12 may append facts at the same microsecond after the original
+		# comparison. Re-seal the envelope only after selection.
 		if entry.stage!="paused" or not entry._selected: return original
 		if not original.has("origin"):
+			var fresh: Dictionary = entry.queue.stamp()
+			if fresh.at!=original.point.at or fresh.seq<original.point.seq: return {"error":"inference_cut_moved"}
 			original.branch = entry.branch
+			original.point = fresh
 			return original
 	var work = entry._work
 	var timing = entry._timeline

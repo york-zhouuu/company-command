@@ -494,8 +494,16 @@ func checkpoint() -> Dictionary:
 func reopen_sources() -> String:
 	return _log.reopen_sources(self,now)
 
-func recover(state: Dictionary, at: int) -> String:
+func recover(state: Dictionary, at: int, historical := false) -> String:
 	var issue: String = _log.resume(state, at)
+	if issue.is_empty() and not historical:
+		for actor in _log.entities:
+			var row: Dictionary = _log.entities[actor]
+			for field in row:
+				if not _rules.fields.get(field,{}).get("retired",false):
+					continue
+				if row[field]!=[] or _log.version(actor,field)>_log.version(actor,"origin"):
+					return "unresolved_retired_fact/"+field
 	if issue.is_empty():
 		now = at
 		live = true
@@ -513,6 +521,35 @@ func close() -> void:
 	running = false
 	_issued.clear()
 	_spatial_review = Callable()
+
+func restore_facts(groups: Array) -> Dictionary:
+	# Admission has already checked the source checkpoint. Record the
+	# accepting owner's new facts without advancing the simulation clock.
+	if not live or running or _open or groups.is_empty():
+		return {}
+	var patch := {}
+	var receipts := {}
+	var cut := cursor()
+	for group in groups:
+		var role: String = group.port.owner()
+		if group.point!=cut or not issued(group.port) or not group.port.permits(self,group.subject,cut):
+			return {}
+		if group.edits.size()!=1 or not group.edits.has(group.subject) or patch.has(group.subject):
+			return {}
+		var row: Dictionary = row_at(group.subject,cut)
+		if not row.get("present",false):
+			return {}
+		for field in group.edits[group.subject]:
+			var descriptor: Dictionary = _rules.fields.get(field,{})
+			var value = group.edits[group.subject][field]
+			if not descriptor.get("restore_initial",false) or descriptor.owner!=role or row.has(field):
+				return {}
+			if not _rules.accepts(field,value,row.kind):
+				return {}
+		patch[group.subject] = group.edits[group.subject].duplicate(true)
+		receipts[group] = {"status":"applied"}
+	_log.append({"at":now,"patch":patch,"effects":{},"mail":[],"ack":[],"paths":{},"pulses":[]})
+	return receipts
 
 func changes(id: String, after: int, through: int) -> Array:
 	return _log.changes(id, after, through)
@@ -769,6 +806,29 @@ func _returned(part: Dictionary, result: Dictionary, slot: String, role: String,
 func permits_exit(role: String, row: Dictionary) -> bool:
 	return row.get("origin") == role and row.kind in _policy.get(role,{}).get("exit",[])
 
+func practice_record(reference: Array, cut: Dictionary) -> Dictionary:
+	if reference.size()!=2 or not reference[0] is int or reference[0]<=1 or reference[0]>cut.seq:
+		return {}
+	var group: Dictionary = _log.effect(reference)
+	if group.is_empty() or group.get("physical",{}).has("stopped"):
+		return {}
+	var entry_at: int = entry(reference[0]).at
+	for part in group.intent:
+		if part.owner!="E3" or not part.record.has("practice_work"):
+			continue
+		var work: Dictionary = part.record.practice_work
+		if not work.get("branch") is String or work.branch.is_empty() or not work.get("method") is Dictionary or not work.get("context") is Dictionary or not work.get("us") is int or work.us<=0:
+			return {}
+		if not group.intent.any(func(item): return item.owner==("H3" if work.method.family=="vehicle" else "E5")):
+			continue
+		var prior := {"run":cut.run,"seq":reference[0]-1,"at":entry_at}
+		var actor_row := row_at(part.subject,prior)
+		if actor_row.get("kind")!="person" or not actor_row.get("present",false):
+			return {}
+		return {"actor":part.subject,"person":actor_row.identity,"at":entry_at,"method":work.method.duplicate(true),
+			"branch":work.branch,"step":work.get("step",-1),"context":work.context.duplicate(),"work_us":work.us}
+	return {}
+
 func action_receipt(caller: String, query: Dictionary) -> bool:
 	var ref: Array = query.get("effect",[])
 	var group: Dictionary = _log.effect(ref)
@@ -777,6 +837,12 @@ func action_receipt(caller: String, query: Dictionary) -> bool:
 		for pulse in entry(ref[0]).pulses:
 			if pulse.effect!=ref or pulse.get("recipient",query.actor)!=query.actor: continue
 			if pulse.data.get(query.field)==query.link: return true
+			if query.field!="action_trace" or not query.link.has("unresponsive"): continue
+			var original: Dictionary = query.link.duplicate(true)
+			original.erase("unresponsive")
+			if pulse.data.get("action_trace")!=original or not pulse.data.has("examined"): continue
+			var sign: Dictionary = pulse.data.get("examination",{}).get("unresponsive",{})
+			if sign.get("value") is String and query.link.unresponsive=={"subject":pulse.data.examined,"finding":sign.value}: return true
 		return false
 	var interrupted: bool = group.get("physical",{}).has("stopped")
 	for part in group.intent:
@@ -788,6 +854,16 @@ func action_receipt(caller: String, query: Dictionary) -> bool:
 		if part.owner!="E3": continue
 		if caller=="D1":
 			if fact.get("expense")!=query.attempt: continue
+			if query.has("exchange"):
+				if interrupted: continue
+				var exchange: Dictionary = query.exchange
+				if part.subject!=exchange.patient or part.edits.get(exchange.patient,{}).get("carriers")!=exchange.new:
+					return false
+				var prior: Dictionary = _log.row(exchange.patient,ref[0]-1)
+				if prior.get("carriers")!=exchange.old or entry(ref[0]).get("at")!=exchange.to:
+					return false
+				for key in exchange:
+					if fact.get(key)!=exchange[key]: return false
 			if query.charge>0 and (interrupted or fact.get("debit",0)!=query.charge): return false
 			return true
 		if caller!="E3" or fact.get("work")!=query.work: continue
@@ -795,6 +871,9 @@ func action_receipt(caller: String, query: Dictionary) -> bool:
 		if interrupted: return false
 		if query.has("step") and fact.get("index",fact.get("step"))!=query.step: continue
 		if query.has("charge") and fact.get("debit")!=query.charge: continue
+		if query.has("practice") and fact.has("practice_work")!=query.practice: continue
+		if query.has("preparation") and fact.get("preparation",{})!=query.preparation: continue
+		if query.has("preparation_payments") and (fact.get("preparation_payments",[])!=query.preparation_payments or fact.get("to")!=query.finished): continue
 		if query.has("team") and fact.get("participants")!=query.team: continue
 		if query.has("purpose"):
 			if fact.get("method")!=query.method or fact.get("phase")!=query.phase: continue
@@ -818,3 +897,12 @@ func paid_step(effect: Array,watch: Dictionary,stage: Dictionary,expense: String
 		if proof.get("authorization")!=watch.activation or proof.get("stage")!=stage: continue
 		return proof.get("expense")==expense and proof.get("lease")==lease and proof.get("cost")==stage.cost
 	return false
+
+func emission(ref: Array, cut: Dictionary) -> Dictionary:
+	if ref.size()!=2 or not ref[0] is int or ref[0]<=1 or ref[0]>cut.seq: return {}
+	var effect: Dictionary = _log.effect(ref)
+	var outputs: Dictionary = effect.get("releases",{})
+	if outputs.size()!=1 or effect.get("physical",{}).has("stopped"): return {}
+	var issued: Dictionary = outputs.values().front()
+	if issued.delegate!="H5": return {}
+	return {"effect":ref.duplicate(),"action":issued.action.duplicate(),"step":issued.ordinal,"method":issued.method,"at":issued.at}

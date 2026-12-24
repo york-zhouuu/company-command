@@ -9,7 +9,7 @@ func manifest() -> Dictionary:
 		"schema":schema,"history":service.history,
 		"import_prior":import_prior,
 		"give":{"action_proof":[["B3"],action_proof,1,true],"profile":[["E3","D1","B3"],_observers.profile],
-			"conscious":[["C2","B3","D1"],conscious],
+			"conscious":[["C2","B3","D1"],conscious],"conscious_at":[["C2","D1"],conscious_at],"opening_conscious":[["C2"],opening_conscious],
 			"register":[["B1","E3"],service.bind_reading],
 			"personal":[["B3","C5","D3"],personal,1,true],
 			"patch":[["B3"],service.local_surface],
@@ -58,6 +58,15 @@ func actors() -> Array:
 
 func conscious(actor: String) -> bool:
 	return _observers.conditions(actor,take("E2.point")).get("awake",false)
+
+func opening_conscious(actor: String) -> bool:
+	var origin: Dictionary = take("E2.point").duplicate()
+	origin.at = 0
+	origin.seq = 1
+	return _observers.conscious_at(actor,origin)
+
+func conscious_at(actor: String, cut: Dictionary, point: Dictionary) -> bool:
+	return at_evidence(point) and _observers.conscious_at(actor,cut)
 
 func _resolve(proof: Dictionary, caller: String) -> Dictionary:
 	if not running() or not approvals.has(caller): return {}

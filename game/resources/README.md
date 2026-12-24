@@ -55,3 +55,11 @@ G6.sensory_parts v1 只对 E2 开放原几何解析，按实际引用、内嵌�
 ## U1 步行方法
 
 modules.E3.walking 以方法名对应 modules.E4.methods，沿用 E3.version。单人、单步骤 walk，允许声明方法与步骤资源、专业能力、风险与信号，不接载位或物料扣除。E4 提供实际速率、步行队形及授权半径。缺少同名通行方法、队形不合法或不能给出有效行进时间时由 G6 退回内容方，不能临时补默认速度。见 [E3 步行](../action/README.md#u1-独立步行)。
+
+## 人员目录
+
+G6 通过 `modules.G6.personnel` 冻结版本 1 的专业、任职资格与依据。资格代码对应 `revision / profession / skill / scopes`。范围可引用 `family / model / method / version`，组织资格用 `post`。目录可保留本局没有装配的方法，作用范围须与实际方法版本及原证重合。用于本局的 `practice` 项必须引用已装配的同版方法，含 `step / window_us / baseline_us / levels`。`step` 指定采用准备时间的设备或载具工序，省略时为第一步，行驶与牵引步骤保持自己的时间规则。每档用递增的 `completions / work_us` 与 `duration_us` 定义。可用 `context.duty` 限定任务，未指定 `context.duty` 时规则可用于任意任务，定档仍按当前实际任务匹配履历。
+
+`succession` 按岗位保存指定成员、后备成员及其资格和顺位、代理和回应时限、主管、通道与是否允许失能代理。每个指定或后备成员需在 `documents` 中填写本人的开局应急简报编号。G6 按 E1 的局内人员与稳定身份检查原件，要求 `carrier` 对应本人出勤配置中可以显示的实际媒介，C2 保留规则页并通过本人档案查阅。C2 按出勤给候补本人开放应急文书，D1 核指定、联系和实际读到的通知。代理职权按岗位 authority 与 acting_rights 取交集。[任期与命令](../command/README.md)列出代理仍在任、离岗及交还的不同处理。
+
+C2 从分支锁定的人物原档读 `qualifications / practice`。敌方出勤的初始档案取 `modules.C2.opposition_profiles`，键为稳定人员编号。资格原证含 `code / catalog_revision / profession / skill / scopes / revision / since / until / source`，其中时间均沿战役微秒。目录未包含的旧证仍保留。不通过目录补授旧证没有的范围。C2 把符合原证与目录范围的记录投影到 E2。D1 在所用工序开始、续办和提交前取得有效证据，E3 在首次正式开始准备时冻结个人计时档。C2 依据 E2 已成工序确认实践，由当前战役分支保存。旧档按 X2 识别的模块与世界声明组合，先核原回执，再由 C2 为可续玩候选追加资格事实。完整变更状态见[实施清单](../../openspec/changes/define-command-responsibility-and-succession/tasks.md)。

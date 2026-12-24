@@ -44,6 +44,9 @@ static func freeze(content: Dictionary, side: String, initial: bool) -> Dictiona
 	var actors := {}
 	var reserves := {}
 	var profiles := {}
+	var opposition := {}
+	var opposition_profiles = people.get("opposition_profiles",{})
+	if not opposition_profiles is Dictionary: return {"error":"invalid_opposition_profiles"}
 	var own := {}
 	var rows: Dictionary = content.entities.get("C2",{}).duplicate()
 	for actor in people.get("reinforcements",{}):
@@ -76,7 +79,14 @@ static func freeze(content: Dictionary, side: String, initial: bool) -> Dictiona
 			return {"error":"missing_or_conflicting_side/"+id}
 		sides[actor] = allegiance
 		if allegiance==side: own[actor] = id
-		var grant = assigned.get(actor,{})
+		else:
+			var profile = opposition_profiles.get(id,{})
+			if not profile is Dictionary: return {"error":"invalid_opposition_profile"}
+			opposition[id] = profile.duplicate(true)
+		if not assigned.has(actor): assigned[actor] = {"term":1}
+		var grant = assigned[actor]
+		if grant is Dictionary and grant.keys().any(func(k):return k in ["prepared","prepared_posts","mandates","batch","since","source","personal_until"]): return {"error":"reserved_appointment"}
+		if grant is Dictionary and not grant.get("personal",{}) is Dictionary: return {"error":"invalid_personal_grant"}
 		if not grant is Dictionary or not grant.get("posts",[]) is Array: return {"error":"invalid_appointment/"+actor}
 		if not grant.get("groups",[]) is Array: return {"error":"invalid_groups/"+actor}
 		for group in grant.get("groups",[]):
@@ -89,6 +99,16 @@ static func freeze(content: Dictionary, side: String, initial: bool) -> Dictiona
 		for actor in position.get("members",[]):
 			if sides.get(actor)!=position.side: return {"error":"foreign_member/"+str(actor)}
 	if not actors.has_all(assigned.keys()): return {"error":"unknown_appointee"}
-	return {"rear":rear.duplicate(true),"sides":sides,"groups":groups,"unit":definition.id,"side":side,"units":units.duplicate(),"posts":posts.keys(),"initial":initial,
-		"members":members,"joining":joining,"required":required,"assigned":assigned,"actors":actors,
-		"own":own,"reserves":reserves,"profiles":profiles}
+	var management = template.get("management",{})
+	if not management is Dictionary: return {"error":"invalid_management"}
+	if not management.is_empty():
+		if not management.get("seat") is String or management.seat=="" or management.get("version")!=1: return {"error":"invalid_manager"}
+		var actions := ["evaluation","correct","nominate","approve","decline","award","revoke","appointment","promotion","unit","transfer","loan","return"]
+		for field in ["operations","posts","members"]:
+			if not management.get(field) is Array: return {"error":"missing_management_range"}
+			for id in management[field]:
+				if not id is String or id=="" or management[field].count(id)!=1: return {"error":"invalid_management_range"}
+				if field=="operations" and id not in actions or field=="posts" and not posts.has(id) or field=="members" and not members.has(id): return {"error":"foreign_management_range"}
+	return {"management":management.duplicate(true),"rear":rear.duplicate(true),"sides":sides,"groups":groups,"unit":definition.id,"side":side,"units":units.duplicate(),"posts":posts.keys(),"initial":initial,
+		"allowed":posts.duplicate(true),"members":members,"joining":joining,"required":required,"assigned":assigned,"actors":actors,
+		"own":own,"reserves":reserves,"profiles":profiles,"opposition":opposition}

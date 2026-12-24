@@ -2,12 +2,12 @@ extends "../runtime/participant.gd"
 const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
-	return {"id":"E3","opening_guard":true,
+	return {"id":"E3","opening_guard":true,"version":2,"upgrade":{"prior":1,"call":upgrade_personal_media},
 		"empty_from":{"E3.equipment":"E5","E3.rescue":"H4","E3.gravity":"H4","E3.reading":"B3","E3.vehicle":"H3","E3.attention":"B2"},"after":["B1","H3","E4"],
-		"needs":["C2.withdrawal","H3.withdrawal","H3.withdrawn","E5.withdrawal","D2.withdrawal","B1.withdrawal","E1.opening","E2.defense_paid","E2.action_proof","D1.action_proof","B1.action_proof","B3.action_proof","D2.action_proof","B1.action_send","B3.action_view","E2.read",{"name":"D1.agreement","version":2},"G6.method_terms","D1.action_cost","D1.personal",{"name":"D1.work","version":2},"D1.decision",{"name":"D2.media","version":3},{"name":"D2.movement","version":3},{"name":"D2.resources","version":2},{"name":"D2.assistance","version":3},"E4.position","E4.vehicle","E4.motion","B2.profile","B2.register","C2.actors","H4.people","C2.files","E5.medical","E5.endpoint","E5.profiles","E5.fieldwork","H3.hosts","H3.profiles","H3.constraints","H3.fieldwork","H4.care","H2.constraints","G3.basis","G3.vehicle_limits","G3.carried","G3.sweep","G3.reach","G6.channels"],
+		"needs":["D1.performed","C2.withdrawal","H3.withdrawal","H3.withdrawn","E5.withdrawal","D2.withdrawal","B1.withdrawal","E1.opening","E2.defense_paid","E2.action_proof","D1.action_proof","B1.action_proof","B3.action_proof","D2.action_proof","B1.action_send","B3.action_view","E2.read",{"name":"D1.agreement","version":2},{"name":"G6.method_terms","version":2},"D1.action_cost","D1.personal",{"name":"D1.work","version":2},"D1.decision",{"name":"D2.media","version":3},{"name":"D2.movement","version":3},{"name":"D2.resources","version":2},{"name":"D2.assistance","version":3},"E4.position","E4.vehicle","E4.motion","B2.profile","B2.register","C2.actors","C2.practice","C2.practice_origin","C2.record_practice","C2.practice_receipt","H4.people","C2.files","E5.medical","E5.endpoint","E5.profiles","E5.fieldwork","H3.hosts","H3.profiles","H3.constraints","H3.fieldwork","H4.care","H2.constraints","G3.basis","G3.vehicle_limits","G3.carried","G3.sweep","G3.reach","G6.channels"],
 		"schema":schema,"projections":{"reading":{"to":["B3"],"version":1,"fields":["reading"]},"watches":{"to":["E5"],"version":1,"fields":["watches"],"select":_watch_evidence}},
 		"import_prior":import_prior,
-		"give":{"extraction":[["D4"],extraction],"action_proof":[["D1","B3","D2","B2"],action_proof,1,true],"action_stage":[["D1"],action_stage],"action_status":[["C1","C3"],action_status,1,true],"changed":[["D1"],decision_changed,2],
+		"give":{"participation":[["D3"],participation],"extraction":[["D4"],extraction],"action_proof":[["D1","B3","D2","B2"],action_proof,1,true],"paid_work":[["D1"],paid_work,1,true],"action_stage":[["D1"],action_stage],"action_status":[["C1","C3"],action_status,1,true],"changed":[["D1"],decision_changed,2],
 			"feedback":[["B2"],feedback],
 			"reading":[["B3"],reading,2],"media":[["C2"],file_access,2],
 			"focus":[["C1","C3"],focus,1,true],
@@ -82,11 +82,16 @@ func _install_work(key: String, purpose: Dictionary, path: Callable) -> void:
 	job.physical = take("E5.fieldwork").physical
 	job.view = ports["B3.action_view"]
 	job.cost = take("D1.action_cost")
+	job.preparation = ports["C2.practice"]
+	job.practice_recorded = ports["C2.record_practice"]
+	job.practice_branch = branch
 	if key=="E3.equipment": job.paid_step = ports["E2.defense_paid"]
 	if key=="E3.equipment": job.station_use = take("H3.fieldwork").station_use
 	job.install(take("E2.read",[{}]),queue,take("D1.work"),take("D2.resources",[key]),purpose,ports["E4.position"],path)
 
 func ready() -> String:
+	if parts.has("E3.media"):
+		_reading.share_recognition(parts["E3.media"])
 	var lookup: Callable = take("G6.method_terms")
 	for name in take("H4.people").medical.methods:
 		var terms: Dictionary = lookup.call("rescue","",name)
@@ -156,7 +161,7 @@ func file_access() -> Dictionary:
 	return parts["E3.media"].file_access()
 
 func reading() -> Dictionary:
-	return {"read_close":_reading.read_close,"accessible":_reading.accessible,"cancel":_reading.cancel,"quote":_reading.quote,"submit":_reading.submit,
+	return {"read_close":_reading.read_close,"accessible":_reading.accessible,"cancel":_reading.cancel,"submit":_reading.submit_notes,
 		"bind_permits":_reading.bind_permits,"take_results":_reading.take_results}
 
 func action_status(proof: Dictionary, caller: String) -> Callable:
@@ -243,8 +248,11 @@ func proof(saved: Dictionary) -> Dictionary:
 				var work: Dictionary = saved[key].jobs.get(job.data.job,{})
 				if work.get("status")!="working" or work.ticket.id!=job.id: return {"error":"execution_ticket"}
 	var reading := []
-	for row in saved["E3.reading"].work.values():
-		reading.append({"actor":row.actor,"term":row.term,"id":row.id})
+	for provider in ["E3.reading","E3.media"]:
+		for row in saved.get(provider,{}).get("work",{}).values():
+			var operation := {"actor":row.actor,"term":row.term,"id":row.id}
+			if provider=="E3.media": operation.source = "C2"
+			reading.append(operation)
 	return {"reading":reading}
 
 func close() -> void:
@@ -259,6 +267,12 @@ func schema() -> Dictionary:
 	return S.grant(fields,{"read":S.SPACE+S.LIMITS+["identity","capacity","reservation","hull","mass","carriers","stock","mobility","attention"],
 		"write":["placement","pose","carriers","attention"],"propose":true,"receive":true,"issue":true,"emit":S.SIGNALS,"partition":true,
 		"deliver":["D3","C2","D4","H3","E3","H4","E5"],"relations":["occupant"],"contact_source":true,"motion_receipts":true,"spatial_writes":true})
+
+func upgrade_personal_media(fragments: Dictionary, proof_data: Dictionary, _authenticated: bool) -> Dictionary:
+	if fragments.has("E3.media"):
+		return {}
+	fragments["E3.media"] = {"old_without_custodian_work":true}
+	return {"fragments":fragments,"proof":proof_data}
 
 func import_prior(saved: Dictionary, _versions: Dictionary, _storage) -> Dictionary:
 	for id in ["E3","E5"]:
@@ -280,6 +294,12 @@ func restore_parts() -> String:
 	if version>4: return "unsupported_movement"
 	if version<4 and not previous.has("E3.followups"):
 		_empty_parts.append("E3.followups")
+	if previous.get("E3.media")=={"old_without_custodian_work":true}:
+		if _import_origin!="prior_module": return "unproven_media_history"
+		previous.erase("E3.media")
+		_empty_parts.append("E3.media")
+	if _import_origin!="prior_module" and not previous.get("E3.reading",{}).get("seen",{}).is_empty():
+		return "duplicate_file_recognition"
 	return super.restore_parts()
 
 func opening_empty(key: String, data: Dictionary) -> bool:
@@ -313,17 +333,31 @@ func _expense_refs() -> Dictionary:
 			if not active: continue
 			if refs.has(job.expense): return {"error":"reused_payment"}
 			var action: String = id if owner=="E3.walk" else ("rescue" if owner=="E3.rescue" else owner)+"/"+id
-			refs[job.expense] = {"id":action,"index":job.index}
+			var family: String = owner.trim_prefix("E3.")
+			var plan: Dictionary = job.get("exchange",job.plan) if job.status=="exchanging" else job.plan
+			var record := {"id":action,"index":job.get("index",0),"family":family,"plan":plan}
+			if job.status=="exchanging": record.exchange_from = job.plan
+			refs[job.expense] = record
 	for ticket in queue.pending("E3").values():
 		if not ticket.continuous: continue
 		var key: String = ticket.data.get("expense","")
 		if key=="" or refs.has(key): return {"error":"movement_payment"}
-		refs[key] = {"id":ticket.id,"index":0}
+		var task: Dictionary = ticket.data
+		var motion := {"actor":task.actor,"method":task.choice.method,"team":[task.actor]+task.choice.get("participants",[])}
+		refs[key] = {"id":ticket.id,"index":0,"family":"motion","motion":motion}
 	for key in _evidence_own["E3.followups"].gestures:
 		var job: Dictionary = _evidence_own["E3.followups"].gestures[key]
 		if refs.has(key): return {"error":"signal_payment"}
-		refs[key] = {"id":job.item.id,"index":job.item.payload.step}
+		refs[key] = {"id":job.item.id,"index":job.item.payload.step,"purpose":"signal"}
 	return refs
+
+func paid_work(point: Dictionary, attempt: String, action: String, index: int, _caller: String) -> Dictionary:
+	if not at_evidence(point):
+		return {}
+	var ref: Dictionary = _expense_refs().get(attempt,{})
+	if ref.get("id")!=action or ref.get("index")!=index:
+		return {}
+	return ref.duplicate(true)
 
 func action_proof(point: Dictionary, request: Dictionary, caller: String) -> bool:
 	if not at_evidence(point): return false
@@ -332,13 +366,16 @@ func action_proof(point: Dictionary, request: Dictionary, caller: String) -> boo
 			if request.has("walk"):
 				var job: Dictionary = _evidence_own["E3.walk"].jobs.get(request.walk,{})
 				return _walking.proves(job,request)
-			if _expense_refs().get(request.attempt)!={"id":request.id,"index":request.index}: return false
+			var ref: Dictionary = _expense_refs().get(request.attempt,{})
+			if ref.get("id")!=request.id or ref.get("index")!=request.index: return false
+			if request.has("purpose") and ref.get("purpose","work")!=request.purpose: return false
 			if request.has("transport"):
 				return parts["E3.rescue"].payment_proven(request,point)
 			return true
 		"B2": return preload("personal_feedback.gd").proves(_evidence_own.E3.feedback,request)
 		"B3":
-			var state: Dictionary = _evidence_own["E3.reading"]
+			var provider := "E3.media" if request.get("source")=="C2" else "E3.reading"
+			var state: Dictionary = _evidence_own[provider]
 			if state.terminal.has(request.id): return state.terminal[request.id]==[request.actor,request.term,request.epoch]
 			var reading: Dictionary = state.work.get(request.id,{})
 			return reading.get("actor")==request.actor and reading.term==request.term and request.epoch==1
@@ -356,6 +393,10 @@ func action_proof(point: Dictionary, request: Dictionary, caller: String) -> boo
 
 func reconcile(_records: Dictionary, point: Dictionary) -> String:
 	if not _walking.evidence(point,ports["D1.action_proof"]): return "walk_origin"
+	for owner in ["E3.equipment","E3.vehicle"]:
+		var saved: Dictionary = _evidence_own[owner]
+		if not parts[owner].preparation_evidence(saved,point,ports["C2.practice_origin"],ports["D1.action_proof"]):
+			return "preparation_origin/"+owner
 	if not movement.same_boundary(): return "motion_agreement"
 	if not parts["E3.equipment"].confirmed_watches(point,ports["D1.action_proof"]): return "unconfirmed_watch_authority"
 	var result := _finished(point)
@@ -419,6 +460,13 @@ func _finished(point: Dictionary) -> String:
 					query.merge({"team":item.team,"step":item.index,"owner":"H4"})
 				else:
 					query.merge({"charge":item.charge,"step":item.step,"owner":"E5" if owner=="E3.equipment" else "H3"})
+					query.preparation = item.get("preparation",{})
+					if item.has("preparation"):
+						query.preparation_payments = item.get("preparation_payments",[])
+						query.finished = item.get("finished")
+					query.practice = item.get("practice",false)
+					if query.practice and not take("C2.practice_receipt",[item.effect,point]):
+						return "practice_receipt/"+work
 					total += item.charge
 				if not take("E2.action_proof",[point,query]): return "work_effect/"+work
 			if owner=="E3.rescue":
@@ -445,3 +493,8 @@ func _finished(point: Dictionary) -> String:
 func _watch_evidence(_record: Dictionary,_caller: String,request: Dictionary) -> Dictionary:
 	if not at_evidence(request.point): return {}
 	return parts["E3.equipment"].watch_evidence()
+
+func participation(cut: Dictionary) -> Dictionary:
+	var result: Dictionary = take("D1.performed",[cut])
+	if result.has("error"): return result
+	return result

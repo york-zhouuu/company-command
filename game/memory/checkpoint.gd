@@ -33,7 +33,7 @@ static func consistent(state: Dictionary, inputs: Dictionary, cut: Dictionary, j
 		if upstream[key].cursor!=adopted[key] and pending.get(key,{}).get("next")!=upstream[key].cursor: return false
 	for row in inputs.E3.reading:
 		var task: Dictionary = people.get(row.actor,{}).get("reading",{}).get(row.id,{})
-		if task.get("term")!=row.term or task.get("provider")!="E3": return false
+		if task.get("term")!=row.term or task.get("provider")!=row.get("source","E3"): return false
 	var alarm: String = state.schedule.alarm
 	if alarm == "": return jobs.is_empty()
 	return jobs.size()==1 and jobs.has(alarm) and jobs[alarm].data.get("deadline",false)

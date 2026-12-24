@@ -3,8 +3,8 @@ const S = preload("../world/schema.gd")
 const Edition = preload("../runtime/edition.gd")
 
 func manifest() -> Dictionary:
-	return {"id":"D4","empty_from":{"D4":"B4"},"after":["D3","D5","B3"],
-		"needs":["G6.visibility","E2.fact","E2.exit","E2.point","C2.participants","C2.battle_files","E3.extraction","E1.opening",{"name":"H4.attendance","version":2},"H3.evacuation","E5.carriers","D3.assess","D3.outcome_proof","D5.progress"],
+	return {"id":"D4","version":2,"upgrade":{"prior":1,"call":retained_fragments},"empty_from":{"D4":"B4"},"after":["D3","D5","B3"],
+		"needs":["D3.contributions","G6.visibility","E2.fact","E2.exit","E2.point","C2.participants","C2.battle_files","E3.extraction","E1.opening",{"name":"H4.attendance","version":2},"H3.evacuation","E5.carriers",{"name":"D3.assess","version":2},"D3.criteria",{"name":"D3.outcome_proof","version":2},{"name":"D5.progress","version":2}],
 		"schema":schema,"roles":["conclusion"],
 		"give":{"goals":[["B4"],goals.public_goals]}}
 
@@ -14,12 +14,15 @@ var _rules := {}
 func mount(_content: Dictionary) -> String:
 	_rules = take("E1.opening")
 	parts.D4 = goals
-	var error: String = goals.install(take("G6.visibility"),take("E2.fact"),_rules)
+	var error: String = goals.install(take("G6.visibility"),take("E2.fact"),_rules,take("D3.criteria"))
 	if error != "": return error
 	goals.schedule(queue.bind("D4",goals),take("D5.progress"),ports["D3.assess"],ports["E2.point"])
 	return ""
 
 func ready() -> String:
+	if not restoring:
+		var error: String = goals.opening_evidence(take("G6.visibility"),take("E2.point"))
+		if error!="": return error
 	queue.after_settlement(goals.settle,"goals","E3.extraction")
 	return ""
 
@@ -49,6 +52,15 @@ func conclude(mode: String, versions: Dictionary, parent: Dictionary) -> Diction
 	proof_data.merge({"versions":versions.duplicate(),"campaign":_rules.campaign,"result":result,
 		"decisions":resolved.evidence,"pending":resolved.pending})
 	var roster := _unit_grant(stamp,resolved)
+	var ledger: Dictionary = take("D3.contributions",[cut,team.own])
+	if ledger.has("error"): return ledger
+	for actor in team.own:
+		var record: Dictionary = roster.persons.get(team.own[actor],{})
+		if not record.get("present",false): continue
+		var cutoff: int = mini(record.get("death_at",cut.at),record.get("left_at",cut.at))
+		record.contributions = ledger.people.get(actor,[]).filter(func(event):return event.at<=cutoff)
+	roster.unattributed = ledger.unknown
+	roster.amendments = ledger.amendments
 	if campaign_use=="campaign":
 		var eligible := {}
 		for id in resolved.persons:

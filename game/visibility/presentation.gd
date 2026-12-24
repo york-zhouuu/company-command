@@ -30,6 +30,9 @@ func _init(rules: Dictionary) -> void:
 func begin_at(at: int) -> void:
 	_since = at
 
+func current_grant(token: String) -> bool:
+	return token!="" and token==_generation
+
 func invalidate() -> void:
 	_generation = Vault.identity()
 	_handles.clear()

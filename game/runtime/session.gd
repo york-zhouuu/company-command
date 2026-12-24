@@ -14,6 +14,7 @@ var _driver
 var _archive
 var _build: Array
 var _source := {}
+var _opening := {}
 var _prior := {}
 var _historical := false
 var _committed := false
@@ -33,6 +34,7 @@ func start(content: Dictionary, saved: Dictionary, history: bool, reopening := {
 		return "invalid_content"
 	if not saved.is_empty() and saved.get("content")!=content: return "incompatible_content"
 	_source = content.duplicate(true)
+	_opening = _source.duplicate(true)
 	_historical = history
 	if history and not saved.has("branch"): return "history/no_conclusion"
 	if not reopening.is_empty() and not selection.is_empty(): return "multiple_sources"
@@ -58,13 +60,14 @@ func start(content: Dictionary, saved: Dictionary, history: bool, reopening := {
 	_prior = _archive.decode(saved,history,_driver.versions(),_graph.versions(),_graph.contributors("import_prior"),_graph.contributors("upgrade"))
 	if _prior.has("error"): return _prior.error
 	if not _prior.is_empty():
+		_opening = _prior.content.duplicate(true)
 		identity.admissions = _archive.admissions()
 		identity.prior_opening = _archive.imported_opening()
 		identity.empty_evidence = _prior.get("empty_evidence",{})
 		_clock_state = _prior.clock.duplicate()
 		if not _clock.restore(_clock_state,Time.get_ticks_usec()): return "invalid_clock"
 	issue = _graph.connect_all(_prior.get("owners",{}))
-	if issue=="": issue = _graph.start(_source,_archive)
+	if issue=="": issue = _graph.start(_opening,_archive)
 	if issue=="" and not reopening.is_empty(): issue = check_reopening(reopening,content)
 	return "preparing" if issue=="" else issue
 
@@ -77,7 +80,7 @@ func progress(amount: int) -> String:
 	return issue
 
 func _prepare() -> String:
-	var plan := _source.duplicate(true)
+	var plan := _opening.duplicate(true)
 	var problem: String = _graph.open(plan)
 	if problem!="": return problem
 	problem = _driver.establish(plan,_prior.get("world",{}),_clock.now)
@@ -98,6 +101,10 @@ func _prepare() -> String:
 		if proof.has("error"): return proof.error
 		problem = _archive.compare(proof.records)
 		if problem!="": return problem
+		if not _historical:
+			for restore_facts in _graph.contributors("restore_facts").values():
+				problem = restore_facts.call()
+				if problem!="": return problem
 	_prior.clear()
 	phase = "ready"
 	return ""

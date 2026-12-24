@@ -31,7 +31,7 @@ func settle(cut: Dictionary, _serial: int) -> String:
 	var samples := {}
 	for id in _goals:
 		var goal: Dictionary = _goals[id]
-		if goal.has("task") or _actual.get(id,{}).get("closed",false): continue
+		if goal.has("task") or goal.has("items") or _actual.get(id,{}).get("closed",false): continue
 		samples[id] = _source.call(goal.fact,cut)
 		if samples[id].is_empty(): return "required/E2/missing_public_evidence"
 	var review: Dictionary = _assessment.call(duties.duties,cut)
@@ -46,29 +46,52 @@ func settle(cut: Dictionary, _serial: int) -> String:
 	var change: Dictionary = _clock.revise("objectives",ticket.generation,_next_due)
 	return "" if change.status in ["cancelled","scheduled"] else "required/D4/" + change.status
 
-static func _supported(rule: Dictionary, rules: Dictionary) -> bool:
-	if not Assessment.supports(rule): return false
-	return rule.kind!="extracted" or not rule.has("zone") or rules.zones.has(rule.zone)
-
-func install(catalog, evidence: Callable, rules: Dictionary) -> String:
+func install(catalog, evidence: Callable, rules: Dictionary, criteria: Callable) -> String:
 	_required = rules.required
 	_control = rules.control
 	_source = evidence
 	var tasks := {}
 	for duty in catalog.missions:
 		tasks[duty.id] = duty
-		if not duty.get("condition",{}).is_empty() and not _supported(duty.condition,rules): return "D3/invalid_rule"
+		if not duty.get("condition",{}).is_empty():
+			if not duty.get("until") is int or not duty.get("since",0) is int:
+				return "D3/invalid_rule"
+			var side: String = catalog.posts[duty.post].side
+			if criteria.call(duty.condition,duty.until-duty.get("since",0),side).get("status")!="accepted":
+				return "D3/invalid_rule"
 	for objective in catalog.objectives:
 		if not objective.get("id") is String or _goals.has(objective.id) or not objective.get("label") is String: return "D4/objective"
 		if not objective.get("until") is int or objective.until<=0 or objective.get("publish","always") not in ["always","met","deadline","end","never"]: return "D4/publication"
+		if objective.has("items"):
+			for item in objective.items:
+				var duty: Dictionary = tasks.get(item.task,{})
+				if duty.get("condition",{}).is_empty() or duty.get("version",1)!=item.version or duty.post!=item.post: return "D4/missing_goal_item"
+			_goals[objective.id] = objective.duplicate(true)
+			continue
 		if objective.has("task"):
 			var duty: Dictionary = tasks.get(objective.task,{})
 			if duty.get("condition",{}).is_empty() or objective.get("version",1)!=duty.get("version",1): return "D3/unknown_responsibility"
-		elif not _supported(objective.get("fact",{}),rules) or objective.fact.get("hold",0)>0 or objective.fact.get("signature",false):
-			return "D4/missing_source"
+		else:
+			var fact = objective.get("fact")
+			if not fact is Dictionary or criteria.call(fact,objective.until,"").get("status")!="accepted":
+				return "D4/missing_source"
+			if fact.get("hold",0)>0 or fact.get("signature",false):
+				return "D4/invalid_direct_condition"
 		var condition: Dictionary = tasks[objective.task].condition if objective.has("task") else objective.fact
 		if condition.kind=="extracted": _event_goals[objective.id] = condition
 		_goals[objective.id] = objective
+	return ""
+
+func opening_evidence(catalog, at: Dictionary) -> String:
+	for initial in catalog.missions:
+		var condition: Dictionary = initial.get("condition",{})
+		if not condition.is_empty() and _source.call(condition,at).is_empty():
+			return "invalid_initial_duty_source/"+initial.id
+	for goal in _goals.values():
+		if goal.has("task") or goal.has("items"):
+			continue
+		if _source.call(goal.fact,at).is_empty():
+			return "invalid_goal_source/"+goal.id
 	return ""
 
 func _next(edge: int, now: int) -> void:
@@ -83,6 +106,25 @@ func _value(goal: Dictionary, value: Dictionary, deadline: bool) -> Dictionary:
 	result.closed = deadline or result.get("closed",false) or (once and result.met)
 	return result
 
+func _aggregate(goal: Dictionary, results: Dictionary) -> Dictionary:
+	var every: bool = goal.aggregate=="all"
+	var met := every
+	var closed := true
+	var decisive := false
+	var evidence := {}
+	var seq := 0
+	var at := 0
+	for item in goal.items:
+		var result: Dictionary = results.get(item.task,{})
+		if result.get("version")!=item.version: return {}
+		evidence[item.task] = result.duplicate(true)
+		at = maxi(at,result.at)
+		seq = maxi(seq,result.seq)
+		met = (met and result.met) if every else (met or result.met)
+		closed = closed and result.closed
+		decisive = decisive or (result.closed and result.met!=every)
+	return {"seq":seq,"at":at,"met":met,"closed":closed or decisive,"items":evidence}
+
 func advance(cut: Dictionary, review: Dictionary, samples: Dictionary) -> String:
 	due = -1
 	for id in _goals:
@@ -93,7 +135,13 @@ func advance(cut: Dictionary, review: Dictionary, samples: Dictionary) -> String
 			var deadline: bool = cut.at>=goal.until
 			var value: Dictionary = samples.get(id,{})
 			var prior: Dictionary = value.get("before",{})
-			if goal.has("task"):
+			if goal.has("items"):
+				value = _aggregate(goal,review.results)
+				if not review.prior.is_empty():
+					var before: Dictionary = review.results.duplicate()
+					before.merge(review.prior,true)
+					prior = _aggregate(goal,before)
+			elif goal.has("task"):
 				value = review.results.get(goal.task,{})
 				prior = review.prior.get(goal.task,{})
 				for item in [value,prior]:
@@ -152,6 +200,18 @@ func completion(at: int, mode: String) -> Dictionary:
 	return {"reason":mode,"at":at,"published":outcome,"takeover":transfer}
 
 func confirm_extractions(point: Dictionary, assessment: Callable) -> String:
+	for id in _goals:
+		var bound: Dictionary = _goals[id]
+		if not bound.has("items"): continue
+		var stored: Dictionary = _actual.get(id,{})
+		if stored.is_empty():
+			if point.at>=bound.until: return "missing_goal_set"
+			continue
+		var proof: Dictionary = stored.get("items",{})
+		for item in bound.items:
+			if not proof.has(item.task) or assessment.call(point,item.task,item.version,proof[item.task]).is_empty(): return "unproven_goal_item"
+		var aggregate := _aggregate(bound,proof)
+		if aggregate.is_empty() or _value(bound,aggregate,point.at>=bound.until)!=stored: return "different_goal_set"
 	for id in _event_goals:
 		var goal: Dictionary = _goals[id]
 		var result: Dictionary = _actual.get(id,{})

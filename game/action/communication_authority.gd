@@ -1,7 +1,7 @@
 extends RefCounted
 ## D1. Issuer and evidence scope come from the installed owner, never from the text.
-const KINDS := {"D5":["order","amend","cancel","progress"], "D3":["assessment"],
-	"D1":["report","mark","reply","request","correction","forward","excerpt","retell","bulletin","button"]}
+const KINDS := {"D5":["order","amend","cancel","progress","request","report","reply","correction","retell"], "D3":["assessment"],
+	"D1":["appointment","report","mark","reply","request","correction","forward","excerpt","retell","bulletin","button"]}
 var appointments
 
 
@@ -22,7 +22,8 @@ func authorize(actor: String, scope: Dictionary, request: Dictionary, now: int) 
 	var medium: String = request.get("channel","")
 	if not kind in KINDS.get(scope.role, []) or not permits_target(actor, request.get("target", {}), medium, now):
 		return false
-	if scope.role == "D5" and (not request.has("constraints") or not request.has("order")):
+	if kind=="appointment" and (scope.get("owner")!="D1" or not scope.has("document")): return false
+	if scope.role == "D5" and kind in ["order","amend","cancel"] and (not request.has("constraints") or not request.has("order")):
 		return false
 	if scope.role == "D3" and not request.has("assessment"):
 		return false

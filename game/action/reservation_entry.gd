@@ -3,7 +3,7 @@ const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
 	return {"id":"D2","opening_guard":true,"after":["D1","E4"],
-		"needs":["E2.action_proof","E3.action_proof","B1.action_proof","E2.read",{"name":"D1.reserve","version":2},"G6.method_terms","D1.action_cost","E4.assessment"],
+		"needs":["E2.action_proof","E3.action_proof","B1.action_proof","E2.read",{"name":"D1.reserve","version":2},{"name":"G6.method_terms","version":2},"D1.action_cost","E4.assessment"],
 		"schema":schema,
 		"give":{"withdrawal":[["E3"],withdrawal],"action_proof":[["E3","B2"],action_proof,1,true],"wait":[["D1"],wait_here],
 			"feedback":[["B2"],feedback],
@@ -55,7 +55,7 @@ func invalidator() -> Callable:
 	return parts.D2.invalidate
 
 func schema() -> Dictionary:
-	return S.grant(Reservations.declaration(),{"read":S.LOCAL+S.LIMITS+["capacity","reservation","identity","duties","passage","hull"],
+	return S.grant(Reservations.declaration(),{"read":S.LOCAL+S.LIMITS+["capacity","reservation","identity","passage","hull"],
 		"write":["reservation","capacity"],"propose":true,"motion_receipts":true})
 
 func opening_empty(key: String, data: Dictionary) -> bool:

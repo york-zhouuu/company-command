@@ -2,12 +2,14 @@ extends "../runtime/participant.gd"
 const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
-	return {"id":"D1","empty_from":{"D1.command":"B4","D1.feedback":"B3"},"opening_guard":true,"after":["C2"],
-		"needs":["E2.handoff_receipts","E2.action_proof","E3.action_proof","B1.action_proof","B3.action_proof","D5.action_proof","E2.read","E2.point","C2.term","C2.cooperation","D5.action_scope","B3.action_cue","B3.route_basis","E4.chosen_route","G6.method_terms","C2.roster","C2.directory","B2.conscious","B2.profile","G6.visibility","E3.action_stage",{"name":"E3.changed","version":2},"D2.wait"],
+	return {"id":"D1","version":2,"upgrade":{"prior":1,"world_prior":2,"call":upgrade_qualification_consumer},
+		"empty_from":{"D1.command":"B4","D1.feedback":"B3"},"opening_guard":true,"after":["C2"],
+		"needs":["B3.material_groups","B3.accept_handling","C2.personnelChange","C2.eligibility","C2.file_origin","G6.organization","G6.succession","B1.appointment_path","B1.send","B3.vacancy","B3.order_evidence","B1.formal","B1.letter","C2.membership","D5.constraints","D3.criteria","B1.transmission","E2.handoff_receipts","E2.action_proof","E3.action_proof","E3.paid_work","B1.action_proof","B3.action_proof",{"name":"D5.action_proof","version":2},"E2.read","E2.point",{"name":"C2.term","version":2},{"name":"C2.cooperation","version":2},"C2.skills_at","C2.skill_origin",{"name":"D5.action_scope","version":2},"B3.action_cue","B3.route_basis","E4.chosen_route",{"name":"G6.method_terms","version":2},{"name":"C2.roster","version":2},{"name":"C2.directory","version":2},"B2.conscious","B2.conscious_at","B2.profile","G6.visibility","E3.action_stage",{"name":"E3.changed","version":2},"D2.wait"],
 		"schema":schema,
-		"give":{"action_proof":[["E3","B1","E5"],action_proof,1,true],"backup":[["E5"],backup],"action_message":[["B1"],message_permit],"action_cost":[["E3","D2"],cost,1,true],"decision":[["E4","D5","E3"],decision],
+		"give":{"letter_scope":[["B1"],letter_scope],"performed":[["E3"],performed],"emergency_letter":[["B3"],emergency_letter],"personnel":[["C2"],personnel],"record":[["C1","C3","A2"],record,1,true],"can_emit":[["B1"],can_emit],"authorize_terms":[["C2"],authorize_terms],"term_proof":[["C2"],term_proof],"file_scope":[["C2"],file_scope],
+			"appointment":[["C1","C3","A2","B4"],appointment,1,true],"action_proof":[["E3","B1","E5"],action_proof,1,true],"backup":[["E5"],backup],"action_message":[["B1"],message_permit],"action_cost":[["E3","D2"],cost,1,true],"decision":[["E4","D5","E3"],decision],
 			"choices":[["B4"],choices],
-			"command":[["D5"],command],
+			"command":[["D5"],command,2],"standing":[["C1","C3"],standing,1,true],
 			"reserve":[["D2"],reserve,2],
 			"vehicle_material":[["H3"],vehicle_material],"work":[["E3"],work,2],
 			"personal":[["B3","E3"],personal,1,true],
@@ -22,14 +24,84 @@ func mount(_content: Dictionary) -> String:
 	_authority = preload("personal_authority.gd").new(roles)
 	parts["D1.feedback"] = _authority
 	var rules = take("G6.visibility")
+	parts["D1.appointments"] = preload("appointments.gd").new(ports,rules.posts,_obtain,queue.request_round)
 	parts["D1.command"] = preload("command_authority.gd").new(take("C2.directory"),roles,_authority,rules.rules.inherit_orders)
+	var policy = parts["D1.command"]
+	policy.rules = rules.posts
+	policy.member = ports["C2.membership"]
+	policy.criteria = ports["D3.criteria"]
+	policy.transmission = ports["B1.transmission"]
+	policy.obtain = _obtain
 	parts.D1 = preload("consent.gd").new(take("E2.read",[{}]),running,decision,ports["C2.term"])
 	parts.D1.route_for = _authorized_walk
 	parts.D1.exit_for = _authorized_exit
 	parts.D1.stage_for = ports["E3.action_stage"]
-	parts.D1.attach(ports["C2.cooperation"],ports["D5.action_scope"],ports["B3.action_cue"],take("G6.method_terms"),ports["E3.changed"],queue.bind("D1",parts.D1))
+	parts.D1.attach(ports["C2.cooperation"],ports["D5.action_scope"],ports["B3.action_cue"],take("G6.method_terms"),ports["E3.changed"],queue.bind("D1",parts.D1),ports["C2.skills_at"])
 	queue.on_boundary(parts.D1.expire)
 	return ""
+
+func record(proof: Dictionary, request: Dictionary, caller: String) -> Dictionary:
+	var signer := decision(proof,caller)
+	if signer.is_empty() or not preload("../world/contract.gd").plain(request): return {"status":"unavailable"}
+	if caller=="A2" and take("C2.directory").seat.call(take("E2.point").at).get("actor")!=signer.actor: return {"status":"unavailable"}
+	if caller=="C3" and request.get("op")!="self": return {"status":"unavailable"}
+	return take("C2.personnelChange",[{"actor":signer.actor,"term":signer.term,"until":signer.until},request])
+
+func personnel(signer: Dictionary, request: Dictionary, cut: Dictionary) -> bool:
+	if not running() or not _confirm(signer) or take("E2.point")!=cut or signer.until<=cut.at: return false
+	var subject: String = request.get("actor","")
+	var op: String = request.get("op","")
+	if op=="self": return subject==signer.actor and request.get("disclosure")=="private"
+	if subject==signer.actor or op in ["unit","transfer","return","loan","appointment","promotion"]: return false
+	var directory: Dictionary = take("C2.directory")
+	var post: String = request.get("post","")
+	var scope: Dictionary = directory.holder.call(post,cut.at)
+	if scope.get("actor")!=signer.actor or not directory.briefing.call(scope,cut.at).people.has(subject): return false
+	var office: Dictionary = parts["D1.command"]._mandate(scope,cut.at)
+	var right := "record"
+	if op in ["qualify","withdraw"]: right = "certify"
+	elif preload("../people/career.gd").HONOUR.has(op): right = "honour"
+	if right not in office.get("rights",[]): return false
+	var original := _obtain(signer.actor,signer.term,{"handling":request.get("handling","")},false)
+	if original.get("stance")!="accept" or original.get("file")!=request.get("source") or not original.has("file"): return false
+	var terms := request.duplicate(true)
+	for field in ["request","handling","source"]: terms.erase(field)
+	return original.get("personnel",{})==terms
+
+func can_emit(document: String, attempt: String, now: int) -> bool:
+	return running() and parts["D1.appointments"].can_emit(document,attempt,now)
+
+func authorize_terms(cut: Dictionary, phase_name: String, data: Dictionary) -> Array:
+	if not running() or take("E2.point")!=cut: return []
+	return parts["D1.appointments"].authorize(cut,phase_name,data)
+
+func term_proof(id: String, grant: Dictionary, point: Dictionary) -> bool:
+	return at_evidence(point) and parts["D1.appointments"].recorded(id,grant)
+
+func emergency_letter(actor: String, term_id: int, post: String, reference: String, heard := false) -> bool:
+	return parts["D1.appointments"].permitted(take("B1.letter",[actor,term_id,reference,heard]),actor,term_id,post)
+
+func file_scope(actor: String, term_id: int, channel: String, post: String, emergency: bool, now: int) -> bool:
+	var role: Dictionary = take("C2.term",[actor])
+	if role.get("term")!=term_id or post!="" and take("C2.directory").holder.call(post,now).get("actor")!=actor: return false
+	return _authority.permits(actor,term_id,channel,"emergency" if emergency else "file",now)
+
+func _obtain(actor: String, term_id: int, query: Dictionary, historical: bool) -> Dictionary:
+	var read: Dictionary = take("B3.order_evidence",[actor,term_id,query,historical])
+	if read.is_empty(): return {}
+	var source: Dictionary = take("C2.file_origin" if read.kind=="C2" else "B1.formal",[actor,term_id,read.items,historical])
+	if source.is_empty(): return {}
+	for key in ["handling","stance","at","received","refs"]: source[key] = read[key]
+	source.reader = actor
+	source.reader_term = term_id
+	return source
+
+func appointment(proof: Dictionary, request: Dictionary, caller: String) -> Dictionary:
+	var identity := proof if caller=="B4" and running() and take("B2.conscious",[proof.actor]) else decision(proof,caller)
+	if identity.is_empty(): return {"status":"unavailable"}
+	if caller in ["C3","B4"] and request.get("op") not in ["designation","acknowledge","recognize"]: return {"status":"unavailable"}
+	if caller=="A2" and take("C2.directory").seat.call(take("E2.point").at).get("actor")!=identity.actor: return {"status":"unavailable"}
+	return parts["D1.appointments"].submit(identity,request)
 
 func decision(proof: Dictionary,caller: String) -> Dictionary:
 	if not running() or not approvals.has(caller): return {}
@@ -62,9 +134,60 @@ func consent(proof: Dictionary, caller: String) -> Dictionary:
 func choices() -> Callable:
 	return parts["D1.command"].choices
 
+func standing(proof: Dictionary, rule: Dictionary, caller: String) -> Dictionary:
+	if not preload("../world/contract.gd").plain(rule): return {"status":"unavailable"}
+	var signer := decision(proof,caller)
+	if signer.is_empty(): return {"status":"unavailable"}
+	signer.index = take("C2.cooperation",["current",signer.actor,signer.term,{}])
+	signer.basis = take("C2.cooperation",["signature_basis",signer.actor,signer.term,{}])
+	if signer.index<0 or signer.basis.is_empty(): return {"status":"unavailable"}
+	return parts["D1.command"].standing(signer,rule,take("E2.point").at)
+
+func _confirm(identity: Dictionary) -> bool:
+	return not identity.is_empty() and take("C2.term",[identity.actor]).get("term")==identity.term and take("B2.conscious",[identity.actor])
+
+func _agreement_basis(actor: String, term_id: int, handling: String, historical: bool) -> Dictionary:
+	var basis := _obtain(actor,term_id,{"handling":handling},historical)
+	if basis.get("stance")!="accept" or basis.get("role")!="D5" or basis.get("pledge","")=="": return {}
+	var result := {}
+	for field in ["actor","term","target","version","attempts","pledge","kind","role"]: 
+		if basis.has(field): result[field] = basis[field]
+	return result
+
+func _file_match(actor: String, term_id: int, handling: String, file: String, post: String, at: int) -> bool:
+	var read := _obtain(actor,term_id,{"handling":handling},true)
+	return read.get("file")==file and read.post==post and read.stance=="accept" and read.at<=at
+
+func _process(actor: String, term_id: int, choice: Dictionary, lookup: Callable) -> Dictionary:
+	if take("C2.term",[actor]).get("term")!=term_id or not take("B2.conscious",[actor]): return {}
+	var basis := _obtain(actor,term_id,choice,false)
+	if basis.is_empty(): return {}
+	var selected: Dictionary = lookup.call(basis.get("attempts",[]),basis.get("file",""))
+	if selected.is_empty(): return {}
+	var receipt := {}
+	if selected.has("handover"):
+		if basis.get("stance")!="accept" or selected.post!=basis.post or selected.handover!=basis.file: return {}
+		receipt = {"actor":actor,"term":term_id,"at":take("E2.point").at,"file":basis.file,"handling":basis.handling}
+	else:
+		receipt = parts["D1.command"].endorsement(selected,basis,take("E2.point").at)
+	if receipt.is_empty(): return {}
+	if basis.handling!="": take("B3.accept_handling",[actor,term_id,basis.handling])
+	receipt.address = selected.address
+	return receipt
+
+func _automatic(lookup: Callable) -> Array:
+	var result := []
+	for who in parts["D1.command"].watch():
+		for refs in take("B3.material_groups",who):
+			var row := _process(who[0],who[1],{"refs":refs},lookup)
+			if not row.is_empty(): result.append(row)
+	return result
+
 func command():
 	var policy = parts["D1.command"]
-	return {"approves":policy.approves,"audit":policy.audit,"reject":policy.reject,"applicable":policy.applicable}
+	return {"approves":policy.approves,"audit":policy.audit,"reject":policy.reject,"issuer":policy.issuer,"contact":policy.contact,
+		"condition":policy.condition,"process":_process,"automatic":_automatic,"original":policy.original,
+		"retraction":policy.retraction,"phase":policy.phase,"agreement_basis":_agreement_basis,"file_match":_file_match,"confirm":_confirm}
 
 func reserve() -> Dictionary:
 	return parts.D1.reservation_authority()
@@ -116,21 +239,62 @@ func agreement() -> Callable:
 	return parts.D1.agreement
 
 func schema() -> Dictionary:
-	return S.grant({"version":2,"fields":{"duties":{"type":TYPE_ARRAY}}},
-		{"read":["identity","duties","reservation","body_limits"],"write":["duties"],"propose":true,"receive":true})
+	return S.grant({"version":3,"fields":{"duties":{"type":TYPE_ARRAY,"writers":[],"retired":true}}},
+		{"read":["identity","reservation","body_limits"],"propose":true,"receive":true})
+
+func upgrade_qualification_consumer(fragments: Dictionary, proof_data: Dictionary, _authenticated: bool) -> Dictionary:
+	var data = fragments.get("D1")
+	if not data is Dictionary or not data.get("joint") is Dictionary or not data.get("history") is Dictionary:
+		return {}
+	var joint: Dictionary = data.joint
+	if not joint.get("records",{}) is Dictionary:
+		return {}
+	for signed in data.history.values():
+		if not signed is Dictionary or signed.has("appointment_basis"):
+			return {}
+		signed.legacy_appointment = true
+	for action in joint.get("records",{}):
+		var choices = joint.records[action]
+		if not choices is Dictionary:
+			return {}
+		for actor in choices:
+			var row: Dictionary = choices[actor]
+			var address := JSON.stringify(["action",action,actor])
+			var ref := JSON.stringify([address,row.term,row.revision])
+			var signed: Dictionary = data.history.get(ref,{})
+			if signed.get("actor")!=actor or signed.get("action")!=action or signed.get("at")!=row.at:
+				return {}
+			var command: Dictionary = joint.get("versions",{}).get(address,{})
+			if command.get("request")!=[row.plan,row.permission] or command.get("term")!=row.term:
+				return {}
+			signed.qualification_choice = {"family":row.kind,"plan":row.plan.duplicate(true),
+				"partners":row.permission.get("partners",{}).duplicate(true)}
+	if fragments.has("D1.command"): fragments["D1.command"].merge({"standing":{},"uses":{}})
+	fragments["D1.appointments"] = {"cases":{},"requests":{},"authorized":{},"reply":{},"waiting":[]}
+	return {"fragments":fragments,"proof":proof_data}
 
 func ready() -> String:
 	parts.D1.listen()
-	queue.after_settlement(parts.D1.refresh,"authorized","B3.memory")
+	queue.after_settlement(parts.D1.refresh,"authorized","D5.apply")
 	return ""
 
 func reconcile(_records: Dictionary, point: Dictionary) -> String:
+	if not parts["D1.command"].reconcile_standing(point,ports["C2.cooperation"],ports["B2.conscious_at"]): return "unproven_standing"
+	var office_issue: String = parts["D1.appointments"].reconcile(point)
+	if office_issue!="": return office_issue
 	if not parts.D1.reconcile(): return "appointment_basis"
+	var qualification_issue: String = parts.D1.reconcile_qualification_work(point,ports["C2.skill_origin"],ports["E3.paid_work"],ports["D5.action_proof"],startup_mode=="history")
+	if qualification_issue!="": return qualification_issue
 	var state: Dictionary = _evidence_own.D1
 	for key in state.history:
 		var signed: Dictionary = state.history[key]
 		if key!=JSON.stringify([JSON.stringify(["action",signed.action,signed.actor]),signed.term,signed.revision]): return "wrong_signer"
-		if not take("C2.cooperation",["original",signed.actor,signed.term,{"at":signed.at,"index":signed.index,"posts":signed.posts}]): return "signature_term"
+		var appointment := {"at":signed.at,"index":signed.index,"posts":signed.posts}
+		if signed.has("appointment_basis"):
+			appointment.basis = signed.appointment_basis
+		elif not signed.get("legacy_appointment",false):
+			return "missing_signature_term"
+		if not take("C2.cooperation",["original",signed.actor,signed.term,appointment]): return "signature_term"
 		if signed.action.begins_with("E3.walk/") or signed.has("walk"):
 			if not signed.action.begins_with("E3.walk/") or not signed.has("walk"): return "missing_walk"
 			if not _authorized_walk(signed.walk,signed.actor,signed.term,signed.walk.role,signed.at,point): return "invalid_walk_origin"
@@ -138,9 +302,17 @@ func reconcile(_records: Dictionary, point: Dictionary) -> String:
 			var origin: Dictionary = signed.get("vehicle_exit",signed.get("rescue_exit"))
 			if not _authorized_exit(origin.basis,origin.zone,signed.actor,signed.term,origin.role,signed.at,point):
 				return "invalid_vehicle_exit_origin"
-		if signed.duty!="" and not take("D5.action_proof",[point,{"duty":signed.duty,"version":signed.duty_version,"at":signed.at,"actor":signed.actor,"term":signed.term,"posts":signed.posts}]): return "duty_version"
+		if signed.has("promise") and not take("D5.action_proof",[point,{"promise":signed.promise,"at":signed.at,"actor":signed.actor,"term":signed.term,"action":signed.action}]): return "missing_promise"
+		if signed.duty!="":
+			var duty := {"duty":signed.duty,"version":signed.duty_version,"at":signed.at,"actor":signed.actor,"term":signed.term,"posts":signed.posts}
+			if signed.has("duty_reference"): duty.reference = signed.duty_reference
+			if not take("D5.action_proof",[point,duty]): return "duty_version"
 	var transfers: Dictionary = take("E2.handoff_receipts",[point])
 	if transfers.has("error"): return transfers.error
+	for exchange in transfers.exchanges:
+		var payment: Dictionary = state.attempts.get(exchange,{})
+		if payment.get("effect")!=transfers.exchanges[exchange] or not payment.get("scope",{}).get("qualification_use",{}).has("exchange_from"):
+			return "unpaid_exchange"
 	var prefixes := {}
 	for attempt in transfers.walks:
 		var walk: Dictionary = transfers.walks[attempt]
@@ -229,7 +401,17 @@ func reconcile(_records: Dictionary, point: Dictionary) -> String:
 			var paid := 0
 			for actor in result.actual: paid += result.actual[actor].get("charge",0)
 			if paid>0 or not result.effect.is_empty():
-				if not take("E2.action_proof",[point,{"effect":result.effect,"attempt":key,"charge":paid}]): return "unconfirmed_input"
+				var original := {"effect":result.effect,"attempt":key,"charge":paid}
+				var use_data: Dictionary = ref.get("qualification_use",{})
+				if use_data.has("exchange_from"):
+					var elapsed: int = result.at-ref.began
+					var expected := {}
+					for actor in use_data.exchange_from.team+use_data.plan.team:
+						expected[actor] = {"us":elapsed}
+					if result.actual!=expected: return "exchange_payment"
+					original.exchange = {"old":use_data.exchange_from.team,"new":use_data.plan.team,"work":ref.action,
+						"patient":use_data.plan.patient,"method":use_data.method.method,"step":ref.step,"from":ref.began,"to":result.at}
+				if not take("E2.action_proof",[point,original]): return "unconfirmed_input"
 			for item in ref.items.values():
 				var amount = result.actual.get(item.actor,{}).get(item.unit,0)
 				if amount<0 or amount>item.amount: return "expense_quantity"
@@ -259,6 +441,8 @@ func action_proof(point: Dictionary, request: Dictionary, caller: String) -> boo
 	match caller:
 		"B1": return state.attempts.get("send/"+request.key)==request.attempt
 		"E3":
+			if request.has("preparation"):
+				return _preparation_charge(state,request)
 			if request.has("spent"):
 				var paid = state.attempts.get(request.spent)
 				return paid is Dictionary and paid.scope.action==request.id and paid.scope.step==request.index and paid.effect==request.effect and paid.actual==request.demands
@@ -357,6 +541,11 @@ func _received(state: Dictionary, transfer: Dictionary) -> bool:
 			if chosen.get("post")!=grant.post or chosen.item!=grant.item or chosen.recipient!=grant.actor: return false
 			if chosen.operators.get(grant.step,chosen.operator)!=grant.operator: return false
 			var query := {"at":at,"index":row.index}
+			var operation_basis: Dictionary = ref.get("rear_basis",{}) if stage_id==0 else grant.get("bases",{})
+			if operation_basis.has(actor):
+				query.basis = operation_basis[actor]
+			elif not row.get("legacy_appointment",false):
+				return false
 			if actor==grant.actor:
 				if grant.term!=sig[0]: return false
 				query.merge({"person":grant.person,"item":grant.item,"operator":grant.operator,"post":grant.post})
@@ -364,8 +553,24 @@ func _received(state: Dictionary, transfer: Dictionary) -> bool:
 			elif not take("C2.cooperation",["original",actor,sig[0],query]): return false
 	return true
 
+func _preparation_charge(state: Dictionary, request: Dictionary) -> bool:
+	var payment: Dictionary = request.preparation
+	var result: Dictionary = state.attempts.get(payment.expense,{})
+	var scope: Dictionary = state.pending.get(payment.expense,{}) if request.pending else result.get("scope",{})
+	if scope.get("action")!=request.id or scope.get("step")!=request.index or scope.get("began")!=payment.start:
+		return false
+	if scope.get("qualification_use",{}).get("method")!=request.method or not scope.signers.has(request.actor):
+		return false
+	if not request.pending:
+		return result.at<=request.through and result.actual.get(request.actor,{}).get("us",0)>=payment.us
+	for item in scope.items.values():
+		if item.actor==request.actor and item.unit=="us":
+			return item.amount>=payment.us
+	return false
+
 func _expense_origin(state: Dictionary, ref: Dictionary, point: Dictionary) -> bool:
 	if ref.get("began",point.at+1)>point.at or not ref.has_all(["signers","items","step","attempt","action"]): return false
+	if ref.has("qualification_use") and not _expense_allocations(ref,point): return false
 	for item in ref.items.values():
 		var term = ref.signers.get(item.actor)
 		var key := JSON.stringify([JSON.stringify(["action",ref.action,item.actor]),term,item.revision])
@@ -374,3 +579,68 @@ func _expense_origin(state: Dictionary, ref: Dictionary, point: Dictionary) -> b
 		if item.key!=JSON.stringify([ref.action,item.actor,term,item.unit]) or item.limit!=signed.limits.get(item.unit,9223372036854775807): return false
 		if item.amount<0 or item.amount>item.limit: return false
 	return true
+
+func _expense_allocations(ref: Dictionary, point: Dictionary) -> bool:
+	if not ref.get("allocations") is Array:
+		return false
+	var method: Dictionary = ref.qualification_use.method
+	var lookup: Callable = take("G6.method_terms")
+	var terms: Dictionary = lookup.call(method.family,method.model,method.method)
+	if terms.get("scope")!=method or ref.step<0 or ref.step>=terms.steps.size():
+		return false
+	var plan: Dictionary = ref.qualification_use.plan
+	var old: Dictionary = ref.qualification_use.get("exchange_from",{})
+	if _evidence_own.D1.pending.has(ref.attempt):
+		var work: Dictionary = take("E3.paid_work",[point,ref.attempt,ref.action,ref.step])
+		if not _matches_paid_work(work,method,plan,old): return false
+	var resources := preload("consent.gd").resources_for(plan,terms.steps[ref.step])
+	if not ref.get("began_seq") is int or ref.began_seq>point.seq:
+		return false
+	var claims := {}
+	if not old.is_empty():
+		if method.family!="rescue" or old.get("patient")!=plan.get("patient") or old.get("method")!=plan.method:
+			return false
+		for actor in old.get("team",[]): claims[actor] = [plan.patient]
+	for actor in plan.team: claims[actor] = resources
+	if claims.size()!=ref.signers.size() or not ref.signers.has_all(claims.keys()):
+		return false
+	var origin: Dictionary = ref.get("assignment_origin",{})
+	if not origin.get("duty") is Dictionary or not origin.get("appointment") is int or origin.duty.get("seq")!=ref.began_seq:
+		return false
+	var checked := {}
+	for allocation in ref.allocations:
+		if not allocation is Dictionary or not allocation.has_all(["duty","version","reference","actor","holder","term","post","index","basis","resource","use","work","until"]):
+			return false
+		if allocation.work!=ref.action or allocation.reference.get("at")!=ref.began or allocation.use!=method.method or allocation.until<=ref.until:
+			return false
+		if not claims.has(allocation.actor) or allocation.resource not in claims[allocation.actor]:
+			return false
+		var key := [allocation.actor,allocation.resource,allocation.duty]
+		if checked.has(key) or allocation.basis.get("seq")!=ref.began_seq or allocation.reference!=origin.duty or allocation.basis.get("through")!=origin.appointment:
+			return false
+		checked[key] = true
+		var authority := {"at":ref.began,"index":allocation.index,"basis":allocation.basis,"post":allocation.post}
+		if not take("C2.cooperation",["original",allocation.holder,allocation.term,authority]):
+			return false
+		var query := {"duty":allocation.duty,"at":ref.began,"reference":allocation.reference,"allocation":allocation}
+		if not take("D5.action_proof",[point,query]):
+			return false
+	var request := {"at":ref.began,"reference":origin.duty,"appointment":origin.appointment,
+		"work":ref.action,"use":method.method,"resource_claims":claims,"evidence":checked}
+	return take("D5.action_proof",[point,request])
+
+static func _matches_paid_work(work: Dictionary, method: Dictionary, plan: Dictionary, old: Dictionary) -> bool:
+	if work.get("family")!=method.family:
+		return false
+	if work.has("motion"):
+		var motion: Dictionary = work.motion
+		return motion.actor==plan.get("actor") and motion.method==plan.get("method") \
+			and motion.team.size()==plan.team.size() and motion.team.all(func(actor): return actor in plan.team)
+	return work.get("plan")==plan and work.get("exchange_from",{})==old
+
+func letter_scope(document: String, actor: String, term_id: int, post: String) -> bool:
+	return running() and parts["D1.appointments"].permitted(document,actor,term_id,post)
+
+func performed(cut: Dictionary) -> Dictionary:
+	if stage!="paused" or not queue.public_boundary() or take("E2.point")!=cut: return {"error":"unsettled_payments"}
+	return parts.D1.performed()

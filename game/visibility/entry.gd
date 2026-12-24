@@ -2,11 +2,11 @@ extends "../runtime/participant.gd"
 
 func manifest() -> Dictionary:
 	return {"id":"B4","after":["D4"],"roles":["end_display"],
-		"needs":["E1.opening","C2.player","G6.visibility","E2.point","E2.outward","B1.contacts","B2.exterior","B3.briefing","D1.choices","D4.goals","D5.board","D5.restrictions","H2.surface"],
+		"needs":["B3.desk","C2.profile","C2.emergency_player","B3.emergency","D1.appointment","E1.opening","C2.player","G6.visibility","E2.point","E2.outward","B1.contacts","B2.exterior","B3.briefing","D1.choices","D4.goals","D5.board","D5.restrictions","H2.surface"],
 		"check":[{"source":"E2","version":1,"use":"motion","fields":["motion"],"request":_motion_request},"D4","D5","B2",{"source":"B3","version":1,"use":"briefing","fields":["briefing"]},
 			{"source":"B1","version":1,"use":"reports","fields":["reports","coverage"]}],"history":service.history,
 		"import_prior":import_prior,
-		"give":{"available":[["D5"],service.available],
+		"give":{"desk":[["A2"],desk],"emergency":[["A2"],emergency],"available":[["D5"],service.available],
 			"changed":[["D5"],service.changed],
 			"view":[["A1","A2","A3","A4","F3"],service.access,1,true]}}
 
@@ -16,6 +16,30 @@ var _baseline := {}
 var _scope := {}
 var _contact := -1
 var _import_opening := false
+
+func desk(request: Dictionary) -> Dictionary:
+	if not running() or not queue.public_boundary() or not service.grants(request.get("grant","")): return {"status":"unavailable"}
+	var seat: Dictionary = take("C2.player").seat.call(take("E2.point").at)
+	if seat.is_empty(): return {"status":"unavailable"}
+	var data := request.duplicate(true)
+	data.erase("grant")
+	if data.get("op")=="profiles":
+		data.erase("op")
+		return take("C2.profile",[seat,data])
+	return take("B3.desk",[seat,data])
+
+func emergency(request: Dictionary) -> Dictionary:
+	if not running() or not queue.public_boundary() or not service.grants(request.get("grant","")): return {"status":"unavailable"}
+	if not take("C2.player").seat.call(take("E2.point").at).is_empty(): return {"status":"unavailable"}
+	var post: String = take("G6.visibility").seat
+	var scope: Dictionary = take("C2.emergency_player",[post])
+	if scope.is_empty(): return {"status":"unavailable"}
+	scope.emergency = true
+	var data := request.duplicate(true)
+	data.erase("grant")
+	data.post = post
+	if data.get("op") in ["designation","recognize","acknowledge"]: return take("D1.appointment",[scope,data])
+	return take("B3.emergency",[scope,data])
 
 func mount(_content: Dictionary) -> String:
 	if restoring and previous.get("B4",{}).get("legacy",false):

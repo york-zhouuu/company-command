@@ -31,12 +31,17 @@ func freeze(modules: Dictionary, equipment: Dictionary, medical) -> String:
 				var phases := []
 				for step in m.get("steps",[{}]):
 					if not valid_sharing(step): return "step_sharing/"+name
-					var skills: Dictionary = step.get("skills",m.get("skills",{})).duplicate(true)
-					var primary: String = step.get("skill",m.get("skill",""))
+					var authored = step.get("skills",m.get("skills",{}))
+					var primary = step.get("skill",m.get("skill",""))
+					if not authored is Dictionary or not primary is String:
+						return "role_skills/"+name
+					for required in authored.values():
+						if not required is Array or not required.all(func(skill): return skill is String and not skill.is_empty()):
+							return "role_skills/"+name
+					var skills: Dictionary = authored.duplicate(true)
 					if primary!="":
 						var list: Array = skills.get_or_add("operator",[])
 						if primary not in list: list.append(primary)
-					if not skills.values().all(func(items): return items is Array): return "role_skills/"+name
 					phases.append({"op":step.get("op",step.get("effect",family)),"skills":skills,
 						"resources":step.get("resources",[]),"duration":step.get("duration",0),
 						"units":step.get("units",m.get("units",{})),"support":step.get("support",{}),
@@ -63,13 +68,24 @@ func freeze(modules: Dictionary, equipment: Dictionary, medical) -> String:
 					if cue.get("meaning")=="assessment" and (not (cue.get("risk") is float or cue.get("risk") is int) or cue.risk<0 or not is_finite(cue.risk)): return "signal_risk/"+name
 					if cue.get("meaning")=="direction" and (cue.get("sense") not in ["light","body"] or cue.get("range",0)<=0): return "signal_direction/"+name
 					if cue.get("duration",0)<=0 or cue.get("ttl",0)<=0 or cue.get("sense") not in ["light","sound","body","vibration"] or cue.get("radius",0)<=0 or not cue.get("resources") is Array: return "method_signal/"+name
-				_terms[[family,model,name]] = {"version":entry.get("version",1),"people":m.get("people",1),
+				var version = entry.get("version",1)
+				if not ((version is int and version>0) or (version is String and version!="")): return "invalid_method_version/"+name
+				_terms[[family,model,name]] = {"version":version,"scope":{"family":family,"model":model,"method":name,"version":version},"people":m.get("people",1),
 					"roles":m.get("roles",{}),"risk":risk,"steps":phases,"signals":m.get("signals",{}),
 					"resources":m.get("resources",[]),"sharing":m.get("sharing",{}),"positions":m.get("positions",{})}.duplicate(true)
 	return ""
 
 func lookup(family: String, model: String, name: String) -> Dictionary:
 	return _terms.get([family,model,name],{}).duplicate(true)
+
+func qualification_requirements(accept: Callable) -> String:
+	for method in _terms.values():
+		for phase in method.steps:
+			for required in phase.skills.values():
+				for skill in required:
+					if not accept.call(skill,method.scope):
+						return "unmapped_qualification/"+method.scope.method+"/"+skill
+	return ""
 
 static func inputs(step: Dictionary) -> Array:
 	var items := []

@@ -76,6 +76,7 @@ func configure(modules: Dictionary, issuers: Dictionary, access: Dictionary) -> 
 	if access.channel == null or not access.personal.is_valid() or not access.messages.is_valid():
 		return "B3/missing_input"
 	files = access.files
+	reading.custody = files
 	bulletin.patches = access.patches
 	feedback = access.authority
 	point = access.point
@@ -329,6 +330,10 @@ func advance(cut: Dictionary, serial: int) -> String:
 		var book: Dictionary = people.get(item.actor,{})
 		if book.get("active",false) and book.term == item.term:
 			reading.receive(book,item.operation,item.result,"E3",cut.at)
+	for item in files.read_results.call():
+		var book: Dictionary = people.get(item.actor,{})
+		if book.get("active",false) and book.term == item.term:
+			reading.receive(book,item.operation,item.result,"C2",cut.at)
 	for item in feedback.collect.call():
 		var book: Dictionary = people.get(item.actor,{})
 		if book.get("active",false) and book.term == item.term:
@@ -551,6 +556,17 @@ func restore(saved: Dictionary) -> bool:
 			if not packet.versions.keys().all(func(id): return book.rows.has(id)):
 				return false
 		for receipt in book.receipts:
+			if receipt.get("role")=="A2":
+				var operation: Dictionary = book.reading.get(receipt.package,{})
+				if receipt.refs.is_empty() or not receipt.has("materials"): return false
+				for ref in receipt.refs:
+					var source: Dictionary = book.rows.get(ref,{})
+					if source.get("term")!=receipt.term or source.at>receipt.at: return false
+					var raw: Dictionary = source.raw
+					if receipt.package=="speech":
+						if source.kind!="B2" or receipt.materials.get(ref)!=[raw.get("source_event"),raw.get("available")]: return false
+					elif operation.get("owner")!=receipt.owner or not book.reading.values().any(func(op):return op.owner==receipt.owner and ref in op.results) or receipt.materials.get(ref)!=[raw.get("reference"),raw.get("version"),raw.get("part"),raw.get("read_at")]: return false
+				continue
 			if not book.packets.has(receipt.package):
 				return false
 		for job in book.jobs.values():
@@ -616,7 +632,9 @@ func close() -> void:
 func _close_prior(book: Dictionary, now: int) -> void:
 	for row in book.reading.values():
 		if row.status!="stopping": continue
-		var finish: Callable = close_message if row.provider=="B1" else reading.physical.read_close
+		var finish: Callable = reading.physical.read_close
+		if row.provider=="B1": finish = close_message
+		if row.provider=="C2": finish = files.close_read
 		if finish.call(book.actor,row.term,row.id,row.get("epoch",1)) in ["stopped","closed"]:
 			row.status = "stopped"
 			row.elapsed = now-row.at

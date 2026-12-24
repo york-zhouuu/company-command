@@ -775,6 +775,25 @@ func _result(key: String) -> Dictionary:
 		return {"status":"applied","effect":r.effect.duplicate(),"at":r.at,"generation":r.get("generation",1),"run":_world.run}
 	return _channel.result(key)
 
+# Resolve amendments on the actual settled partition lineage. Do not
+# mutate already delivered mail or assume the new share kept its label.
+func amended_shares(recipient: String) -> Dictionary:
+	var replaced := {}
+	for key in _requests:
+		var change: Dictionary = _requests[key]
+		if not change.has("corrects") or not _result(key).has("effect"): continue
+		var prior: Dictionary = _requests[change.corrects]
+		for token in prior.division.shares:
+			var share: Dictionary = prior.division.shares[token]
+			if share.to!=recipient: continue
+			var newer := []
+			for next in change.division.shares:
+				var item: Dictionary = change.division.shares[next]
+				if item.to==recipient and item.subject==share.subject: newer.append(next)
+			replaced.get_or_add(share.subject,[]).append({"allocation":change.corrects,"share":token,
+				"replacement":key,"tokens":newer,"effect":_result(key).effect.duplicate(),"at":_result(key).at})
+	return replaced
+
 func progress(source: Array,slot: String,label: String,role: String) -> Dictionary:
 	var key := JSON.stringify([source,slot])
 	var r: Dictionary = _requests.get(key,{})

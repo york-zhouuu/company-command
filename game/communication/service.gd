@@ -17,16 +17,19 @@ var sharing
 var _coverage = preload("coverage.gd").new()
 var _display
 var _roles
-var _applicable: Callable
+var _spoken := {}
+var can_emit: Callable
+var letter_scope: Callable
+var appointment_valid: Callable
+var progress_valid: Callable
 var _reply: Callable
 var _heard := {}
 var _command_arrivals := {}
 var _arrivals := {}
 
-func connect_command(settings, directory, applicability: Callable, feedback: Callable) -> Dictionary:
+func connect_command(settings, directory, feedback: Callable) -> Dictionary:
 	_display = settings
 	_roles = directory
-	_applicable = applicability
 	_reply = feedback
 	return {"links":coverage,"ack":_coverage.confirm,"shared":reports,"delivery":command_arrivals,
 		"send":send_authorized,"valid":available_reply,"heard":heard}
@@ -37,11 +40,15 @@ func coverage() -> Dictionary:
 func reports(scope: Dictionary) -> Dictionary:
 	return sharing.reports(scope,_display.rules.stale,_arrivals)
 
-func send_authorized(grant: Dictionary, message: Dictionary) -> Dictionary:
+func send_authorized(grant: Dictionary, message: Dictionary, caller: String) -> Dictionary:
 	var scope := grant.duplicate()
 	if not grant_current(scope): return {"status":"obsolete"}
-	scope.role = "D5" if message.has("order") else "D1"
+	if message.get("kind")=="appointment" and not preload("../resources/personnel_catalog.gd").appointment_medium(catalog.channels.get(message.get("channel"),{})): return {"status":"unavailable"}
+	if caller!="D1" and scope.has("document"): return {"status":"forbidden"}
+	if caller!="D5" and scope.has("issuance"): return {"status":"forbidden"}
+	scope.role = caller
 	scope.owner = scope.role
+	scope.get_or_add("post","")
 	scope.run = facts.cursor().run
 	return request(scope,"submit",message.duplicate(true),"")
 
@@ -87,7 +94,7 @@ func _restore_arrivals() -> bool:
 func available_reply(report: Dictionary, at: int) -> bool:
 	return now==at and valid(report.guard)
 
-func heard(actor: String, receipt: Array, at: int) -> void:
+func heard(actor: String, receipt: Array, at: int, fragment: String) -> void:
 	if receipt.size()!=4 or not catalog.channels.has(receipt[3]): return
 	var channel: String = receipt[3]
 	var letter: Dictionary = records.originals.get(receipt[0],{})
@@ -99,20 +106,31 @@ func heard(actor: String, receipt: Array, at: int) -> void:
 	if not complete.has(receipt[1]) or not _arrivals.has(JSON.stringify([letter.id,actor,grant.term,receipt[1]])):
 		complete[receipt[1]] = {"at":at,"channel":channel}
 	# B2 alone publishes heard words. A hearing receipt cannot establish identity.
-	if complete.size()==letter.units.size() and letter.role=="D5":
-		_applicable.call(receipt[2],actor,grant.term,at)
+	if catalog.channels[channel].mode=="voice" and catalog.channels[channel].get("authenticated",false):
+		var doc: Dictionary = records.docs.get(records.delivered.get(Records._address(letter,actor)),{})
+		var received: Dictionary = doc.get("parts",{}).get(receipt[1],{})
+		if received.is_empty(): return
+		var accepted: Dictionary = received.get("deliveries",{}).get(JSON.stringify([actor,grant.term,receipt[2]]),{})
+		if accepted.get("actor")==actor and accepted.term==grant.term and accepted.channel==channel and accepted.at<=at:
+			_spoken[fragment] = {"actor":actor,"term":grant.term,"doc":doc.id,"part":receipt[1],"at":at,"attempt":receipt[2]}
 	if catalog.channels[channel].mode=="shout":
 		arrival(actor,grant.term,letter,receipt[1],channel)
+	if letter.role=="D3" and letter.has("assessment") and complete.size()==letter.units.size() and catalog.channels[channel].get("authenticated",false):
+		_adopt_assessment(letter,actor,grant.term,{"actor":actor,"term":grant.term,"until":letter.retain})
 	if letter.kind in ["reply","button","correction"] and letter.has("relation"):
 		var parent: Dictionary = records.originals[letter.relation]
 		if parent.role=="D5" and actor==parent.actor and grant.term==parent.term:
 			_reply.call(parent.attempts.front(),actor,grant.term,{"event":letter.kind,"text":letter.units[receipt[1]].text,
 				"at":at,"part":receipt[1],"guard":{"actor":actor,"term":grant.term,"until":letter.retain}},at)
 
+func _adopt_assessment(letter: Dictionary, actor: String, term: int, guard: Dictionary) -> void:
+	var data: Dictionary = letter.assessment
+	_reply.call(data.attempt,actor,term,{"event":"assessment","at":data.at,"text":letter.units.front().text,
+		"assessment":data,"version":data.revision,"guard":guard.duplicate(true)},now)
+
 func adopt_piece(letter: Dictionary, actor: String, term: int, doc: Dictionary, piece: Dictionary, guard: Dictionary) -> void:
-	if letter.role=="D5" and piece.has("order") and not _applicable.call(doc.parts[piece.part].attempt,actor,term,now):
-		piece.erase("order")
-		piece.erase("constraints")
+	if letter.role=="D3" and letter.has("assessment") and not doc.has("parent") and letter.units.size()==1:
+		_adopt_assessment(letter,actor,term,guard)
 	if letter.kind in ["reply","button","correction"] and letter.has("relation") and not doc.has("parent"):
 		var parent: Dictionary = records.originals[letter.relation]
 		if parent.role=="D5":
@@ -172,7 +190,7 @@ func contact_window(actor: String, channel: String, op: String, target: Dictiona
 	if rule.is_empty() or op not in ["send","relay","receive","sample"] or phase!="running":
 		return {}
 	var actual: Dictionary = operations.device.available(actor,channel,rule,op,now,target)
-	if actual.is_empty():
+	if ((op=="send" or rule.mode=="courier") and not operations.view.operating(actor,op)) or actual.is_empty() or actual.has("status"):
 		return {}
 	return {"at":now,"seq":facts.cursor().seq,"until":actual.get("until",-1),"term":term_for(actor).term,
 		"epoch":actual.get("epoch",0),"mode":actual.get("mode",rule.mode),"precision":actual.get("precision",0)}
@@ -233,9 +251,6 @@ func _act(scope: Dictionary, op: String, args: Dictionary) -> Dictionary:
 		"notice","inspect","open","resume","stop","reference","process","result","cancel":
 			return reading.input(scope,op,args)
 		"subscribe","revoke","sample": return sharing.input(scope,op,args)
-		"appoint":
-			if scope.owner == "C2" and args.has("actor") and args.has("appointment") and roster.appoint.call(args.actor,args.appointment,now):
-				return {"status":"accepted"}
 		"deposit":
 			if roster.deposited.call(scope.post,args.id,now):
 				return {"status":"stored"}
@@ -557,7 +572,9 @@ func close() -> void:
 	if sharing != null: sharing.disconnect_instruments()
 	if ports != null:
 		ports.close()
-	_applicable = Callable()
+	can_emit = Callable()
+	appointment_valid = Callable()
+	progress_valid = Callable()
 	_reply = Callable()
 	_roles = null
 	if operations != null:
@@ -571,7 +588,7 @@ func capture() -> Dictionary:
 	var cut: Dictionary = facts.cursor()
 	return {"format":FORMAT,"revision":catalog.revision,"point":[cut.seq,cut.at],"started":started,
 		"alarm":alarm,"serial":serial,"waiting":waiting,"working":working,"claims":claims,
-		"disclosure":{"format":2,"sentences":catalog.sentence_marks,"coverage":_coverage.capture(),"heard":_heard,"arrivals":_command_arrivals},
+		"disclosure":{"format":2,"sentences":catalog.sentence_marks,"coverage":_coverage.capture(),"heard":_heard,"spoken":_spoken,"arrivals":_command_arrivals},
 		"records":records.capture(),"network":network.capture(),"reading":reading.capture(),
 		"sharing":sharing.capture(),"journal":journal.capture(),
 		"actions":action_attempts,"declined":action_declined,"execution":operations.capture()}.duplicate(true)
@@ -623,6 +640,7 @@ func restore(saved: Dictionary) -> bool:
 		var saved_view: Dictionary = state.disclosure
 		if saved_view.format!=2 or saved_view.sentences!=catalog.sentence_marks or not _coverage.restore(saved_view.coverage): return false
 		_heard = saved_view.heard
+		_spoken = saved_view.get("spoken",{})
 		_command_arrivals = saved_view.arrivals
 	if not records.restore(state.records) or not journal.restore(state.journal,cut.at):
 		return false

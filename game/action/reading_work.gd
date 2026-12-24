@@ -12,6 +12,7 @@ var work := {}
 var reading := {}
 var results := []
 var seen := {}
+var _owns_recognition := true
 var lawful: Callable
 var _terminal := {}
 var _wake: Callable
@@ -36,7 +37,7 @@ func bind_permits(check: Callable) -> void:
 
 # The C2 custodian has its own work list. No note writing or device control.
 func file_access() -> Dictionary:
-	return {"submit":_read_file,"cancel":cancel,"take":take_results}
+	return {"submit":_read_file,"cancel":cancel,"take":take_results,"read_close":read_close,"quote":quote}
 
 func _read_file(actor: String, term: int, mode: String, args: Dictionary, until: int) -> Dictionary:
 	if facts == null or not facts.accepting_input():
@@ -45,14 +46,31 @@ func _read_file(actor: String, term: int, mode: String, args: Dictionary, until:
 		return {"status":"forbidden"}
 	if mode == "file" and (not args.get("reference") is String or not args.get("version") is int or not args.get("parts",[]) is Array or not args.get("reread",false) is bool):
 		return {"status":"unavailable"}
-	var request := {"channel":args.get("channel","")}
+	var request := {"channel":args.get("channel",""),"wait":args.get("wait",false)==true}
 	if mode == "file":
-		request = {"reference":args.reference,"version":args.version,"reread":args.get("reread",false)}
+		request.merge({"reference":args.reference,"version":args.version,"reread":args.get("reread",false)})
 		if args.has("parts"):
 			if not args.parts.all(func(part): return part is int and part >= 0):
 				return {"status":"unavailable"}
 			request.parts = args.parts.duplicate()
+	elif args.has("seen_headers"):
+		if not args.seen_headers is Array or not args.seen_headers.all(func(header):
+			return header is Array and header.size()==2 and header[0] is String and header[1] is int):
+			return {"status":"unavailable"}
+		request.seen_headers = args.seen_headers.duplicate(true)
 	return submit(actor,term,mode,request,until)
+
+func submit_notes(actor: String, term: int, mode: String, args: Dictionary, until: int) -> Dictionary:
+	if mode not in ["write","reopen"]:
+		return {"status":"forbidden"}
+	return submit(actor,term,mode,args,until)
+
+# Earlier active reading operations keep their owner and reservation.
+# Only the custodian persists the shared file recognition facts.
+func share_recognition(custodian) -> void:
+	custodian.seen.merge(seen)
+	seen = custodian.seen
+	_owns_recognition = false
 
 func close() -> void:
 	if media != null:
@@ -82,11 +100,15 @@ func quote(actor: String, term: int, ref: String, version: int, part: int, now: 
 func submit(actor: String, term: int, mode: String, args: Dictionary, until: int) -> Dictionary:
 	var now: int = facts.cursor().at
 	var channel: String = args.get("channel","")
+	var carrier := ""
 	var parts := []
 	var id := Vault.identity()
 	if mode == "directory":
+		if not rules.channels.has(channel) or until<=now or not permits.permits.call(actor,term,channel,"file",now):
+			return {"status":"unavailable"}
 		for name in files.list_for.call(actor,now):
-			if files.header.call(actor,name,now).channel == channel:
+			var header: Dictionary = files.header.call(actor,name,now)
+			if header.get("channel")==channel and [header.reference,header.version] not in args.get("seen_headers",[]):
 				parts.append(name)
 		if parts.is_empty():
 			parts.append("")
@@ -96,6 +118,8 @@ func submit(actor: String, term: int, mode: String, args: Dictionary, until: int
 			return {"status":"unavailable"}
 		channel = doc.channel
 		until = mini(until,doc.until)
+		if doc.has("emergency_posts") or doc.has("register"):
+			carrier = doc.carrier
 		for index in doc.parts.size():
 			if args.has("parts") and index not in args.parts:
 				continue
@@ -107,6 +131,7 @@ func submit(actor: String, term: int, mode: String, args: Dictionary, until: int
 		return {"status":"unavailable"}
 	var row := {"actor":actor,"term":term,"mode":mode,"channel":channel,"parts":parts,
 		"at":now,"index":0,"id":id,"until":until,"args":args.duplicate(true),"stage":"ready"}
+	if carrier!="": row.carrier = carrier
 	work[id] = row
 	var status := _begin(row)
 	if status != "pending":
@@ -116,6 +141,7 @@ func submit(actor: String, term: int, mode: String, args: Dictionary, until: int
 
 func _valid(row: Dictionary, now: int) -> bool:
 	var purpose := "file" if row.mode in ["file","directory"] else "note"
+	if row.mode=="file" and row.has("carrier"): purpose = "emergency"
 	if row.until <= now or not permits.permits.call(row.actor,row.term,row.channel,purpose,now):
 		return false
 	if row.args.has("permit") and (not lawful.is_valid() or not lawful.call(row.actor,row.args.permit,now)):
@@ -253,6 +279,8 @@ func _recognize(row: Dictionary, page: Dictionary, now: int) -> void:
 		data.text = doc.parts[piece]
 		data.read_at = page.at
 		data.features = doc.get("maps",{}).get(piece,[]).duplicate(true)
+		if doc.has("emergency_posts"):
+			data.emergency_posts = doc.emergency_posts.duplicate()
 		if doc.get("appointments",{}).has(piece):
 			data.appointment = doc.appointments[piece].duplicate()
 		var gaps := []
@@ -296,7 +324,7 @@ func take_results() -> Array:
 	return out
 
 func capture() -> Dictionary:
-	return {"work":work,"terminal":_terminal,"results":results,"reading":reading,"media":media.capture(),"seen":seen}
+	return {"work":work,"terminal":_terminal,"results":results,"reading":reading,"media":media.capture(),"seen":seen if _owns_recognition else {}}
 
 func restore(state: Dictionary) -> bool:
 	if not state.get("results") is Array or not state.get("media") is Dictionary or not media.restore(state.media,rules.channels):

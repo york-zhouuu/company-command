@@ -203,7 +203,7 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	if admitted!="ok": return reject(admitted)
 	if row.get("members", []).size() >= row.capacity:
 		return reject("occupied")
-	var actor: Dictionary = draft.read(task.actor, ["identity", "duties"])
+	var actor: Dictionary = draft.read(task.actor, ["identity"])
 	if not actor.has("identity"):
 		return reject("missing_basis" if draft.error == "missing_basis" else "missing_actor")
 	if task.op == "transfer":

@@ -240,6 +240,10 @@ func _inspect(scope: Dictionary, args: Dictionary) -> Dictionary:
 		return {"status":"unavailable"}
 	var items := []
 	for doc in host.records.docs.values():
+		if args.has("emergency_post"):
+			var source: Dictionary = host.records.originals.get(doc.original,{})
+			if source.get("role")!="D1" or source.kind!="appointment" or source.target!={"kind":"person","id":scope.actor}: continue
+			if not host.letter_scope.call(source.document,scope.actor,scope.term,args.emergency_post): continue
 		for part in doc.parts:
 			if doc.parts[part].channel == channel and _can_access(doc,part,scope.actor):
 				items.append(doc.id)

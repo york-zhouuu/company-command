@@ -39,9 +39,9 @@ func holder(post: String, at: int) -> Dictionary:
 	var actor: String = _roster.holder(post,at)
 	if actor=="" or not _duty.call(actor):
 		return {}
-	var grant: Dictionary = _roster.active(actor,at)
-	return {"actor":actor,"post":post,"term":grant.term,"since":grant.since,
-		"until":grant.get("until",9223372036854775807)}
+	var grant: Dictionary = _roster.incumbent(post,at)
+	if grant.is_empty() or not grant.known: return {}
+	return {"actor":actor,"post":post,"term":grant.term,"since":grant.since,"until":grant.until}
 
 func seat(at: int) -> Dictionary:
 	return holder(_catalog.seat,at)
@@ -76,22 +76,23 @@ func certified(post: String) -> bool:
 	return _catalog.posts.get(post,{}).get("unit_type","") in _catalog.rules.secret_types
 
 func briefing(scope: Dictionary, at: int) -> Dictionary:
-	if scope.is_empty() or scope!=seat(at):
+	if scope.is_empty() or scope!=holder(scope.get("post",""),at):
 		return {}
 	var dossiers := {}
 	var links := {}
 	var known := {}
 	for post in _catalog.posts:
 		var p: Dictionary = _catalog.posts[post]
-		if p.side!=_catalog.side or not p.get("listed",true):
+		if p.side!=_catalog.posts[scope.post].side or not p.get("listed",true):
 			continue
 		links[post] = {"label":p.get("label",post),"role":p.role}
 		for id in p.get("members",[]): known[id] = true
 	for id in _announced:
 		var grant: Dictionary = _announced[id]
 		for post in links:
-			if post in grant.get("posts",[]) and at<grant.get("until",at+1):
+			if post in grant.get("posts",[]) and at<grant.get("mandates",{}).get(post,{}).get("until",grant.get("until",at+1)):
 				links[post].holder = id
+				links[post].mandate = preload("appointments.gd").mandate_for(grant,post).id
 				known[id] = true
 			var group = _catalog.posts[post].get("group")
 			if group!=null and group in grant.get("groups",[]): known[id] = true

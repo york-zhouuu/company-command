@@ -105,11 +105,24 @@ func outward(scope: Dictionary, links: Dictionary, cut: Dictionary, step: float,
 	_edition.publish(scope,output)
 	return _edition.port()
 
+var _declared_people := {}
+
+func set_declared_people(people: Array) -> void:
+	for id in people:
+		_declared_people[id] = true
+
 func fact(condition: Dictionary, cut: Dictionary) -> Dictionary:
 	if cut!=_world.cursor(): return {}
 	var id: String = condition.subject
 	var row: Dictionary = _world.row_at(id,cut)
 	if _world.missing(): return {}
+	if row.is_empty():
+		var kind: String = condition.kind
+		var character_condition: bool = kind in ["present","zone","extracted"] or (kind=="pose" and condition.get("path",[]).is_empty() and condition.get("value") is String)
+		if _declared_people.has(id) and character_condition:
+			var met: bool = kind=="present" and not condition.get("value",true)
+			return {"met":met,"status":"not_present","at":cut.at,"seq":cut.seq,"event":{}}
+		return {}
 	var exit := {}
 	if not row.is_empty() and not row.get("present",false):
 		exit = _world.departure(id,cut)
@@ -119,7 +132,6 @@ func fact(condition: Dictionary, cut: Dictionary) -> Dictionary:
 		if matches and condition.has("zone"): matches = condition.zone==exit.action.get("zone")
 		return {"met":matches and exit.at==cut.at,"at":cut.at,"seq":exit.seq if matches else cut.seq,
 			"event":{"seq":exit.seq,"at":exit.at} if matches else {}}
-	if row.is_empty(): return {}
 	var value := _match_row(condition,cut,row)
 	if value.is_empty() or exit.is_empty(): return value
 	value.event = {"seq":exit.seq,"at":exit.at}

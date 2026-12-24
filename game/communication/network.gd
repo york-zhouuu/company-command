@@ -90,6 +90,9 @@ func input(scope: Dictionary, op: String, request: Dictionary) -> Dictionary:
 			audience = [data.target.id]
 	var letter: Dictionary = s.records.create(scope.actor,scope.term,scope.owner,data,rule,s.now,audience)
 	if scope.has("action_ref"): letter.action_ref = scope.action_ref
+	if scope.has("document"): letter.document = scope.document
+	if scope.role=="D5" and scope.has("pledge"): letter.pledge = scope.pledge
+	if scope.has("issuance"): letter.issuance = scope.issuance
 	if data.kind == "mark":
 		letter.basis_until = scope.evidence.until
 	return launch(letter)
@@ -124,6 +127,8 @@ func permitted(task: Dictionary) -> bool:
 	if task.stage == "send":
 		if s.records.attempts[task.attempt].stopped or s.term_for(letter.actor).get("term") != letter.term:
 			return false
+		if letter.has("document") and not s.appointment_valid.call(letter.document,task.attempt,s.now): return false
+		if letter.has("issuance") and not s.can_emit.call(letter.issuance,task.attempt,s.now): return false
 		if letter.has("basis_until") and letter.basis_until <= s.now:
 			return false
 		if letter.has("action_ref") and not s.action_grant.call(letter.action_ref,task.attempt).get("valid",false): return false
@@ -219,12 +224,14 @@ func completed(task: Dictionary, action: Dictionary, effect: Array) -> void:
 			s.enqueue(task,s.now)
 		return
 	_event(task,"emitted")
-	var emission := {"at":s.now,"attempt":task.attempt,"channel":task.channel,"term":action.term,"position":s.view.position(action.subject),"effect":effect,"subject":action.subject,"actor":action.actor}
+	var emission := {"through":s.roster.frontier.call(),"at":s.now,"attempt":task.attempt,"channel":task.channel,"term":action.term,"position":s.view.position(action.subject),"effect":effect,"subject":action.subject,"actor":action.actor}
 	if task.stage == "relay":
 		task.erase("next")
 		_travel(task,emission)
 		return
 	emission.tries = task.tries
+	if letter.has("sample"):
+		emission.fields = s.sharing.emittable(letter.sample)
 	letter.emitted.get_or_add(task.part,[]).append(emission)
 	if task.part + 1 < letter.units.size():
 		_schedule(letter,task.attempt,task.part+1)
@@ -386,10 +393,9 @@ func _receive(letter: Dictionary, task: Dictionary, actor: String, action: Dicti
 	if term != s.term_for(actor).get("term") or not s.authority.receiving(actor,letter.target,task.channel,s.now):
 		return
 	var key := JSON.stringify([letter.id,actor,task.part])
-	if returns.has(key):
+	var occurrence := {"actor":actor,"term":term,"at":s.now,"channel":task.channel,"through":s.roster.frontier.call()}
+	if returns.has(key) and (letter.has("ack") or letter.has("sample")):
 		_event(task,"redelivery")
-		if not letter.has("ack") and not letter.has("sample"):
-			s.reading.remind(returns[key],actor,term,task.part)
 		return
 	if letter.has("ack"):
 		returns[key] = ""
@@ -402,14 +408,28 @@ func _receive(letter: Dictionary, task: Dictionary, actor: String, action: Dicti
 	if letter.has("sample"):
 		s.arrival(actor,term,letter,task.part,task.channel)
 		returns[key] = {"term":term,"at":s.now,"attempt":task.attempt,"actor":actor,"original":letter.id}
-		s.sharing.arrive(letter,actor,term)
+		s.sharing.arrive(letter,actor,term,task.attempt)
 		return
 	var doc: Dictionary = s.records.accept(letter,actor,term,task,s.now)
-	if not doc.is_empty():
-		returns[key] = doc.id
-		if action.get("device")==true:
-			doc.parts[task.part].endpoint = {"item":action.item,"host":action.host,"epoch":action.epoch,"subject":action.subject}
-		s.reading.receive(letter,task,doc)
+	if doc.is_empty(): return
+	var piece: Dictionary = doc.parts[task.part]
+	var address := JSON.stringify([actor,term,task.attempt])
+	var received: Dictionary = piece.get_or_add("deliveries",{})
+	if received.has(address): return
+	occurrence.attempt = task.attempt
+	received[address] = occurrence
+	# The original recipient owns the one copy index. A new hearing
+	# belongs to its listener, even if the post has retained this text.
+	if returns.has(JSON.stringify([letter.id,piece.recipient,task.part])):
+		_event(task,"redelivery")
+		s.arrival(actor,term,letter,task.part,task.channel)
+		s.reading.remind(doc.id,actor,term,task.part)
+		return
+	returns[key] = doc.id
+	piece.through = occurrence.through
+	if action.get("device")==true:
+		piece.endpoint = {"item":action.item,"host":action.host,"epoch":action.epoch,"subject":action.subject}
+	s.reading.receive(letter,task,doc)
 
 # Telemetry has one transport unit. A source record alone proves no arrival.
 func received_sample(id: String, actor: String, term: int, at: int) -> Dictionary:
@@ -419,7 +439,16 @@ func received_sample(id: String, actor: String, term: int, at: int) -> Dictionar
 		return {}
 	if letter.get("id") != id or not letter.get("sample") is Dictionary or not letter.get("until") is int or at >= letter.until:
 		return {}
-	return letter.sample if emitted_unit(letter,received.attempt,letter.channel,at) else {}
+	return sent_sample(letter,received.attempt) if emitted_unit(letter,received.attempt,letter.channel,at) else {}
+
+func sent_sample(letter: Dictionary, attempt: String) -> Dictionary:
+	var result: Dictionary = letter.sample.duplicate(true)
+	for emission in letter.emitted.get(0,[]):
+		if emission.attempt==attempt:
+			for field in result.fields.keys():
+				if field not in emission.get("fields",result.fields.keys()): result.fields.erase(field)
+			return result
+	return {}
 
 func emitted_unit(letter: Dictionary, attempt_id: String, channel: String, at: int, part := 0) -> bool:
 	var attempt: Dictionary = host.records.attempts.get(attempt_id,{})
@@ -494,6 +523,8 @@ func failed(task: Dictionary, reason: String) -> void:
 			task.tries += 1
 			_defer(task,"retry")
 			return
+	if task.stage=="send":
+		host.records.attempts[task.attempt].failed = true
 	_event(task,reason)
 
 func update() -> void:
@@ -533,6 +564,7 @@ func _retry(letter: Dictionary, channel: String, tries: int, grant: Dictionary) 
 		return ""
 	var choices: Array = rule.get("alternatives",[])
 	if tries < choices.size() and not grant.is_empty() and not letter.has("action_ref") and not letter.has("sample") and not letter.has("ack"):
+		if letter.get("kind")=="appointment" and not preload("../resources/personnel_catalog.gd").appointment_medium(host.catalog.channels[choices[tries]]): return channel
 		if host.authority.sender(grant,letter.target,choices[tries]):
 			return choices[tries]
 	return channel
@@ -595,10 +627,13 @@ func matches_arrival(row: Dictionary) -> bool:
 	var ref = returns.get(JSON.stringify([row.original,row.actor,row.part]))
 	if ref is Dictionary:
 		return ref.term == row.term and ref.at == row.at and host.records.originals[row.original].channel == row.channel
-	if not ref is String or ref == "":
-		return false
-	var part: Dictionary = host.records.docs[ref].parts[row.part]
-	return part.term == row.term and part.arrived == row.at and part.channel == row.channel
+	var letter: Dictionary = host.records.originals.get(row.original,{})
+	if letter.is_empty(): return false
+	var doc: Dictionary = host.records.docs.get(host.records.delivered.get(Records._address(letter,row.actor)),{})
+	var part: Dictionary = doc.get("parts",{}).get(row.part,{})
+	if part.is_empty(): return false
+	if part.recipient==row.actor and part.term==row.term and part.arrived==row.at and part.channel==row.channel: return true
+	return part.get("deliveries",{}).values().any(func(d):return d.actor==row.actor and d.term==row.term and d.at==row.at and d.channel==row.channel)
 
 # Originals, unlike transcriptions, require a real transport receipt.
 func _copies_match() -> bool:
@@ -617,12 +652,21 @@ func _copies_match() -> bool:
 			if letter.target.kind != "post" and not letter.persistent and (piece.recipient != doc.recipient or piece.recipient not in letter.audience):
 				return false
 			var receiver: Dictionary = terms.get(piece.recipient,{}).get(piece.term,{})
-			if not host.roster.held_at.call(receiver,piece.arrived) or not host.authority.recipient(receiver.grant,letter.target,piece.channel):
+			if not host.roster.held_at.call(receiver,piece.arrived,piece.get("through",-1)) or not host.authority.recipient(receiver.grant,letter.target,piece.channel):
 				return false
 			if not emitted_unit(letter,piece.attempt,piece.channel,piece.arrived,index):
 				return false
 			if returns.get(JSON.stringify([letter.id,piece.recipient,index])) != doc.id:
 				return false
+			for address in piece.get("deliveries",{}):
+				var delivery: Dictionary = piece.deliveries[address]
+				if not delivery.has_all(["actor","term","attempt","at","channel","through"]): return false
+				if address!=JSON.stringify([delivery.actor,delivery.term,delivery.attempt]): return false
+				var hearer: Dictionary = terms.get(delivery.actor,{}).get(delivery.term,{})
+				if not host.roster.held_at.call(hearer,delivery.at,delivery.through): return false
+				if not host.authority.recipient(hearer.grant,letter.target,delivery.channel): return false
+				if delivery.at<piece.arrived or delivery.at>=letter.until or not Records.visible(doc,delivery.actor,index,delivery.at): return false
+				if not emitted_unit(letter,delivery.attempt,delivery.channel,delivery.at,index): return false
 			copies += 1
 	for ref in returns.values():
 		if ref is String and not ref.is_empty():

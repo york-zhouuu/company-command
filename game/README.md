@@ -1,5 +1,7 @@
 # 连队指挥 · 独立游戏
 
+[任期、命令与任务责任](command/README.md) 收录 C2、D1、D5 的调用入口、本人处理、收权、履历与战间筹备。
+
 [项目原则](../AGENTS.md) · [跨模块交接](../模块概要设计/跨模块交接.md) · [X4 装配与调度](runtime/README.md) · [E2 事实与空间协议](world/README.md) · [实际进度](../openspec/specs/world-entity-state/接入记录.md)
 
 [工程](project.godot)将 [Battle](runtime/battle.gd) 登记为自动加载入口。没有自动开局、主场景或代替角色下决定的脚本。正式关卡、出勤和行动发起者尚未装配。

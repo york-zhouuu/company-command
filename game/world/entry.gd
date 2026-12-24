@@ -9,7 +9,7 @@ func manifest() -> Dictionary:
 			"cabin_balance":{"to":["H3"],"version":1,"fields":["tracks"],"select":_cabin_balance},
 			"flight_match":{"to":["H5"],"version":2,"fields":["direct","delegations","balance"],"select":_flight_match},
 			"motion":{"to":["B4"],"version":1,"fields":["motion"],"select":_public_motion}},
-		"give":{"handoff_receipts":[["D1"],handoff_receipts],"defense_paid":[["E3"],defense_paid],"action_proof":[["D1","D2","E3","B2"],action_proof,1,true],"read":[["E1","D1","D2","E3","E4","E5","C2","C5","G3","H4","B1"],reader,1,true],
+		"give":{"emission":[["H5"],emission],"amended_shares":[["H4"],amended_shares],"practice_record":[["C2"],practice_record],"handoff_receipts":[["D1"],handoff_receipts],"defense_paid":[["E3"],defense_paid],"action_proof":[["D1","D2","E3","B2"],action_proof,1,true],"read":[["E1","D1","D2","E3","E4","E5","C2","C5","G3","H4","B1"],reader,1,true],
 			"point":[["B1","B2","B3","B4","C2","E3","D1","D4","D5"],point],
 			"location":[["H1"],location],
 			"structure":[["H2"],structure],
@@ -27,7 +27,7 @@ func manifest() -> Dictionary:
 			"protection_receipt":[["H4"],protection_receipt],
 			"layer":[["H3","H4","E5","H5"],layer,1,true],
 			"contact":[["H3"],contact,1,true],
-			"fact":[["D3","D4"],fact],
+			"fact":[["D3","D4"],fact],"restore_facts":[["C2"],restore_facts,1,true],
 			"surface":[["B2"],surface,2],
 			"outward":[["B4"],outward],
 			"memory_cut":[["B3"],memory_cut],"exit":[["D4"],withdrawal]}}
@@ -62,15 +62,17 @@ func begin(_content: Dictionary, storage) -> String:
 	return ""
 
 func establish(plan: Dictionary, prior: Dictionary, at: int) -> String:
-	return _world.recover(prior,at) if restoring else _world.establish(plan.entities)
+	return _world.recover(prior,at,startup_mode=="history") if restoring else _world.establish(plan.entities)
 
 func mount(content: Dictionary) -> String:
 	if restoring:
 		_split.legacy = not previous.has("E2.portions")
-	_world.exit_zones = take("E1.opening").zones
+	var opening: Dictionary = take("E1.opening")
+	_world.exit_zones = opening.zones
 	_opening_items = content.entities.get("E5",{})
 	_mounting = true
 	_exposure = preload("disclosure.gd").new(_world)
+	_exposure.set_declared_people(opening.declared_people)
 	parts["E2.disclosure"] = _exposure
 	parts["E2.portions"] = _split
 	var paths := {}
@@ -96,6 +98,14 @@ func initialize() -> String:
 	if not restoring and _world.collective != null:
 		return _world.collective.initialize(point())
 	return ""
+
+func restore_facts(groups: Array, caller: String) -> Dictionary:
+	if not restoring or stage!="preparing" or startup_mode=="history":
+		return {}
+	for group in groups:
+		if group.port.owner()!=caller:
+			return {}
+	return _world.restore_facts(groups)
 
 func phase(next: String) -> void:
 	super.phase(next)
@@ -360,6 +370,7 @@ func handoff_receipts(cut: Dictionary) -> Dictionary:
 	var departures := []
 	var walks := {}
 	var transports := {}
+	var exchanges := {}
 	for seq in range(2,cut.seq+1):
 		var event: Dictionary = _world.entry(seq)
 		if not event.has("effects"): return {"error":"missing_receipt_origin"}
@@ -370,6 +381,10 @@ func handoff_receipts(cut: Dictionary) -> Dictionary:
 			var arrival := {}
 			for part in group.intent:
 				var row: Dictionary = part.get("record",{})
+				if part.owner=="E3" and row.has_all(["patient","method","work","old","new","expense"]) and not group.get("physical",{}).has("stopped"):
+					if exchanges.has(row.expense) or part.subject!=row.patient:
+						return {"error":"foreign_exchange_receipt"}
+					exchanges[row.expense] = group.ref.duplicate()
 				if part.owner=="E3" and row.has("extraction"):
 					departures.append({"action":row.extraction.duplicate(true),"at":event.at})
 				if part.owner=="E3" and row.has("arrived") and not group.get("physical",{}).has("stopped"):
@@ -424,8 +439,21 @@ func handoff_receipts(cut: Dictionary) -> Dictionary:
 			if grant.at!=event.at or grant.action!=issue.work or grant.step!=issue.step or grant.step!=receipt.step or grant.operator!=issue.actor or grant.operator!=receipt.operator or grant.actor!=receipt.recipient:
 				return {"error":"foreign_receipt"}
 			receipts.append({"grant":grant.duplicate(true),"expense":issue.expense,"effect":group.ref.duplicate()})
-	return {"receipts":receipts,"arrivals":arrivals,"departures":departures,"walks":walks,"transports":transports}
+	return {"receipts":receipts,"arrivals":arrivals,"departures":departures,"walks":walks,"transports":transports,"exchanges":exchanges}
+
+func practice_record(reference: Array, cut: Dictionary) -> Dictionary:
+	if not (at_evidence(cut) or (running() and cut==point())):
+		return {}
+	return _world.practice_record(reference,cut)
 
 func action_proof(cut: Dictionary, query: Dictionary, caller: String) -> bool:
 	if not at_evidence(cut): return false
 	return _world.action_receipt(caller,query)
+
+func amended_shares(cut: Dictionary) -> Dictionary:
+	if stage!="paused" or not queue.public_boundary() or point()!=cut: return {"error":"unsettled_shares"}
+	return {"rows":_split.amended_shares("H4")}
+
+func emission(ref: Array, cut: Dictionary) -> Dictionary:
+	if stage!="paused" or not queue.public_boundary() or point()!=cut: return {}
+	return _world.emission(ref,cut)

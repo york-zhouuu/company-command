@@ -8,6 +8,9 @@ func _init(provider, appointments) -> void:
 	_gear = weakref(provider)
 	_directory = appointments
 
+func frontier() -> int:
+	return _directory.frontier.call()
+
 func term(actor: String, at: int) -> Dictionary:
 	return _directory.active.call(actor,at) if _gear.get_ref()!=null else {}
 
@@ -28,7 +31,7 @@ func recognizes(action: Dictionary, rule: Dictionary) -> bool:
 	var current: Dictionary = service.facts.cursor()
 	var cut := {"run":current.run,"seq":action.seq,"at":action.start}
 	var record: Dictionary = _directory.history_at.call(current.at).get("terms",{}).get(action.actor,{}).get(action.term,{})
-	if not _directory.held_at.call(record,action.start):
+	if not _directory.held_at.call(record,action.start,action.get("through",-1),action.seq):
 		return false
 	if service.facts.read(action.actor,["placement"],cut).get("status") != "present":
 		return false

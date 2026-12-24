@@ -395,7 +395,9 @@ func _combine(id: String, notices: Array, cut: Dictionary, protection = null) ->
 	draft.set_fact(id,"injuries",state)
 	draft.set_entry(id,"body_limits","physical",limits)
 	draft.record = {"revision":state.revision,"at":cut.at,"sources":causes,"prior":row.injuries.revision,
-		"from":row.injuries.at,"outcome":reports}
+		"from":row.injuries.at,"outcome":reports,
+		"fatal":limits.sensory.dead and not prior.sensory.dead,
+		"incapacitated":prior.sensory.conscious and not limits.sensory.conscious and not limits.sensory.dead}
 	draft.record.issues = issues
 	if protection!=null: draft.record.protection = protection.duplicate(true)
 	if not amended.is_empty() or limits.blocks!=prior.blocks or limits.sensory.dead!=prior.sensory.dead or limits.sensory.conscious!=prior.sensory.conscious:
@@ -516,3 +518,30 @@ func occupied(actor: String,cut: Dictionary, reached_pose = null) -> Dictionary:
 	var pose = _port.read(actor,["pose"],cut).get("facts",{}).get("pose")
 	if pose==null: return {}
 	return _kit.bodies[_book.bindings[actor]].poses.get(pose if reached_pose==null else reached_pose,{}).duplicate(true)
+
+# Wounds, assistance and confirmed deaths are separate observations.
+func consequences(changes: Dictionary) -> Array:
+	var result := []
+	var previous := {}
+	var removed := []
+	for actor in changes:
+		for item in changes[actor]:
+			var prior := _key(actor,{"data":{"allocation":item.allocation,"share":item.share},"effect":[],"branch":""})
+			if not _shares.has(prior): continue
+			if item.tokens.is_empty(): removed.append({"actor":actor,"effect":item.effect,"at":item.at,"removed":prior})
+			for token in item.tokens:
+				var next := _key(actor,{"data":{"allocation":item.replacement,"share":token},"effect":[],"branch":""})
+				previous.get_or_add(next,[]).append(prior)
+	for record in _history:
+		var body: Dictionary = record.body
+		var roots := []
+		var corrected := []
+		for source in body.sources:
+			if source.get("corrects","")!="": corrected.append(source.corrects)
+			for original in previous.get(source.share,[]):
+				if original not in corrected: corrected.append(original)
+			if source.get("root") is Array and source.root not in roots: roots.append(source.root.duplicate())
+		result.append({"actor":record.subject,"effect":record.effect.duplicate(),"at":body.at,"revision":body.revision,
+			"sources":body.sources.map(func(link):return link.share),"roots":roots,"corrects":corrected,"aid":body.outcome.duplicate(true),
+			"fatal":body.get("fatal",false),"down":body.get("incapacitated",false)})
+	return result+removed

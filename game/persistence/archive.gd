@@ -212,26 +212,52 @@ func compare(records: Dictionary) -> String:
 	return ""
 
 # Never derive support from version ordering or mix two release cohorts.
+# Construct immutable named cohorts backwards. Each edge consumes the
+# previous edge's fragments and receipts, including B1 and B3 v1→v2→v3.
 func _changes(state: Dictionary, modules: Dictionary, upgrades: Dictionary) -> Array:
-	if not _signed: return Product.BEFORE_INFERENCE
-	for changed in Product.PREDECESSORS:
+	var paths: Array = Product.PREDECESSORS if _signed else [Product.UNSIGNED_PREDECESSOR]
+	for path in paths:
 		var prior := modules.duplicate()
-		for owner in changed:
-			if not upgrades.has(owner): return []
-			var version: int = upgrades[owner].prior
-			if version==0: prior.erase(owner)
-			else: prior[owner] = version
-		if prior==state.modules: return changed
+		var available := upgrades.duplicate()
+		var edges := []
+		for i in range(path.size()-1,-1,-1):
+			var step := {}
+			for owner in path[i]:
+				if not available.has(owner) or not prior.has(owner): return []
+				var entry: Dictionary = available[owner]
+				step[owner] = {"entry":entry,"version":prior[owner]}
+				if entry.prior==0: prior.erase(owner)
+				else: prior[owner] = entry.prior
+				if entry.has("earlier"): available[owner] = entry.earlier
+				else: available.erase(owner)
+			edges.push_front(step)
+		if not _signed or prior==state.modules: return edges
 	return []
 
-func _upgrade(state: Dictionary, modules: Dictionary, upgrades: Dictionary) -> String:
-	var changed := _changes(state,modules,upgrades)
-	if changed.is_empty(): return "unsupported_source_combination"
+func _upgrade(state: Dictionary, modules: Dictionary, upgrades: Dictionary, history: bool) -> String:
+	var path := _changes(state,modules,upgrades)
+	if path.is_empty(): return "unsupported_source_combination"
+	for changed in path:
+		var issue := _upgrade_stage(state,changed,history)
+		if issue!="": return issue
+	return ""
+
+func _upgrade_stage(state: Dictionary, changed: Dictionary, history: bool) -> String:
 	for owner in changed:
-		if not upgrades.has(owner): return "missing_upgrade/"+owner
-		var entry: Dictionary = upgrades[owner]
+		var entry: Dictionary = changed[owner].entry
+		var target: int = changed[owner].version
+		if _opening and not state.owners.has(owner) and state.empty_evidence.has(owner):
+			state.get_or_add("modules",{})[owner] = target
+			continue
+		if entry.has("content") and not history:
+			var converted: Dictionary = entry.content.call(state.content.duplicate(true))
+			if converted.has("error"):
+				return owner+"/"+converted.error
+			if converted.is_empty():
+				return "missing_opening_conversion/"+owner
+			state.content = converted
 		var own := Participant.fragments(owner,state.owners)
-		var receipts: Dictionary = state.get("receipts",{})
+		var receipts: Dictionary = state.get("receipts",{}).duplicate(true)
 		var lifted: Dictionary
 		if entry.prior==0:
 			if not own.is_empty() or receipts.has(owner): return "unexpected_prior/"+owner
@@ -245,7 +271,9 @@ func _upgrade(state: Dictionary, modules: Dictionary, upgrades: Dictionary) -> S
 		else:
 			var receipt = receipts.get(owner,{})
 			if not receipt is Dictionary: return "invalid_receipt/"+owner
-			lifted = entry["call"].call(own.duplicate(true),receipt.duplicate(true),not _opening)
+			var args := [own.duplicate(true),receipt.duplicate(true),not _opening]
+			if entry.get("purpose",false): args.append(history)
+			lifted = entry["call"].callv(args)
 		if not lifted.get("fragments") is Dictionary or not lifted.get("proof") is Dictionary:
 			return "missing_source_proof/"+owner
 		var replacement: Dictionary = lifted.fragments
@@ -253,7 +281,14 @@ func _upgrade(state: Dictionary, modules: Dictionary, upgrades: Dictionary) -> S
 			return "foreign_fragment/"+owner
 		for key in own: state.owners.erase(key)
 		state.owners.merge(replacement)
+		if entry.get("world_prior",0)>0:
+			_admissions[owner] = "prior_world"
+		elif entry.prior>0:
+			_admissions[owner] = "prior_module"
 		if not _opening: _expected[owner] = lifted.proof
+		receipts[owner] = lifted.proof
+		state.receipts = receipts
+		state.get_or_add("modules",{})[owner] = target
 	return ""
 
 func decode(saved: Dictionary, history: bool, versions: Dictionary, modules: Dictionary, imports: Dictionary, upgrades: Dictionary) -> Dictionary:
@@ -296,13 +331,17 @@ func decode(saved: Dictionary, history: bool, versions: Dictionary, modules: Dic
 		_expected.E1 = E1.decision_receipt(_decision_seed,saved.content.get("modules",{}).get("D4",{}),saved.content.get("modules",{}).get("E1",{}).get("campaign",{}))
 	var required := versions.duplicate()
 	if not _signed or state.modules!=modules:
-		for owner in _changes(state,modules,upgrades):
-			if upgrades.has(owner) and upgrades[owner].prior==0:
-				required.erase(owner)
+		for changed in _changes(state,modules,upgrades):
+			for owner in changed:
+				var instruction: Dictionary = changed[owner].entry
+				if instruction.prior==0:
+					required.erase(owner)
+				elif instruction.has("world_prior") and required.has(owner):
+					required[owner] = instruction.world_prior
 	if state.versions != required: return {"error":"incompatible_versions"}
 	if history: _accepted_reader = versions.duplicate()
 	if not _signed or state.modules!=modules:
-		var issue := _upgrade(state,modules,upgrades)
+		var issue := _upgrade(state,modules,upgrades,history)
 		if issue!="": return {"error":issue}
 	if _opening: _admissions["B4"] = "opening"
 	return state

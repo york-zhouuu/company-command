@@ -44,6 +44,20 @@ func freeze(modules: Dictionary, opening: Dictionary) -> String:
 				return "C2/invalid_supervision"
 			seen[node] = true
 			node = posts[node].get("parent","")
+	for mission in missions:
+		if not mission is Dictionary or not mission.get("id") is String:
+			return "D5/invalid_initial_identity"
+		if not mission.get("post") is String or not posts.has(mission.post):
+			return "D5/invalid_initial_post"
+		if not mission.get("until") is int or not mission.get("since",0) is int or mission.until<=mission.get("since",0):
+			return "D5/invalid_initial_period"
+		if mission.get("receipt","held") not in ["pending","held"]: return "D5/initial_receipt"
+		if not mission.has("channel"):
+			var channels: Array = posts[mission.post].get("authority",{}).get("channels",[])
+			if channels.size()==1: mission.channel = channels[0]
+		if not mission.get("channel") is String or mission.channel=="": return "D5/initial_handover_channel"
+		if not mission.get("condition",{}) is Dictionary:
+			return "D3/invalid_initial_condition"
 	if seat!="":
 		if seat not in people.get("command_posts",[]) or posts.get(seat,{}).get("role")!="company":
 			return "C2/missing_company"

@@ -257,6 +257,8 @@ func _compete(cues: Array, now: int) -> void:
 							break
 			if cue.has("action_trace") and details.any(func(d):return d.kind in ["sensation","finding","travel","movement_ended"]):
 				material.action_trace = cue.action_trace.duplicate(true)
+				if not details.any(func(d):return d.kind=="finding" and d.value==cue.action_trace.get("unresponsive",{}).get("finding")):
+					material.action_trace.erase("unresponsive")
 			if cue.has("signal_cue") and cue.source=="direct" and cue.get("related",[]).is_empty() and details.any(func(d):return d.kind=="gesture" and d.value==cue.signal_cue.signal):
 				if not cue.signal_cue.has("slot") or details.any(func(d):return d.kind=="pointing" and d.value==cue.signal_cue.get("direction")):
 					material.signal_cue = cue.signal_cue.duplicate(true)

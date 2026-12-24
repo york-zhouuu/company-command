@@ -46,8 +46,16 @@ static func freeze(mission: Dictionary, rules: Dictionary, people: Dictionary, d
 			return {"error":"invalid_objective_identity"}
 		ids[goal.id] = true
 		if not goal.get("until") is int or goal.until<=0: return {"error":"invalid_objective_deadline"}
-		if goal.has("task"):
-			var duty: Dictionary = tasks.get(goal.task,{})
+		if goal.has("items") and (goal.has("task") or goal.has("fact") or goal.get("aggregate") not in ["all","any"] or not goal.items is Array or goal.items.is_empty()): return {"error":"ambiguous_goal_binding"}
+		if not goal.has("items") and goal.has("aggregate"): return {"error":"missing_goal_items"}
+		var bindings: Array = goal.get("items",[])
+		if goal.has("task"): bindings = [{"task":goal.task,"version":goal.get("version",1)}]
+		var attached := {}
+		for binding in bindings:
+			if not binding is Dictionary or not binding.get("task") is String or attached.has(binding.task): return {"error":"invalid_goal_item"}
+			var duty: Dictionary = tasks.get(binding.task,{})
+			if binding.get("version")!=duty.get("version",1) or (goal.has("items") and binding.get("post")!=duty.get("post")): return {"error":"wrong_goal_item"}
+			attached[binding.task] = true
 			if duty.is_empty() or not duty.get("since",0) is int or goal.until<duty.get("since",0):
 				return {"error":"unavailable_task_evidence"}
 			if duty.get("secret",false) and (goal.get("publish")!="never" or goal.get("required",true) or goal.id in controls):

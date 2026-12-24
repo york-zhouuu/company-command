@@ -157,6 +157,9 @@ func end_display() -> Dictionary:
 func available() -> bool:
 	return _live and (_due<0 or _ports.time.call().at<_due)
 
+func grants(token: String) -> bool:
+	return available() and _ports.settled.call() and _exports.current_grant(token)
+
 func access(role: String) -> Callable:
 	return _request.bind(role) if role in Presentation.ROLES else Callable()
 

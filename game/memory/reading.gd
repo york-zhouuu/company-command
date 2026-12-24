@@ -3,6 +3,7 @@ const Vault = preload("../runtime/vault.gd")
 const Materials = preload("materials.gd")
 const Experience = preload("experience.gd")
 var physical
+var custody
 var file_available: Callable
 var sources
 var catalog
@@ -19,7 +20,7 @@ func _reference(book: Dictionary, args: Dictionary, use: String, now: int) -> Di
 		if not file_available.call(book.actor,ref,known.version,now):
 			return {}
 		return {"status":"ok","reference":ref,"version":known.version,"until":known.until}
-	return physical.quote.call(book.actor,book.term,ref,known.version,args.get("part",-1),now)
+	return custody.quote_read.call(book.actor,book.term,ref,known.version,args.get("part",-1),now)
 
 func submit(book: Dictionary, s: Dictionary, op: String, args: Dictionary, now: int) -> Dictionary:
 	var owner := Materials.key(s)
@@ -28,6 +29,7 @@ func submit(book: Dictionary, s: Dictionary, op: String, args: Dictionary, now: 
 	if until <= now:
 		return {"status":"expired"}
 	var data := {"id":Vault.identity(),"until":until,"wait":args.get("wait",false)==true,"channel":args.get("channel","")}
+	if s.purpose=="emergency" and mode=="inspect": data.emergency_post = s.post
 	var note := {}
 	var mark: String = args.get("bookmark","")
 	if mark != "":
@@ -82,16 +84,41 @@ func submit(book: Dictionary, s: Dictionary, op: String, args: Dictionary, now: 
 				note.permit = data.permit
 	elif mode == "resume":
 		var prior: Dictionary = book.reading.get(args.get("operation",""),{})
-		if prior.get("owner") != owner or prior.status not in ["interrupted","stopped","busy"] or prior.provider != "B1":
+		if prior.get("owner") != owner or prior.status not in ["interrupted","stopped","busy"] or prior.term!=book.term:
 			return {"status":"unavailable"}
-		data.operation = prior.id
-		var resumed: Dictionary = sources.message(book.actor,"resume",data)
-		if resumed.status == "accepted":
-			prior.status = "reading"
-			prior.epoch = resumed.epoch
-			prior.input.wait = data.wait
-			prior.until = until
-		return resumed
+		if prior.provider=="B1":
+			data.operation = prior.id
+			var resumed: Dictionary = sources.message(book.actor,"resume",data)
+			if resumed.status == "accepted":
+				prior.status = "reading"
+				prior.epoch = resumed.epoch
+				prior.input.wait = data.wait
+				prior.until = until
+			return resumed
+		if prior.mode not in ["directory","file"]:
+			return {"status":"unavailable"}
+		mode = prior.mode
+		data.channel = prior.input.channel
+		if mode=="file":
+			data.reference = prior.input.reference
+			data.version = prior.input.version
+			if prior.input.has("parts"): data.parts = prior.input.parts.duplicate()
+		else:
+			var seen: Array = prior.input.get("seen_headers",[]).duplicate(true)
+			for id in prior.results:
+				var raw: Dictionary = book.rows.get(id,{}).get("raw",{})
+				if raw.has_all(["reference","version"]):
+					var key := [raw.reference,raw.version]
+					if key not in seen: seen.append(key)
+			data.seen_headers = seen
+	elif mode=="emergency":
+		var original: Dictionary = custody.emergency.call(book.actor,args.get("post",""),now,args.get("register",false))
+		if original.is_empty(): return {"status":"unavailable"}
+		data.reference = original.reference
+		data.version = original.version
+		data.channel = original.channel
+		data.reread = true
+		mode = "file"
 	elif mode == "open":
 		var known: Dictionary = book.known.get(args.get("reference",""),{})
 		if known.is_empty() or known.version != args.get("version") or known.term != book.term:
@@ -106,15 +133,20 @@ func submit(book: Dictionary, s: Dictionary, op: String, args: Dictionary, now: 
 			data.channel = known.channel
 	elif mode not in ["inspect","directory"]:
 		return {"status":"invalid_range"}
-	var external := mode in ["inspect","open"]
+	var provider := "E3"
 	var reply: Dictionary
-	if external:
-		reply = sources.message(book.actor,mode,data)
-	else:
-		reply = physical.submit.call(book.actor,book.term,mode,data,until)
+	match mode:
+		"inspect","open":
+			provider = "B1"
+			reply = sources.message(book.actor,mode,data)
+		"directory","file":
+			provider = "C2"
+			reply = custody.read.call(book.actor,book.term,mode,data,until)
+		_:
+			reply = physical.submit.call(book.actor,book.term,mode,data,until)
 	if reply.status != "accepted":
 		return reply
-	var row := {"id":reply.operation,"mode":mode,"status":"reading","results":[],"provider":"B1" if external else "E3",
+	var row := {"id":reply.operation,"mode":mode,"status":"reading","results":[],"provider":provider,
 		"at":now,"epoch":reply.get("epoch",1),"owner":owner,"term":book.term,"until":until,"input":data,"completed":0}
 	if not note.is_empty():
 		row.note = note.id
@@ -128,10 +160,10 @@ func stop(book: Dictionary, row: Dictionary, now: int) -> void:
 	if row.status != "reading":
 		return
 	var status: String
-	if row.provider=="B1":
-		status = sources.message(book.actor,"stop",{"id":Vault.identity(),"operation":row.id,"epoch":row.get("epoch",1)}).status
-	else:
-		status = physical.cancel.call(row.id,book.actor,row.term)
+	match row.provider:
+		"B1": status = sources.message(book.actor,"stop",{"id":Vault.identity(),"operation":row.id,"epoch":row.get("epoch",1)}).status
+		"C2": status = custody.cancel_read.call(row.id,book.actor,row.term)
+		_: status = physical.cancel.call(row.id,book.actor,row.term)
 	if status not in ["stopped","stopping"]: return
 	row.status = status
 	if status=="stopped": row.elapsed = now-row.at

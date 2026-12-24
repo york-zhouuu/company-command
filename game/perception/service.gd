@@ -219,7 +219,7 @@ func _resolve(actor: String, reader, book: Dictionary, cut: Dictionary, serial: 
 	for decision in attention.noticed:
 		Delivery.publish(book, decision)
 		if not decision.heard.is_empty():
-			_ports.heard.call(actor,decision.heard,cut.at)
+			_ports.heard.call(actor,decision.heard,cut.at,decision.fragment)
 		exterior.observe(actor,decision,cut.at)
 		decision.erase("ticket")
 		for sample in decision.visual: sample.erase("ticket")

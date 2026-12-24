@@ -102,7 +102,7 @@ func has_opening() -> bool:
 
 static func _terms(row: Dictionary) -> Dictionary:
 	var declaration := row.duplicate(true)
-	for field in ["next","revision","revoked","term"]:
+	for field in ["next","revision","revoked","term","through"]:
 		declaration.erase(field)
 	return declaration
 
@@ -114,6 +114,7 @@ func _valid_terms(row: Dictionary) -> bool:
 		return false
 	if row.target.get("kind") not in ["person","post","group"] or not row.target.get("id") is String:
 		return false
+	if row.get("progress_precision","reported") not in ["reported","status"] or not row.get("orders",[]) is Array: return false
 	var rule: Dictionary = host.catalog.channels.get(row.channel,{})
 	if rule.get("mode") != "text" or not rule.functions.has("sample"):
 		return false
@@ -134,6 +135,7 @@ func _subscribe(row: Dictionary) -> bool:
 		return false
 	var item := row.duplicate(true)
 	item.term = s.term_for(actor).term
+	item.through = s.roster.frontier.call()
 	item.next = maxi(s.now,item.get("since",s.now))
 	item.revoked = false
 	item.revision = 0
@@ -158,8 +160,11 @@ func input(scope: Dictionary, op: String, args: Dictionary) -> Dictionary:
 	if not _valid_sample(args,host.now) or not args.get("until",row.until) is int:
 		return {"status":"missing_basis"}
 	var samples: Dictionary = supplied.get_or_add(row.id,{})
-	if samples.has(field) and samples[field].at >= args.at:
-		return {"status":"obsolete"}
+	if field=="progress" and not host.progress_valid.call(args,host.now): return {"status":"obsolete"}
+	if samples.has(field):
+		var last: Dictionary = samples[field]
+		if last.at>args.at or last.at==args.at and last.version>args.version: return {"status":"obsolete"}
+		if last.at==args.at and last.version==args.version: return {"status":"accepted" if last==args else "conflict"}
 	samples[field] = args.duplicate(true)
 	return {"status":"accepted"}
 
@@ -167,7 +172,7 @@ func active(sample: Dictionary) -> bool:
 	var row: Dictionary = subscriptions.get(sample.subscription,{})
 	if row.is_empty() or row.revoked or row.until <= host.now or host.term_for(row.actor).get("term") != row.term:
 		return false
-	return host.authority.share(row.actor,row.fields,row.channel,host.now) and host.authority.permits_target(row.actor,row.target,row.channel,host.now)
+	return row.fields.any(func(field):return host.authority.share(row.actor,[field],row.channel,host.now)) and host.authority.permits_target(row.actor,row.target,row.channel,host.now)
 
 func may_send(payload: Dictionary) -> bool:
 	if not active(payload):
@@ -178,10 +183,18 @@ func may_send(payload: Dictionary) -> bool:
 	var source: Dictionary = payload.get("endpoint",{})
 	if source.is_empty() or current.get("item")!=source.item or current.get("epoch")!=source.epoch:
 		return false
-	for field in payload.fields.values():
-		if field.get("expires",row.until)>host.now:
-			return true
-	return false
+	return not emittable(payload).is_empty()
+
+func emittable(payload: Dictionary) -> Array:
+	var fields := []
+	var row: Dictionary = subscriptions[payload.subscription]
+	for name in payload.fields:
+		if not host.authority.share(row.actor,[name],row.channel,host.now): continue
+		var value: Dictionary = payload.fields[name]
+		if value.get("expires",subscriptions[payload.subscription].until)<=host.now: continue
+		if name=="progress" and not host.progress_valid.call(value.get("basis",{}),host.now): continue
+		fields.append(name)
+	return fields
 
 func visible(guard: Dictionary) -> bool:
 	var row: Dictionary = subscriptions.get(guard.subscription,{})
@@ -220,9 +233,10 @@ func completed(task: Dictionary, action: Dictionary, effect: Array) -> void:
 	var rule: Dictionary = s.catalog.channels[row.channel]
 	var audience: Array = s.roster.audience.call(row.target,s.now)
 	row.revision += 1
-	var payload := {"subscription":row.id,"source":row.actor,"fields":{},"effect":effect,
+	var payload := {"through":s.roster.frontier.call(),"subscription":row.id,"source":row.actor,"fields":{},"effect":effect,
 		"endpoint":{"item":action.item,"epoch":action.epoch}}
 	for field in row.fields:
+		if not s.authority.share(row.actor,[field],row.channel,s.now): continue
 		var value = s.view.sample(row.actor,field,rule)
 		if value != null:
 			payload.fields[field] = {"value":value,"at":s.now,"version":row.revision,
@@ -234,21 +248,22 @@ func completed(task: Dictionary, action: Dictionary, effect: Array) -> void:
 				payload.fields[field] = reading
 		elif supplied.get(row.id,{}).has(field):
 			var item: Dictionary = supplied[row.id][field]
-			if item.get("until",row.until) > s.now:
-				payload.fields[field] = {"value":item.value,"at":item.at,"version":item.version,"precision":item.precision}
+			if item.get("until",row.until)>s.now and (field!="progress" or s.progress_valid.call(item,s.now)):
+				payload.fields[field] = {"value":item.value,"at":item.at,"version":item.version,"precision":item.precision,"expires":item.until}
+				if field=="progress": payload.fields[field].basis = item.duplicate(true)
 	if payload.fields.is_empty():
 		return
 	var data := {"kind":"telemetry","parts":["telemetry"],"channel":row.channel,"target":row.target,
 		"version":row.revision,"sample":payload,"until":row.until}
 	s.network.launch(s.records.create(row.actor,row.term,"E1",data,rule,s.now,audience))
 
-func arrive(letter: Dictionary, actor: String, term: int) -> void:
-	var payload: Dictionary = letter.sample
+func arrive(letter: Dictionary, actor: String, term: int, attempt: String) -> void:
+	var payload: Dictionary = host.network.sent_sample(letter,attempt)
 	var s = host
 	var row: Dictionary = subscriptions.get(payload.subscription,{})
 	if row.is_empty():
 		return
-	var guard := {"actor":actor,"term":term,"subscription":row.id,"until":row.until,"original":letter.id}
+	var guard := {"actor":actor,"term":term,"through":s.roster.frontier.call(),"subscription":row.id,"until":row.until,"original":letter.id}
 	if not visible(guard):
 		return
 	for field in payload.fields:
@@ -256,6 +271,7 @@ func arrive(letter: Dictionary, actor: String, term: int) -> void:
 		if sample.get("expires",row.until)<=s.now:
 			continue
 		var key := JSON.stringify([actor,term,row.id,field])
+		sample.erase("basis")
 		sample.merge({"source":row.get("label",row.actor),"field":field,"arrived":s.now,"until":row.until,"stale":s.now >= sample.at+row.stale})
 		var old: Dictionary = latest.get(key,{}).get("sample",{})
 		logs.append({"key":key,"sample":sample.duplicate(true)})
@@ -373,7 +389,7 @@ func _originals(rows: Dictionary, known: Dictionary, declarations: Dictionary) -
 			return false
 		if letter.get("channel") != row.channel or letter.get("target") != row.target or not letter.get("version") is int or letter.version < 1 or letter.version > row.revision:
 			return false
-		if not letter.get("sent_at") is int or not host.roster.held_at.call(known[row.actor][row.term],letter.sent_at) or letter.sent_at < maxi(row.get("since",0),declarations[row.id].get("at",0)) or letter.sent_at >= row.until:
+		if not letter.get("sent_at") is int or not host.roster.held_at.call(known[row.actor][row.term],letter.sent_at,payload.get("through",-1)) or letter.sent_at < maxi(row.get("since",0),declarations[row.id].get("at",0)) or letter.sent_at >= row.until:
 			return false
 		if not payload.get("fields") is Dictionary or payload.fields.is_empty():
 			return false
@@ -394,7 +410,7 @@ func _delivered(guard: Dictionary, value: Dictionary, at: int, rows: Dictionary,
 	if value.get("source") != row.get("label",row.actor) or not value.get("arrived") is int or value.arrived > at or value.arrived >= row.until or not _valid_sample(value,value.arrived):
 		return false
 	var receiver: Dictionary = known.get(guard.actor,{}).get(guard.term,{})
-	if not host.roster.held_at.call(receiver,value.arrived) or not host.authority.recipient(receiver.grant,row.target,row.channel):
+	if not host.roster.held_at.call(receiver,value.arrived,guard.get("through",-1)) or not host.authority.recipient(receiver.grant,row.target,row.channel):
 		return false
 	if not guard.get("original") is String:
 		return false
@@ -477,7 +493,7 @@ func restore(saved: Dictionary) -> bool:
 		if not host.authority.sender(grant,row.target,row.channel) or not host.authority.publisher(grant,row.fields,row.channel):
 			return false
 		var accepted: int = declared.rows[id].get("at",0)
-		if not host.roster.held_at.call(known[row.actor][row.term],accepted):
+		if not host.roster.held_at.call(known[row.actor][row.term],accepted,row.get("through",-1)):
 			return false
 		var earliest := maxi(accepted,row.get("since",0))
 		if not row.get("next") is int or row.next < earliest or row.until <= accepted:

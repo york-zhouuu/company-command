@@ -4,6 +4,9 @@ var cost: Dictionary
 var paid_step: Callable
 var physical: Callable
 var station_use: Callable
+var preparation: Callable
+var practice_recorded: Callable
+var practice_branch: String
 ## E3. One decision may cover many physical steps. Every active participant
 ## independently approves its scope. Waiting never advances physical work.
 const Values = preload("../world/contract.gd")
@@ -15,6 +18,7 @@ var _service: Dictionary
 var _work := {}
 var _prepared := {}
 var _issuing := {}
+var _practice_pending := []
 var _mandate := 0
 var _contribution
 var _closed := false
@@ -34,6 +38,7 @@ func install(facts, queue, rights: Dictionary, uses: Dictionary, service: Dictio
 	_service = service
 	_reach = space
 	queue.before_observation(self)
+	queue.after_settlement(_settle_practice)
 
 func input_for(proof: Dictionary, role: String) -> Callable:
 	var grant: Dictionary = _rights.grant.call(proof,role)
@@ -96,7 +101,10 @@ func choose(op: String, id: String, revision: int, request: Dictionary, proof: D
 	if plan.has("backup"):
 		var permit: Dictionary = plan.backup
 		if not permit.get("target") is Dictionary or not permit.get("channel") is String or not permit.get("modes") is Array or not permit.get("until") is int or permit.until<=_facts.cursor().at or permit.get("time",-1)<0 or permit.get("remaining",-1)<0 or permit.get("risk",-1)<0: return {"status":"invalid_authorization"}
-	var result: String = _rights.submit.call(_family(),ref,revision,plan,choice,proof,role,op)
+	# At signature time the actor is committing to this method, which
+	# may begin at a stage they have not observed. D1 verifies the stage
+	# before E3 requests resources or time.
+	var result: String = _rights.submit.call(_family(),ref,revision,plan,choice,proof,role,op,-1)
 	if result!="recorded": return {"status":result}
 	if job.is_empty():
 		job = {"id":id,"elapsed":0,"spent":0,"log":[],"attempt":0,"status":"waiting"}
@@ -104,8 +112,11 @@ func choose(op: String, id: String, revision: int, request: Dictionary, proof: D
 	if job.get("revision")!=version:
 		if job.has("plan"):
 			_uses.cancel_claim.call(_token(job))
-			for field in ["team","method","tools","direction","frame","station","operator","operators","recipient","rear_post","exit_zone","tractor","destination"]:
-				if job.plan.get(field)!=plan.get(field): job.elapsed = 0
+			for field in ["team","method","tools","direction","frame","station","operator","operators","recipient","rear_post","exit_zone","tractor","destination","duty"]:
+				if job.plan.get(field)!=plan.get(field):
+					job.elapsed = 0
+					_clear_preparation(job)
+					break
 		job.merge({"revision":version,"plan":plan.duplicate(true),"status":"waiting"},true)
 	if op in ["resume","take_over"] and job.status not in ["working","watching"]: job.status = "waiting"
 	return {"status":result,"revision":version}
@@ -162,7 +173,7 @@ func _release_step(job: Dictionary, draft, cut: Dictionary) -> bool:
 	if posture.is_empty() or not job.has("lease") or not job.has("expense"): return false
 	draft.record.aim = {"frame":frame,"direction":direction,"pose":posture.pose,
 		"operator":job.operator,"at":cut.at,"step":job.index,"operation":job.expense,
-		"held":job.lease,"duration":job.elapsed+cut.at-job.start}
+		"held":job.lease,"duration":job.elapsed+cut.at-job.start-_preparation_left(job)}
 	return draft.record.aim.duration>=job.rule.steps[job.index].duration
 
 func _valid(job: Dictionary, cut: Dictionary) -> bool:
@@ -230,15 +241,39 @@ func _stop(job: Dictionary, state: String) -> void:
 	if job.status=="working":
 		_agenda.cancel(job.ticket)
 		var step: Dictionary = job.rule.steps[job.index]
+		var elapsed: int = maxi(0,_facts.cursor().at-job.start)
+		var prepared: int = mini(elapsed,_preparation_left(job))
+		_remember_preparation(job,prepared)
 		if step.get("resumable",false):
-			job.elapsed = mini(step.duration-1,job.elapsed+maxi(0,_facts.cursor().at-job.start))
+			job.elapsed = mini(step.duration-1,job.elapsed+elapsed-prepared)
 		else:
 			job.elapsed = 0
-	_finish(job,0)
+	_finish(job,0,[],false,job.get("failure",{}).get("reason",state))
 	job.status = state
 
-func _leg(job: Dictionary, cut: Dictionary) -> Dictionary:
-	var duration: int = job.rule.steps[job.index].duration-job.elapsed
+func _clear_preparation(job: Dictionary) -> void:
+	job.erase("preparation")
+	job.erase("prepared_us")
+	job.erase("preparation_payments")
+
+func _preparation_left(job: Dictionary, pending := {}) -> int:
+	var selected: Dictionary = job.get("preparation",pending)
+	return selected.get("duration_us",0)-job.get("prepared_us",0)
+
+func _remember_preparation(job: Dictionary, elapsed: int) -> void:
+	if elapsed<=0: return
+	job.prepared_us = job.get("prepared_us",0)+elapsed
+	job.get_or_add("preparation_payments",[]).append({"expense":job.expense,"start":job.start,"us":elapsed})
+
+func _final_preparation(job: Dictionary) -> Array:
+	var payments: Array = job.get("preparation_payments",[]).duplicate(true)
+	var remaining := _preparation_left(job)
+	if remaining>0:
+		payments.append({"expense":job.expense,"start":job.start,"us":remaining})
+	return payments
+
+func _leg(job: Dictionary, cut: Dictionary, pending := {}) -> Dictionary:
+	var duration: int = job.rule.steps[job.index].duration-job.elapsed+_preparation_left(job,pending)
 	var motion := {}
 	if _motion.is_valid():
 		motion = Travel.plan(_facts,job,cut,cut.at+duration)
@@ -276,7 +311,7 @@ func _start(job: Dictionary, cut: Dictionary) -> void:
 func _keys(job: Dictionary) -> Array:
 	return _service.reserve.call(job.plan,job.rule,job.index)
 
-func _finish(job: Dictionary, paid: int, effect := [], continuing := false) -> void:
+func _finish(job: Dictionary, paid: int, effect := [], continuing := false, interruption := "") -> void:
 	_uses.cancel_claim.call(_token(job))
 	if not job.has("lease"): return
 	var actual := {}
@@ -284,18 +319,22 @@ func _finish(job: Dictionary, paid: int, effect := [], continuing := false) -> v
 		actual[actor] = job.measures.duplicate() if actor==job.operator and paid>0 else {}
 		actual[actor].us = maxi(0,_facts.cursor().at-job.start)
 		if actor==job.operator: actual[actor].charge = paid
-	cost.settle.call(job.expense,actual,effect)
+	var event := {"operator":job.operator,"method":job.plan.method,"automatic":job.plan.has("protection")}
+	if interruption!="": event.interruption = interruption
+	cost.settle.call(job.expense,actual,effect,event)
 	if not continuing:
 		_uses.release.call(_token(job),job.lease)
 		job.erase("lease")
 	job.erase("expense")
 
-func _receive(granted: bool, generation: int, job: Dictionary, quote: Dictionary) -> String:
+func _receive(granted: bool, generation: int, job: Dictionary, quote: Dictionary, selected: Dictionary) -> String:
 	if job.status!="claiming": return "returned"
 	if not granted or not cost.hold.call(quote):
 		job.status = "blocked"
 		_wait_for_release(job)
 		return "returned"
+	if not job.has("preparation"):
+		job.preparation = selected
 	job.start = _facts.cursor().at
 	job.lease = generation
 	job.expense = quote.attempt
@@ -332,13 +371,18 @@ func collect(cut: Dictionary) -> void:
 			continue
 		if job.get("index",info.index)!=info.index or job.get("epoch",info.epoch)!=info.epoch or job.get("rule",info.rule)!=info.rule:
 			job.elapsed = 0
+			_clear_preparation(job)
 		job.merge(info,true)
 		var scope: Dictionary = _rights.step.call(_ref(job.id),job.plan,job.index,cut.at)
 		if scope.is_empty():
 			job.status = "waiting"
 			continue
 		job.until = scope.until
-		var leg := _leg(job,cut)
+		var selected: Dictionary = job.get("preparation",{})
+		if not job.has("preparation") and job.elapsed==0:
+			var operator: String = job.rule.get("operator",job.plan.team.front())
+			selected = preparation.call(operator,scope.qualification_method,job.index,{"duty":job.plan.get("duty","")},cut.at)
+		var leg := _leg(job,cut,selected)
 		if leg.has("error"):
 			_stop(job,"interrupted")
 			continue
@@ -369,7 +413,7 @@ func collect(cut: Dictionary) -> void:
 			continue
 		job.status = "claiming"
 		var eligible := func(): return job.status=="claiming" and _valid(job,_facts.cursor())
-		_uses.request.call(_token(job),_keys(job),eligible,_receive.bind(job,quote),quote)
+		_uses.request.call(_token(job),_keys(job),eligible,_receive.bind(job,quote,selected),quote)
 
 func next_at() -> int:
 	var edge := -1
@@ -397,6 +441,9 @@ func prepare(ticket: Dictionary, at: int) -> Dictionary:
 	var moving: bool = ticket.data.has("paths")
 	var draft = _facts.begin(ticket.id,job.rule.get("operator",job.plan.team.front()),"vehicle_step" if _owner=="E3.vehicle" else "equipment_step",cut,str(at) if moving else "")
 	draft.record = {"work":_ref(job.id),"expense":job.expense,"actor":draft.subject,"team":job.plan.team.duplicate(),"method":job.plan.method,"step":job.index,"from":ticket.start if moving else job.start,"to":at}
+	if not job.get("preparation",{}).is_empty():
+		draft.record.preparation = job.preparation.duplicate(true)
+		draft.record.preparation_payments = _final_preparation(job)
 	if ticket.data.has("paths"):
 		if at<=ticket.start: return {"result":{"status":"blocked"}}
 		var motion: Dictionary = Travel.move(_facts,ticket,at,draft,cut)
@@ -449,6 +496,12 @@ func prepare(ticket: Dictionary, at: int) -> Dictionary:
 		job.failure = {"step":job.index,"at":at,"reason":contribution.status}
 		return {"result":contribution}
 	draft.record.debit = contribution.cost
+	var worked_us: int = job.elapsed+at-job.start-_preparation_left(job)
+	if worked_us>0:
+		draft.record.practice_work = {"branch":practice_branch,"step":job.index,
+			"method":{"family":_family(),"model":job.plan.model,"method":job.plan.method,"version":job.plan.version},
+			"context":{"duty":job.plan.get("duty","")},"us":worked_us}
+		contribution.practice = true
 	for actor in job.plan.team:
 		var effort = _facts.begin(draft.key,actor,"work_contact",cut)
 		effort.feedback({"sensation":"effort","intensity":job.rule.steps[job.index].get("effort",1.0),
@@ -475,8 +528,18 @@ func settled(ticket: Dictionary, reply: Dictionary) -> void:
 	if outcome.has("moving"): return
 	if _service.has("confirm"): _service.confirm.call(outcome.emission,reply)
 	var watch := job.plan.has("protection") and job.index+1==job.rule.steps.size()
+	var practice: bool = outcome.get("practice",false)
+	var entry := {"effect":reply.effect,"step":job.index,"charge":outcome.cost,"practice":practice}
+	if practice and not practice_recorded.call(reply.effect):
+		_practice_pending.append(reply.effect.duplicate())
+	var selected: Dictionary = job.get("preparation",{})
+	if not selected.is_empty():
+		entry.preparation = selected
+		entry.preparation_payments = _final_preparation(job)
+		entry.finished = reply.at
 	_finish(job,outcome.cost,reply.effect,watch)
-	job.log.append({"effect":reply.effect,"step":job.index,"charge":outcome.cost})
+	job.log.append(entry)
+	_clear_preparation(job)
 	job.spent += outcome.cost
 	job.elapsed = 0
 	job.epoch = outcome.epoch
@@ -498,6 +561,13 @@ func settled(ticket: Dictionary, reply: Dictionary) -> void:
 	if job.index==job.rule.steps.size():
 		job.status = "completed"
 		_rights.stop.call(_ref(job.id))
+
+func _settle_practice(_point: Dictionary, _round: int) -> String:
+	for receipt in _practice_pending.duplicate():
+		if not practice_recorded.call(receipt):
+			return "E3/practice_receipt"
+		_practice_pending.erase(receipt)
+	return ""
 
 func handoffs(cut: Dictionary) -> Array:
 	var groups := []
@@ -568,6 +638,62 @@ func restore(state: Dictionary) -> bool:
 			if not _uses.recover.call(_token(job),_keys(job),job.get("lease",0)):
 				return false
 	return true
+
+func preparation_evidence(saved: Dictionary, point: Dictionary, verify: Callable, paid: Callable) -> bool:
+	for job in saved.jobs.values():
+		var work := _ref(job.id)
+		var used := {}
+		for past in job.log:
+			if not past.has("preparation"): continue
+			var record: Dictionary = past.preparation
+			if record.get("step")!=past.step or not verify.call(record,point):
+				return false
+			if not past.get("finished") is int or past.finished>point.at:
+				return false
+			if not _valid_preparation_payments(past.get("preparation_payments",[]),record,work,record.duration_us,past.finished,used,point,paid):
+				return false
+		var record: Dictionary = job.get("preparation",{})
+		if record.is_empty():
+			continue
+		if record.get("actor")!=job.operator or record.get("step")!=job.index or record.get("context")!={"duty":job.plan.get("duty","")}:
+			return false
+		var method: Dictionary = record.get("method",{})
+		if method.get("family")!=_family() or method.get("method")!=job.plan.method or method.get("model")!=job.plan.model or method.get("version")!=job.plan.version:
+			return false
+		if not verify.call(record,point):
+			return false
+		var prepared: int = job.get("prepared_us",0)
+		if prepared<0 or prepared>record.duration_us:
+			return false
+		var through: int = job.start if job.status=="working" else point.at
+		if not _valid_preparation_payments(job.get("preparation_payments",[]),record,work,prepared,through,used,point,paid):
+			return false
+		if job.status=="working":
+			var payment := {"expense":job.expense,"start":job.start,"us":record.duration_us-prepared}
+			if record.source.at>job.start or used.has(job.expense) or not _preparation_charge(point,work,record,payment,point.at,true,paid):
+				return false
+			if job.due-job.start!=job.rule.steps[job.index].duration-job.elapsed+payment.us:
+				return false
+	return true
+
+static func _valid_preparation_payments(payments: Array, record: Dictionary, work: String, expected: int, through: int, used: Dictionary, point: Dictionary, verify: Callable) -> bool:
+	var end: int = record.source.at
+	var credited := 0
+	for row in payments:
+		if not row is Dictionary or not row.get("expense") is String or not row.get("start") is int or not row.get("us") is int:
+			return false
+		if row.us<=0 or row.start<end or row.us>expected-credited or row.us>through-row.start or used.has(row.expense):
+			return false
+		if not _preparation_charge(point,work,record,row,through,false,verify):
+			return false
+		used[row.expense] = true
+		end = row.start+row.us
+		credited += row.us
+	return credited==expected
+
+static func _preparation_charge(point: Dictionary, work: String, record: Dictionary, payment: Dictionary, through: int, pending: bool, verify: Callable) -> bool:
+	return verify.call(point,{"preparation":payment,"pending":pending,"through":through,"method":record.method,"actor":record.actor,
+		"index":record.step,"id":work})
 
 func close() -> void:
 	_closed = true

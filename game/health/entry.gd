@@ -3,12 +3,12 @@ const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
 	return {"id":"H4","after":["E5"],
-		"needs":["E2.protection","E2.protection_receipt","E2.layer","G6.propagation","C2.deployment","C2.unresolved","G6.medical","E2.read",{"name":"E2.evidence","version":2},"E5.media_protection","H3.verify_loads","H2.verify_loads"],
+		"needs":["E2.amended_shares","E2.protection","E2.protection_receipt","E2.layer","G6.propagation","C2.deployment","C2.unresolved","G6.medical","E2.read",{"name":"E2.evidence","version":2},"E5.media_protection","H3.verify_loads","H2.verify_loads"],
 		"schema":schema,"history":service.history,"registrations":{"people":{"scope":_deployment.scope,"version":1,"seal":seal}},
 		"import_prior":import_prior,
 		"check":[{"source":"E2","version":1,"use":"exterior","fields":["loads"],"request":_exterior_request}],
 		"projections":{"flight_match":{"to":["H5"],"version":1,"fields":["direct"],"select":_flight_match}},
-		"give":{"protection_batch":[["E5"],protection_batch,2],
+		"give":{"consequences":[["D3"],consequences],"protection_batch":[["E5"],protection_batch,2],
 			"care":[["E3"],service.care_part],
 			"receipt":[["E2"],service.receipt],
 			"admission":[["C2"],admission],"people":[["E3"],people],"attendance":[["D4"],attendance,2],
@@ -100,3 +100,9 @@ func schema() -> Dictionary:
 
 func import_prior(saved: Dictionary, _versions: Dictionary, storage) -> Dictionary:
 	return preload("checkpoint.gd").empty_upgrade(saved,storage) if saved.versions.get("H4")==2 else saved
+
+func consequences(cut: Dictionary) -> Dictionary:
+	if stage!="paused" or not queue.public_boundary() or service.attendance(cut).has("error"): return {"error":"unsettled_bodies"}
+	var changes: Dictionary = take("E2.amended_shares",[cut])
+	if changes.has("error"): return changes
+	return {"rows":service.consequences(changes.rows)}

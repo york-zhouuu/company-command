@@ -65,6 +65,9 @@ func conditions(actor: String, point: Dictionary) -> Dictionary:
 		return {"status":"forbidden"}
 	return _access.conditions.call(actor,point)
 
+func conscious_at(actor: String, point: Dictionary) -> bool:
+	return _access.conditions.call(actor,point).get("awake",false)
+
 func windows(actor: String,start: Dictionary,end: Dictionary) -> Array:
 	if not _grants.has(actor) or start.seq<_grants[actor].seq: return []
 	return _access.windows.call(start,end)

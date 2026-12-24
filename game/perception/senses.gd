@@ -368,6 +368,8 @@ func _signal(reader, item: Dictionary, first: int, last: int, cut: Dictionary, r
 			var feature = data.examination[sign]
 			if feature is Dictionary and feature.get("value") is String and cue.level>=feature.get("minimum",_p.channels.body.detail):
 				_detail(cue,"finding",feature.value,"felt")
+				if sign=="unresponsive" and data.has("examined") and cue.has("action_trace"):
+					cue.action_trace.unresponsive = {"subject":data.examined,"finding":feature.value}
 	if sense=="sound" and cue.level>=_p.channels.sound.detail and data.has("sentence"):
 		var speech: Dictionary = data.sentence
 		if speech.get("version")==1 and speech.from==item.segment[0] and speech.to==item.segment[1]:

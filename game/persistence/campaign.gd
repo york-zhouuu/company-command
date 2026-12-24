@@ -10,6 +10,7 @@ var _directory := {}
 var _groups := {}
 var _opening := {}
 var _expected := {}
+var _preparation := {}
 var _basis := {}
 var _resume := false
 var _use := ""
@@ -112,6 +113,12 @@ func pin(request: Dictionary, address: Dictionary, definition: Dictionary, battl
 			elif restoring: return "missing_original_time"
 			_use = "campaign"
 		_: return "invalid_source"
+	if request.has("preparation"):
+		if _use!="campaign" or not request.preparation is Dictionary: return "wrong_preparation_scope"
+		var store = preload("preparation.gd")
+		var parent: String = store.root_key(definition,_point.end_us) if _point.parent=="" else _point.id
+		_preparation = store.read(parent,request.preparation)
+		if _preparation.is_empty(): return "missing_preparation"
 	return ""
 
 func purpose() -> String:
@@ -136,6 +143,7 @@ func source() -> Dictionary:
 	if _closed or not _opening.is_empty(): return {"error":"closed"}
 	if _point.is_empty(): return {}
 	var record := {"id":_point.setting,"end_us":_point.end_us,"initial":_point.parent==""}
+	if not _preparation.is_empty(): record.preparation = {"ref":_preparation.ref,"body":_preparation.body}
 	if not _expected.is_empty(): record.start_us = _expected.start
 	elif record.initial: record.start_us = _point.end_us
 	return record
@@ -157,11 +165,15 @@ func confirm(address: Dictionary, start_us := -1) -> String:
 		return "invalid_campaign_time"
 	_opening = {"kind":"campaign","campaign":_point.campaign,"point":_point.id,
 		"start":start_us}
+	if not _preparation.is_empty(): _opening.preparation = _preparation.ref.duplicate()
 	return ""
 
 func publish_root() -> String:
 	if _closed or _root==Root.NONE or _opening.get("kind")!="campaign": return "invalid_root"
-	if _root==Root.PRIVATE and Vault.block(_point.campaign,"initial",_point.initial).is_empty(): return "missing_initial_definition"
+	var content := Vault.block(_point.campaign,"initial",_point.initial)
+	if content.is_empty(): return "missing_initial_definition"
+	var registered := preload("preparation.gd").register(_point,content)
+	if registered!="": return "management_publication/"+registered
 	var issue := Vault.publish_root(_point,_root==Root.UNCONFIRMED)
 	if issue=="": _root = Root.NONE
 	elif issue=="root_unconfirmed": _root = Root.UNCONFIRMED

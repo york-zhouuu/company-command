@@ -33,7 +33,7 @@ func begin(receive: Callable, check: Callable, id: String, actor: String, channe
 	if action.is_empty():
 		return {"status":"unavailable"}
 	action.merge({"id":id,"actor":actor,"term":grant.term,
-		"channel":channel,"op":op,"start":cut.at,"seq":cut.seq,"due":cut.at + action.duration,"manual":manual})
+		"channel":channel,"op":op,"through":device.frontier(),"start":cut.at,"seq":cut.seq,"due":cut.at + action.duration,"manual":manual})
 	action.merge(extra)
 	var eligible_now := func(): return eligible(action,rule,cut.at) and check.call(action)
 	var receipt := func(granted: bool, generation: int):

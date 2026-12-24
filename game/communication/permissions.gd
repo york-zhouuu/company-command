@@ -6,7 +6,7 @@ const USES := {
 	"D3":["submit","retry","withdraw","delivery","returned"],
 	"D5":["submit","retry","withdraw","delivery","returned","sample"],
 	"B3":["notice","inspect","open","resume","stop","portions","reference","withdrawals","process"],
-	"C2":["appoint","rebind","deposit"],"E1":["subscribe","revoke"],
+	"C2":["rebind","deposit"],"E1":["subscribe","revoke"],
 	"X3":["process","result","cancel"]}
 var _service: WeakRef
 var _issuers: Dictionary

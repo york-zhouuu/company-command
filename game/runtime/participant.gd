@@ -81,6 +81,11 @@ func phase(next: String) -> void:
 func running() -> bool:
 	return stage == "running"
 
+# Used by owners whose authoritative stored fields did not change.
+# Capability revisions still cross the same restore boundary.
+func retained_fragments(own: Dictionary, receipt: Dictionary, _signed: bool) -> Dictionary:
+	return {"fragments":own,"proof":receipt}
+
 func opening_empty(_key: String, data: Dictionary) -> bool:
 	return data == parts[_key].capture()
 

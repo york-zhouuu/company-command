@@ -2,11 +2,17 @@ extends RefCounted
 # The product changes the whole reader/writer cohort together after P8.
 const WRITE_VERSION := 4
 
-# Each row names exactly the owners changed from one supported release.
-# All others must match the current manifest, including owners with converters.
+# The explicit edges first restore the pre-qualification cohort, then
+# publish certified qualifications on the checked candidate.
+const BEFORE_QUALIFICATIONS := ["C2","D1","E3","D5","B1","B3","D3","D4","E5"]
 const BEFORE_FLIGHT := ["H5"]
 const BEFORE_INFERENCE := ["B1","B3","X3","H5"]
-const PREDECESSORS := [BEFORE_FLIGHT,BEFORE_INFERENCE]
+const PREDECESSORS := [
+	[BEFORE_QUALIFICATIONS],
+	[BEFORE_FLIGHT,BEFORE_QUALIFICATIONS],
+	[BEFORE_INFERENCE,BEFORE_QUALIFICATIONS],
+]
+const UNSIGNED_PREDECESSOR := [BEFORE_INFERENCE,BEFORE_QUALIFICATIONS]
 
 ## Registration is checked before any participant receives a live port.
 const REGISTERS := {

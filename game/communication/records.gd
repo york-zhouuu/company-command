@@ -77,7 +77,7 @@ func accept(letter: Dictionary, actor: String, term: int, task: Dictionary, at: 
 		delivered[key] = doc.id
 	var doc: Dictionary = docs[delivered[key]]
 	if doc.parts.has(unit):
-		return {}
+		return doc
 	doc.parts[unit] = {"value":item.duplicate(true),"arrived":at,"term":term,
 		"recipient":actor,"attempt":task.attempt,"channel":task.channel}
 	return doc

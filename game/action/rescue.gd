@@ -115,7 +115,7 @@ func _input(op: String, id: String, revision: int, request: Dictionary, proof: D
 				var step := _step(action)
 				if plan.team==action.team and step.has("tool") and (not action.spent.has(action.index) or step.get("retain_tool",false)):
 					if plan.get("tools",{}).get(step.tool)!=action.plan.tools[step.tool]: return {"status":"changed_support"}
-	var outcome: String = _authority.submit.call("rescue",ref,revision,plan,choice,proof,role,op)
+	var outcome: String = _authority.submit.call("rescue",ref,revision,plan,choice,proof,role,op,-1)
 	if outcome!="recorded": return {"status":outcome}
 	if action.get("carrying",false) and version!=action.revision:
 		action.exchange = plan.duplicate(true)
@@ -364,7 +364,7 @@ func _receive(granted: bool, generation: int, action: Dictionary, quote: Diction
 	else: _schedule(action,"open",action.started)
 	return "accepted" if action.status=="working" else "returned"
 
-func _finish(action: Dictionary, success: bool, release := true, effect := []) -> void:
+func _finish(action: Dictionary, success: bool, release := true, effect := [], reason := "interrupted") -> void:
 	if action.has("expense"):
 		var actual := {}
 		var step := _step(action)
@@ -374,7 +374,9 @@ func _finish(action: Dictionary, success: bool, release := true, effect := []) -
 			actual[actor] = {"us":seconds,"charge":step.get("cost",0) if actor==action.operator and (action.get("charged",false) or (success and not action.spent.has(action.index))) else 0}
 		if step.has("tool"): actual[action.operator]["tool/"+step.tool] = actual[action.operator].charge
 		var paid: Array = action.spent.get(action.index,effect) if action.get("charged",false) else effect
-		if not cost.settle.call(action.expense,actual,paid): payment_issue = true
+		var event := {"operator":action.operator,"method":step.op}
+		if not success: event.interruption = reason
+		if not cost.settle.call(action.expense,actual,paid,event): payment_issue = true
 		action.erase("expense")
 		action.erase("charged")
 	action.erase("frozen")
@@ -435,7 +437,7 @@ func _stop(action: Dictionary, reason: String) -> void:
 		else:
 			action.elapsed = 0
 	if action.status!="arrived" and action.get("carrying",false) and reason in ["paused","interrupted"] and action.until>_facts.cursor().at and _eligible(action,_facts.cursor(),true):
-		_finish(action,false,false)
+		_finish(action,false,false,[],reason)
 		_return_seat(action)
 		_retain_support(action)
 		action.erase("latest")
@@ -445,7 +447,7 @@ func _stop(action: Dictionary, reason: String) -> void:
 	if action.get("carrying",false) or action.status=="holding":
 		_releases[_token(action)] = action.duplicate(true)
 		action.carrying = false
-	_finish(action,false)
+	_finish(action,false,true,[],reason)
 	_return_seat(action)
 	action.status = reason
 
@@ -569,6 +571,17 @@ func reservation_valid(job: Dictionary) -> bool:
 func payment_proven(request: Dictionary, cut: Dictionary) -> bool:
 	var action: Dictionary = _actions.get(request.id.trim_prefix("rescue/"),{})
 	if action.get("expense")!=request.attempt: return true
+	if action.status=="exchanging":
+		var exchange: Dictionary = request.transport
+		var duration: int = _catalog.methods[action.method].exchange_duration
+		var ticket: Dictionary = _clock.pending_work().get(action.ticket,{})
+		if action.ticket!=action.expense or ticket.get("start")!=action.exchange_start or ticket.get("due")!=action.exchange_end:
+			return false
+		if exchange.start!=action.exchange_start or action.exchange_end!=exchange.start+duration or action.exchange_end>exchange.until or not exchange.span.is_empty():
+			return false
+		var expected := {}
+		for actor in action.team+action.exchange.team: expected[actor] = duration
+		return exchange.durations==expected
 	if action.status!="working" or action.phase!="perform": return true
 	var step := _step(action)
 	if step.op not in ["move","load","unload"]: return true
@@ -657,11 +670,13 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	var step := _step(action)
 	var rule: Dictionary = _catalog.methods[action.method]
 	if action.status=="exchanging":
-		if not _can_exchange(action,point): return {"result":{"status":"interrupted"}}
+		if at!=action.exchange_end or job.start!=action.exchange_start or job.id!=action.expense or not _can_exchange(action,point):
+			return {"result":{"status":"interrupted"}}
 		var handoff = _facts.begin(job.id,action.patient,"change_bearers",point)
 		if not _support_roots(action,point,action.exchange.team,handoff): return {"result":{"status":"interrupted"}}
 		handoff.set_fact(action.patient,"carriers",action.exchange.team)
-		handoff.record = {"old":action.team,"new":action.exchange.team,"from":job.start,"to":at}
+		handoff.record = {"work":"rescue/"+action.id,"step":action.index,"expense":action.expense,
+			"patient":action.patient,"method":action.method,"old":action.team,"new":action.exchange.team,"from":job.start,"to":at}
 		return {"group":handoff}
 	if not _eligible(action,point):
 		return {"result":{"status":"interrupted"}}
@@ -731,6 +746,7 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 		cue.intensity = cue.get("intensity",1.0)
 		if not signs.is_empty() and actor==action.plan.get("examiner",action.team.front()):
 			cue.examination = signs
+			cue.examined = action.plan.patient
 		feedback.feedback(cue,at)
 		if feedback!=draft:
 			draft.include(feedback)
@@ -801,7 +817,7 @@ func settled(job: Dictionary, reply: Dictionary) -> void:
 	var action: Dictionary = _actions[job.data.id]
 	if action.status=="exchanging":
 		action.erase("ticket")
-		_end_exchange(action,reply.status=="applied")
+		_end_exchange(action,reply.status=="applied",reply.get("effect",[]))
 		return
 	var step := _step(action)
 	if reply.status!="applied":
@@ -1015,11 +1031,11 @@ func _take_exchange(granted: bool, generation: int, action: Dictionary, quote: D
 	action.status = "exchanging"
 	return "accepted"
 
-func _end_exchange(action: Dictionary, success: bool) -> void:
+func _end_exchange(action: Dictionary, success: bool, effect := []) -> void:
 	var elapsed: int = _facts.cursor().at-action.exchange_start
 	var actual := {}
 	for actor in action.team+action.exchange.team: actual[actor] = {"us":elapsed}
-	cost.settle.call(action.expense,actual)
+	cost.settle.call(action.expense,actual,effect)
 	action.erase("expense")
 	if success:
 		_return_seat(action)

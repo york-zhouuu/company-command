@@ -94,6 +94,9 @@ static func receipt(book: Dictionary, s: Dictionary, packet: Dictionary, args: D
 		return {"status":"invalid_basis"}
 	var receipt := {"id":Vault.identity(),"package":packet.view.package,"owner":Materials.key(s),
 		"role":s.role,"claim":args.get("claim",""),"outcome":outcome,"at":now,"refs":refs.duplicate(),"generation":s.generation}
+	if s.role=="A2":
+		receipt.materials = packet.versions.duplicate(true)
+		receipt.term = s.term
 	book.receipts.append(receipt)
 	return {"status":"accepted","receipt":receipt.id}
 
@@ -115,13 +118,12 @@ static func interpret(book: Dictionary, s: Dictionary, packet: Dictionary, args:
 		return receipt_data
 	data.receipt = receipt_data.receipt
 	var id := Experience.add(book,"interpretation",data,now,catalog,refs)
+	if refs.all(func(ref): return book.rows[ref].term==s.term and not book.rows[ref].restricted and book.rows[ref].kind in ["B1","B2","C2"]):
+		journal.append(Journal.address(s.actor,s.term,"D1","handled"),now,
+			{"stance":data.stance,"understanding":id,"basis":refs.duplicate(),"at":now,"receipt":data.receipt})
 	for ref in refs:
 		var basis: Dictionary = book.rows[ref]
 		var raw: Dictionary = basis.raw
-		if basis.kind == "B1" and raw.has("order") and basis.term == s.term and not basis.restricted:
-			var handled := {"order":raw.order,"version":raw.version,"part":raw.part,"gaps":raw.gaps,
-				"stance":data.stance,"understanding":id,"basis":ref,"at":now}
-			journal.append(Journal.address(s.actor,s.term,"D1","handled"),now,handled)
 		if args.get("meaning") not in ["support","pressure"] or basis.kind not in ["B1","B2","C2"]:
 			continue
 		var cause: String = basis.family

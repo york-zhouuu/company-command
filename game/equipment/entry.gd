@@ -2,8 +2,8 @@ extends "../runtime/participant.gd"
 const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
-	return {"id":"E5","after":["B2","H2","C2"],
-		"needs":["C2.not_deployed","E3.defense_step","G3.track_measure","E2.protection","E2.release_at","D1.action_proof","E2.layer","D1.backup","G6.propagation","G6.device_coverage","E1.address","E2.read",{"name":"E2.evidence","version":2},"C2.roster","G3.reach","G3.device",{"name":"H4.protection_batch","version":2},"E3.vehicle_inputs","H3.verify_loads","H2.verify_loads"],
+	return {"id":"E5","version":2,"upgrade":{"prior":1,"call":retained_fragments},"after":["B2","H2","C2"],
+		"needs":["C2.not_deployed","E3.defense_step","G3.track_measure","E2.protection","E2.release_at","D1.action_proof","E2.layer","D1.backup","G6.propagation","G6.device_coverage","E1.address","E2.read",{"name":"E2.evidence","version":2},{"name":"C2.roster","version":2},"G3.reach","G3.device",{"name":"H4.protection_batch","version":2},"E3.vehicle_inputs","H3.verify_loads","H2.verify_loads"],
 		"schema":schema,"registrations":{"equipment":{"version":1,"seal":seal,"scope":_scope}},"deploy_after":["C2"],
 		"import_prior":import_prior,
 		"check":[{"source":"E3","use":"watches","version":1,"fields":["watches"],"request":_exterior_request},{"source":"E2","version":1,"use":"exterior","fields":["loads"],"request":_exterior_request}],

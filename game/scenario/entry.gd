@@ -6,7 +6,7 @@ func manifest() -> Dictionary:
 		"needs":["E2.read"],
 		"schema":schema,
 		"give":{"departure":[["C2"],departure],
-			"opening":[["C2","G6","D4","H3","B4","E3","E4","E2"],opening,1,true],
+			"opening":[["C2","G6","D3","D4","H3","B4","E3","E4","E2"],opening,1,true],
 			"address":[["H1","C2","E5","H3","D4"],address,1,true],
 			"layout":[["H1"],layout],
 			"environment":[["G2"],_climate]}}
@@ -60,6 +60,7 @@ func begin(content: Dictionary, storage) -> String:
 	_extraction.seed = original.seed
 	_formation = preload("../resources/formation_catalog.gd").freeze(content,_extraction.side,source.get("initial",true))
 	if _formation.has("error"): return _formation.error
+	if source.has("preparation"): _formation.preparation = source.preparation.duplicate(true)
 	for allegiance in _formation.sides.values():
 		if allegiance!=_extraction.side and not _extraction.other_zones.has(allegiance):
 			return "missing_extraction_zone/"+allegiance
@@ -85,10 +86,18 @@ func proof(_saved: Dictionary) -> Dictionary:
 
 func opening(caller: String) -> Dictionary:
 	if caller=="C2": return _formation.duplicate(true)
+	if caller=="E2":
+		return {"zones":_extraction.zones.duplicate(),"side":_extraction.side,
+			"declared_people":_formation.actors.keys()}
+	if caller=="D3":
+		var zones: Dictionary = _extraction.other_zones.duplicate(true)
+		zones[_extraction.side] = _extraction.zones.duplicate()
+		return {"side":_extraction.side,"zones_by_side":zones}
 	if caller == "G6":
 		return {"propagation":_scenario.get("propagation",{}),"seat":_scenario.get("player_post",""),"map":_scenario.get("public_map",{}).duplicate(true),
 			"stations":_scenario.get("command_stations",[]).duplicate(true),
-			"missions":_tasks.get("initial",[]).duplicate(true),"objectives":_objectives.get("objectives",[]).duplicate(true)}
+			"missions":_tasks.get("initial",[]).duplicate(true),"objectives":_objectives.get("objectives",[]).duplicate(true),
+			"deployment_sides":_formation.sides.duplicate(true),"actors":_formation.actors.duplicate()}
 	if caller=="D4":
 		var rules := _extraction.duplicate(true)
 		rules.erase("other_zones")
