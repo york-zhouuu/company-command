@@ -84,7 +84,6 @@
 ## Migration Plan
 
 1. 先用[样例](dossier-example.md)在无战场环境完成目录、存档、比较和追溯，固定三个交换接口的样本。
-2. 接入[Frontline 战场接入层](../build-frontline-battlefield-integration/design.md)的人物绑定与结算，用无排名、无旧 AI 的两场样例验证。旧战报可只读查看，缺少可信映射时禁止自动并档。
 3. 与[班长自主查阅](../build-battle-personnel-agents/design.md)联调。切回原版时停止新出勤，保留已确认账目和待交批次，按版本恢复并核对回执。
 
 ## Open Questions

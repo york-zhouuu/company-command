@@ -1,7 +1,0 @@
-Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
-
-global changes=20 immediate_old=20 synced_correct=20
-global closure cases=10 old_route_unavailable_after_sync=10
-closed=true old_reaches=true current_reaches=false old_again=true updated_reaches=false
-closed=false old_reaches=false current_reaches=true old_again=false updated_reaches=true
-per_query cases=20 separated=20 same_map_version=true

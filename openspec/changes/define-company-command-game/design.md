@@ -38,7 +38,7 @@
 
 本提案建议从单机模块化核心起步，模型后端可独立进程。六个领域是业务所有权。过早拆成六个服务会给同一战斗步引入无益的网络等待。需要多人时由战斗主机写入世界状态，各席位按权限复制视图。经营系统只能消费已确认战果，交易或外部网络延迟不会暂停正在运行的战场。
 
-其中有两个可以独立验证的产品。跨场的[个人履历](../build-personnel-dossiers/design.md)维护人物、专业证据、组织任命史、自述与评价。场内的[战斗人员 Agent](../build-battle-personnel-agents/design.md)掌握本人和职务的记忆，按需查阅、判断和提议。[Frontline 战场接入层](../build-frontline-battlefield-integration/design.md)负责生成人物实体、确认命令和动作、交回全员事实。三个模块可以共用一套本地存档与游戏进程。
+其中有两个可以独立验证的产品。跨场的[个人履历](../build-personnel-dossiers/design.md)维护人物、专业证据、组织任命史、自述与评价。场内的[战斗人员 Agent](../build-battle-personnel-agents/design.md)掌握本人和职务的记忆，按需查阅、判断和提议。
 
 ### 3. 把人、职务、决策上下文和模型分开
 
