@@ -51,17 +51,30 @@ func _approve(owner: String, q: Dictionary, use: String) -> Dictionary:
 	if not grant.get("side") is String or grant.side == "" or not grant.get("until") is int or not Deadlines.before(now,grant.until):
 		return {}
 	if grant.get("local") != true or not grant.get("version") is int: return {}
-	return {"side":grant.side,"until":grant.until,"version":grant.version,"retain":grant.get("retain")==true}
+	var approved := {"side":grant.side,"until":grant.until,"version":grant.version,"retain":grant.get("retain")==true}
+	if not q.has("operation"): approved.continuity = grant.get("continuity")==true
+	return approved
 
 func _expired(q: Dictionary) -> bool:
 	if q.deadline.is_empty(): return false
 	if q.deadline.inclusive: return not Deadlines.through(now,q.deadline.at)
 	return not Deadlines.before(now,q.deadline.at)
 
+# Compare mandatory authority first. Only a matching approval can
+# narrow the optional history rights already attached to this work.
+static func _same_scope(original: Dictionary, renewal: Dictionary) -> bool:
+	if renewal.is_empty(): return false
+	var allow_detail: bool = renewal.retain
+	renewal.retain = original.retain
+	if original!=renewal: return false
+	if not allow_detail: original.retain = false
+	return true
+
 func _permitted(job: Dictionary, use: String) -> bool:
 	if not _active() or _expired(job.q): return false
 	var grant := _approve(job.owner,job.q,use)
-	return not grant.is_empty() and grant == job.grant
+	if job.has("purpose"): return grant==job.grant
+	return _same_scope(job.grant,grant)
 
 func authorize(proof: Dictionary) -> Dictionary:
 	return materials.authorize(proof) if _active() else {}
@@ -88,7 +101,7 @@ func _parent(q: Dictionary, last: Dictionary, thread: String, owner: String, gra
 	for old in jobs.values():
 		if old.thread != thread or old.q.generation != q.generation: continue
 		if old.q.package == q.package or old.get("receipt") == q.feedback.receipt: return false
-	return _approve(owner,q,"tool_receipt") == grant
+	return _same_scope(grant,_approve(owner,q,"tool_receipt"))
 
 func submit(kind: String, request: Dictionary, owner: String) -> Dictionary:
 	if _submitting: return {"status":"busy"}
@@ -108,9 +121,14 @@ func _submit(kind: String, request: Dictionary, owner: String) -> Dictionary:
 	var key := JSON.stringify([thread,q.generation,q.turn])
 	if jobs.has(key):
 		var previous: Dictionary = jobs[key]
-		if previous.digest != _digest(q) or previous.grant != grant: return {"status":"conflict"}
+		if previous.digest != _digest(q) or not _same_scope(previous.grant,grant): return {"status":"conflict"}
 		return {"status":previous.get("reason",previous.state),"ref":previous.ref,"key":key}
 	var last: Dictionary = jobs.get(_latest.get(thread,""),{})
+	if not grant.continuity: return {"status":"continuity_required"}
+	var check := {"owner":owner,"q":q,"grant":grant}
+	var scope: Dictionary = materials.view(check,"recheck")
+	if scope.is_empty(): return {"status":"invalid_material"}
+	if not permits_result(kind,scope): return {"status":"continuity_required"}
 	if last.is_empty() and q.turn != 0: return {"status":"missing_parent"}
 	if not last.is_empty():
 		if q.generation < last.q.generation: return {"status":"obsolete"}
@@ -118,13 +136,14 @@ func _submit(kind: String, request: Dictionary, owner: String) -> Dictionary:
 			if not _parent(q,last,thread,owner,grant):
 				return {"status":"wrong_parent"}
 		else:
-			if q.turn != 0 or _approve(owner,q,"replace") != grant: return {"status":"replacement_forbidden"}
+			if q.turn != 0 or not _same_scope(grant,_approve(owner,q,"replace")): return {"status":"replacement_forbidden"}
 			close_job(last,"superseded")
 	var entry = _entry.get_ref()
 	sequence += 1
 	var job := {"owner":owner,"kind":kind,"grant":grant,"thread":thread,"key":key,"q":q,"ref":Id.identity(),
 		"state":"queued","attempt":Id.identity(),"segment":0,"order":sequence,"entered":now,
 		"run":entry.run,"branch":entry.branch,"answer":{},"noticed":false,"received":false}
+	job.scope = scope
 	job.subject = JSON.stringify([owner,q.actor,q.term,q.post,q.purpose,q.work])
 	job.digest = _digest(q)
 	if q.has("feedback"): job.receipt = q.feedback.receipt
@@ -192,6 +211,7 @@ func close_job(job: Dictionary, reason: String) -> void:
 	job.answer = {}
 	job.noticed = false
 	if not job.has("purpose") and reason in ["lost","expired","superseded"]:
+		if job.has("delivery"): job.prior_delivery = job.delivery
 		job.delivery = Id.identity()
 		notify(job)
 
@@ -229,18 +249,32 @@ func reply(action: String, data: Dictionary, owner: String) -> Dictionary:
 	if action == "take":
 		job.received = true
 		job.taken_at = now
-		return {"status":"ok","answer":job.answer.duplicate(true)}
-	if action == "confirm" and job.received:
-		job.confirmed_at = now
-		if job.answer.get("intent",{}).get("kind") == "tool":
-			job.tool = _digest(job.answer.intent)
-			job.confirmed_at = now
-		close_job(job,"confirmed")
-		return {"status":"confirmed"}
-	return {"status":"invalid_request"}
+		if not job.has("answer_digest"): job.answer_digest = delivery_digest(job)
+		return {"status":"ok","answer":job.answer.duplicate(true),"answer_digest":job.answer_digest}
+	if not job.received: return {"status":"invalid_request"}
+	var handoff = data.get("handoff")
+	if not Protocol._text(handoff) or not _has_handoff(job,handoff):
+		return {"status":"handoff_required"}
+	if job.state!="ready" or job.delivery!=data.delivery: return {"status":"obsolete"}
+	job.handoff = handoff
+	job.confirmed_at = now
+	if job.answer.get("intent",{}).get("kind")=="tool": job.tool = _digest(job.answer.intent)
+	close_job(job,"confirmed")
+	return {"status":"confirmed"}
+
+static func delivery_digest(job: Dictionary) -> String:
+	return _digest([job.key,job.ref,job.attempt,job.delivery,job.digest,job.answer])
+
+func _has_handoff(job: Dictionary, handoff: String) -> bool:
+	var entry = _entry.get_ref()
+	var receipt := {"run":entry.run,"branch":entry.branch,"operation":"handoff","key":job.key,
+		"ref":job.ref,"attempt":job.attempt,"delivery":job.delivery,"handoff":handoff}
+	var proof = entry.approvals[job.owner].call(receipt.duplicate(true))
+	receipt.answer_digest = job.answer_digest
+	return proof is Dictionary and proof==receipt
 
 func notify(job: Dictionary) -> void:
-	if job.has("purpose"): return
+	if job.has("purpose") or not _entry.get_ref().accepting(): return
 	if job.state not in ["ready","lost","expired","superseded"] or job.noticed or not _bound(job.owner) or not _active(): return
 	if job.state == "ready" and _context(job,"notify").is_empty():
 		close_job(job,"lost")
@@ -253,6 +287,7 @@ func notify(job: Dictionary) -> void:
 	if accepted != true and job.state == state: job.noticed = false
 
 func material(job: Dictionary, index: int) -> Dictionary:
+	if job.q.has("request_digest"): return {}
 	var view := _context(job,"dispatch")
 	if view.is_empty(): return {}
 	var row := {"attempt":job.attempt,"segment":job.segment,"row":index}
@@ -277,7 +312,7 @@ func deliver(job: Dictionary, event: Dictionary) -> void:
 		close_job(job,"confirmed" if job.adopted else "rejected")
 		return
 	if event.status == "complete":
-		job.answer = Protocol.parse(job.kind,event,job.q)
+		job.answer = event.sealed if event.has("sealed") else Protocol.parse(job.kind,event,job.q)
 	else:
 		job.answer = {"status":event.get("reason","invalid_result")}
 	job.delivery = Id.identity()
@@ -306,7 +341,7 @@ func revoke_operation(operation: String, status := "revoked") -> void:
 	close_job(job,"lost")
 
 func device_event(action: String, guard: Dictionary) -> String:
-	if not _active():
+	if not _entry.get_ref().accepting():
 		deferred_device = true
 		return "deferred"
 	if action=="withdraw":
@@ -393,13 +428,17 @@ func review_active() -> void:
 		if job.state in FINAL: continue
 		if _context(job,"recheck").is_empty(): close_job(job,"lost")
 
-func retain(job: Dictionary) -> bool:
-	return job.grant.get("retain",false) and job.get("scope",{}).get("retain",false) and not job.has("purpose")
+static func permits_result(kind: String, scope: Dictionary) -> bool:
+	return scope.get("continuity")==true and (kind=="choose" or scope.get("text_result")==true)
+
+static func detail(job: Dictionary) -> bool:
+	return not job.has("purpose") and job.grant.get("retain")==true and job.get("scope",{}).get("retain")==true
 
 static func keep_progress(job: Dictionary) -> bool:
-	if not job.grant.get("retain",false): return false
-	if job.get("purpose")=="organize": return job.get("scope",{}).get("order_allowed",false)
-	return not job.has("purpose") and job.get("scope",{}).get("retain",false)
+	if job.state in FINAL: return false
+	if job.has("purpose"):
+		return job.purpose=="organize" and job.grant.get("retain")==true and job.get("scope",{}).get("order_allowed")==true
+	return job.grant.get("continuity")==true and permits_result(job.kind,job.get("scope",{}))
 
 func restart_attempt(job: Dictionary) -> void:
 	job.queued_at = now

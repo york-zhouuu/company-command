@@ -49,7 +49,7 @@ func view(job: Dictionary, use: String) -> Dictionary:
 	if scope.get("status")!="current" or not scope.local or scope.version!=job.q.version: return {}
 	if job.has("claim") and (scope.get("claim")!=job.claim or scope.get("phase")!="claimed"): return {}
 	if job.has("scope") and scope!=job.scope: return {}
-	if use=="recheck": return scope
+	if use=="recheck" or job.q.has("request_digest"): return scope
 	var packet := memory(job,"context")
 	if packet.get("complete")!=true or packet.get("more")!=[] or not packet.get("items") is Array or not packet.get("text") is String: return {}
 	if packet.get("status")!="ok" or packet.get("package")!=job.q.package or packet.get("version")!=job.q.version: return {}
@@ -93,14 +93,20 @@ func confirm(page: Dictionary) -> bool:
 	_close()
 	return answer.get("status")=="accepted"
 
-func record(job: Dictionary, event: Dictionary, evidence: Dictionary) -> bool:
+static func covered_refs(job: Dictionary, event: Dictionary):
 	var offsets = event.get("covered",[])
+	if not offsets is Array: return null
 	var refs := []
+	for n in offsets:
+		if not job.has("scope") or not n is float and not n is int or int(n)!=n or n<0 or n>=job.scope.refs.size(): return null
+		refs.append(job.scope.refs[int(n)])
+	return refs
+
+func record(job: Dictionary, event: Dictionary, evidence: Dictionary) -> bool:
+	var refs = []
 	if evidence.input_status=="proved":
-		if not offsets is Array: return false
-		for n in offsets:
-			if not job.has("scope") or not n is float and not n is int or int(n)!=n or n<0 or n>=job.scope.refs.size(): return false
-			refs.append(job.scope.refs[int(n)])
+		refs = covered_refs(job,event)
+		if refs==null: return false
 		if event.get("full",false): job.full = true
 	evidence.refs = refs
 	if not job.has("input"): return job.get("purpose")=="process" or evidence.input_status!="proved"

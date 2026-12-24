@@ -1,10 +1,12 @@
 extends RefCounted
-## X3/1. A checkpoint carries causal progress, never a process, callback,
+## X3/2. A checkpoint carries causal progress, never a process, callback,
 ## live equipment credential, model cache or wall-clock timestamp.
 const Work = preload("work.gd")
 const Timeline = preload("timeline.gd")
 const Capacity = preload("capacity.gd")
-const FORMAT := "X3/1"
+const Continuity = preload("continuity.gd")
+const Protocol = preload("protocol.gd")
+const FORMAT := "X3/2"
 var _entry: WeakRef
 var _frozen := {}
 var _proof := {}
@@ -14,8 +16,24 @@ func _init(entry) -> void:
 	_entry = weakref(entry)
 
 static func prior(point: Dictionary, battle: String, branch: String) -> Dictionary:
-	var state := {"format":FORMAT,"origin":"no_prior_inference","point":point,"battle":battle,"branch":branch}
+	var state := {"format":"X3/1","origin":"no_prior_inference","point":point,"battle":battle,"branch":branch}
 	return {"fragments":{"X3":state},"proof":summary(state)}
+
+static func upgrade(own: Dictionary, receipt: Dictionary, _signed: bool) -> Dictionary:
+	if own.size()!=1 or not own.get("X3") is Dictionary: return {}
+	var state: Dictionary = own.X3
+	if state.get("format")!="X3/1" or not state.has_all(["point","battle","branch"]): return {}
+	if state.has("origin"):
+		if state!=prior(state.point,state.battle,state.branch).fragments.X3: return {}
+	elif not state.get("jobs") is Dictionary or not state.get("records") is Array: return {}
+	for job in state.get("jobs",{}).values():
+		if not job is Dictionary or not job.has_all(["key","owner","ref","attempt","state","received","q"]): return {}
+		if not job.q is Dictionary or not job.q.has_all(["generation","turn"]): return {}
+	if summary(state)!=receipt: return {}
+	for job in state.get("jobs",{}).values():
+		if not Continuity.from_v1(job): return {}
+	state.format = FORMAT
+	return {"fragments":own,"proof":summary(state)}
 
 static func _account(job: Dictionary, offered: Dictionary, claims: Dictionary) -> bool:
 	var closed: bool = job.state in Work.FINAL
@@ -47,6 +65,9 @@ static func summary(state: Dictionary) -> Dictionary:
 			"generation":job.q.generation,"turn":job.q.turn,"received":job.received,"confirmed":job.get("confirmed_at",-1)}
 		if job.has("purpose"): record.purpose = job.purpose
 		if job.has("delivery"): record.delivery = job.delivery
+		if state.format==FORMAT:
+			for field in ["handoff","prior_delivery","answer_digest","legacy_confirmed","legacy_ended","legacy_gap"]:
+				if job.has(field): record[field] = job[field]
 		rows[job.key] = record
 	return {"work":rows,"point":state.point,"release":state.get("bundle",{}),
 		"progress":Work._digest(state),"events":state.get("records",[]).size()}
@@ -67,37 +88,64 @@ static func _valid_order(job: Dictionary, result: Dictionary) -> bool:
 	var refs: Array = job.scope.refs
 	return parsed.order.size()==refs.size() and refs.all(func(id): return id in parsed.order)
 
-static func _restrict(job: Dictionary, row: Dictionary, answer: Dictionary) -> void:
-	if job.keep and not job.has("purpose"): return
+# A sealed answer is internal to a saved row. Its release still goes
+# through the original usage proof, clock tickets and caller approval.
+static func _restrict(job: Dictionary, row: Dictionary, result: Dictionary) -> void:
+	if job.keep and Work.detail(job): return
 	row.erase("input")
-	if answer.is_empty(): return
-	var keep_order: bool = job.keep and job.purpose=="organize" and answer.status=="complete"
-	var order = answer.parsed.order if keep_order and _valid_order(job,answer) else null
-	Timeline._redact(answer)
-	if order!=null: answer.parsed = {"order":order}
-	elif keep_order:
-		answer.status = "failed"
-		answer.reason = "invalid_order"
+	if result.is_empty(): return
+	if job.keep and not job.has("purpose"):
+		var sealed := {}
+		if result.status=="complete":
+			sealed = result.sealed if result.has("sealed") else Protocol.parse(job.kind,result,job.q)
+		if result.status!="segment": Continuity.compact(job)
+		Timeline._redact(result)
+		if not sealed.is_empty(): result.sealed = sealed
+		return
+	var sort_only: bool = job.keep and job.purpose=="organize" and result.status=="complete"
+	var order = result.parsed.order if sort_only and _valid_order(job,result) else null
+	Timeline._redact(result)
+	if order!=null: result.parsed = {"order":order}
+	elif sort_only:
+		result.status = "failed"
+		result.reason = "invalid_order"
 
-static func _allowed(job: Dictionary, row: Dictionary, answer: Dictionary) -> bool:
-	if job.keep and not job.has("purpose"): return answer.get("status")!="complete" or answer.has("raw")
+static func _allowed(job: Dictionary, row: Dictionary, result: Dictionary) -> bool:
+	if not result.is_empty() and result.get("status") not in ["complete","failed","segment"]: return false
+	if job.keep and not job.has("purpose") and job.state=="inflight":
+		var settled: bool = result.get("status") in ["complete","failed"]
+		if job.q.has("request_digest")!=(settled and not Work.detail(job)): return false
+	if job.keep and Work.detail(job):
+		if result.has("sealed"): return false
+		if result.get("status")!="complete": return true
+		if job.kind=="choose": return result.get("raw") is Array
+		return result.get("raw") is String and result.has("parsed")
 	if row.has("input"): return false
 	for field in ["raw","consumed","generated"]:
-		if answer.has(field): return false
-	if job.keep and answer.get("status")=="complete": return _valid_order(job,answer)
-	return not answer.has("parsed")
+		if result.has(field): return false
+	if result.has("sealed"):
+		return job.keep and not job.has("purpose") and result.get("status")=="complete" and not result.has("parsed") and result.sealed is Dictionary and Continuity.valid_result(job,result.sealed)
+	if job.keep and result.get("status")=="complete":
+		return job.get("purpose")=="organize" and _valid_order(job,result)
+	return not result.has("parsed")
 
 static func _batch(batch: Dictionary, jobs: Dictionary) -> Dictionary:
 	if not batch.get("sent",false): return {}
 	var saved := batch.duplicate(true)
-	for field in ["start","written"]: saved.erase(field)
+	saved.erase("start")
+	saved.erase("written")
 	if saved.has("event"):
-		saved.event.erase("arrival")
-		saved.event.erase("memory")
-		saved.event.shortfall = batch.event.get("memory",{}).has("shortfall")
+		var event: Dictionary = saved.event
+		event.shortfall = event.get("memory",{}).has("shortfall")
+		event.erase("arrival")
+		event.erase("memory")
 	for i in saved.keys_order.size():
-		_restrict(jobs[saved.keys_order[i]],saved.rows[i],saved.event.rows[i] if saved.has("event") else {})
+		var result: Dictionary = saved.event.rows[i] if saved.has("event") else {}
+		_restrict(jobs[saved.keys_order[i]],saved.rows[i],result)
 	return saved
+
+func open_for_requests() -> bool:
+	return _frozen.is_empty() and not _resuming
 
 func capture() -> Dictionary:
 	var entry = _entry.get_ref()
@@ -117,16 +165,7 @@ func capture() -> Dictionary:
 	var point: Dictionary = entry.queue.stamp()
 	if not timing._due.is_empty() or not timing._ending.is_empty() or point.get("at")!=work.now: return {"error":"unsettled_inference"}
 	var jobs: Dictionary = work.jobs.duplicate(true)
-	for job in jobs.values():
-		job.keep = Work.keep_progress(job) and job.state not in Work.FINAL
-		if job.keep: continue
-		if job.state not in Work.FINAL:
-			job.stop = "no_retention_grant"
-			job.answer = {}
-			var narrow := {}
-			for field in ["actor","term","post","purpose","work","generation","turn","package","version","deadline","operation"]:
-				if job.q.has(field): narrow[field] = job.q[field]
-			job.q = narrow
+	for job in jobs.values(): Continuity.capture_job(job)
 	var holds: Dictionary = timing._holds.duplicate(true)
 	for row in holds.values():
 		_restrict(jobs[row.key],row,row.result)
@@ -151,7 +190,8 @@ func restore(state: Dictionary) -> bool:
 	if state.get("format")!=FORMAT or state.get("battle")!=entry.battle or state.get("branch")!=entry.source_branch or state.get("point")!=entry.queue.stamp(): return false
 	_frozen = state.duplicate(true)
 	entry._work.now = state.point.at
-	if state.get("origin")=="no_prior_inference": return state==prior(state.point,entry.battle,entry.source_branch).fragments.X3
+	if state.has("origin"):
+		return state=={"format":FORMAT,"origin":"no_prior_inference","battle":entry.battle,"branch":entry.source_branch,"point":entry.queue.stamp()}
 	if state.get("protocol")!=1 or not state.get("bundle") is Dictionary or not state.bundle.has_all(["id","version"]): return false
 	for key in ["jobs","latest","current","tickets","past","holds","active","late","interrupted","capacity","receipt"]:
 		if not state.get(key) is Dictionary: return false
@@ -182,9 +222,13 @@ func _tickets(state: Dictionary, cut: Dictionary) -> bool:
 		if edge.at<=cut.at or not job.has("end") or expected.has(job.end): return false
 		expected[job.end] = ["expiry",job.key,edge.at]
 	for row in state.get("holds",{}).values():
-		if row.eligible<=cut.at or row.remaining!=row.eligible-cut.at: return false
+		if not row.get("result") is Dictionary or not row.get("index") is int or row.index<0 or row.index>=row.width: return false
+		if row.result.get("row")!=row.index or row.eligible<=cut.at or row.remaining!=row.eligible-cut.at: return false
+		if not row.result.get("count") is int or row.result.count<0 or row.get("consumed")!=(row.result.count>0): return false
 		var job: Dictionary = state.jobs.get(row.key,{})
 		if job.is_empty() or row.result.attempt!=job.attempt or row.result.segment!=job.segment: return false
+		if not row.get("sent") is int or row.sent!=job.get("dispatched") or row.entered!=job.entered: return false
+		if not row.get("late") is bool or not row.get("elapsed") is int or row.elapsed<0: return false
 		if row.eligible!=maxi(row.arrival,row.sent+row.elapsed) or row.get("proved",false): return false
 		if row.id!=JSON.stringify([row.result.attempt,int(row.result.segment),row.index]): return false
 	var triggers := {}
@@ -224,7 +268,7 @@ func _tickets(state: Dictionary, cut: Dictionary) -> bool:
 	if fault_count!=int(state.get("reported",false) and state.get("effective","")==""): return false
 	return timeouts.is_empty() and expected.is_empty() and entry.queue.matches_work("X3",claims)
 
-func _corresponds(state: Dictionary, inputs: Dictionary) -> bool:
+func _corresponds(state: Dictionary, inputs: Dictionary, cut: Dictionary) -> bool:
 	var offered: Dictionary = inputs.B1.device.duplicate(true)
 	var claims: Dictionary = inputs.B3.processing.claims.duplicate(true)
 	var used: Dictionary = inputs.B3.processing.inputs.duplicate(true)
@@ -240,31 +284,59 @@ func _corresponds(state: Dictionary, inputs: Dictionary) -> bool:
 			"count":event.get("count",0),"refs":event.get("refs",[])}
 	var active := {}
 	var rows := {}
-	for batch in state.get("pending",[])+[state.get("active",{})]:
-		if batch.is_empty(): continue
+	var inbound: Array = state.get("pending",[])
+	for position in range(inbound.size()+1):
+		var arrived := position<inbound.size()
+		var batch: Dictionary = inbound[position] if arrived else state.get("active",{})
+		if not arrived and batch.is_empty(): continue
+		if batch.get("sent")!=true or arrived!=batch.has("event") or not batch.get("at") is int: return false
+		if not batch.get("rows") is Array or batch.rows.is_empty() or not batch.has_all(["keys_order","model","charges","run","branch"]): return false
 		if batch.rows.size()!=batch.keys_order.size() or batch.charges.size()!=batch.rows.size(): return false
-		if batch.has("event") and batch.event.rows.size()!=batch.rows.size(): return false
+		if arrived:
+			if not batch.event is Dictionary: return false
+			var event: Dictionary = batch.event
+			if event.get("run")!=batch.run or event.get("batch")!=batch.id or event.get("model")!=batch.model: return false
+			if not event.get("rows") is Array or event.rows.size()!=batch.rows.size() or not event.get("shortfall") is bool: return false
+			if typeof(event.get("elapsed")) not in [TYPE_INT,TYPE_FLOAT] or event.elapsed<0 or int(event.elapsed)!=event.elapsed: return false
 		for i in batch.rows.size():
 			var key: String = batch.keys_order[i]
 			var job: Dictionary = state.jobs.get(key,{})
-			if rows.has(key) or job.get("attempt")!=batch.rows[i].attempt or job.segment!=batch.rows[i].segment or batch.rows[i].row!=i: return false
+			if job.is_empty() or rows.has(key) or job.get("attempt")!=batch.rows[i].attempt or job.segment!=batch.rows[i].segment or batch.rows[i].row!=i: return false
+			if job.state!="inflight" and job.state not in Work.FINAL: return false
+			if job.get("dispatched")!=batch.at or batch.at<job.entered: return false
+			if job.kind!=batch.model or (arrived and not batch.event.rows[i] is Dictionary): return false
+			var charge: Dictionary = batch.charges[i]
+			if charge.get("side")!=job.grant.side or charge.get("bytes")!=job.bytes or charge.get("continued")!=(job.segment>0): return false
+			if not charge.has("actor") or charge.get("queued_at")!=job.get("queued_at",job.entered): return false
+			if job.state not in Work.FINAL and charge.actor!=job.q.actor: return false
 			if job.has("input") and (job.input.run!=batch.run or job.input.branch!=batch.branch): return false
 			if not _allowed(job,batch.rows[i],batch.event.rows[i] if batch.has("event") else {}): return false
-			if batch.has("event"):
+			if arrived:
 				var answer: Dictionary = batch.event.rows[i]
-				if answer.attempt!=job.attempt or answer.segment!=job.segment or answer.row!=i: return false
+				if answer.get("attempt")!=job.attempt or answer.get("segment")!=job.segment or answer.get("row")!=i: return false
+				if not Continuity.payable(job,answer,log.get(job.attempt,{}),batch.at+int(batch.event.elapsed)>batch.limit): return false
 			rows[key] = true
 	for row in state.get("holds",{}).values():
 		if rows.has(row.key) or not state.jobs.has(row.key): return false
 		var held: Dictionary = state.jobs[row.key]
+		# A late row can remain payable after the watchdog delivered its
+		# failure. No other ready decision may also own an arriving row.
+		if held.state!="inflight" and held.state not in Work.FINAL:
+			if not row.late or held.state!="ready" or held.get("failure")!="device_timeout": return false
 		if held.has("input") and (held.input.run!=row.run or held.input.branch!=row.branch): return false
 		if not _allowed(held,row,row.result): return false
+		if not Continuity.payable(held,row.result,log.get(held.attempt,{}),row.late): return false
 		rows[row.key] = true
 	for key in state.get("jobs",{}):
 		var job: Dictionary = state.jobs[key]
 		if job.key!=key or job.attempt=="" or job.order>state.order: return false
+		if not job.has("purpose") and not Continuity.valid_input(job,rows.has(key)): return false
 		for attempt in job.get("registered",{}):
 			var allowed: Dictionary = job.registered[attempt]
+			if allowed.get("attempt")!=attempt or allowed.get("package")!=job.q.package or allowed.get("generation")!=job.q.generation: return false
+			if not job.has("purpose"):
+				if allowed.get("operation")!="" or allowed.get("claim")!="": return false
+				if job.state not in Work.FINAL and (allowed.get("actor")!=job.q.actor or allowed.get("version")!=job.q.version): return false
 			var actual: Dictionary = used.get(attempt,{})
 			if actual.get("package")!=allowed.package or actual.proof!=allowed.proof or actual.claim!=allowed.claim or actual.version!=allowed.version: return false
 			if actual.actor!=allowed.actor or actual.run!=allowed.run or actual.operation!=allowed.operation or actual.generation!=allowed.generation: return false
@@ -273,13 +345,15 @@ func _corresponds(state: Dictionary, inputs: Dictionary) -> bool:
 			if attempt==job.attempt and actual.receipt!=job.get("input_receipt",""): return false
 			used.erase(attempt)
 		if job.has("purpose") and not _account(job,offered,claims): return false
+		if not Continuity.valid_job(job): return false
+		if job.keep and not job.has("purpose"):
+			var witness := Continuity.address(job.q)
+			witness.role = job.owner
+			witness.entered = job.get("entered")
+			if job.until!=job.scope.until or not _entry.get_ref().take("B3.decision_basis",[cut,witness,job.scope,job.grant.until]): return false
 		if job.state in Work.FINAL: continue
 		if job.state not in ["inflight","queued","ready"] or active.has(job.thread): return false
 		if job.state=="inflight" and not rows.has(key) and key not in state.interrupted.get("keys_order",[]): return false
-		if job.keep!=(Work.keep_progress(job) and job.state not in Work.FINAL): return false
-		if job.keep and job.digest!=Work._digest(job.q): return false
-		if not job.keep and job.get("stop")!="no_retention_grant": return false
-		if job.state=="ready" and (not job.has("delivery") or (job.keep and job.answer.is_empty())): return false
 		active[job.thread] = key
 		if not job.has("purpose") and state.latest.get(job.thread)!=key: return false
 	for row in offered.values():
@@ -291,7 +365,7 @@ func reconcile(inputs: Dictionary, cut: Dictionary) -> String:
 	_proof = {}
 	if state.get("point")!={"seq":cut.seq,"at":cut.at}: return "wrong_inference_point"
 	if not _tickets(state,cut): return "inference_ticket_mismatch"
-	if not _corresponds(state,inputs): return "inference_owner_mismatch"
+	if not _corresponds(state,inputs,cut): return "inference_owner_mismatch"
 	return ""
 
 func resume() -> void:
@@ -303,6 +377,8 @@ func resume() -> void:
 	if not data.has("origin"):
 		_rebind(entry,data)
 	_resuming = false
+	for job in entry._work.jobs.values():
+		if not job.noticed: entry._work.notify(job)
 
 func _rebind(entry, data: Dictionary) -> void:
 	var work = entry._work
@@ -379,4 +455,4 @@ func _rebind(entry, data: Dictionary) -> void:
 			# The saved row still owes effective time. Only a later demand
 			# for another segment can require rebuilding a private cache.
 			job.rebuild = true
-		elif job.state=="ready": work.notify(job)
+

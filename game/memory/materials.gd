@@ -21,18 +21,39 @@ static func matches(book: Dictionary, s: Dictionary, packet: Dictionary) -> bool
 		return s.package != "" and packet.role in ["C1","C3"] and packet.post == s.post
 	return packet.owner == key(s)
 
-static func dependencies(book: Dictionary, packet: Dictionary) -> Dictionary:
+# Only the evidence path may rewind a revision. Live requests still require
+# the original references to be current, including indirect causes.
+static func dependencies(book: Dictionary, packet: Dictionary, original := false) -> Dictionary:
 	var versions := {}
 	var pending: Array = packet.versions.keys()
+	var detail := true
+	var may_quote := true
+	var changed := false
 	while not pending.is_empty():
 		var ref = pending.pop_back()
 		if versions.has(ref): continue
 		var row: Dictionary = book.rows.get(ref,{})
-		if row.is_empty() or row.revision>packet.view.version or row.revision!=packet.versions.get(ref,row.revision):
-			return {"status":"changed"}
-		versions[ref] = row.revision
+		if row.is_empty() or row.get("id")!=ref: return {"status":"changed"}
+		var revision: int = row.revision
+		if revision>packet.view.version:
+			if not original: return {"status":"changed"}
+			changed = true
+			revision = -1
+			for i in range(book.changes.size()-1,-1,-1):
+				var step: Dictionary = book.changes[i]
+				if step.revision<=packet.view.version and ref in step.ids:
+					revision = step.revision
+					break
+		if revision<0 or revision!=packet.versions.get(ref,revision): return {"status":"changed"}
+		versions[ref] = revision
+		var raw: Dictionary = row.raw
+		var limited: bool = raw.has("part_until") and raw.part_until<raw.get("retain",9223372036854775807)
+		var personal: bool = row.kind in ["B1","B2","C2","D1","feeling","interpretation","note","notice","recall","departure"]
+		may_quote = may_quote and personal and not limited and not row.restricted and not raw.has("permit") and not raw.get("temporary",false)
+		detail = detail and row.kind in ["B2","interpretation"]
 		pending.append_array(row.causes)
-	return {"status":"current","basis":JSON.stringify(versions,"",true,true).sha256_text()}
+	return {"status":"current","basis":JSON.stringify(versions,"",true,true).sha256_text(),
+		"text_result":may_quote,"retain":may_quote and detail,"changed":changed}
 
 static func check(book: Dictionary, s: Dictionary, packet: Dictionary, now: int) -> Dictionary:
 	if not matches(book,s,packet):

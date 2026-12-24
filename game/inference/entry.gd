@@ -12,17 +12,20 @@ var _permission_epoch := 0
 var _permissions := {}
 
 func manifest() -> Dictionary:
-	return {"id":"X3","after":["G6","B1","B3"],"needs":["G6.model_bundle","B3.memory","B3.processing_events",
-			"B3.input_evidence","B3.finish_processing","B1.processing_events","B1.finish_processing",{"name":"B1.message","version":2}],
-		"upgrade":{"prior":0,"call":Checkpoint.prior},
+	return {"id":"X3","version":2,"after":["G6","B1","B3"],"needs":["G6.model_bundle","B3.memory","B3.processing_events",
+			"B3.decision_basis","B3.input_evidence","B3.finish_processing","B1.processing_events","B1.finish_processing",{"name":"B1.message","version":2}],
+		"upgrade":{"prior":1,"call":Checkpoint.upgrade,"earlier":{"prior":0,"call":Checkpoint.prior}},
 		"check":[{"source":"B1","version":1,"use":"device","fields":["device"]},
 			{"source":"B3","version":1,"use":"processing","fields":["processing"]}],
-		"projections":{"work":{"to":["C1","C3"],"version":1,"fields":["work"],"select":Checkpoint.projection}},
+		"projections":{"work":{"to":["C1","C3"],"version":2,"fields":["work"],"select":Checkpoint.projection}},
 		"ingress":ingress,"caught_up":caught_up,"refresh":refresh,
 		"authorize":authorize,"proof_for":["B3.memory","B1.message"],"committed":_commit,
 		"give":{"organize":[["C1","C3"],organize,1,true],"remote_policy":[["G1","G2"],remote_policy],
-			"choose":[["C3"],choose,1,true],"plan":[["C1"],plan,1,true],
-			"withdraw":[["C1","C3"],withdraw,1,true],"reply":[["C1","C3"],reply,1,true]}}
+			"choose":[["C3"],choose,2,true],"plan":[["C1"],plan,2,true],
+			"withdraw":[["C1","C3"],withdraw,2,true],"reply":[["C1","C3"],reply,2,true]}}
+
+func accepting() -> bool:
+	return authorized() and parts.X3.open_for_requests()
 
 func begin(_content: Dictionary, _storage) -> String:
 	if restoring and previous.get("X3",{}).get("origin")=="no_prior_inference" and _import_origin!="absent": return "unproved_empty_inference"
@@ -110,7 +113,7 @@ func ready() -> String:
 	return ""
 
 func organize(request: Dictionary, owner: String) -> Dictionary:
-	return _work.organize(request,owner) if authorized() else {"status":"unavailable"}
+	return _work.organize(request,owner) if accepting() else {"status":"unavailable"}
 
 func spare(bytes: int) -> bool:
 	return _timeline.spare_capacity(bytes,int(_bundle.limits.plan_row_us))
@@ -137,16 +140,16 @@ func authorize(proof: Dictionary) -> Dictionary:
 	return _work.authorize(proof) if authorized() else {}
 
 func choose(request: Dictionary, owner: String) -> Dictionary:
-	return _work.submit("choose",request,owner) if authorized() else {"status":"unavailable"}
+	return _work.submit("choose",request,owner) if accepting() else {"status":"unavailable"}
 
 func plan(request: Dictionary, owner: String) -> Dictionary:
-	return _work.submit("plan",request,owner) if authorized() else {"status":"unavailable"}
+	return _work.submit("plan",request,owner) if accepting() else {"status":"unavailable"}
 
 func reply(action: String, data: Dictionary, owner: String) -> Dictionary:
-	return _work.reply(action,data,owner) if authorized() else {"status":"unavailable"}
+	return _work.reply(action,data,owner) if accepting() else {"status":"unavailable"}
 
 func withdraw(request: Dictionary, owner: String) -> Dictionary:
-	return _work.withdraw(request,owner) if authorized() else {"status":"unavailable"}
+	return _work.withdraw(request,owner) if accepting() else {"status":"unavailable"}
 
 func phase(next: String) -> void:
 	super.phase(next)
@@ -229,9 +232,12 @@ func receive(event: Dictionary) -> Dictionary:
 	for i in _batch.rows.size():
 		var original: Dictionary = _batch.rows[i]
 		var row = rows[i] if rows.size()==_batch.rows.size() else null
-		if not row is Dictionary or row.get("row") != i or row.get("attempt") != original.attempt or row.get("segment") != original.segment or row.get("status") not in ["complete","segment","failed"]:
+		if not row is Dictionary or row.has("sealed") or row.get("row") != i or row.get("attempt") != original.attempt or row.get("segment") != original.segment or row.get("status") not in ["complete","segment","failed"]:
 			row = {"row":i,"attempt":original.attempt,"segment":original.segment,
 				"status":"failed","reason":"wrong_row","unknown":true}
+		if row.has("reason") and row.reason not in ["context_limit","unmapped_input","nonfinite_score","missing_continuation",
+				"plan_capacity","wrong_continuation","output_limit","frame_limit","wrong_row"]:
+			row.reason = "backend_failed"
 		replies.append(row)
 	event.rows = replies
 	var result := _batch

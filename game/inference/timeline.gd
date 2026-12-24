@@ -1,5 +1,6 @@
 extends RefCounted
 ## J03–J05. The agenda carries opaque ticket IDs, never prompts or intent.
+const Work = preload("work.gd")
 const Capacity = preload("capacity.gd")
 const Id = preload("../runtime/vault.gd")
 var _owner: WeakRef
@@ -77,7 +78,7 @@ func dropped(job: Dictionary) -> void:
 
 static func _redact(result: Dictionary) -> void:
 	result.count = result.get("count",result.get("consumed",[]).size())
-	for field in ["raw","parsed","consumed","generated"]:
+	for field in ["raw","parsed","consumed","generated","sealed"]:
 		result.erase(field)
 
 func _failure(job: Dictionary, reason: String, sent: bool, at: int, inbound := false, origin := {}) -> void:
@@ -290,7 +291,7 @@ func _finish(id: String, at: int) -> void:
 	evidence.batch_size = row.width
 	evidence.remaining = maxi(0,row.eligible-at)
 	evidence.paused_overlap = row.get("paused",false)
-	if _work.retain(job) and job.state not in _work.FINAL:
+	if Work.detail(job) and job.state not in _work.FINAL:
 		evidence.tokens = result.get("consumed",[]).duplicate()
 		evidence.input = row.get("input",{}).duplicate(true)
 		evidence.options = job.q.get("options",[]).duplicate(true)
@@ -310,7 +311,7 @@ func _finish(id: String, at: int) -> void:
 		result.status = "failed"
 		result.reason = _effective_fault
 	_work.deliver(job,result)
-	if _work.retain(job) and job.state=="ready": evidence.answer = job.answer.duplicate(true)
+	if Work.detail(job) and job.state=="ready": evidence.answer = job.answer.duplicate(true)
 	if job.get("rebuild",false) and job.state=="queued": _work.restart_attempt(job)
 	if job.has("purpose"):
 		evidence.purpose = job.purpose

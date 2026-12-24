@@ -4,25 +4,48 @@ const Id = preload("../runtime/vault.gd")
 const Materials = preload("materials.gd")
 const OPEN := ["queued","claimed"]
 
+static func _stamp(view: Dictionary) -> String:
+	# A legal empty packet contains no personal rows, including in v1.
+	if view.items.is_empty() and view.text=="": return "empty"
+	return JSON.stringify([view.items,view.text],"",true,true).sha256_text()
+
 static func scope(book: Dictionary, packet: Dictionary, s: Dictionary, now: int) -> Dictionary:
+	var basis := Materials.dependencies(book,packet)
+	if basis.status!="current": return basis
 	var view: Dictionary = packet.view
-	var item := {"status":"current","package":view.package,"version":view.version,
-		"until":mini(view.until,s.until),"local":true,"external":false,"retain":packet.versions.is_empty(),
-		"refs":packet.versions.keys()}
-	var allowed := Materials.dependencies(book,packet)
-	if allowed.status!="current": return allowed
-	item.basis = allowed.basis
-	var op: String = s.operation
-	if op!="":
-		var job: Dictionary = book.processing.get(op,{})
-		if job.get("package")!=view.package or job.owner!=packet.owner or job.status not in OPEN or job.until<=now:
-			return {"status":"inactive"}
-		item.until = mini(item.until,job.until)
-		item.operation = op
-		item.order_allowed = true
-		item.claim = job.get("claimed","")
-		item.phase = job.status
-	return item
+	var bound := {"status":"current","package":view.package,"version":view.version,"basis":basis.basis,
+		"until":mini(view.until,s.until),"refs":packet.versions.keys(),"local":true,"external":false}
+	if s.operation=="":
+		bound.merge({"continuity":true,"text_result":basis.text_result,"retain":basis.retain,"stamp":_stamp(view)})
+		return bound
+	var job: Dictionary = book.processing.get(s.operation,{})
+	if job.get("package")!=view.package or job.owner!=packet.owner or job.status not in OPEN or job.until<=now:
+		return {"status":"inactive"}
+	bound.until = mini(bound.until,job.until)
+	bound.merge({"operation":s.operation,"order_allowed":true,"claim":job.get("claimed",""),"phase":job.status})
+	return bound
+
+# Checks the frozen packet, never returns the view or issues a capability.
+static func matches_original(book: Dictionary, q: Dictionary, bound: Dictionary, until: int, at: int) -> bool:
+	if book.is_empty() or q.get("role") not in ["C1","C3"] or book.actor!=q.get("actor"): return false
+	var packet: Dictionary = book.packets.get(q.get("package"),{})
+	if packet.is_empty(): return false
+	for k in ["term","role","work","generation","purpose","post"]:
+		if not q.has(k) or packet.get(k)!=q[k]: return false
+	if packet.owner!=Materials.key(q): return false
+	var view: Dictionary = packet.view
+	if view.get("status")!="ok" or view.get("work")!=q.work or view.package!=q.package or view.version!=q.version: return false
+	if not q.get("entered") is int or not view.get("at") is int or view.at<0 or view.at>q.entered or q.entered>at: return false
+	if view.until<=at or until<=at: return false
+	if not view.complete or not view.more.is_empty() or view.items.size()!=packet.versions.size(): return false
+	if bound.get("refs")!=packet.versions.keys() or bound.get("stamp")!=_stamp(view): return false
+	for i in view.items.size():
+		var item: Dictionary = view.items[i]
+		if item.id!=bound.refs[i] or item.revision!=packet.versions.get(item.id): return false
+	var basis := Materials.dependencies(book,packet,true)
+	if basis.status!="current" or basis.basis!=bound.get("basis"): return false
+	if not basis.changed and (bound.get("retain")!=basis.retain or bound.get("text_result")!=basis.text_result): return false
+	return bound.get("package")==view.package and bound.get("version")==view.version and bound.get("until")==mini(view.until,until)
 
 static func register(packet: Dictionary, s: Dictionary, args: Dictionary, bound: Dictionary) -> Dictionary:
 	var attempt = args.get("attempt","")

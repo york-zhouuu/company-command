@@ -283,7 +283,7 @@ func _upgrade_stage(state: Dictionary, changed: Dictionary, history: bool) -> St
 		state.owners.merge(replacement)
 		if entry.get("world_prior",0)>0:
 			_admissions[owner] = "prior_world"
-		elif entry.prior>0:
+		elif entry.prior>0 and _admissions.get(owner)!="absent":
 			_admissions[owner] = "prior_module"
 		if not _opening: _expected[owner] = lifted.proof
 		receipts[owner] = lifted.proof

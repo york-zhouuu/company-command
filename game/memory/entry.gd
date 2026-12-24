@@ -9,7 +9,7 @@ func manifest() -> Dictionary:
 		"projections":{"briefing":{"to":["B4"],"version":1,"fields":["briefing"]},
 			"processing":{"to":["X3"],"version":1,"fields":["processing"]}},
 		"import_prior":import_prior,
-		"give":{"desk":[["B4"],desk],"material_groups":[["D1"],material_groups],"accept_handling":[["D1"],accept_handling],"emergency":[["B4"],emergency],"vacancy":[["D1"],vacancy],"order_evidence":[["D1"],order_evidence],"action_proof":[["D1","E3","B1"],action_proof,1,true],"finish_processing":[["X3"],service.finish_processing],"processing_events":[["X3"],service.bind_processor],"input_evidence":[["X3"],service.input_evidence],
+		"give":{"decision_basis":[["X3"],decision_basis],"desk":[["B4"],desk],"material_groups":[["D1"],material_groups],"accept_handling":[["D1"],accept_handling],"emergency":[["B4"],emergency],"vacancy":[["D1"],vacancy],"order_evidence":[["D1"],order_evidence],"action_proof":[["D1","E3","B1"],action_proof,1,true],"finish_processing":[["X3"],service.finish_processing],"processing_events":[["X3"],service.bind_processor],"input_evidence":[["X3"],service.input_evidence],
 			"route_basis":[["D1"],route_basis],"action_cue":[["D1"],service.cue],"action_view":[["E3"],service.action_view],
 			"on_change":[["C1","C3"],on_change,1,true],"briefing":[["B4"],service.briefing],
 			"continuity":[["C2"],continuity,2],
@@ -58,6 +58,11 @@ func proof(saved: Dictionary) -> Dictionary:
 	var extra := preload("checkpoint.gd").processing(_state)
 	if extra.has("error"): return extra
 	return {"processing":extra,"briefing":Edition.receipt(_state.bulletin)}
+
+func decision_basis(point: Dictionary, q: Dictionary, bound: Dictionary, until: int) -> bool:
+	if not at_evidence(point): return false
+	var book: Dictionary = _evidence_own.B3.get("people",{}).get(q.get("actor"),{})
+	return preload("processing.gd").matches_original(book,q,bound,until,point.at)
 
 func _portion_request() -> Dictionary:
 	var portions := {}
