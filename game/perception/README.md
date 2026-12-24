@@ -74,4 +74,4 @@ X2 的共同检查点包含 `personal-perception/2`，世界依据使用 E2 的 
 
 [交火目击](exterior.gd)只按同一人、同一注意时段内实际辨清的个体和闪光配对。若观察者和目标一同移动，局部特征相同的曝光仍合并计时，但每段用当时的观察位置还原。所有方向一起判定，双方必须唯一，并与 E2 确认的操作者相符。后续观察和共享窗口过期不改写当时的交火。配对依据只保留到本批结算。
 
-[共同切换及并行归属](../../openspec/changes/fix-runtime-dependencies-and-access/tasks.md#r6-实施依据) · [跨模块交接](../../模块概要设计/跨模块交接.md#x4-归档后第一批修复)
+[共同切换及并行归属](../../openspec/changes/archive/2026-12-24-fix-runtime-dependencies-and-access/tasks.md#r6-实施依据) · [跨模块交接](../../模块概要设计/跨模块交接.md#x4-归档后第一批修复)

@@ -63,9 +63,9 @@ H1 声明版本 4，H2 声明版本 3。引擎在有建筑的正式建局中登�
 
 G3 按 H1 原格和 E2 当前实材给仍能接触到热源的面格。[受热段](thermal.gd)以原构件、阶段效果和局部格记实际速率、起点。每格合计多个热源，每个热源只算一次。最早增加一个 `energy_step` 或耗尽该格剩余抵抗时，按已有 H2 时限截住时间。热输入改变、真实接触或实际负担变化也会结清相关尾量。格界统一用 [Solid.grid_box](solids.gd) 求出，H1 原件、G3 和 H2 使用相邻地址的共同界面。只刷新脚印不结量。
 
-[物理裁决](destruction.gd)在原接合和新旧共同载荷范围内先结旧段，再把余量交给[切割](fracture.gd)。破口、脱落、承载失效、压力和可感线索走原流程。同点按新实材重新取得接触资格，旧面不会随碎块转移。分裂只保留仍有实材的原接触点和实际主材。已结热段只携带来源与当次物理引用等待同刻交接，既不计热，也不能从暂停片复活。工作片格式 5 含未结热段。[P11c](../../openspec/changes/define-projectile-and-effect-propagation/detailed-design.md#p11c-材料受热的同点依据) 通过 E2.heat v1 对同一截面的原场段、起点、局部材料和实际结清。旧 1–4 仅在从未有热场时转换。
+[物理裁决](destruction.gd)在原接合和新旧共同载荷范围内先结旧段，再把余量交给[切割](fracture.gd)。破口、脱落、承载失效、压力和可感线索走原流程。同点按新实材重新取得接触资格，旧面不会随碎块转移。分裂只保留仍有实材的原接触点和实际主材。已结热段只携带来源与当次物理引用等待同刻交接，既不计热，也不能从暂停片复活。工作片格式 5 含未结热段。[P11c](../../openspec/changes/archive/2026-12-24-define-projectile-and-effect-propagation/detailed-design.md#p11c-材料受热的同点依据) 通过 E2.heat v1 对同一截面的原场段、起点、局部材料和实际结清。旧 1–4 仅在从未有热场时转换。
 
-[P11e 终局余热](../../openspec/changes/define-projectile-and-effect-propagation/detailed-design.md#p11e-终局地点的局部热尾量) 由 H2 在结束前依据同点原段、原件和实际受热部位计算。已到失效期限先完成物理结算。缺证退 X4。原片不变。
+[P11e 终局余热](../../openspec/changes/archive/2026-12-24-define-projectile-and-effect-propagation/detailed-design.md#p11e-终局地点的局部热尾量) 由 H2 在结束前依据同点原段、原件和实际受热部位计算。已到失效期限先完成物理结算。缺证退 X4。原片不变。
 
 `Battle.closing_material_history()` 仅在结清后的授权历史中读取，给出原序号、时刻、热源、局部剂量和材料变化。恢复该历史用原局冻结点重建，不把结果写到下一场。
 

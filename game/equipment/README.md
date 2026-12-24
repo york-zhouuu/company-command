@@ -82,7 +82,7 @@
 
 构建时由 E2.evidence v2 给出真实首笔设备和声明字段。同点核序号、无待件和本件效果，原测量另核。实际发出按效果和槽经 E2.release_at v1 核原规则，缺证回 H5。防护以 H4.protection_batch v2 交同一组和完整名单，未发布可取消，发布后未领不得清掉。全部结至当前时刻后才重排耗用。按直接来源分别核 H2、H3，保留 D1 备份授权。[P11b](entry.gd) 用 E2.exterior v1 核对 H5 原接触截面、部件份额和起点，含空集。E5 v5 经 flight_match v2 给 H5 已受领区间和实际发出，待命、测量和支持窗口按 6.4、6.19 的原凭据恢复。
 
-[共同切换及并行归属](../../openspec/changes/fix-runtime-dependencies-and-access/tasks.md#r6-实施依据) · [跨模块交接](../../模块概要设计/跨模块交接.md#x4-归档后第一批修复)
+[共同切换及并行归属](../../openspec/changes/archive/2026-12-24-fix-runtime-dependencies-and-access/tasks.md#r6-实施依据) · [跨模块交接](../../模块概要设计/跨模块交接.md#x4-归档后第一批修复)
 
 ## P11d 终局承接
 

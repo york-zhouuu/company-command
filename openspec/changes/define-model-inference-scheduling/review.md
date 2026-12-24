@@ -27,7 +27,7 @@
 | R02 设计冲突 | J03–05，[X1 端点](../../specs/simulation-clock/spec.md#requirement-x1-有效期端点比较)、[supply](../../../game/runtime/agenda.gd#L141) | 原稿加减一微秒推导端点，单票重复收段还会覆盖不了首次触发 | X3，组 3 | S1、I4、I6 保留原语义，独立票据，3.2、3.6–3.8 |
 | R03 设计遗漏 | J05、09、11，[结清通知](../../../game/runtime/agenda.gd#L63)、[B1 唤醒](../../../game/communication/service.gd#L259)、[B3 唤醒](../../../game/memory/schedule.gd#L15) | 顺序回调不等于同点收齐，同键重唤可能无进展。追赶期间可能早于撤权发出材料 | X4、X3、B1、B3，组 3、4 | S1、T1、M1 共用 U07，真实新因果才另约，追平前禁发。3.11–3.12、4.21–4.22 |
 | R04 权限设计遗漏 | J16、18，[Assembly.evidence](../../../game/runtime/assembly.gd#L164)、[B1.proof](../../../game/communication/entry.gd#L51)、[B3.proof](../../../game/memory/entry.gd#L42) | 按整个来源分发可能交出玩家简报、他人材料或推理记录 | X4 与各证明原方，组 4、5 | A2 受限投影，保留 X2 完整核据及既有方原范围。5.15–5.18 |
-| R05 跨案冲突 | [实施三原版证明](../define-campaign-saves-and-branches/detailed-design.md#原版证明和可用用途)、[decode](../../../game/persistence/archive.gd#L90) | X2、X4 比对职责冲突，旧清单及开局例外可能绕过新增工作 | X2、X4、B1、B3、X3，组 5 | K1 在 X2 合用原版比对，X4 只重收和执行。5.6–5.8、5.19–5.21 |
+| R05 跨案冲突 | [实施三原版证明](../archive/2026-12-24-define-campaign-saves-and-branches/detailed-design.md#原版证明和可用用途)、[decode](../../../game/persistence/archive.gd#L90) | X2、X4 比对职责冲突，旧清单及开局例外可能绕过新增工作 | X2、X4、B1、B3、X3，组 5 | K1 在 X2 合用原版比对，X4 只重收和执行。5.6–5.8、5.19–5.21 |
 | R06 条件性阻塞 | J01、J12，[G6.begin](../../../game/resources/entry.gd#L14) | 开局冻结的配置无法反映实时撤权，路由缺依据 | X3，组 1、2 远端 | I5、J01b 由受信设置交许可，逐次核准，读档不恢复同意。1.11、2.6、2.11 |
 | R07 既有恢复与新接入冲突 | [B3.restore](../../../game/memory/service.gd#L357)、[结果核收](../../../game/memory/work.gd#L144) | 重排已领取工作并改时刻，可能错失已实送凭据和原答 | B3、X3，组 4、5 | M1 保留历史领取再签活权。5.2、5.14、5.22 |
 | R08 设计遗漏 | J09，[B3.receipt](../../../game/memory/work.gd#L71) | 分段后材料已更正或撤权，当前访问不能证明原使用，跨尝试可能错误拼合 | B3、X3，组 4、5 | M1、I7 逐段限权登记，区分已证、待交和未知。4.19–4.20、5.22 |

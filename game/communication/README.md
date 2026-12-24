@@ -70,4 +70,4 @@ T10 使用 [X2 共同保存](../communication/checkpoint.gd)。候选局须同�
 
 X4 绑定的 E2.evidence v2 在构建时只为本候选确实转换的旧空片核完整历史。同点按待件、认领、实际工作和闹钟逐笔核对。已发出的取件必须对应即时票、原主体与已成效果。缺项或余项退候选，不补发。设备原读数、J16 加工进度与 B4 披露仍按原方独立核对。
 
-[共同切换及并行归属](../../openspec/changes/fix-runtime-dependencies-and-access/tasks.md#r6-实施依据) · [跨模块交接](../../模块概要设计/跨模块交接.md#x4-归档后第一批修复)
+[共同切换及并行归属](../../openspec/changes/archive/2026-12-24-fix-runtime-dependencies-and-access/tasks.md#r6-实施依据) · [跨模块交接](../../模块概要设计/跨模块交接.md#x4-归档后第一批修复)

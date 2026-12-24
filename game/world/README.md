@@ -137,7 +137,7 @@ H4/E5 直接受理由 [field_ledger](field_ledger.gd) 维护原分发与签收�
 
 E2.surface v2 只在同批有效。目击关联与本方外显动作共用 [原操作者核对](disclosure.gd)，只按 E2 已确认的发出、同组 E5 贡献和 E3 实际操作认人。单有自动防御、邻近火光或未成提案不能归到人员。原世界点与方向留在 E2，按已辨子集、原误差和 G6 下限生成片区或方位。关页不撤该批，取消、退场、结清和关闭撤回。E2.release_at v1 和 protection_receipt v1 分别核已成发出与整批医疗贡献。[存取证据](checkpoint_evidence.gd)由 E2.evidence v2 按 X4 绑定方限定于准备或同点阶段。撤下任意行、历史与自选责任方查询，保留结构、载具和实际接触的独立用途。
 
-[共同切换及并行归属](../../openspec/changes/fix-runtime-dependencies-and-access/tasks.md#r6-实施依据) · [跨模块交接](../../模块概要设计/跨模块交接.md#x4-归档后第一批修复)
+[共同切换及并行归属](../../openspec/changes/archive/2026-12-24-fix-runtime-dependencies-and-access/tasks.md#r6-实施依据) · [跨模块交接](../../模块概要设计/跨模块交接.md#x4-归档后第一批修复)
 
 ## P11b、P11c 同点外场
 
@@ -145,11 +145,11 @@ E2.surface v2 只在同批有效。目击关联与本方外显动作共用 [原�
 
 ## P11f 前驱分配依据
 
-[分配恢复](portions.gd)核旧版分配、原发布与已成回执。分配页为空也要查历史。已发出、已委派、外续和 H5 的受领不能当作空局。已被实际物理结果打断且未发出的装备操作不产生槽。已结普通 H3 接触按其原式或现行分信核对。原式残量只在[历史分配核对](world.gd)时从原信和签收取证，不能转成今天新的接触或防护权限。此处不决定新旧版本清单的准入。E2.portions/4 与新版在途交接由 [6.3、6.23](../../openspec/changes/define-projectile-and-effect-propagation/tasks.md#6-暂停后沿原作用继续终局不改过去) 同步采用。
+[分配恢复](portions.gd)核旧版分配、原发布与已成回执。分配页为空也要查历史。已发出、已委派、外续和 H5 的受领不能当作空局。已被实际物理结果打断且未发出的装备操作不产生槽。已结普通 H3 接触按其原式或现行分信核对。原式残量只在[历史分配核对](world.gd)时从原信和签收取证，不能转成今天新的接触或防护权限。此处不决定新旧版本清单的准入。E2.portions/4 与新版在途交接由 [6.3、6.23](../../openspec/changes/archive/2026-12-24-define-projectile-and-effect-propagation/tasks.md#6-暂停后沿原作用继续终局不改过去) 同步采用。
 
 ## 交接事件
 
-[U1 修订 6](../../openspec/changes/define-battle-extraction-and-unit-continuity/detailed-design.md) 约定 E3 在已付后果落地后的同刻后继轮交接。E2 只从原事件读取主行动、接收方式、实际根及创建方贡献，沿交接前一序逐项核对挂接和退出权。原事件和在场版本不一致时拒绝恢复。一般资源注销不生成撤离。结构卸载计算之后不得再单独延迟离场。
+[U1 修订 6](../../openspec/changes/archive/2026-12-24-define-battle-extraction-and-unit-continuity/detailed-design.md) 约定 E3 在已付后果落地后的同刻后继轮交接。E2 只从原事件读取主行动、接收方式、实际根及创建方贡献，沿交接前一序逐项核对挂接和退出权。原事件和在场版本不一致时拒绝恢复。一般资源注销不生成撤离。结构卸载计算之后不得再单独延迟离场。
 
 [事实投影](disclosure.gd) 只给 D3、D4。交接前事实与当前事实分别计入 [目标](../runtime/README.md#抵达与撤出目标的先后)。显式离场序只表示已提交交接，不能用作击杀、通信送达、角色知情或玩家实时位置证据。创建方按下述原组规则签发，H2 随实际卸载重算。
 
@@ -178,12 +178,12 @@ E2.memory_cut v1 仅供 B3 在运行、同点取证和结清时传入当前点�
 | D3、D4 → D5、B4 | 交接前已达成的目标保留，撤出目标按实际事件成立。D4 结清按本人、车辆、实物分别处理。B4 只能使用已获知结果。 |
 | X2、各原方 | S4 恢复共用发布判据。原序、签名、成员、未完工作、支承、任期或已结进度不符拒绝候选。已提交不重提。B3 经 memory_cut 确认本人截止，C2 结清只能按人取用。 |
 
-W17 的宿主离场只终止车内未达余额。H3 提原票，E2 对原槽，H5 核原委托并按结果释放。入舱段先按同源竞争结到当前点，直达关系随交接摘除。原场独立作用继续。当前存档仅接已登记来源，H5 在途三方恢复与新版开放由 [P11](../../openspec/changes/define-projectile-and-effect-propagation/tasks.md) 负责。
+W17 的宿主离场只终止车内未达余额。H3 提原票，E2 对原槽，H5 核原委托并按结果释放。入舱段先按同源竞争结到当前点，直达关系随交接摘除。原场独立作用继续。当前存档仅接已登记来源，H5 在途三方恢复与新版开放由 [P11](../../openspec/changes/archive/2026-12-24-define-projectile-and-effect-propagation/tasks.md) 负责。
 
 
 ### U1 车内余额取证
 
-[修订 12](../../openspec/changes/define-battle-extraction-and-unit-continuity/detailed-design.md)沿 W17 原引用核实际离场。E2 在 X4 同点窗口重建未消费票。已退车辆须有原组内相应终止记录。H3 用 cabin_balance v1 的 tracks 核全部未完票。H5 用 flight_match v2 的 delegations 核原代次、硬截止与规格，同一委托只要在另一辆车还有一段就继续持有。每方只读各自的投影，取证结束销毁。旧 continuing 入口已收回。不另存终止副本。
+[修订 12](../../openspec/changes/archive/2026-12-24-define-battle-extraction-and-unit-continuity/detailed-design.md)沿 W17 原引用核实际离场。E2 在 X4 同点窗口重建未消费票。已退车辆须有原组内相应终止记录。H3 用 cabin_balance v1 的 tracks 核全部未完票。H5 用 flight_match v2 的 delegations 核原代次、硬截止与规格，同一委托只要在另一辆车还有一段就继续持有。每方只读各自的投影，取证结束销毁。旧 continuing 入口已收回。不另存终止副本。
 
 ## U1 第四版联合交接
 

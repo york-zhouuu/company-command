@@ -17,7 +17,7 @@ B3 以出勤人为单位保存角色真正接触过的材料。B2 决定当时�
 | C2 空间材料 | `maps` 每段只给该段明确表述的 `{kind,value}` 数组。`anchor/connection/area` 沿用 [E4 的节点、边及凸区域](../traversal/README.md#个人空间) | 个人称谓下的标识，不放世界编号。同一参照且明确相连才可合用。仅辨认成功的段落进入空间材料，未知或猜测不补全路线 |
 | [D1](../action/personal_authority.gd)、[D2](../action/resource_use.gd)、[E3](../action/reading_work.gd)、[E5](../equipment/endpoint.gd) | 档案用 `read`，笔记用 `notes`。沿用 [通信通道](../communication/README.md) 的 `display/store` 和相应设备功能、显示刺激、耗时、资源与消耗 | `store` 功能的 `note_bytes` 限制整件笔记容量。实物只存写入凭据和字节数，正文由本人保管。换手、功能失效、耗材不足会阻断相应操作 |
 | [C5](../people/felt_response.gd) | 生效限制可附 `felt.text` 和可选 `link/until/eased` | 只交本人可感觉的变化或解除。身体失能由现有感官条件交付，不读取伤亡模块内部诊断 |
-| C2、D4 | [S7 本人经历](../../openspec/changes/define-campaign-saves-and-branches/detailed-design.md#个人经历) | 由 C2 取得所选来源的本人记录。D4 只给人员资格，关卡不再指定票据。第 4 版跨场取用待 P8 共同启用 |
+| C2、D4 | [S7 本人经历](../../openspec/changes/archive/2026-12-24-define-campaign-saves-and-branches/detailed-design.md#个人经历) | 由 C2 取得所选来源的本人记录。D4 只给人员资格，关卡不再指定票据。第四版已接本人离场截止及出勤资格 |
 
 ## 业务操作 v1
 

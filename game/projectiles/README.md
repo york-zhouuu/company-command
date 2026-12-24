@@ -1,6 +1,6 @@
 # H5 投射物与作用传递
 
-[正式变更](../../openspec/changes/define-projectile-and-effect-propagation/tasks.md) 已由 [Product](../product.gd) 随第四版登记，以下各阶段以本页末节为准。
+[正式变更](../../openspec/changes/archive/2026-12-24-define-projectile-and-effect-propagation/tasks.md) 已由 [Product](../product.gd) 随第四版登记，以下各阶段以本页末节为准。
 
 ## 从操作到局部后果
 
@@ -23,7 +23,7 @@
 
 ### 经过与相遇的可辨征象
 
-H5 用 G6 的 signals 描述运动期间的声、光、振动，encounter_signals 描述相遇时本方实际消耗形成的瞬时征象。G3 按出勤范围交相对覆盖，E2 在物理段发布前只认实达部分。相遇后仍有余量可继续，耗尽则停在实际相遇点。B2 不接收轨迹。个人及玩家得到的精度受当时的姿态、遮挡、介质、注意和量化限制。见 [P10a](../../openspec/changes/define-projectile-and-effect-propagation/detailed-design.md)。
+H5 用 G6 的 signals 描述运动期间的声、光、振动，encounter_signals 描述相遇时本方实际消耗形成的瞬时征象。G3 按出勤范围交相对覆盖，E2 在物理段发布前只认实达部分。相遇后仍有余量可继续，耗尽则停在实际相遇点。B2 不接收轨迹。个人及玩家得到的精度受当时的姿态、遮挡、介质、注意和量化限制。见 [P10a](../../openspec/changes/archive/2026-12-24-define-projectile-and-effect-propagation/detailed-design.md)。
 
 ### 车外烟幕和入舱
 
@@ -33,11 +33,11 @@ H5 沿 [原分发](../world/field_ledger.gd) 逐项领取 H4/E5 的直接受理�
 
 **P09e** · [方向份额](traffic.gd)使用 G6 冻结的同一组方向与原始分母，一次划分整组额度。没有命中物体的方向保留自己的份额，其他方向不能分走。
 
-**P09f** · 明确具有热作用的场，只有 G3 测得实际触及的材料格累积损伤。H2 依据已过时间和原件余量裁决，以 E2 的原物理结果确认。H5 通过原有 `distributed / acceptance` 领取受理或解除，随后按同刻剩余几何继续处理。没有建筑名单、伤害分配权限或主动蔓延。详见[设计](../../openspec/changes/define-projectile-and-effect-propagation/detailed-design.md#p09f-局部受热)。
+**P09f** · 明确具有热作用的场，只有 G3 测得实际触及的材料格累积损伤。H2 依据已过时间和原件余量裁决，以 E2 的原物理结果确认。H5 通过原有 `distributed / acceptance` 领取受理或解除，随后按同刻剩余几何继续处理。没有建筑名单、伤害分配权限或主动蔓延。详见[设计](../../openspec/changes/archive/2026-12-24-define-projectile-and-effect-propagation/detailed-design.md#p09f-局部受热)。
 
 ## P11 分组接续
 
-前五组已完成分组审阅。[第六组任务](../../openspec/changes/define-projectile-and-effect-propagation/tasks.md#6-暂停后沿原作用继续终局不改过去)分开交付。
+前五组已完成分组审阅。[第六组任务](../../openspec/changes/archive/2026-12-24-define-projectile-and-effect-propagation/tasks.md#6-暂停后沿原作用继续终局不改过去)分开交付。
 
 - 6A、6B 对接 B4 的运动证据和 B2 的观察进度，候选退出撤销 H5 入口。
 - 6C、6D 经 A2 flight_match 对 E2、E5 v2 和 H2、H4 v1 核直接段及原发出。

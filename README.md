@@ -18,7 +18,7 @@
 
 [B1 沟通与送达](openspec/specs/battle-message-delivery/spec.md)已归档。[B3 个人记忆](openspec/specs/personal-memory/接入记录.md)已归档。[双方接口](openspec/specs/battle-message-delivery/设计交接表.md#b1-与-b3-的交接) · [主动管理与持续工作](openspec/specs/personal-memory/设计交接表.md#主动管理与持续工作端口)。
 
-[H1 建筑生成](openspec/specs/building-generation/接入记录.md)、[H2 建筑破坏](openspec/specs/building-destruction/接入记录.md)、[H4 人员伤亡与救援](openspec/specs/personnel-casualties-and-rescue/接入记录.md)和 [E5 装备与维护](openspec/specs/equipment-and-maintenance/接入记录.md)已归档。[B4 玩家知情范围](openspec/changes/define-player-visibility/design.md)、[H3 载具损伤](openspec/changes/define-vehicle-damage/design.md)和[五项业务修复](模块概要设计/跨模块交接.md#修复与规则调整)已有实现，各自保留独立归档。完整角色决策、玩家交互与模型调度仍待接入。
+[H1 建筑生成](openspec/specs/building-generation/接入记录.md)、[H2 建筑破坏](openspec/specs/building-destruction/接入记录.md)、[H4 人员伤亡与救援](openspec/specs/personnel-casualties-and-rescue/接入记录.md)和 [E5 装备与维护](openspec/specs/equipment-and-maintenance/接入记录.md)已归档。[B4 玩家知情范围](openspec/changes/define-player-visibility/design.md)、[H3 载具损伤](openspec/changes/archive/2026-12-24-define-vehicle-damage/design.md)和[五项业务修复](模块概要设计/跨模块交接.md#修复与规则调整)已有实现，各自保留独立归档。完整角色决策、玩家交互与模型调度仍待接入。
 
 [X1 规格](openspec/specs/simulation-clock/spec.md) · [模块职责和写入权](模块概要设计/模块概要设计.md) · [七期计划](模块概要设计/模块依赖图.html#plan) · [分层架构](游戏架构图谱.html#progress)
 

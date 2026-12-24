@@ -47,7 +47,7 @@
 - [救援执行 S.2–6、S.8–10](../../../specs/rescue-execution/spec.md)与[装备现场作业 EW.2–6、EW.8–10](../../../specs/equipment-fieldwork/spec.md)改用共同决定、占用、续办和存取约定。专项步骤、接手条件与实际消耗仍归原方。
 - [联合行动本人决定](../../fix-joint-action-authority/specs/traversal-and-pathfinding/spec.md)的共同部分由 D1 新规格承接，通行规格保留真实运动、授权引用和现场复核。先同步原修复，再按本次通行增量移除分散的共同条款并保留运动专属约束，禁止两份规格同时维护同一规则。
 - X4 在 T11、T12 下补齐同批申请的收齐时机。D5 交生效约束，B2/B3 交按人可用的条件依据。B1 受理已授权后续并返回实际停止结果。供给约定、采用及旧入口退出见[规格索引](specs/依据.md)。
-- [车辆处置 I.2–I.11](../../define-vehicle-damage/specs/vehicle-intervention/spec.md)由并行 H3 变更引用公共约定并实现专项采用。B1、B3 接受资源裁决及真实取消结果，保留[通信 B1-4–6](../../../specs/battle-message-delivery/spec.md)、[阅读与个人记忆 M5–6](../../../specs/personal-memory/spec.md)和[B2 辨认 P11](../../../specs/personal-perception/spec.md)。不改传播、整句听辨、记忆或玩家披露规则。
+- [车辆处置 I.2–I.11](../2026-12-24-define-vehicle-damage/specs/vehicle-intervention/spec.md)由并行 H3 变更引用公共约定并实现专项采用。B1、B3 接受资源裁决及真实取消结果，保留[通信 B1-4–6](../../../specs/battle-message-delivery/spec.md)、[阅读与个人记忆 M5–6](../../../specs/personal-memory/spec.md)和[B2 辨认 P11](../../../specs/personal-perception/spec.md)。不改传播、整句听辨、记忆或玩家披露规则。
 
 ## Impact
 

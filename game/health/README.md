@@ -46,7 +46,7 @@
 
 H4.protection_batch v2 只接 E5 的本组防护。运行中经 E2.protection_receipt v1 核真实效果、完整人员、原截面及贡献键，全部通过后逐人确认，旧批重领不触动新伤。同点通过 E2.evidence v2 核本人原医疗贡献、修订和持续段。建筑与车内按各自原键双向核，直接外场经 P11b 在 [H4](entry.gd) 按 E2.exterior v1 对原信、原医疗提交和防护前输入。私有片 4 只在没有直接受领历史时接旧 3。给 H5 的 flight_match v1 只含匿名段、介质和起点，含空集。缺证退存取方。
 
-[共同切换及并行归属](../../openspec/changes/fix-runtime-dependencies-and-access/tasks.md#r6-实施依据) · [跨模块交接](../../模块概要设计/跨模块交接.md#x4-归档后第一批修复)
+[共同切换及并行归属](../../openspec/changes/archive/2026-12-24-fix-runtime-dependencies-and-access/tasks.md#r6-实施依据) · [跨模块交接](../../模块概要设计/跨模块交接.md#x4-归档后第一批修复)
 
 ## P11d 终局承接
 

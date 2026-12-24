@@ -37,8 +37,8 @@
 **实施四修订 4，main@501976c 加工作区。** [首发组合与四线交接](首发组合与并行开发.md) 规定首次消费前的分工。设计起点主清单无 X3。[第 6 组](tasks.md#6-正式产品共同开放)共同登记并迁移 D4 的前驱。原先未指定型号的假设已退出，增加受信安装、单进程和统一内存预算。原局与候选共存，准备只取来源，不先动当前实例。实施一 U15/U16、实施二 H5、实施三 S1/S4 仍按实际供给采用，不覆盖其他会话的清单、凭据或未提交任务。
 
 - [实施一 · 持续行动](../archive/2026-12-22-define-continuous-actions/proposal.md)已授权复阅后实施。[U01–04、U12](../archive/2026-12-22-define-continuous-actions/detailed-design.md#逐用途交接)承接逐人授权、执行和反馈。X3 按申请方交来的工作代次和期限调度。E3 进度、D1 授权的演进由该案维护，不在本案固定其草案版本。
-- [实施二 · 载具损伤](../define-vehicle-damage/proposal.md)已获修订实施授权，交接时的 v22 尚有第 4、6 组待接。[P6 设计交接](../define-vehicle-damage/设计交接表.md#用途与反馈)和[并行交接](../define-vehicle-damage/并行交接.md)限定可知条件、原方复核与玩家知情范围。C4 承接方法，C1/C3 承接改选。X3 不直读损伤，不因内部部件变化唤醒全车人员。
-- [实施三 · 战役存档与分支](../define-campaign-saves-and-branches/proposal.md)维护分支、共同边界及外层格式。区分[当前 session/3](../../../game/runtime/vault.gd#L4) 与[拟议 session/4](../define-campaign-saves-and-branches/detailed-design.md#L27)。X3 只定义自身可重建的工作和对账依据，外层迁移归存档方案。[玩家视野](../define-player-visibility/proposal.md)继续限定显示，调度数据不能借此公开敌方工作。
+- [实施二 · 载具损伤](../archive/2026-12-24-define-vehicle-damage/proposal.md)已获修订实施授权，交接时的 v22 尚有第 4、6 组待接。[P6 设计交接](../archive/2026-12-24-define-vehicle-damage/设计交接表.md#用途与反馈)和[并行交接](../archive/2026-12-24-define-vehicle-damage/并行交接.md)限定可知条件、原方复核与玩家知情范围。C4 承接方法，C1/C3 承接改选。X3 不直读损伤，不因内部部件变化唤醒全车人员。
+- [实施三 · 战役存档与分支](../archive/2026-12-24-define-campaign-saves-and-branches/proposal.md)维护分支、共同边界及外层格式。区分[当前 session/3](../../../game/runtime/vault.gd#L4) 与[拟议 session/4](../archive/2026-12-24-define-campaign-saves-and-branches/detailed-design.md#L27)。X3 只定义自身可重建的工作和对账依据，外层迁移归存档方案。[玩家视野](../define-player-visibility/proposal.md)继续限定显示，调度数据不能借此公开敌方工作。
 - [选型](../select-and-adapt-local-game-models/proposal.md)、[独立评测](../evaluate-combatant-system-one/proposal.md)不承担正式装配。持续训练提案保留局后评阅和版本管理，X3 只交当时真实计算的凭据。同一尝试只存一份原始依据。
 - 修订 3 只更新本变更和[双向索引](../../../模块概要设计/跨模块交接.md#x3-模型推理与算力调度)。首次梳理 main 7cd0295 加工作区，独立审阅时并行会话已将实施二阶段成果纳入 501976c。涉及 G6 资源、X4 agenda 的 distribute、边界限制和恢复、动作和车辆，实施一与三已有详细设计。保留这些变更，X3 不登记车辆分发、不接管存档外层，不修改它们的代码或任务。Apply 前按符号和接入方重读差异，冲突只退回受影响交付。
 

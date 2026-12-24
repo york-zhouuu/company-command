@@ -49,7 +49,7 @@
 
 G6.sensory_parts v1 只对 E2 开放原几何解析，按实际引用、内嵌形状和姿态核表面。G6.visibility v1 经 X4 绑定 E2，只交位置精度、方向档距和表面开关。B2 保留自身披露规则，退出几何申请。缺必要介质退原序，不当透明。
 
-[共同切换及并行归属](../../openspec/changes/fix-runtime-dependencies-and-access/tasks.md#r6-实施依据) · [跨模块交接](../../模块概要设计/跨模块交接.md#x4-归档后第一批修复)
+[共同切换及并行归属](../../openspec/changes/archive/2026-12-24-fix-runtime-dependencies-and-access/tasks.md#r6-实施依据) · [跨模块交接](../../模块概要设计/跨模块交接.md#x4-归档后第一批修复)
 
 
 ## U1 步行方法

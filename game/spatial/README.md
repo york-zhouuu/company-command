@@ -76,7 +76,7 @@ E3 的失支运动、E4 的驾驶和牵引以 `body_sweep(paths, begin, end)` �
 
 G3.observe 只向 [E2](../world/observation.gd) 的有界查询交原样本。连续段含末刻时带采样当刻的本人及目标变换，防止左侧几何与右侧新姿态混用。B2 只取得经 E2 合成后的可感结果。运动报界通过 E2.flight_basis 按原出勤取范围，缺依据退回，不能默认为无人。
 
-[共同切换及并行归属](../../openspec/changes/fix-runtime-dependencies-and-access/tasks.md#r6-实施依据) · [跨模块交接](../../模块概要设计/跨模块交接.md#x4-归档后第一批修复)
+[共同切换及并行归属](../../openspec/changes/archive/2026-12-24-fix-runtime-dependencies-and-access/tasks.md#r6-实施依据) · [跨模块交接](../../模块概要设计/跨模块交接.md#x4-归档后第一批修复)
 
 
 ## U1 同时移动

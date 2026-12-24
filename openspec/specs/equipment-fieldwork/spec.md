@@ -6,6 +6,8 @@ E3 按参与者各自的选择、授权和现场条件推进装备领用、交�
 
 [接入记录](接入记录.md) · [交接与版本](../equipment-and-maintenance/设计交接表.md) · [装备与维护](../equipment-and-maintenance/spec.md) · [运行入口](../../../game/equipment/README.md)
 
+[第四版登记、恢复与各方接口](../unit-continuity/第四版接入.md)
+
 ## Requirements
 
 ### Requirement: EW.1 正式装备作业职责
@@ -113,3 +115,23 @@ E3 SHALL 与 D1、D2、E5、E2 在同一 X2 截面保存参与人、步骤、进
 #### Scenario: 恢复修理
 - **WHEN** 存档时旧件已拆，下一步尚未获许可
 - **THEN** 恢复后不重复拆件或扣料，不凭存档自动获准下一步。
+
+### Requirement: FP1 修复实际朝向和车载发出
+
+E3 SHALL 按 P02 确认操作者真实姿态、参考系、步骤及挂载条件。由 E5 据实物交局部轴，E2 按最终已达段同组确认。
+
+#### Scenario: 射击时车辆仍然移动
+
+- **WHEN** 该步的移动终点因接触而改变
+- **THEN** 只从真正完成时的出口发出。已剔除的贡献不得授额。
+
+### Requirement: FP2 固有模式的持续办理
+
+E3 SHALL 按 P08d 持本人有效决定，先经 U03 只读核个人资格和合计需求，不锁额度。D2 经 U07 裁得实际持有之后，E3 在不可逆投入前才经 U11 占用额度并向 E5 交限定本次释放的条件。每次付费测量和释放分项占用，实际完成依 E2 回执经 U11 结清，未释放不得抹掉已测成本，撤权和恢复不得沿用旧操作凭据。
+
+#### Scenario: 启用后人员离开操作位置
+
+- **WHEN** 固有装置获准独立反应且仍持有设备功能
+- **THEN** 不再占用启用者的手部，人工操作不能抢占同一已持有资源。失去授权不再发出。
+
+本增量面向正式版本。E3 经持续行动的 D1、D2 公共约定办理，E5 独管实物，不能复用普通启用步骤已释放的凭据。按[用途约定](../../changes/archive/2026-12-24-define-projectile-and-effect-propagation/detailed-design.md#逐用途交接)和[十项规格对照](../../changes/archive/2026-12-24-define-projectile-and-effect-propagation/specs/依据.md#十项规格对照)认领对应范围。

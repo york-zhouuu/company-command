@@ -191,10 +191,10 @@ X3/1 分片持有组合及协议版本、同点身份、工作与最高代次、
 | [B1 设计交接表](../../specs/battle-message-delivery/设计交接表.md) | 主规格 T4–T6、T10、T11，设备申请与实际取用 |
 | [B3 设计交接表](../../specs/personal-memory/设计交接表.md) | 主规格 P1、P9、P10、P14，材料、领取与用途 |
 | [实施一详细设计](../archive/2026-12-22-define-continuous-actions/detailed-design.md#逐用途交接) | U01–04、U07、U12、U14–16 及同点收齐与 B1.message 换版，角色与引擎的分工 |
-| [实施二设计交接表](../define-vehicle-damage/设计交接表.md#用途与反馈) | 工作区 P6，仅按本人所知形成方法 |
-| [H5 并行归属](../define-projectile-and-effect-propagation/impact.md#并行分工与写前判断) | G6、P11 与终局交接 |
-| [实施二并行交接](../define-vehicle-damage/并行交接.md) | 当前实施边界，保留 G6、X4、B4 的其他交付 |
-| [实施三详细设计](../define-campaign-saves-and-branches/detailed-design.md#原版证明和可用用途) | S1、S4、S7、S9、admit/decode 共享迁移 与原版用途，session/4 仍为拟议 |
+| [实施二设计交接表](../archive/2026-12-24-define-vehicle-damage/设计交接表.md#用途与反馈) | 工作区 P6，仅按本人所知形成方法 |
+| [H5 并行归属](../archive/2026-12-24-define-projectile-and-effect-propagation/impact.md#并行分工与写前判断) | G6、P11 与终局交接 |
+| [实施二并行交接](../archive/2026-12-24-define-vehicle-damage/并行交接.md) | 当前实施边界，保留 G6、X4、B4 的其他交付 |
+| [实施三详细设计](../archive/2026-12-24-define-campaign-saves-and-branches/detailed-design.md#原版证明和可用用途) | S1、S4、S7、S9、admit/decode 共享迁移 与原版用途，session/4 仍为拟议 |
 | [决策记录与复盘缺口](../establish-system1-continuous-training/决策记录与复盘缺口.md) | 独立提案中第 6、7 项及两种时间，运行装配以当前 X4 为准 |
 
 ## 修订 4.1 · J10 与 J11 的端点身份

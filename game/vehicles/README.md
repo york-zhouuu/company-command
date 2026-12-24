@@ -8,9 +8,9 @@
 
 ## 建局与内容
 
-K1–K4 由 [G6](../resources/vehicle_catalog.gd)、[X4](../runtime/session.gd)、[E2](../world/README.md)、[G3](../spatial/vehicle_contact.gd) 提供。版本分别为车型 1、H3 世界声明 3、H3 对局和战役记录各为 2、E3.vehicle 保存 2、E2 分配账 3、E5 用途查询 2。长度用米，质量用千克，作用功用焦耳，时限和期间用模拟微秒。
+K1–K4 由 [G6](../resources/vehicle_catalog.gd)、[X4](../runtime/session.gd)、[E2](../world/README.md)、[G3](../spatial/vehicle_contact.gd) 提供。版本分别为车型 1、H3 世界声明 3、H3 局内片 2、战役 vehicles 原件 3、E3.vehicle 保存 3、E2 分配账 4、E5 用途查询 2。长度用米，质量用千克，作用功用焦耳，时限和期间用模拟微秒。
 
-- `modules.G6.vehicles` 按车型键提供 `version, bounds, mass, gravity, tolerance, period, parts`。`rooms` 是局部坐标内互不重叠的舱室。`pose, mobility` 描述外形姿态和通行方法。`transmit` 是实际碰撞分给建筑的部分。`modules.H3.fleet` 按稳定车号给 `model, placement`，战役间隔按车号给 `elapsed`。无车时为空。禁止再从 `entities.H3` 输入预先算好的结论。
+- `modules.G6.vehicles` 按车型键提供 `version, bounds, mass, gravity, tolerance, period, parts`。`rooms` 是局部坐标内互不重叠的舱室。`pose, mobility` 描述外形姿态和通行方法。`transmit` 是实际碰撞分给建筑的部分。`modules.H3.fleet` 按稳定车号给 `model, placement, side`，后继新增车辆须列入 `modules.H3.additions`，间隔由 E1 按父点统一确认。无车时为空。禁止再从 `entities.H3` 输入预先算好的结论。
 - [固定部件](structure.gd) 用 `JSON.stringify(["H3",车号,部件键])` 标识。`frame` 是相对车体的刚性变换，`box` 是部件局部范围，`material` 引用 G6 感官材料。车体 `mass` 只计未由独立部件承担的质量。部件 `mass, strength, bearing, supports, response, axis, bend, deformation, creep` 分别参与载荷、局部余量、支承、受力与变形。`failure, detach, disconnect, jam` 作用于余量比例。`seal_loss` 和 `release.threshold` 用剩余量。可感材料限 `features, damaged_features, signals`。不为零件另造一辆车。
 - `seat` 工位和 `socket` 装备位区分。原件由 E5 建立，按固定部件身份挂接。`links, supply` 定义供给联系。`uses` 按用途列 `fixed`、挂点到所需功能的 `devices`、`station` 和 `action`。无动力、能收不能发、工位空缺、被困和仍有其他可用功能分别保留。
 - `passage` 给开闭、方向、方法、宽高、容量和可选载荷限制。单向门声明局部法轴及正负方向名称。相邻舱 `sides` 与按介质的 `flow` 决定实际连通。`release` 给起始舱、介质、储量、每期释放量、衰减、暴露比例和可辨精度。缺身份、几何、引用、部件或内容版本冲突退内容来源，候选不接替原局。
@@ -28,7 +28,7 @@ Q1 采用 B。[持续变化](environment.gd)按实际开放时长累计流通权
 
 ## 行动与知情
 
-K7、P4、P6 由 [E3.vehicle](../action/equipment_work.gd) 受理，[H3](intervention.gd)只对已成步骤交结构贡献。已向 C4 提供凭本人已知材料取 `options` 的入口，向 C1/C3 提供按本人任期的行动入口。自主调用待各方接入。车辆工作按实际执行和中断处理。通用等待、释放唤醒及授权内续办仍待实施1 的公共能力。
+K7、P4、P6 由 [E3.vehicle](../action/equipment_work.gd) 受理，[H3](intervention.gd)只对已成步骤交结构贡献。已向 C4 提供凭本人已知材料取 `options` 的入口，向 C1/C3 提供按本人任期的行动入口。自主调用待各方接入。车辆工作按实际执行和中断处理。等待、释放唤醒及授权内续办已沿 D2、E3 公共入口接入。
 
 - `methods` 按方法键列 `part, reach, people, skill, risk, resources, steps`。计划指定车辆 `item`、方法、协作人、期限、风险、预算、工具和材料。主动参与者逐人同意同一版本。D1 复核资格，D2 取得工位、身体、车与工具占用。实际受困者的被动移动不代签。
 - Q2 采用 B。步骤给正时长及 `effect`，可限定所需动作、工具、材料数量、可续进度、征象和本人读数。`inspect, brace, free, open, close, isolate` 分开处理，工具和耗材由 E5 同组确认。解困仅解除对应束缚，开门不恢复密闭和承重。换件归 E5，照护和搬运归 H4/E3。失效预留由 D2 重核，原有人体仍按真实位置处理。
@@ -57,7 +57,7 @@ H3 经 E2.field 登记[开口和实际入流](intake.gd)。每个外侧开口指
 
 H3 沿[原舱内规则](environment.gd)维护已进入的每份存量。已进入的烟关闭舱门仍可通过内舱连通路径转移、消散并作用于实际占据该处的人员或装备。外部入流没有内部部件的释放阀，停供不会抹除存量。局内接收与 P11 存档、跨场截止分别交付。
 
-**第四组交接。** 承托和座位是两件事。D2 复核当前许可，E3 按实际位置交接。许可失效时，能继续承重的团队留在已达位置。H2 先按接触时的真实载荷判破坏，再按停止后仍在的支承计算后续受力。装载恢复依开始时的世界位置，最终入座仍须实际抵达。H3 给 E3 的法向指向继续深入的方向。见 [交接与独立复阅](../../openspec/changes/define-vehicle-damage/review.md#统一接续-bd61c45-加工作树)。
+**第四组交接。** 承托和座位是两件事。D2 复核当前许可，E3 按实际位置交接。许可失效时，能继续承重的团队留在已达位置。H2 先按接触时的真实载荷判破坏，再按停止后仍在的支承计算后续受力。装载恢复依开始时的世界位置，最终入座仍须实际抵达。H3 给 E3 的法向指向继续深入的方向。见 [交接与独立复阅](../../openspec/changes/archive/2026-12-24-define-vehicle-damage/review.md#统一接续-bd61c45-加工作树)。
 
 
 H3 在 X4 存取窗口用 [E2.cabin_balance v1](../world/README.md#u1-车内余额取证) 按来源及槽逐一比对实际旅行票。多领、漏领、错车和重开已截止段都会拒绝本次候选，不能在恢复时重新安排一次已完成的退出。

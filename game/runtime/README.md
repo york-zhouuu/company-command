@@ -50,11 +50,11 @@ B2 按出勤和能力提出观察范围，[E2](../world/observation.gd) 复核�
 
 [X2](../persistence/archive.gd) 使用 [Records.SNAPSHOT](../persistence/records.gd) 写 `company-command/session/4`。局中档和终局档用途分离。先写不可变分片，核齐实际时点、分支、模块版本、可见范围、确认位置、联系版本和在途工作，再发布槽位。临时件核实后替换成功即生效。保存失败保留原槽，`status().checkpoint_fault` 返回具体缺项或存储错误。旧版 `session/2、3` 先核原有依据，再交原方解释，无法还原的历史拒绝接续，不覆盖旧槽。
 
-[战役分支 D3.3](../../openspec/changes/define-campaign-saves-and-branches/review.md#d33-修复) 现由 [Product](../product.gd) 统一写第 4 版。E1 在 H1 首读前确认本场开局定义。旧地点不再用于发起部队接续。只有旧战役号且本场能独立恢复时，`begin_load` 在切换前返回 `only_this_battle`，同步 `load_slot` 默认返回同名限制，接受限制才以第三个参数 true 重选。允许继续本局、再存和正常结算，不能重开为战役、跨场导出或更新原战役册。缺本局必需资料直接拒绝。独立局可从原开局内容重开。
+[战役分支 D3.3](../../openspec/changes/archive/2026-12-24-define-campaign-saves-and-branches/review.md#d33-修复) 现由 [Product](../product.gd) 统一写第 4 版。E1 在 H1 首读前确认本场开局定义。旧地点不再用于发起部队接续。只有旧战役号且本场能独立恢复时，`begin_load` 在切换前返回 `only_this_battle`，同步 `load_slot` 默认返回同名限制，接受限制才以第三个参数 true 重选。允许继续本局、再存和正常结算，不能重开为战役、跨场导出或更新原战役册。缺本局必需资料直接拒绝。独立局可从原开局内容重开。
 
 **结清时退出。** `status().publication` 给出 `state`、失败原因、未存损失和上次档案依据。dependencies_readable 只确认原槽身份与 E2 直接依赖可读，其他原方能否恢复仍由正式候选决定。槽已换或无法确认时给 `changed_or_unavailable`。已确认终局给 `published` 和原标识。未发布时可用 `retry_finish()` 续办，未知时只重查。对 `settling` 调用 `leave(run)` 先取得确认要求，显示损失后以 `leave(run, displayed_publication)` 原样交回显示时的完整 publication。未知只复查原终局，未发布只刷新原档依赖。实例、终局或可恢复范围变化返回 `publication_changed`，需要重新展示。第三版退出前保留 publication.lookup，重开后可用 `result(lookup)` 查询原键。只交 D4 已发布结果，不开放记录明细或写权。退出不替 D4 结算。
 
-**第 4 版接口，已按 [P8](../../openspec/changes/define-campaign-saves-and-branches/detailed-design.md#p8-操作格式与接入位置) 共同切换。** `open / begin_open` 以 `kind=new, start` 开新战役，以 `kind=point, campaign, point` 选已发布来源。根点确认不明时只对 `status().candidate` 继续 `continue_open`。此时不能取消、替换、列选、结清原局或退出。普通列表 `saves(offset,count,selected_id)` 只列公开摘要和关系，`load_selected / begin_selected` 传槽和所选记录身份，槽变化重选。终局 `result(key)` 与 `begin_history(key)` 分权。`clear_history(key)` 单独撤销详情并返回实际释放字节及保留原因，结果和后继来源继续可用。
+**第 4 版接口，已按 [P8](../../openspec/changes/archive/2026-12-24-define-campaign-saves-and-branches/detailed-design.md#p8-操作格式与接入位置) 共同切换。** `open / begin_open` 以 `kind=new, start` 开新战役，以 `kind=point, campaign, point` 选已发布来源。根点确认不明时只对 `status().candidate` 继续 `continue_open`。此时不能取消、替换、列选、结清原局或退出。普通列表 `saves(offset,count,selected_id)` 只列公开摘要和关系，`load_selected / begin_selected` 传槽和所选记录身份，槽变化重选。终局 `result(key)` 与 `begin_history(key)` 分权。`clear_history(key)` 单独撤销详情并返回实际释放字节及保留原因，结果和后继来源继续可用。
 
 续玩保留对局身份并取得新运行和新分支。历史沿原分支，仅在终局认定后开放 `outcome` 及 `player_history`、`memory_history`、`perception_history`、`communication_history`、`structure_history`、`casualty_history`、`effect_history`。玩家曾经有权看到的内容、实际呈现和事后记录分别读取。局中档不能提升为历史。
 
@@ -74,7 +74,7 @@ H3 提交车辆与固定部件，E5 管可拆卸原件。C2 分别登记 unit �
 
 - 原方在 projections 逐用途声明 to、version、fields。接收方的 check 逐项给出相同的 source、use、version 和 fields。有受限选择器的用途还须声明 request，原方核准完整引用集合。缺失、重名、字段不符或使用整份入口领取新增范围均拒绝。未改变的来源继续按原声明交付。B1 给 B3 的 streams、给 B4 的 reports 与 coverage、给 X3 的 device 分开。B3 分开交 briefing 与 processing。完整公开证明只随同点交 X2。
 - X2 仍从 Archive.admit、decode 处理用途及原件，Session 重收后交 Archive.compare。原版模块清单与现行完全一致时沿用原证。Product.PREDECESSORS 列出批准的前序组合，原方在 upgrade 声明 prior，0 表示原先缺席。只交变化方本人全部分片，返回 fragments 和 proof。新方先排除既有工作和预约。其余版本保持原有约束。旧清单无权自报空开局。无清单时的开局例外仅由 B4 导入原方确认，其他方的恢复核对仍须成立。旧证明确为空的分片由来源交 empty_evidence，接收方用 empty_from 声明，实际有原片或既有工作时拒绝。
-- [实施三](../../openspec/changes/define-campaign-saves-and-branches/impact.md) 继续在这些入口承接战役选点、发布和其他版本变更。不可变原件、旧档与原局在候选失败时保留。受限输入留在原方分片，不能通过玩家视角领取。
+- [实施三](../../openspec/changes/archive/2026-12-24-define-campaign-saves-and-branches/impact.md) 继续在这些入口承接战役选点、发布和其他版本变更。不可变原件、旧档与原局在候选失败时保留。受限输入留在原方分片，不能通过玩家视角领取。
 
 X2 对本次导入签发的来源只经 Session 和 Assembly 交相应原方。B4 的空开局与 X3 的前序缺席分别核准，不接收存档自报的许可。终局和暂停再次存档保留原工作的运行来源，续玩采用新分支，历史只读原分支。
 

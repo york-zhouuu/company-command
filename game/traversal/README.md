@@ -81,7 +81,7 @@
 
 C1 或 C3 的当次决定凭据将选中项放入 known。个人引用 personal_route v1 含上述四项、候选集合 set 和 index、actor、term、role、post、purpose、work、generation、package、revision 和 until。D1 在记录行动时从 B3.route_basis 取该包的个人空间材料，E4.chosen_route 仅重建选定连接，保留误差、未知项和前提。旧历史缺采纳时刻时仍可阅读，不可作为新的行进许可。
 
-可定位且已满足前提的连续段才属于可执行范围。未知边界、不同参考系和缺少端点只供判断。本人的完整候选终点必须带有已知 exit_zone 才能申请对应区域的交接，当前位置已在区内也要有该依据。实际抵达由 E3 与 E4 现场通行确认。S4 沿原包、原签名及采纳时刻核，不依赖当前是否仍记得该事。独立行进见 [E3.walk](../action/README.md#u1-独立步行)，真正离场见 [U1 未完交接](../../openspec/changes/define-battle-extraction-and-unit-continuity/tasks.md)。
+可定位且已满足前提的连续段才属于可执行范围。未知边界、不同参考系和缺少端点只供判断。本人的完整候选终点必须带有已知 exit_zone 才能申请对应区域的交接，当前位置已在区内也要有该依据。实际抵达由 E3 与 E4 现场通行确认。S4 沿原包、原签名及采纳时刻核，不依赖当前是否仍记得该事。独立行进见 [E3.walk](../action/README.md#u1-独立步行)，真正离场见 [U1 未完交接](../../openspec/changes/archive/2026-12-24-define-battle-extraction-and-unit-continuity/tasks.md)。
 
 [出发简报](../memory/README.md#u1-出发简报)提供可定位的己方撤离点。只有本次个人材料包含该锚及已知路线，才能把它作为交接终点。地点别名只用于查找，不补出连接；跨场资料不能连接到本场撤离点。车辆协作见 [D1 签署依据](../action/README.md#u1-车辆撤离的个人依据)。
 

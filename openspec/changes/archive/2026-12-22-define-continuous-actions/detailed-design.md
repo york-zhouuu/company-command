@@ -274,7 +274,7 @@ D1 核定允许的动作、次数、材料、收件人、条件及取消范围�
 ### 与并行变更共同生效
 
 - **R3、R4、R5 是先决语义。** R3 交续办时点与恢复，R4 交方向、原预留和兑现，R5 交媒体身份及原用途恢复。本次新增 U05–07 的待裁与领取。若三项已经采用 v2，就与真实消费端一次切至本次版本。若尚未实施，双方在原变更记录各自语义与最终版本，共同交付一次，不先接临时版。R1、R2、R6 仍由原方处理。
-- **H3 只接一次。** 以[并行交接](../../define-vehicle-damage/并行交接.md#本轮-apply-边界)的分工为准。H3 4.1、4.2、4.5 的通道、支承和随动，4.3、4.4、4.6 的车辆资格、专项步骤和再损条件，4.8、4.9 的实际操作者、途中及末段停止可以先交。公共供给不等 4.7。4.7 由车辆方在已提供的 CA1–6 上采用并交真实结果。共享 E3 文件由公共方改共用处理，车辆方改专属方法和反馈。保留并行方 D1.vehicle_material 的 C4 本人材料权限，保留移动与救援对 H3 约束缺证的处理。K6、G3.carried 与曲线接口按实际收到的最新约定承接。没有车辆采用证据时不能开放整套新入口。
+- **H3 只接一次。** 以[并行交接](../2026-12-24-define-vehicle-damage/并行交接.md#本轮-apply-边界)的分工为准。H3 4.1、4.2、4.5 的通道、支承和随动，4.3、4.4、4.6 的车辆资格、专项步骤和再损条件，4.8、4.9 的实际操作者、途中及末段停止可以先交。公共供给不等 4.7。4.7 由车辆方在已提供的 CA1–6 上采用并交真实结果。共享 E3 文件由公共方改共用处理，车辆方改专属方法和反馈。保留并行方 D1.vehicle_material 的 C4 本人材料权限，保留移动与救援对 H3 约束缺证的处理。K6、G3.carried 与曲线接口按实际收到的最新约定承接。没有车辆采用证据时不能开放整套新入口。
 - **一次切换。** 先在隔离改动内退出重复规则、旧专用接线及相应旧职责条款，独立重写后按组交付。共享入口、所有现用调用方、恢复依据和内容方法版本共同启用。任一必需依赖不齐保持原局，不运行混用版本。失败撤销本次未启用候选和配套分片，已发布事实不倒带，不能以旧路径读取新记录。原方已经完成的独立能力照常保留。新增一种工作只需声明自己的方法、资源与实效、反馈和保存，不改 X4、E1 或其他工种。
 
 ## 必读附件
@@ -284,9 +284,9 @@ D1 核定允许的动作、次数、材料、收件人、条件及取消范围�
 | 材料 | 适用范围 |
 | --- | --- |
 | [影响分析](impact.md)、[概要](design.md)、[产品范围](proposal.md)、[规格索引](specs/依据.md)、[任务](tasks.md) | 本设计同版，CA1–7 与 U01–16 联读 |
-| [第一批详细设计](../../fix-runtime-dependencies-and-access/detailed-design.md)、[任务](../../fix-runtime-dependencies-and-access/tasks.md)、[条款依据](../../fix-runtime-dependencies-and-access/specs/依据.md) | R3–5 及其恢复、通知、两处兑现，未合并 |
+| [第一批详细设计](../2026-12-24-fix-runtime-dependencies-and-access/detailed-design.md)、[任务](../2026-12-24-fix-runtime-dependencies-and-access/tasks.md)、[条款依据](../2026-12-24-fix-runtime-dependencies-and-access/specs/依据.md) | R3–5 及其恢复、通知、两处兑现，未合并 |
 | [原联合决定条款](../../fix-joint-action-authority/specs/traversal-and-pathfinding/spec.md)、[现用接入](../../../../game/action/README.md) | 决定格式 3 与原受阻、续办、反馈 |
-| [H3 并行交接](../../define-vehicle-damage/并行交接.md)、[详细设计](../../define-vehicle-damage/detailed-design.md)、[任务](../../define-vehicle-damage/tasks.md)、[交接表](../../define-vehicle-damage/设计交接表.md)、[评审与交接](../../define-vehicle-damage/评审与交接.md)、[审阅](../../define-vehicle-damage/review.md) | 现行第 4 组、K6、共同区间、停止与存档，4.7 按并行交接接续 |
+| [H3 并行交接](../2026-12-24-define-vehicle-damage/并行交接.md)、[详细设计](../2026-12-24-define-vehicle-damage/detailed-design.md)、[任务](../2026-12-24-define-vehicle-damage/tasks.md)、[交接表](../2026-12-24-define-vehicle-damage/设计交接表.md)、[评审与交接](../2026-12-24-define-vehicle-damage/评审与交接.md)、[审阅](../2026-12-24-define-vehicle-damage/review.md) | 现行第 4 组、K6、共同区间、停止与存档，4.7 按并行交接接续 |
 | X2 分支概要（并行资料 `define-campaign-saves-and-branches/design.md`） | 仅作并行边界，保存点与局中工作的归属 |
 | [B3 原交接](../../../specs/personal-memory/设计交接表.md)、X3 详细设计（并行资料 `define-model-inference-scheduling/detailed-design.md`）、个人决策与局后使用（并行资料 `establish-system1-continuous-training/design.md`） | P1、P11、P13–14，J06–08、J14，个人复查与实际采用。局后材料不参与当局决定 |
 | [交接索引](../../../../模块概要设计/跨模块交接.md#持续行动公共能力)、[运行接入](../../../specs/battle-runtime/接入记录.md)、[运行约定](../../../../game/runtime/README.md) | X4 正式边界、双方责任、主规格同步顺序 |
