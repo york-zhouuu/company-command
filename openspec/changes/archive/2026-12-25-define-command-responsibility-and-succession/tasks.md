@@ -2,7 +2,7 @@
 
 [范围](proposal.md) · [影响](impact.md) · [概要](design.md) · [详细设计](detailed-design.md) · [条款](specs/依据.md)
 
-**五组已共同切换，未归档。** [实际提供与采用](#当前实施边界) · [分组、整体和补充审阅](review.md#联合实施分组审阅) · [尚待消费方](#后续消费方)。以下勾选限本案职责，下游界面和角色自主决策各按自己模块记录。
+**五组已共同切换，2026-12-25 联合归档。** [实际提供与采用](#当前实施边界) · [分组、整体和补充审阅](review.md#联合实施分组审阅) · [尚待消费方](#后续消费方)。以下勾选限本案职责，下游界面和角色自主决策各按自己模块记录。
 
 组内每项按所列条款、U 用途和给出的结果独立判断，实施时逐项追加真实入口与采用位置。每组均为重要组，先删除该组被替换的实现和专用接线，保留独立有效能力，不建旧版并行通路。按组留源码回退点，组末委派独立只读审阅，未关闭阻塞不得放行依赖组。全部共同切换才开放交付，不能单独发布过渡组。
 
@@ -18,21 +18,21 @@
 - [x] 1.6 C2 以稳定人号绑定出勤，保持增援、互斥出勤、撤离和空缺规则。将已签发的应急文书只交实际出勤的候补本人，可读来源与是否接班分开。
 - [x] 1.7 C2 建立生涯、组织关系、评价与来源更正记录，保留当时可见范围。
 - [x] 1.8 C2 处理专业证据、实践参数、失效与撤销，经 E2 发布资格。
-- [x] 1.9 E3 使用对应方法的原始准备参数，重排不重复计入。见 [E3 准备工序](../../../game/action/equipment_work.gd)、[C2 计时档](../../../game/people/qualifications.gd)和[独立审阅 QI4](review.md#资格与旧档切换的实施审阅)。
+- [x] 1.9 E3 使用对应方法的原始准备参数，重排不重复计入。见 [E3 准备工序](../../../../game/action/equipment_work.gd)、[C2 计时档](../../../../game/people/qualifications.gd)和[独立审阅 QI4](review.md#资格与旧档切换的实施审阅)。
 - [x] 1.10 H3、E5 各自计时的用途只取一次相应专业参数，不重复调整 E3 已计段。
 - [x] 1.11 C2 交按读者过滤、支持事迹反查与原评价依据修订提示的简历、比较、检索、事迹、差异及安全页标。
-- [x] 1.12 B3 与 E3 以现有 D1.personal 文件权接已有材料的阅读、续读及中断。新任职范围由 2.14 接入。见 [B3 读取](../../../game/memory/reading.gd)、[E3 权限与辨认](../../../game/action/reading_work.gd)和[独立审阅](review.md#档案查阅的独立审阅)。
+- [x] 1.12 B3 与 E3 以现有 D1.personal 文件权接已有材料的阅读、续读及中断。新任职范围由 2.14 接入。见 [B3 读取](../../../../game/memory/reading.gd)、[E3 权限与辨认](../../../../game/action/reading_work.gd)和[独立审阅](review.md#档案查阅的独立审阅)。
 - [x] 1.13 C2 交具备原件范围的荣誉、任职和更正申请处理，写入须等组 2 批准。
 
-- [x] 1.14 C2 在初次建身和增援前与 E2 共同清除内容裸技能授予，G6.method_terms v2 交活动方法所需专业范围。见 [开局投影](../../../game/people/entry.gd)、[增援投影](../../../game/people/reinforcements.gd)、[G6 方法](../../../game/resources/action_methods.gd)和[审阅 QI1–2](review.md#资格与旧档切换的实施审阅)。
-- [x] 1.15 C2 以 E3.media v2 受领目录与文件请求、取消、领取和原人辨认。B3 以本人请求号返回原操作，与 E3 原有在途阅读共用已辨认事实。见 [C2 档案入口](../../../game/people/entry.gd)和[独立审阅](review.md#档案查阅的独立审阅)。
-- [x] 1.16 G6 给条件目录及版本，D3.criteria 按既有可核类型交合法参数和初始目标适用要求。实现见 [G6](../../../game/resources/entry.gd)、[D3](../../../game/command/assessment_entry.gd)。[D4](../../../game/command/objectives_entry.gd) 已采用。[独立复阅](review.md#组-1-实施中的独立审阅)覆盖初始条件。
+- [x] 1.14 C2 在初次建身和增援前与 E2 共同清除内容裸技能授予，G6.method_terms v2 交活动方法所需专业范围。见 [开局投影](../../../../game/people/entry.gd)、[增援投影](../../../../game/people/reinforcements.gd)、[G6 方法](../../../../game/resources/action_methods.gd)和[审阅 QI1–2](review.md#资格与旧档切换的实施审阅)。
+- [x] 1.15 C2 以 E3.media v2 受领目录与文件请求、取消、领取和原人辨认。B3 以本人请求号返回原操作，与 E3 原有在途阅读共用已辨认事实。见 [C2 档案入口](../../../../game/people/entry.gd)和[独立审阅](review.md#档案查阅的独立审阅)。
+- [x] 1.16 G6 给条件目录及版本，D3.criteria 按既有可核类型交合法参数和初始目标适用要求。实现见 [G6](../../../../game/resources/entry.gd)、[D3](../../../../game/command/assessment_entry.gd)。[D4](../../../../game/command/objectives_entry.gd) 已采用。[独立复阅](review.md#组-1-实施中的独立审阅)覆盖初始条件。
 
 ## 2. 批准、任命、代理与收权
 
 依赖组 1。P3、AU1–2、AU4，U3–4、U11。跨主体赋权，独立审阅 I2–4 与 Q1–2，阻塞组 3。
 
-- [x] 2.1 B1 删除 appoint 转发、对应权限及回写连接，保留交存与原件重绑。见 [B1 权限](../../../game/communication/permissions.gd)、[B1 交存和重绑](../../../game/communication/service.gd)、[C2 局内名簿](../../../game/people/entry.gd)与[独立审阅](review.md#组-2-入口清理的独立审阅)。
+- [x] 2.1 B1 删除 appoint 转发、对应权限及回写连接，保留交存与原件重绑。见 [B1 权限](../../../../game/communication/permissions.gd)、[B1 交存和重绑](../../../../game/communication/service.gd)、[C2 局内名簿](../../../../game/people/entry.gd)与[独立审阅](review.md#组-2-入口清理的独立审阅)。
 - [x] 2.2 C2 删除逐人覆盖式任命和多处任职判断，统一当值、履职、公告及历史序。
 - [x] 2.3 C2 提供变更前的岗位、任期、资历与审批范围，实际与获准目录分开。
 - [x] 2.4 D1 退出只认玩家席位的核令路径，按真实调用方核定代表权、联系人与受令对象。
@@ -172,21 +172,21 @@
 
 ### 当前实施边界
 
-共同切换基线为 741c422。改动位于本工作区，未建立新的 Git 回退提交。本案包含下表所列游戏目录中与联合任职、处理和交接相关的源文件、此变更及项目文档和两份图谱。X3 算力和决定留存的并行提案保持独立。不单发半套协议。
+共同切换基线为 741c422。设计与审阅记录见 9e07b6d，联合实施回退点为 b4bd30c。五组共同生效。本案包含下表所列游戏目录中与联合任职、处理和交接相关的源文件、此变更及项目文档和两份图谱。X3 算力和决定留存的并行提案保持独立。不单发半套协议。
 
 | 任务与用途 | 实际提供、采用及失败处理 |
 | --- | --- |
-| 1.1–8、1.13–14 · U1–2 | [G6](../../../game/resources/personnel_catalog.gd) 与 E1 冻结资格、任命和方法。H4 交实际出勤与功能，C2 依 [到场](../../../game/people/reinforcements.gd) 和 [原证](../../../game/people/qualifications.gd) 经 E2 发布。D1 核用途和起止，缺实据不启用 |
-| 1.9–12、1.15–16 · U2、U9 | [E3](../../../game/action/equipment_work.gd) 与救援工序只计一次准备，H3/E5 负责各自实际作业。B3/E3 按 [本人文件](../../../game/people/personal_files.gd) 续读。[人员档案](../../../game/people/unit.gd) 与 [经历](../../../game/people/career.gd) 先过滤再比较。D3.criteria 供 D1、D4 核条件 |
-| 2.2–8、2.13、2.18–21、3.14、3.23–25 · U3–4a | [D1.appointment](../../../game/action/appointments.gd) 通过 B1.appointment_path、B3.vacancy 与已读原件核权，C2 [收权与授任](../../../game/people/office.gd) 一次落批。候补本人只用原出勤。未知联络不补失联，审批未成不换岗 |
-| 2.1、2.9–12、2.14–17、3.21、4.21 · U4、U11 | [C2 任职批](../../../game/people/appointments.gd) 驱动 D5、D1、B4、B1、E5。D1 [原签](../../../game/action/consent.gd) 绑定原点。D2、E3 保留已付及仍有效步骤，未完成责任先核 D5.constraints |
-| 3.1–13、3.15–20、3.22 · U5–7 | [D5 入口](../../../game/command/orders_entry.gd)、[B1](../../../game/communication/network.gd)、[B3](../../../game/memory/entry.gd) 和 [D1](../../../game/action/authority_entry.gd) 接发令、同版重发、真实原件、本人处理和自动授权。B4 取有权版本。缺证不改责 |
-| 4.1–12、4.22–25、4.28–29 · U6–8、U11 | [D5](../../../game/command/orders.gd) 维护接手、逐级撤回、责任段、阶段、承诺与进度，D1 取行动许可，B1 按订阅和在途字段截止采用，未收到回程不提前展示。E2 不再写职责 |
-| 4.13–20、4.26–27 · U9–10 | [D3](../../../game/command/assessment_entry.gd) 按 E2 与 D5 原段核结果，D4 按原目标汇总。E3、H4、H5 交实付和作用依据，缺唯一来源不判个人击杀。[C2](../../../game/people/service_events.gd) 保留更正、受限批次和参与关系 |
-| 5.1–9、5.16–24 · U12 | [X2](../../../game/persistence/archive.gd) 按 [声明](../../../game/product.gd) 逐步转换，各原方 restore 与 reconcile 同点核证。B1、B3、C2、D1、D5、D3、D4、E3、E5 同切。B4 只恢复原公开范围，X4 更换实例后旧凭据失效。失败保留原槽 |
-| 5.10–15 · U2、U10、U12 | [Battle](../../../game/runtime/battle.gd) 分开战报和准备权，[D1](../../../game/action/preparation.gd) 限定范围，[X2](../../../game/persistence/preparation.gd) 存分支修订，E1 交锁定引用，C2 采用并随出勤发布。入口与版本见[运行说明](../../../game/command/README.md) |
+| 1.1–8、1.13–14 · U1–2 | [G6](../../../../game/resources/personnel_catalog.gd) 与 E1 冻结资格、任命和方法。H4 交实际出勤与功能，C2 依 [到场](../../../../game/people/reinforcements.gd) 和 [原证](../../../../game/people/qualifications.gd) 经 E2 发布。D1 核用途和起止，缺实据不启用 |
+| 1.9–12、1.15–16 · U2、U9 | [E3](../../../../game/action/equipment_work.gd) 与救援工序只计一次准备，H3/E5 负责各自实际作业。B3/E3 按 [本人文件](../../../../game/people/personal_files.gd) 续读。[人员档案](../../../../game/people/unit.gd) 与 [经历](../../../../game/people/career.gd) 先过滤再比较。D3.criteria 供 D1、D4 核条件 |
+| 2.2–8、2.13、2.18–21、3.14、3.23–25 · U3–4a | [D1.appointment](../../../../game/action/appointments.gd) 通过 B1.appointment_path、B3.vacancy 与已读原件核权，C2 [收权与授任](../../../../game/people/office.gd) 一次落批。候补本人只用原出勤。未知联络不补失联，审批未成不换岗 |
+| 2.1、2.9–12、2.14–17、3.21、4.21 · U4、U11 | [C2 任职批](../../../../game/people/appointments.gd) 驱动 D5、D1、B4、B1、E5。D1 [原签](../../../../game/action/consent.gd) 绑定原点。D2、E3 保留已付及仍有效步骤，未完成责任先核 D5.constraints |
+| 3.1–13、3.15–20、3.22 · U5–7 | [D5 入口](../../../../game/command/orders_entry.gd)、[B1](../../../../game/communication/network.gd)、[B3](../../../../game/memory/entry.gd) 和 [D1](../../../../game/action/authority_entry.gd) 接发令、同版重发、真实原件、本人处理和自动授权。B4 取有权版本。缺证不改责 |
+| 4.1–12、4.22–25、4.28–29 · U6–8、U11 | [D5](../../../../game/command/orders.gd) 维护接手、逐级撤回、责任段、阶段、承诺与进度，D1 取行动许可，B1 按订阅和在途字段截止采用，未收到回程不提前展示。E2 不再写职责 |
+| 4.13–20、4.26–27 · U9–10 | [D3](../../../../game/command/assessment_entry.gd) 按 E2 与 D5 原段核结果，D4 按原目标汇总。E3、H4、H5 交实付和作用依据，缺唯一来源不判个人击杀。[C2](../../../../game/people/service_events.gd) 保留更正、受限批次和参与关系 |
+| 5.1–9、5.16–24 · U12 | [X2](../../../../game/persistence/archive.gd) 按 [声明](../../../../game/product.gd) 逐步转换，各原方 restore 与 reconcile 同点核证。B1、B3、C2、D1、D5、D3、D4、E3、E5 同切。B4 只恢复原公开范围，X4 更换实例后旧凭据失效。失败保留原槽 |
+| 5.10–15 · U2、U10、U12 | [Battle](../../../../game/runtime/battle.gd) 分开战报和准备权，[D1](../../../../game/action/preparation.gd) 限定范围，[X2](../../../../game/persistence/preparation.gd) 存分支修订，E1 交锁定引用，C2 采用并随出勤发布。入口与版本见[运行说明](../../../../game/command/README.md) |
 
-[分组与整体审阅](review.md#联合实施分组审阅) · [双方交接](../../../模块概要设计/跨模块交接.md#组织任期与任务交接) · [进度](../../../模块概要设计/模块概要设计.md#模块进度依据)
+[分组与整体审阅](review.md#联合实施分组审阅) · [双方交接](../../../../模块概要设计/跨模块交接.md#组织任期与任务交接) · [进度](../../../../模块概要设计/模块概要设计.md#模块进度依据)
 
 ## 后续消费方
 

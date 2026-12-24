@@ -1,6 +1,6 @@
 # 任期、命令与任务责任
 
-[分工与交接](../../模块概要设计/跨模块交接.md#组织任期与任务交接) · [详细规则](../../openspec/changes/define-command-responsibility-and-succession/detailed-design.md) · [装配](../product.gd)
+[分工与交接](../../模块概要设计/跨模块交接.md#组织任期与任务交接) · [详细规则](../../openspec/changes/archive/2026-12-25-define-command-responsibility-and-succession/detailed-design.md) · [装配](../product.gd)
 
 下列名称来自各方的 manifest。X4 按使用方签发入口，调用方提交自己的凭据。个人、岗位、出勤任期、命令版本和责任段有不同的有效期。调用方不能凭档案编号或旧页面取得当班权。
 

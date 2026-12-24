@@ -110,18 +110,22 @@ foundations_group_review 再次复阅 G1-R4 最新改动，确认岗位阵营、
 
 | 分组与审阅人 | 有直接证据的偏离及处置 | 复阅依据 |
 | --- | --- | --- |
-| 1 · roster_source | QI2、QI4、P-R7。到场资格与开局共用 C2 投影，方法、工序与职责组成实践依据。档案先按读者过滤。限时借调从永久隶属分离，首次准备使用空历史。评价可引用事件原修订 | r7–r10 复阅 [资格](../../../game/people/qualifications.gd)、[履历](../../../game/people/career.gd)、[名册](../../../game/people/unit.gd)，上述阻塞关闭 |
-| 2 · mandates_source | AU1–3、Q1–2。指定回应只认候补本人取得的证据，主管任命要核往返。不让空确认、无实收的撤任通知或重试降为未认证媒介取得权限。前任恢复、代理届满不复任 | r7–r9 复阅 [审批](../../../game/action/appointments.gd)、[实际任职](../../../game/people/office.gd)、[重试](../../../game/communication/network.gd)，候补和发信方的依据已经分开 |
-| 3 · receipt_review、mandates_source | T1–2、J6、OD2、OD4。撤掉到达即生效。按收件项和本人处理，原件与处理立场相符。开局待领的秘密许可与实处阶段分离。同版重发按原签发时校内容，现时重核资格和期限 | r8–r9 复阅 [收发](../../../game/communication/entry.gd)、[B3](../../../game/memory/entry.gd)、[D1](../../../game/action/command_authority.gd)、[D5](../../../game/command/orders.gd)，原阻塞关闭 |
-| 4 · handover_review、duties_review | OD4–6、OD8、J7、P-R7、EV3。前任责任按实际截止留段，子责任按所有已发版本覆盖撤回。个人承诺允许反提、撤回和申请解除，履行声明不替代结清。原签只存非空绑定。多项关卡目标按冻结版汇总。已付中断保留当时参与人。事迹按事件归并并保存被更正关系 | r6–r10 复阅 [责任](../../../game/command/orders.gd)、[结论](../../../game/command/assessment_entry.gd)、[目标](../../../game/command/objectives.gd)、[分配修订](../../../game/world/portions.gd)、[伤情](../../../game/health/service.gd)、[事迹](../../../game/people/service_events.gd)，上述阻塞关闭 |
-| 5 · snapshot_review、roster_source | EV4、5.2–5.5、5.14–5.15、5.20–5.21。旧送达与原签分开，未触发预授权也核任期和连续修订。历史可以缺旧版没有的事件序，不能为续玩补签。按开局部署和开局身体时点还原种子。筹备权绑定本机选点和管理范围 | r7–r10 复阅 [产品前序](../../../game/product.gd)、[逐步迁移](../../../game/persistence/archive.gd)、[准备单](../../../game/persistence/preparation.gd)、[开局种子](../../../game/people/entry.gd) 与 [D5 恢复](../../../game/command/orders_entry.gd)，上述阻塞关闭 |
+| 1 · roster_source | QI2、QI4、P-R7。到场资格与开局共用 C2 投影，方法、工序与职责组成实践依据。档案先按读者过滤。限时借调从永久隶属分离，首次准备使用空历史。评价可引用事件原修订 | r7–r10 复阅 [资格](../../../../game/people/qualifications.gd)、[履历](../../../../game/people/career.gd)、[名册](../../../../game/people/unit.gd)，上述阻塞关闭 |
+| 2 · mandates_source | AU1–3、Q1–2。指定回应只认候补本人取得的证据，主管任命要核往返。不让空确认、无实收的撤任通知或重试降为未认证媒介取得权限。前任恢复、代理届满不复任 | r7–r9 复阅 [审批](../../../../game/action/appointments.gd)、[实际任职](../../../../game/people/office.gd)、[重试](../../../../game/communication/network.gd)，候补和发信方的依据已经分开 |
+| 3 · receipt_review、mandates_source | T1–2、J6、OD2、OD4。撤掉到达即生效。按收件项和本人处理，原件与处理立场相符。开局待领的秘密许可与实处阶段分离。同版重发按原签发时校内容，现时重核资格和期限 | r8–r9 复阅 [收发](../../../../game/communication/entry.gd)、[B3](../../../../game/memory/entry.gd)、[D1](../../../../game/action/command_authority.gd)、[D5](../../../../game/command/orders.gd)，原阻塞关闭 |
+| 4 · handover_review、duties_review | OD4–6、OD8、J7、P-R7、EV3。前任责任按实际截止留段，子责任按所有已发版本覆盖撤回。个人承诺允许反提、撤回和申请解除，履行声明不替代结清。原签只存非空绑定。多项关卡目标按冻结版汇总。已付中断保留当时参与人。事迹按事件归并并保存被更正关系 | r6–r10 复阅 [责任](../../../../game/command/orders.gd)、[结论](../../../../game/command/assessment_entry.gd)、[目标](../../../../game/command/objectives.gd)、[分配修订](../../../../game/world/portions.gd)、[伤情](../../../../game/health/service.gd)、[事迹](../../../../game/people/service_events.gd)，上述阻塞关闭 |
+| 5 · snapshot_review、roster_source | EV4、5.2–5.5、5.14–5.15、5.20–5.21。旧送达与原签分开，未触发预授权也核任期和连续修订。历史可以缺旧版没有的事件序，不能为续玩补签。按开局部署和开局身体时点还原种子。筹备权绑定本机选点和管理范围 | r7–r10 复阅 [产品前序](../../../../game/product.gd)、[逐步迁移](../../../../game/persistence/archive.gd)、[准备单](../../../../game/persistence/preparation.gd)、[开局种子](../../../../game/people/entry.gd) 与 [D5 恢复](../../../../game/command/orders_entry.gd)，上述阻塞关闭 |
 
 ## 整体交付审阅
 
-whole_review 从 X4 装配、本人所知和玩家可见范围追到 E2、D5 及恢复。r9–r11 的 W1–W5 均为本轮引入。W1 初始持有人恢复改用开局点，W2 明确撤令期限类型，W3 在 E2 按同一检查脉冲核对本人辨认的无反应依据，W4 首战名册初始化履历，W5 岗位同版重收保留单一原件，逐人逐任期逐尝试记接收。复阅已确认五项关闭。对应 [E2 原件](../../../game/world/world.gd)、[B2 辨认](../../../game/perception/attention.gd)、[实际重收](../../../game/communication/network.gd)、[语音来源](../../../game/communication/service.gd)。审阅不代表未开发界面或决策方已经使用，也不代表运行表现。
+whole_review 从 X4 装配、本人所知和玩家可见范围追到 E2、D5 及恢复。r9–r11 的 W1–W5 均为本轮引入。W1 初始持有人恢复改用开局点，W2 明确撤令期限类型，W3 在 E2 按同一检查脉冲核对本人辨认的无反应依据，W4 首战名册初始化履历，W5 岗位同版重收保留单一原件，逐人逐任期逐尝试记接收。复阅已确认五项关闭。对应 [E2 原件](../../../../game/world/world.gd)、[B2 辨认](../../../../game/perception/attention.gd)、[实际重收](../../../../game/communication/network.gd)、[语音来源](../../../../game/communication/service.gd)。审阅不代表未开发界面或决策方已经使用，也不代表运行表现。
 
 ### P4 补审与收尾
 
-- r12–r14，roster_source 复阅 U2 的 [档案读取](../../../game/people/unit.gd)、[分时与对照](../../../game/people/career.gd)和 [席位入口](../../../game/people/entry.gd)。主题限定只认已有条目。较早时点按披露与失踪揭示时间裁剪，来源和事发单位按参与关系筛选。两侧先分别核读权，只有较早一侧留档的人及其材料也能查到。变化项计入续页用量。对应问题已关闭。
-- r14，whole_review 发现 W6。本轮新页用已过滤的调动文书重建单位，未公开文书的首次调动会把现单位带到过去，后续调动也可能保留旧单位。r15 按 P1、P4 更新 U2。C2 的 [名册发布](../../../game/people/unit.gd) 从原件提取已生效的组织变化，文书仍受限。[历史页](../../../game/people/career.gd) 按各自时点取隶属再过滤，B4 和战间共用。未新增可写的组织账。whole_review 已定向复阅并关闭 W6。
+- r12–r14，roster_source 复阅 U2 的 [档案读取](../../../../game/people/unit.gd)、[分时与对照](../../../../game/people/career.gd)和 [席位入口](../../../../game/people/entry.gd)。主题限定只认已有条目。较早时点按披露与失踪揭示时间裁剪，来源和事发单位按参与关系筛选。两侧先分别核读权，只有较早一侧留档的人及其材料也能查到。变化项计入续页用量。对应问题已关闭。
+- r14，whole_review 发现 W6。本轮新页用已过滤的调动文书重建单位，未公开文书的首次调动会把现单位带到过去，后续调动也可能保留旧单位。r15 按 P1、P4 更新 U2。C2 的 [名册发布](../../../../game/people/unit.gd) 从原件提取已生效的组织变化，文书仍受限。[历史页](../../../../game/people/career.gd) 按各自时点取隶属再过滤，B4 和战间共用。未新增可写的组织账。whole_review 已定向复阅并关闭 W6。
 - 交付范围为上述五组与共同切换，现有审阅范围内无未关闭的实质阻塞。已删除 B1 送达直接改责和 E2 兼记职责的旧路径。保留任期、个人处理依据和责任段以区分人员接替、本人尚未知情及原任务继续有效。已提供与仍待采用的入口分别见[任务交接](tasks.md#当前实施边界)。本次为代码与设计审阅，未运行游戏或测试。
+
+### 归档前分支拆分复阅
+
+独立审阅者 archive_split 按 741c422、联合设计 9e07b6d 和最终联合代码 b4bd30c 核对 B3、X2 与 X3/1。首次拆分遗漏 U12 同一微秒补录资格后立即再存的交接。原存档经完整核对、候选被选中后，若仍暂停且微秒相同，X3 的 [capture](../../../../game/inference/checkpoint.gd) 随当前合法序和分支更新存档时点，原工作、答复、耗时不改。历史读取不补录。复阅确认 e7fb27c 对应片段已经包含在主线，主线恢复不依赖 X3/2 的决策留存、原包核对或 GPU/ANE 协同提案。仅复阅拆分影响，本案无遗留阻塞。X3 后续变更保持独立。
