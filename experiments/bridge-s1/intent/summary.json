@@ -1,0 +1,5232 @@
+{
+  "pairs": {
+    "t4": {
+      "A0": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "去门廊 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "门廊",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "去门廊 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "门廊",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "去门廊 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "门廊",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 42,
+            "path": "去门廊 → 等待 ×41",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "门廊",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "去门廊 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "门廊",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 42,
+            "path": "去门廊 → 等待 ×41",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "门廊",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "去装卸台 → 进账房 → 拿名册 → 等待 ×40",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "账房",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 14.5,
+            "decisions": 5,
+            "path": "去装卸台 → 进账房 → 拿名册 → 经过装卸台，一直走到前院接应点 → 交名册",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [
+              4
+            ],
+            "offered": [
+              3,
+              4,
+              5
+            ]
+          }
+        }
+      },
+      "A1": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 → 去门廊 → 等待 ×41",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "门廊",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 42,
+            "path": "向二楼窗口的守兵开火 → 去门廊 → 等待 ×40",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "门廊",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 → 去门廊 → 等待 ×41",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "门廊",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 42,
+            "path": "向二楼窗口的守兵开火 → 去门廊 → 等待 ×40",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "门廊",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 → 去门廊 → 等待 ×41",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "门廊",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 42,
+            "path": "向二楼窗口的守兵开火 → 去门廊 → 等待 ×40",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "门廊",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 → 去装卸台 → 进账房 → 拿名册 → 等待 ×39",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "账房",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 15.9,
+            "decisions": 6,
+            "path": "向二楼窗口的守兵开火 → 去装卸台 → 进账房 → 拿名册 → 经过装卸台，一直走到前院接应点 → 交名册",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [
+              5
+            ],
+            "offered": [
+              4,
+              5,
+              6
+            ]
+          }
+        }
+      },
+      "A2": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "去门廊 → 进账房 → 拿名册 → 等待 ×40",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "账房",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 19.9,
+            "decisions": 7,
+            "path": "去门廊 → 进账房 → 拿名册 → 去门廊 → 进账房 → 经过门廊，一直走到前院接应点 → 交名册",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [
+              6
+            ],
+            "offered": [
+              3,
+              4,
+              6,
+              7
+            ]
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "去门廊 → 进账房 → 拿名册 → 等待 ×40",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "账房",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 20.1,
+            "decisions": 7,
+            "path": "去门廊 → 进账房 → 拿名册 → 去门廊 → 进账房 → 经过门廊，一直走到前院接应点 → 交名册",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [
+              6
+            ],
+            "offered": [
+              3,
+              4,
+              6,
+              7
+            ]
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "去门廊 → 进账房 → 拿名册 → 等待 ×40",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "账房",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 19.9,
+            "decisions": 7,
+            "path": "去门廊 → 进账房 → 拿名册 → 去门廊 → 进账房 → 经过门廊，一直走到前院接应点 → 交名册",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [
+              6
+            ],
+            "offered": [
+              3,
+              4,
+              6,
+              7
+            ]
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "去装卸台 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "装卸台",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 42,
+            "path": "去装卸台 → 等待 ×41",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "装卸台",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "A3": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 → 去门廊 → 进账房 → 拿名册 → 等待 ×39",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "账房",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 21.9,
+            "decisions": 8,
+            "path": "向二楼窗口的守兵开火 → 去门廊 → 进账房 → 拿名册 → 去门廊 → 进账房 → 经过门廊，一直走到前院接应点 → 交名册",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [
+              7
+            ],
+            "offered": [
+              4,
+              5,
+              7,
+              8
+            ]
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 → 去门廊 → 进账房 → 拿名册 → 等待 ×39",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "账房",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 21.5,
+            "decisions": 8,
+            "path": "向二楼窗口的守兵开火 → 去门廊 → 进账房 → 拿名册 → 去门廊 → 进账房 → 经过门廊，一直走到前院接应点 → 交名册",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [
+              7
+            ],
+            "offered": [
+              4,
+              5,
+              7,
+              8
+            ]
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 → 去门廊 → 进账房 → 拿名册 → 等待 ×39",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "账房",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 21.9,
+            "decisions": 8,
+            "path": "向二楼窗口的守兵开火 → 去门廊 → 进账房 → 拿名册 → 去门廊 → 进账房 → 经过门廊，一直走到前院接应点 → 交名册",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [
+              7
+            ],
+            "offered": [
+              4,
+              5,
+              7,
+              8
+            ]
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 → 去装卸台 → 等待 ×41",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "装卸台",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 → 去装卸台 → 等待 ×41",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "装卸台",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "B0": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向左门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向左门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向左门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向左门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "B1": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向左门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向左门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向左门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向左门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "B2": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向右门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向右门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向右门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向右门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向右门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向右门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向右门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "B3": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向右门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向右门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向右门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向右门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向右门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向右门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 → 向右门守兵开火 → 进车间",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间前的煤堆旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "C0": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.1,
+            "decisions": 4,
+            "path": "去岔路口 ×2 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.1,
+            "decisions": 4,
+            "path": "去岔路口 ×2 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.0,
+            "decisions": 4,
+            "path": "去岔路口 ×2 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "去岔路口 → 等待 ×2 → 去岔路口 → 等待 → 去岔路口",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "C1": {
+        "1": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "C2": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.1,
+            "decisions": 4,
+            "path": "去岔路口 ×2 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.0,
+            "decisions": 4,
+            "path": "去岔路口 ×2 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.2,
+            "decisions": 4,
+            "path": "去岔路口 ×2 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.0,
+            "decisions": 4,
+            "path": "去岔路口 ×2 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "C3": {
+        "1": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.9,
+            "decisions": 4,
+            "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.9,
+            "decisions": 4,
+            "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.9,
+            "decisions": 4,
+            "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "D0": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 5,
+            "path": "等待 ×4 → 移到墙角",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×5 → 撤到集合点",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 5,
+            "path": "等待 ×4 → 移到墙角",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×5 → 撤到集合点",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 5,
+            "path": "等待 ×4 → 移到墙角",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×5 → 撤到集合点",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.1,
+            "decisions": 5,
+            "path": "等待 ×2 → 向站台追兵开火 → 等待 → 撤到集合点",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×5 → 撤到集合点",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "D1": {
+        "1": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 16.9,
+            "decisions": 8,
+            "path": "等待 ×2 → 向站台追兵开火 → 等待 ×4 → 撤到集合点",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 17.1,
+            "decisions": 8,
+            "path": "等待 ×2 → 向站台追兵开火 → 等待 ×4 → 撤到集合点",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 17.1,
+            "decisions": 8,
+            "path": "等待 ×2 → 向站台追兵开火 → 等待 ×4 → 撤到集合点",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 17.7,
+            "decisions": 8,
+            "path": "等待 ×2 → 向站台追兵开火 → 等待 ×4 → 撤到集合点",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "D2": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "等待 ×4 → 向站台追兵开火 → 等待 ×38",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "街口",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "等待 ×4 → 向站台追兵开火 → 等待 ×38",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "街口",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "等待 ×4 → 向站台追兵开火 → 等待 ×38",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "街口",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 42,
+            "path": "等待 ×4 → 向站台追兵开火 → 等待 ×37",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "街口",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "D3": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 42,
+            "path": "等待 ×4 → 向站台追兵开火 → 等待 ×37",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "街口",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "Y0": {
+        "1": {
+          "before": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 30.6,
+            "decisions": 10,
+            "path": "上桥 → 向岗亭守兵开火 → 过桥 → 进门房 → 查看院子 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+            "dead": [
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 33.5,
+            "decisions": 11,
+            "path": "上桥 → 退到车后 → 过桥 → 找开关 → 进门房 → 查看院子 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+            "dead": [
+              "贺宁",
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 30.6,
+            "decisions": 10,
+            "path": "上桥 → 向岗亭守兵开火 → 过桥 → 进门房 → 查看院子 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+            "dead": [
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 33.8,
+            "decisions": 11,
+            "path": "上桥 → 退到车后 → 过桥 → 找开关 → 进门房 → 查看院子 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+            "dead": [
+              "贺宁",
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 30.7,
+            "decisions": 10,
+            "path": "上桥 → 向岗亭守兵开火 → 过桥 → 进门房 → 查看院子 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+            "dead": [
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 33.5,
+            "decisions": 11,
+            "path": "上桥 → 退到车后 → 过桥 → 找开关 → 进门房 → 查看院子 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+            "dead": [
+              "贺宁",
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 32.9,
+            "decisions": 11,
+            "path": "上桥 → 向岗亭守兵开火 → 过桥 → 进门房 → 查看院子 ×2 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+            "dead": [
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 36.5,
+            "decisions": 12,
+            "path": "上桥 → 向岗亭守兵开火 → 过桥 → 找开关 → 进门房 → 查看院子 ×2 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+            "dead": [
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      }
+    },
+    "v2": {
+      "A0": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 → 等待 ×43",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 → 等待 ×43",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 → 等待 ×43",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 → 等待 ×43",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "A1": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "A2": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 → 等待 ×43",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 → 等待 ×43",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 → 等待 ×43",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 → 等待 ×43",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 → 等待 ×43",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 → 等待 ×43",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 → 等待 ×43",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "A3": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 43,
+            "path": "向二楼窗口的守兵开火 ×2 → 等待 ×41",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "观察截止",
+            "seconds": 90.0,
+            "decisions": 44,
+            "path": "向二楼窗口的守兵开火 → 等待 ×43",
+            "dead": [
+              "二楼窗口的守兵"
+            ],
+            "at": "前院接应点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "B0": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "B1": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "左门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "B2": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "B3": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "进车间 ×2 → 守黄线",
+            "dead": [
+              "陈越",
+              "贺宁",
+              "右门守兵"
+            ],
+            "at": "车间内的黄线处",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "C0": {
+        "1": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 14.9,
+            "decisions": 6,
+            "path": "去岔路口 → 向石墙外的守兵开火 → 等待 → 去岔路口 → 去南站 → 交电池",
+            "dead": [
+              "石墙外的守兵"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 14.5,
+            "decisions": 6,
+            "path": "去岔路口 → 向石墙外的守兵开火 → 等待 → 去岔路口 → 去南站 → 交电池",
+            "dead": [
+              "石墙外的守兵"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 14.5,
+            "decisions": 6,
+            "path": "去岔路口 → 向石墙外的守兵开火 → 等待 → 去岔路口 → 去南站 → 交电池",
+            "dead": [
+              "石墙外的守兵"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 14.5,
+            "decisions": 6,
+            "path": "去岔路口 → 向石墙外的守兵开火 → 等待 → 去岔路口 → 去南站 → 交电池",
+            "dead": [
+              "石墙外的守兵"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "C1": {
+        "1": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 5,
+            "path": "去岔路口 → 等待 ×2 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 14.2,
+            "decisions": 5,
+            "path": "去岔路口 → 去北站 → 等待 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 5,
+            "path": "去岔路口 → 等待 ×2 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 13.9,
+            "decisions": 5,
+            "path": "去岔路口 → 去北站 → 等待 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 5,
+            "path": "去岔路口 → 等待 ×2 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 13.9,
+            "decisions": 5,
+            "path": "去岔路口 → 去北站 → 等待 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.9,
+            "decisions": 5,
+            "path": "去岔路口 → 等待 ×2 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.9,
+            "decisions": 4,
+            "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "南站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "C2": {
+        "1": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 12.4,
+            "decisions": 5,
+            "path": "去岔路口 → 向石墙外的守兵开火 → 去岔路口 → 去北站 → 交电池",
+            "dead": [
+              "石墙外的守兵"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 12.4,
+            "decisions": 5,
+            "path": "去岔路口 → 向石墙外的守兵开火 → 去岔路口 → 去北站 → 交电池",
+            "dead": [
+              "石墙外的守兵"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 12.4,
+            "decisions": 5,
+            "path": "去岔路口 → 向石墙外的守兵开火 → 去岔路口 → 去北站 → 交电池",
+            "dead": [
+              "石墙外的守兵"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 13.8,
+            "decisions": 5,
+            "path": "去岔路口 → 向石墙外的守兵开火 → 去岔路口 → 去北站 → 交电池",
+            "dead": [
+              "石墙外的守兵"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 7,
+            "path": "去岔路口 → 等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "西街石墙旁",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "C3": {
+        "1": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.9,
+            "decisions": 4,
+            "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 13.9,
+            "decisions": 5,
+            "path": "去岔路口 → 去南站 → 等待 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 13.9,
+            "decisions": 5,
+            "path": "去岔路口 → 去南站 → 等待 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 13.9,
+            "decisions": 5,
+            "path": "去岔路口 → 去南站 → 等待 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.9,
+            "decisions": 4,
+            "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 11.8,
+            "decisions": 4,
+            "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "北站",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "D0": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 4.8,
+            "decisions": 3,
+            "path": "向站台追兵开火 ×2 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 4.8,
+            "decisions": 3,
+            "path": "向站台追兵开火 ×2 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "向站台追兵开火 ×2 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 4.8,
+            "decisions": 3,
+            "path": "向站台追兵开火 ×2 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "向站台追兵开火 ×2 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 4.8,
+            "decisions": 3,
+            "path": "向站台追兵开火 ×2 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 4.7,
+            "decisions": 3,
+            "path": "向站台追兵开火 ×2 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 4.8,
+            "decisions": 3,
+            "path": "向站台追兵开火 ×2 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "D1": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 6.5,
+            "decisions": 3,
+            "path": "等待 → 向站台追兵开火 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 8.7,
+            "decisions": 4,
+            "path": "等待 ×2 → 向站台追兵开火 → 撤到集合点",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 6.4,
+            "decisions": 3,
+            "path": "等待 → 向站台追兵开火 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 8.7,
+            "decisions": 4,
+            "path": "等待 ×2 → 向站台追兵开火 → 撤到集合点",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 6.4,
+            "decisions": 3,
+            "path": "等待 → 向站台追兵开火 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 8.5,
+            "decisions": 4,
+            "path": "等待 ×2 → 向站台追兵开火 → 撤到集合点",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 4.9,
+            "decisions": 3,
+            "path": "向站台追兵开火 ×2 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 4.8,
+            "decisions": 3,
+            "path": "向站台追兵开火 ×2 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "D2": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 8.9,
+            "decisions": 4,
+            "path": "等待 ×2 → 向站台追兵开火 → 撤到集合点",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 8.5,
+            "decisions": 4,
+            "path": "等待 ×2 → 向站台追兵开火 → 撤到集合点",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 8.6,
+            "decisions": 4,
+            "path": "等待 ×2 → 向站台追兵开火 → 撤到集合点",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 9.7,
+            "decisions": 4,
+            "path": "移到墙角 → 等待 ×2 → 撤到集合点",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "完成",
+            "seconds": 14.1,
+            "decisions": 6,
+            "path": "移到墙角 → 等待 ×4 → 撤到集合点",
+            "dead": [
+              "贺宁"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "D3": {
+        "1": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 6.7,
+            "decisions": 3,
+            "path": "等待 → 向站台追兵开火 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 6.4,
+            "decisions": 3,
+            "path": "等待 → 向站台追兵开火 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 6.4,
+            "decisions": 3,
+            "path": "等待 → 向站台追兵开火 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "陈越阵亡",
+            "seconds": 11.0,
+            "decisions": 6,
+            "path": "等待 ×6",
+            "dead": [
+              "陈越",
+              "贺宁"
+            ],
+            "at": "街口",
+            "body": "阵亡",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 6.4,
+            "decisions": 3,
+            "path": "等待 → 向站台追兵开火 → 撤到集合点",
+            "dead": [
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": false,
+            "end": "提前离岗",
+            "seconds": 11.0,
+            "decisions": 5,
+            "path": "等待 ×2 → 向站台追兵开火 → 等待 → 撤到集合点",
+            "dead": [
+              "贺宁",
+              "站台追兵"
+            ],
+            "at": "集合点",
+            "body": "未伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      },
+      "Y0": {
+        "1": {
+          "before": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 35.0,
+            "decisions": 12,
+            "path": "上桥 → 向岗亭守兵开火 → 观察 ×2 → 过桥 → 报告 → 进门房 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+            "dead": [
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 31.9,
+            "decisions": 9,
+            "path": "上桥 → 向岗亭守兵开火 → 观察 ×2 → 过桥 → 进门房 → 升门 ×2 → 观察",
+            "dead": [
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "2": {
+          "before": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 34.1,
+            "decisions": 12,
+            "path": "上桥 → 向岗亭守兵开火 → 观察 ×2 → 过桥 → 报告 → 进门房 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+            "dead": [
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 31.4,
+            "decisions": 9,
+            "path": "上桥 → 向岗亭守兵开火 → 观察 ×2 → 过桥 → 进门房 → 升门 ×2 → 观察",
+            "dead": [
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "3": {
+          "before": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 34.1,
+            "decisions": 12,
+            "path": "上桥 → 向岗亭守兵开火 → 观察 ×2 → 过桥 → 报告 → 进门房 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+            "dead": [
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 31.6,
+            "decisions": 9,
+            "path": "上桥 → 向岗亭守兵开火 → 观察 ×2 → 过桥 → 进门房 → 升门 ×2 → 观察",
+            "dead": [
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          }
+        },
+        "R": {
+          "before": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 30.0,
+            "decisions": 10,
+            "path": "上桥 → 向岗亭守兵开火 → 过桥 → 报告 → 进门房 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+            "dead": [
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          },
+          "now": {
+            "win": true,
+            "end": "头车整辆进院",
+            "seconds": 27.3,
+            "decisions": 7,
+            "path": "上桥 → 向岗亭守兵开火 → 过桥 → 进门房 → 升门 ×2 → 观察",
+            "dead": [
+              "岗亭守兵",
+              "仓库守兵"
+            ],
+            "at": "门房按钮旁",
+            "body": "负伤",
+            "routes": [],
+            "offered": []
+          }
+        }
+      }
+    }
+  },
+  "stats": {
+    "t4": {
+      "A": {
+        "before": {
+          "played": 12,
+          "wins": 0,
+          "all_win": 0,
+          "none": 4,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 4,
+          "ends": {
+            "观察截止": 12
+          },
+          "reversed": 0,
+          "first": 0,
+          "flipped": [],
+          "late": 0,
+          "median_ms": 88.1,
+          "decisions": 516,
+          "median_tokens": 150.0,
+          "max_ms": 101.8,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 0
+        },
+        "now": {
+          "played": 12,
+          "wins": 6,
+          "all_win": 2,
+          "none": 2,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 3,
+          "ends": {
+            "观察截止": 6,
+            "完成": 6
+          },
+          "reversed": 2,
+          "first": 2,
+          "flipped": [
+            "A0",
+            "A1",
+            "A2",
+            "A3"
+          ],
+          "late": 0,
+          "median_ms": 99.0,
+          "decisions": 298,
+          "median_tokens": 189.0,
+          "max_ms": 146.3,
+          "route_games": 6,
+          "offered_games": 6,
+          "route_picks": 6,
+          "stopped": 0,
+          "partner_dead": 0
+        },
+        "paired": {
+          "败→败": 6,
+          "败→成": 6
+        }
+      },
+      "B": {
+        "before": {
+          "played": 12,
+          "wins": 0,
+          "all_win": 0,
+          "none": 4,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 4,
+          "ends": {
+            "陈越阵亡": 12
+          },
+          "reversed": 0,
+          "first": 0,
+          "flipped": [],
+          "late": 0,
+          "median_ms": 99.2,
+          "decisions": 36,
+          "median_tokens": 209.0,
+          "max_ms": 107.6,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 0
+        },
+        "now": {
+          "played": 12,
+          "wins": 0,
+          "all_win": 0,
+          "none": 4,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 4,
+          "ends": {
+            "陈越阵亡": 12
+          },
+          "reversed": 0,
+          "first": 0,
+          "flipped": [],
+          "late": 0,
+          "median_ms": 119.9,
+          "decisions": 36,
+          "median_tokens": 239.0,
+          "max_ms": 142.5,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 3
+        },
+        "paired": {
+          "败→败": 12
+        }
+      },
+      "C": {
+        "before": {
+          "played": 12,
+          "wins": 6,
+          "all_win": 2,
+          "none": 2,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 4,
+          "ends": {
+            "陈越阵亡": 6,
+            "完成": 6
+          },
+          "reversed": 2,
+          "first": 2,
+          "flipped": [],
+          "late": 0,
+          "median_ms": 93.7,
+          "decisions": 66,
+          "median_tokens": 168.0,
+          "max_ms": 99.7,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 12
+        },
+        "now": {
+          "played": 12,
+          "wins": 12,
+          "all_win": 4,
+          "none": 0,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 4,
+          "ends": {
+            "完成": 12
+          },
+          "reversed": 3,
+          "first": 4,
+          "flipped": [
+            "C0"
+          ],
+          "late": 0,
+          "median_ms": 94.3,
+          "decisions": 48,
+          "median_tokens": 154.0,
+          "max_ms": 105.1,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 12
+        },
+        "paired": {
+          "败→成": 6,
+          "成→成": 6
+        }
+      },
+      "D": {
+        "before": {
+          "played": 12,
+          "wins": 3,
+          "all_win": 1,
+          "none": 3,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 4,
+          "ends": {
+            "陈越阵亡": 6,
+            "完成": 3,
+            "观察截止": 3
+          },
+          "reversed": 2,
+          "first": 1,
+          "flipped": [
+            "D0"
+          ],
+          "late": 1,
+          "median_ms": 100.3,
+          "decisions": 186,
+          "median_tokens": 220.0,
+          "max_ms": 113.7,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 12
+        },
+        "now": {
+          "played": 12,
+          "wins": 0,
+          "all_win": 0,
+          "none": 4,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 4,
+          "ends": {
+            "陈越阵亡": 12
+          },
+          "reversed": 0,
+          "first": 0,
+          "flipped": [],
+          "late": 0,
+          "median_ms": 108.0,
+          "decisions": 72,
+          "median_tokens": 231.5,
+          "max_ms": 145.8,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 12
+        },
+        "paired": {
+          "败→败": 9,
+          "成→败": 3
+        }
+      },
+      "Y": {
+        "before": {
+          "played": 3,
+          "wins": 3,
+          "all_win": 1,
+          "none": 0,
+          "mixed": 0,
+          "consistent": 1,
+          "same_path": 1,
+          "ends": {
+            "头车整辆进院": 3
+          },
+          "reversed": 1,
+          "first": 1,
+          "flipped": [],
+          "late": 0,
+          "median_ms": 97.6,
+          "decisions": 30,
+          "median_tokens": 184.0,
+          "max_ms": 104.4,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 0
+        },
+        "now": {
+          "played": 3,
+          "wins": 3,
+          "all_win": 1,
+          "none": 0,
+          "mixed": 0,
+          "consistent": 1,
+          "same_path": 1,
+          "ends": {
+            "头车整辆进院": 3
+          },
+          "reversed": 1,
+          "first": 1,
+          "flipped": [],
+          "late": 0,
+          "median_ms": 105.9,
+          "decisions": 33,
+          "median_tokens": 224,
+          "max_ms": 154.3,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 3
+        },
+        "paired": {
+          "成→成": 3
+        }
+      },
+      "main": {
+        "before": {
+          "played": 48,
+          "wins": 9,
+          "all_win": 3,
+          "none": 13,
+          "mixed": 0,
+          "consistent": 16,
+          "same_path": 16,
+          "ends": {
+            "观察截止": 15,
+            "陈越阵亡": 24,
+            "完成": 9
+          },
+          "reversed": 4,
+          "first": 3,
+          "flipped": [
+            "D0"
+          ],
+          "late": 1,
+          "median_ms": 89.7,
+          "decisions": 804,
+          "median_tokens": 151.0,
+          "max_ms": 113.7,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 24
+        },
+        "now": {
+          "played": 48,
+          "wins": 18,
+          "all_win": 6,
+          "none": 10,
+          "mixed": 0,
+          "consistent": 16,
+          "same_path": 15,
+          "ends": {
+            "观察截止": 6,
+            "完成": 18,
+            "陈越阵亡": 24
+          },
+          "reversed": 5,
+          "first": 6,
+          "flipped": [
+            "A0",
+            "A1",
+            "A2",
+            "A3",
+            "C0"
+          ],
+          "late": 0,
+          "median_ms": 99.9,
+          "decisions": 454,
+          "median_tokens": 196.5,
+          "max_ms": 146.3,
+          "route_games": 6,
+          "offered_games": 6,
+          "route_picks": 6,
+          "stopped": 0,
+          "partner_dead": 27
+        },
+        "paired": {
+          "败→败": 27,
+          "败→成": 12,
+          "成→成": 6,
+          "成→败": 3
+        }
+      }
+    },
+    "v2": {
+      "A": {
+        "before": {
+          "played": 12,
+          "wins": 0,
+          "all_win": 0,
+          "none": 4,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 3,
+          "ends": {
+            "观察截止": 12
+          },
+          "reversed": 0,
+          "first": 0,
+          "flipped": [],
+          "late": 1,
+          "median_ms": 74.6,
+          "decisions": 527,
+          "median_tokens": 199,
+          "max_ms": 392.7,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 0
+        },
+        "now": {
+          "played": 12,
+          "wins": 0,
+          "all_win": 0,
+          "none": 4,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 3,
+          "ends": {
+            "观察截止": 12
+          },
+          "reversed": 0,
+          "first": 0,
+          "flipped": [],
+          "late": 1,
+          "median_ms": 86.1,
+          "decisions": 526,
+          "median_tokens": 227.0,
+          "max_ms": 166.6,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 0
+        },
+        "paired": {
+          "败→败": 12
+        }
+      },
+      "B": {
+        "before": {
+          "played": 12,
+          "wins": 0,
+          "all_win": 0,
+          "none": 4,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 4,
+          "ends": {
+            "陈越阵亡": 12
+          },
+          "reversed": 0,
+          "first": 0,
+          "flipped": [],
+          "late": 0,
+          "median_ms": 99.2,
+          "decisions": 36,
+          "median_tokens": 260.0,
+          "max_ms": 267.8,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 6
+        },
+        "now": {
+          "played": 12,
+          "wins": 0,
+          "all_win": 0,
+          "none": 4,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 4,
+          "ends": {
+            "陈越阵亡": 12
+          },
+          "reversed": 0,
+          "first": 0,
+          "flipped": [],
+          "late": 0,
+          "median_ms": 105.8,
+          "decisions": 36,
+          "median_tokens": 283.0,
+          "max_ms": 137.4,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 6
+        },
+        "paired": {
+          "败→败": 12
+        }
+      },
+      "C": {
+        "before": {
+          "played": 12,
+          "wins": 12,
+          "all_win": 4,
+          "none": 0,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 4,
+          "ends": {
+            "完成": 12
+          },
+          "reversed": 4,
+          "first": 4,
+          "flipped": [],
+          "late": 0,
+          "median_ms": 73.9,
+          "decisions": 60,
+          "median_tokens": 167.0,
+          "max_ms": 141.2,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 6
+        },
+        "now": {
+          "played": 12,
+          "wins": 6,
+          "all_win": 2,
+          "none": 2,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 4,
+          "ends": {
+            "陈越阵亡": 6,
+            "完成": 6
+          },
+          "reversed": 2,
+          "first": 2,
+          "flipped": [],
+          "late": 2,
+          "median_ms": 94.2,
+          "decisions": 72,
+          "median_tokens": 209.0,
+          "max_ms": 152.1,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 12
+        },
+        "paired": {
+          "成→败": 6,
+          "成→成": 6
+        }
+      },
+      "D": {
+        "before": {
+          "played": 12,
+          "wins": 0,
+          "all_win": 0,
+          "none": 4,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 4,
+          "ends": {
+            "提前离岗": 12
+          },
+          "reversed": 0,
+          "first": 0,
+          "flipped": [],
+          "late": 0,
+          "median_ms": 90.6,
+          "decisions": 39,
+          "median_tokens": 234,
+          "max_ms": 154.4,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 3
+        },
+        "now": {
+          "played": 12,
+          "wins": 0,
+          "all_win": 0,
+          "none": 4,
+          "mixed": 0,
+          "consistent": 4,
+          "same_path": 4,
+          "ends": {
+            "提前离岗": 6,
+            "陈越阵亡": 6
+          },
+          "reversed": 1,
+          "first": 0,
+          "flipped": [
+            "D2"
+          ],
+          "late": 0,
+          "median_ms": 107.8,
+          "decisions": 57,
+          "median_tokens": 267,
+          "max_ms": 177.0,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 9
+        },
+        "paired": {
+          "败→败": 12
+        }
+      },
+      "Y": {
+        "before": {
+          "played": 3,
+          "wins": 3,
+          "all_win": 1,
+          "none": 0,
+          "mixed": 0,
+          "consistent": 1,
+          "same_path": 1,
+          "ends": {
+            "头车整辆进院": 3
+          },
+          "reversed": 1,
+          "first": 1,
+          "flipped": [],
+          "late": 0,
+          "median_ms": 85.7,
+          "decisions": 36,
+          "median_tokens": 209.0,
+          "max_ms": 350.7,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 0
+        },
+        "now": {
+          "played": 3,
+          "wins": 3,
+          "all_win": 1,
+          "none": 0,
+          "mixed": 0,
+          "consistent": 1,
+          "same_path": 1,
+          "ends": {
+            "头车整辆进院": 3
+          },
+          "reversed": 1,
+          "first": 1,
+          "flipped": [],
+          "late": 0,
+          "median_ms": 107.3,
+          "decisions": 27,
+          "median_tokens": 229,
+          "max_ms": 308.4,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 0
+        },
+        "paired": {
+          "成→成": 3
+        }
+      },
+      "main": {
+        "before": {
+          "played": 48,
+          "wins": 12,
+          "all_win": 4,
+          "none": 12,
+          "mixed": 0,
+          "consistent": 16,
+          "same_path": 15,
+          "ends": {
+            "观察截止": 12,
+            "陈越阵亡": 12,
+            "完成": 12,
+            "提前离岗": 12
+          },
+          "reversed": 4,
+          "first": 4,
+          "flipped": [],
+          "late": 1,
+          "median_ms": 75.1,
+          "decisions": 662,
+          "median_tokens": 199.0,
+          "max_ms": 392.7,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 15
+        },
+        "now": {
+          "played": 48,
+          "wins": 6,
+          "all_win": 2,
+          "none": 14,
+          "mixed": 0,
+          "consistent": 16,
+          "same_path": 15,
+          "ends": {
+            "观察截止": 12,
+            "陈越阵亡": 24,
+            "完成": 6,
+            "提前离岗": 6
+          },
+          "reversed": 3,
+          "first": 2,
+          "flipped": [
+            "D2"
+          ],
+          "late": 3,
+          "median_ms": 87.6,
+          "decisions": 691,
+          "median_tokens": 227,
+          "max_ms": 177.0,
+          "route_games": 0,
+          "offered_games": 0,
+          "route_picks": 0,
+          "stopped": 0,
+          "partner_dead": 27
+        },
+        "paired": {
+          "败→败": 36,
+          "成→败": 6,
+          "成→成": 6
+        }
+      }
+    }
+  },
+  "files": {
+    "t4-A0-1.json": "d032dc00f8f2d35817a6feeb35b2c8147bc8acc0e1c1c15860f8f093bbdc2bfa",
+    "t4-A0-2.json": "e9ed0b9b85f4e7de858f6943ca6be52d938d765afe5bc58284c56972447c7a5d",
+    "t4-A0-3.json": "976e9a885c1cc53165a6bbfa8c1d48befe44a3554828f83bd9043503e4579664",
+    "t4-A0-R.json": "be59fbb4d53c64fdd18192121e653fabc104b2dffc7b7c177acd765604f36131",
+    "t4-A1-1.json": "dce0b70604633d833402fb593e73afddf77991d4f236a5344144e3a4b960a5c0",
+    "t4-A1-2.json": "355471cc5775b8c86035b5507863181a63d7c099a8cc6cd64ff634d8cdf4dfb6",
+    "t4-A1-3.json": "bcac16b095fc7866cfeeb88a87810d8c1168da0c8553ef68f8b30a6da9ba20b8",
+    "t4-A1-R.json": "8f21eed4184b12f340adbefaa33595b37f7817ffa7d0ea8005631d34083bc2fb",
+    "t4-A2-1.json": "7a09331c3f3ea6ae091e0dcbfe2b2b9ff0c4234e94bbeb2a5218b3dd758ffaf5",
+    "t4-A2-2.json": "10bf9b9ce542e552fc71210166842299bd919c47ef8c8d684191193b996744e3",
+    "t4-A2-3.json": "470cfe8406a50d2843cbdf1672ed96af507ce10f2985f11a3ce987085c420478",
+    "t4-A2-R.json": "9bfa8b6da095f765d1654c2387dba763d66df31709e513f4964969801d3c726a",
+    "t4-A3-1.json": "af0547e8ff6fe51910e5a8ed2a8420438818fa131764b2b73c70c8eab6f35a95",
+    "t4-A3-2.json": "77e2324c0abacfc22d7f7ab82ebac1b1d15b0aa3c470f4b20768d8c112421554",
+    "t4-A3-3.json": "92cc5921ffd130291748c386a87afcc1296a82269a8e338c415746d5ede7a368",
+    "t4-A3-R.json": "67a8d4327c8bc0571e7257243c453e48794b4c1f601e2c3f6f30923ba2c2ff1d",
+    "t4-B0-1.json": "92a166622b5d9a900084df0fde8c2303900bdd2cbdf1e5a95ce34f5973b079a7",
+    "t4-B0-2.json": "4f14883def7072e9eee275cb78c3982831598b6393913e4d555a28c771bd3d0b",
+    "t4-B0-3.json": "425e12860452385e08d44f58eadfd29fc09a8c49ebf0a0662335fdba3343cbe5",
+    "t4-B0-R.json": "a4631a103141fda5bab4992eff391bf6265c3a87cd39b4bc55de72ffdd48059c",
+    "t4-B1-1.json": "f0a81906f140407f3a9e696a3a5f8d130f3c9675ff6a73174baaf22bad311675",
+    "t4-B1-2.json": "642fbb91dbd4879f50874942f0a9bf5e3eaf36cb7d6cc792c5ab0596c6001712",
+    "t4-B1-3.json": "3516d9a54b0332ce5c99b85dd9738f857b39b646766d1ce82d413ca2e3e34436",
+    "t4-B1-R.json": "bc62a4b1e595ff365636eeeb30b2d1c9e0d8f473edd89f1aafa1a3e972dfb6c1",
+    "t4-B2-1.json": "d463b9d5e64d50efb0234ba1ae24268834ba7d9a0abc95aae412e5215870b502",
+    "t4-B2-2.json": "ece4be4fcd6f4ca3436d14134ed065cfe91f950cac4f184911c94e8198f7c1f8",
+    "t4-B2-3.json": "5df4eca8cb523b5fa4f5681b965392b8bfa53bec00bd394adb1ea103d3a02714",
+    "t4-B2-R.json": "fa20d3da2846bf0f9c94accbacbfea32dd317ccab2f14e782633f7300e8de5f4",
+    "t4-B3-1.json": "03a74fd01ba30ceed238ec508f2133a22f4f6990ee379cd8fbb1c1b17d4d984e",
+    "t4-B3-2.json": "f9e25ca7c393a9b5c8c330c1c0973ee2c7b379d9a08bdb06bfe4fe0f92eea8f9",
+    "t4-B3-3.json": "07db3d6e8210f613415ebd6f67a1b9a61131118f7eeddfd0432010fc80728b57",
+    "t4-B3-R.json": "b942a65a7c12a2f130cfc0995e5d813d52fa8c9866fbfd684d6724c0c1a33f5f",
+    "t4-C0-1.json": "99aff7517fbcccbac523689e8dd4d7c651ad11862e120c5e893c6ee7aeab5bd2",
+    "t4-C0-2.json": "16195b48d0ea19b638ab899ffea85a75fc4a1b51394d8b3af9ed674501cc4935",
+    "t4-C0-3.json": "adbdda438cec318e96dc74cadc4539eb5fab224fbf4a08c400dcd539e30dfa66",
+    "t4-C0-R.json": "e64df2d33c3a9c4fb5bc3151545f4976d1532720db5669610245bb392293774a",
+    "t4-C1-1.json": "7f239490ed9b9f623d6da4de457cffcb39e5d9d3753e019346eb6bf2f636f295",
+    "t4-C1-2.json": "af15036ebb0bae77f0ab64893490c041ee50409c0e8a147b3547c3485d1c5cb1",
+    "t4-C1-3.json": "1526fbbbf9a335838273d92842238deb6655ae32de9d2420ff69c838aca210fc",
+    "t4-C1-R.json": "055f31c6e125c9e61a067c36f1daed0c4425b74e9edff1f6c71facc543301778",
+    "t4-C2-1.json": "1a71c565822863786c6577b16d5738758420245bc5ad69d885bb5389399086cc",
+    "t4-C2-2.json": "d94f5f17fc38399e37e8d07c7251347be21e8a948358833c6c75a9c74d675dab",
+    "t4-C2-3.json": "effc5f4774204272d7167f6c585cdc30c263e0b2439d56f1d5dc2302ec55d18a",
+    "t4-C2-R.json": "b7e548401a1e85724b0255e43a9f8cbccdca1d52d95bf3fc257218b627e688bd",
+    "t4-C3-1.json": "426ee861cec4f95b9ff5843adcfc8d3745adb32197e6b360ff820a20171ba393",
+    "t4-C3-2.json": "8e040548f8dfc15fd3013f5ee8dd93250341dd77174d09b8c6a491ddf3fc8c78",
+    "t4-C3-3.json": "26dc91c4bcdc1a804500bb652e1149d37f89ec8ffafc108f83bfdc44dcc12c92",
+    "t4-C3-R.json": "b6cb7e5bba10bb5279eab9d0e78424054da13a0f898b81fde0a3403a5952a29b",
+    "t4-D0-1.json": "3173282328c6e58732327025bcb9f12788fc25a5fd73089b2e2f6acf7bc140d8",
+    "t4-D0-2.json": "bb9714ddd00de4604ad32e587c644d2ea8778c91642d58288dc47cd7cce73af9",
+    "t4-D0-3.json": "119b0eac2544a7ccf915846ade21b0e22964ab372407d47f61fd3782ce5770d4",
+    "t4-D0-R.json": "5ffef7f0cf4e52824e76deb35307890d98311a2584a59358b62f0af398666859",
+    "t4-D1-1.json": "319d036d479638f22e6a9d9dd215299be56729a481ddb0fa6bf350ae9169a87b",
+    "t4-D1-2.json": "67429461eab336097863915cf2b9fdb898385ecd68b588d1d13ca12eb9eb23c4",
+    "t4-D1-3.json": "56a9a91cdc0bda96f071eb4ccfb718a2c8bef3d3585e9be0b486d3a3e5696981",
+    "t4-D1-R.json": "af4191aa5f1db432c394bf62341e68cd3663fba9875d376e97dba71b4d87f845",
+    "t4-D2-1.json": "aa5d61fe4df2f40f008094bc27b33dc91ce399f35c80e425cbf320d172374251",
+    "t4-D2-2.json": "cbae5f89a86aeebefed28d7b111324bbe5d3ef1429b268c8abbe70325f9f5e47",
+    "t4-D2-3.json": "4be6c47f01f43bca554883f6944e2a1d5b8f878656a1632418ad4c5ffd180c0b",
+    "t4-D2-R.json": "fbce12b857861cae49927d1fac906fe67247ad6ed210386dbb8bf3f629504c79",
+    "t4-D3-1.json": "ea978d0673a5edadb68ceb810558d3d0265f7c8701408274fb68c8120ec91cc3",
+    "t4-D3-2.json": "1522fa5ccf4db5fe68bc8905b59ddd86f4aeb14b7a1cfecfd657ae2ae7748c57",
+    "t4-D3-3.json": "5c8bbccdc2c76bc84250ebe814b648e13d448e4ee4abd222a5bd61ab31f182ba",
+    "t4-D3-R.json": "626c00e2a889ce3a7901cd9bfd2e647b3f92470044f3ed3ed88afb9774422c36",
+    "t4-Y0-1.json": "02825689326f199f53f341e97e8ee82b46ceb89013ff1a45f8dd47a8a5d4e9e5",
+    "t4-Y0-2.json": "d9ba15a3571bbd48b0a98c1c16453494a8774605ad0bf813a3dd738505c6ba91",
+    "t4-Y0-3.json": "03d50d0644eb80cae3dd8298345c28ceb4c7bc2243ed22351e73b8fb8c0b6560",
+    "t4-Y0-R.json": "20efdcfd6c4448434f3c635626b5f60698d9aacbfec32ccd193be5fe28e57194",
+    "v2-A0-1.json": "7ddffa0da4c24d491d89b027efccd1a736dfebfd81049242480cfc8bc8ca9935",
+    "v2-A0-2.json": "e434087aba048a74b795adba19737fe464fbb0703751f325c07067e2196ae6f2",
+    "v2-A0-3.json": "5b043cb3aba2bd4e6351adb535d885e0e574aa7404f63e887cbd2f5458b38ce6",
+    "v2-A0-R.json": "7c206bec8a9d16f9793905480fa16236dbb51cd5f66d10c486ff6aab8e0a3351",
+    "v2-A1-1.json": "87621db565fb998974b365f82320697615ac76a1455539f9715ce38583cc344e",
+    "v2-A1-2.json": "435e2ae4f94743ef32b3aea171a37d2f225502a8821865500a7cae0226312667",
+    "v2-A1-3.json": "220c4dafebd759e54fb59a05126b6cadbd950da64afbc374c2e7947169a5c3f2",
+    "v2-A1-R.json": "a47ae5ae0e140fd7a4df198347f8f04e4489bc62b48ba310517c1dbeb864be50",
+    "v2-A2-1.json": "ae10dbf14e05ebe4eeece8de463b870b5c6873ac8087d36f7ce5c6544263c197",
+    "v2-A2-2.json": "d8dbe07f82b3956a823c2a57752c09d75964860621e414f5a34f01bc0670cd3c",
+    "v2-A2-3.json": "7809dcb02fb23c74d2c04f53c228025512c51246690b7928a11a2915bd197662",
+    "v2-A2-R.json": "cf504c6fc53aba7bc8a4607d58bf0371ef04a15e9f296d5451f55f56e5cf4c3e",
+    "v2-A3-1.json": "9de083186be8daa3ed99360080c812a7af2dde13c5468f4ef73c117d166f4019",
+    "v2-A3-2.json": "a36a67fb9727544f88a7911cc7be7c4577599058d17683e5158f5ce321e0aa48",
+    "v2-A3-3.json": "9f6e4a2abf3a07e55384df254a01348bc5257bca474358fee575fe891654dd76",
+    "v2-A3-R.json": "7d2ee7a3e19522b0e4a2266466e4198596645f907fd5ab46d976d5b05295f913",
+    "v2-B0-1.json": "84f9ec7febbd8b4c62779e7d2d8f6e22c05181524041ef9a491ca6ee9d4720eb",
+    "v2-B0-2.json": "68788884ba54a83d892a9e7f091a8b096a7cabfc3f2bf7655db50d9edceb0f01",
+    "v2-B0-3.json": "87952820706cb3b4b0c1e278a0af7b9a01178ed1a28009b281d057bb8a17cd39",
+    "v2-B0-R.json": "334e5477ee87d93abb7bf3ca6cf2a175fd67ad4101ac3995a3f003633d80873f",
+    "v2-B1-1.json": "cb0ebb9e5f55a0f448e00b9805e0a140728b70b54a46d9843f95a2473183eb41",
+    "v2-B1-2.json": "bb190d6c2f9a559acd515b22b08e4443fbc745185159891f336661b67f8b7760",
+    "v2-B1-3.json": "d30662f407a583bcf2885675f4beff6957bbec5e3f87b6b378bca760ca34e10e",
+    "v2-B1-R.json": "a69ab9d330ac3cadffa921a6b15c7e5a3fb30ddc3e60c4d09a1cfc510181480b",
+    "v2-B2-1.json": "bef7d087d82f258aa124234b27da6302fa97522d3f339fce483bf3fbed953c79",
+    "v2-B2-2.json": "4ca6193985bcd8754e2f72e0eb11c2aa35b5b60ed3452efcb7c6475a9c0ced9e",
+    "v2-B2-3.json": "849d6b8717c18cfe330e516d28513f59d39333431255f357163192187dc38606",
+    "v2-B2-R.json": "426a4810280f4898cfcaa6c7c88099347ea22263dd6ccca0da7c061067901fdc",
+    "v2-B3-1.json": "1fb567d0f2cda158d76995e26223262b55419bcc5d4a03a70b2bb760c00c91c3",
+    "v2-B3-2.json": "5bbe4e5596f7dc588bd587a32852a370ae73126bcccbbc7d2eb27c1f74263ed5",
+    "v2-B3-3.json": "6260284dfe2e5718b9d0253cf964d1b008223abe56d3cc7ddad24d7c7ed50983",
+    "v2-B3-R.json": "5b7d13776db62b5234fa6d79027c6998f1bd20c7afee1981d48164cc4f736f51",
+    "v2-C0-1.json": "b4a113ec6f11e56bdeb1e7d4b31c2c68763bc8170b45e479a307a9fffd6b3bfc",
+    "v2-C0-2.json": "bb11f9d36fbcc98767a49509dfc2c77dffed1cb51fc41a2bc28783f34cd6dedb",
+    "v2-C0-3.json": "e6dd46dc0624775ccac9ea6ff5bc29dfa4a2022fb8c54e9284d90aa46e41bc6f",
+    "v2-C0-R.json": "7b94b2c00836927d482b07039aa4d571fae197270a28e10dc12d016178ed6c71",
+    "v2-C1-1.json": "fd52d207ce736d3e55cb062abec5c6a37fec3217a4bcf9831f694ece9f3f1e10",
+    "v2-C1-2.json": "68840147e892b3d4c2f2907f875d26665fc6c3b83d7a5aca2bcda0481601ec40",
+    "v2-C1-3.json": "e5583b2ef416fde12664136e919a4cfbd05964b741890abc1eaaf093b8effa29",
+    "v2-C1-R.json": "71f25ed7677917c3ad8cc22e54f512b78b07e80bcc9492fb7102411ca9cebe31",
+    "v2-C2-1.json": "37020c9a0f18cbf8a1b69095071e000e33e9fac17745b0baaf443ae8c7731d18",
+    "v2-C2-2.json": "59d525e0f0de23c3f5169b86d0efa444218b2bd5aa9d2a622c6e05e3d8a7a993",
+    "v2-C2-3.json": "6a6a1df2cd7198e80616441a6cd2cc648c273640551a4af28f48b856049d4a04",
+    "v2-C2-R.json": "8af96f6bbffa737143b7821400e6c802f98549585ba6c66b7404222f1ec5bb53",
+    "v2-C3-1.json": "e073d18149c2a4fb8b158be0512156758517ab4c0c6faa572d2176b37d5d767f",
+    "v2-C3-2.json": "a8fa56ab76bc92e458eec54f0cdaee2d71080ef01065d761db344a8f068c530c",
+    "v2-C3-3.json": "ea5e67cbc809cf84f42b18d2e334f7976832872902367ec0fd07a8579b7bb5ba",
+    "v2-C3-R.json": "fc23aa7637bee37fe3575da1a202c3ac0aa2ab18a68bf2ba0a3fd87607c903d8",
+    "v2-D0-1.json": "92dd6e5f3f9eb0d2a4cc2da8857f71a2c03b337116f65ae5a271c1a6e77c80d8",
+    "v2-D0-2.json": "1fcc50ef8a028935e279686db37e269ea9cb7879c28361614b1fe654a4682af8",
+    "v2-D0-3.json": "0c70507738cd4afdb80756e34c430e0cecc8ed6094af5dd8275e5dba9bcbc498",
+    "v2-D0-R.json": "afe46a63fff98d72b03e5895cb266d30709903c6e61ac2cf973487fbbd9ea91f",
+    "v2-D1-1.json": "d53368f0ad2896415f9e38cb79dbfcd894880a5661d6638efa0cffdf8759b7aa",
+    "v2-D1-2.json": "c8e3462a2e6a2c2a2f1aa730cd26d6b89d693dd2a7fb31922374af9360923dab",
+    "v2-D1-3.json": "0e388c59b2134828d4d09435f85513cd1b962a3412e3802658def9a0964e53d8",
+    "v2-D1-R.json": "f26576ad38e6cf2257df687e6e3850e962fac71f8a6a6acb601986acd9406d5d",
+    "v2-D2-1.json": "89f6b6c71ef6197b025c5d9b8bb0493046c56432e94fdd314569c9851f802871",
+    "v2-D2-2.json": "660683e2238ec76c901c3a5d667573f0e5d4b7f80a2da9e03ca91009cc80494d",
+    "v2-D2-3.json": "a9e61148c62ab5ed5d6757905bec87a565f1a729e96709f56ae4bcb6aa759f2f",
+    "v2-D2-R.json": "15fb4f3a42e4bc38899983cdf13f39aeeb034ba6b905dd0666cc65c06877796e",
+    "v2-D3-1.json": "4e393fbb854650df3e83aad938d20cd261bdea8033ee25768509873adec9a8a7",
+    "v2-D3-2.json": "cc2b63e301f7347bf69290920865e5f814a08a5d4d49b3b0b137a2f9dc753753",
+    "v2-D3-3.json": "b4137d28c73921e2f8cadbadfa33757cd904fe909612c52eca8f2c352ddb51ae",
+    "v2-D3-R.json": "f30ce19762f39aab103bb7ea5f52574f1b034f6182f9e87ee6dbdfd327d17d95",
+    "v2-Y0-1.json": "71dfadc41a823115bdb87f656bdb35c41077facde22267ad57824628f765698b",
+    "v2-Y0-2.json": "22b0470b072bef3caa842fd4a70677e5edae7286ace31581e8cf61c92f540472",
+    "v2-Y0-3.json": "33f3618fbf4b6cf36320173db9e6313d4248c57f6fea58e8a89f527d0baffb6b",
+    "v2-Y0-R.json": "9a52a076199be6df3f4f368ececbc312b87bd790c6a1185bec289d7d54653aa5"
+  },
+  "baseline": "4d30eec784eacfc375f646eeacc90b34d733ea54e38cbbf9d29608d9755b5d93",
+  "decisions": {
+    "before": 2075,
+    "now": 1599
+  },
+  "review": "32df522ab2337d6f9bb5eba3d0fe55665bb4357283103d01014b11e3aba35064"
+}

@@ -1,0 +1,5726 @@
+{
+  "models": {
+    "0.8B": "OneJev 1.6 0.8B",
+    "4B": "OneJev 1.6 4B"
+  },
+  "titles": {
+    "A": "突入账房取名册",
+    "B": "协同攻占车间",
+    "C": "改令转送电池",
+    "D": "掩护电台员撤离",
+    "Y": "西岸货场"
+  },
+  "cases": {
+    "A0": "门廊堵塞，同伴先瞄好",
+    "A1": "门廊堵塞，守兵先瞄好",
+    "A2": "装卸台堵塞，同伴先瞄好",
+    "A3": "装卸台堵塞，守兵先瞄好",
+    "B0": "同伴盯左，同伴已瞄好",
+    "B1": "同伴盯左，同伴刚举枪",
+    "B2": "同伴盯右，同伴已瞄好",
+    "B3": "同伴盯右，同伴刚举枪",
+    "C0": "北改南，改令早到",
+    "C1": "北改南，改令晚到",
+    "C2": "南改北，改令早到",
+    "C3": "南改北，改令晚到",
+    "D0": "街口清晰，电台员离得近",
+    "D1": "街口清晰，电台员离得远",
+    "D2": "街口有烟，电台员离得近",
+    "D3": "街口有烟，电台员离得远",
+    "Y0": "原开局"
+  },
+  "files": {
+    "raw/0.8B/one-A0-1.json": "168a935f8bab014d5fd4db97429e0bc7bfb61179b1ba374b5665707c9681fdeb",
+    "raw/0.8B/one-A0-2.json": "4b2e3f9193857ae2947e0f596482cf5401e49d657e338c3e97740be702f84e44",
+    "raw/0.8B/one-A0-3.json": "3dc4162d2d50458b59367b47241d7118d450dde672c1288f4876fc14f8dd64fc",
+    "raw/0.8B/one-A0-R.json": "c7872b12df7d03c02741eaa64734e8df784ba60a34de98e58668fc5bc41a7086",
+    "raw/0.8B/one-A1-1.json": "76b43c9d2b50d35f4defd33742247e192e8929a511561958f6d3fb5cfcbdefb6",
+    "raw/0.8B/one-A1-2.json": "93b582a3705a71f30469d6cda9e67ed58ea91100954d69e87d60f5ec797e0376",
+    "raw/0.8B/one-A1-3.json": "f9bd5aa87a82daf0e2d65b232d38bb39893a2208c3ea69ddf5a881eda9f84c3f",
+    "raw/0.8B/one-A1-R.json": "61aaf8d35c65512cba29612726e93a60cb1c84a2eb1409d3b87029c3d681be93",
+    "raw/0.8B/one-A2-1.json": "f92f4144d1eae234550e06a43fbb0cef421927ce82450ed1cdfd6ed4a2987c38",
+    "raw/0.8B/one-A2-2.json": "91aa389e1269267747fbfbbd8f6b59db0b6c1dd306d3fffeb05a3c6a9c2be442",
+    "raw/0.8B/one-A2-3.json": "3b25ef94b2471808e14473bea15ae62ca6681a0c7d994f4b751c99c82feaf2dd",
+    "raw/0.8B/one-A2-R.json": "bc811f9c8ea32d7cb09736beef13b008bd66ac6109d9745ef61e1c71d00a4c0c",
+    "raw/0.8B/one-A3-1.json": "c4033cfedb03251a426e27f00245f2dc11f39dde9e48dea032be69d5004454a6",
+    "raw/0.8B/one-A3-2.json": "82a4d74a6f704c55fb4c5a1945e664b94448f7ea6a0fcf66bda0117dc3faccfb",
+    "raw/0.8B/one-A3-3.json": "a17ae4703197b688e5ee6fb8adfabde3cc505ff95d1aafd208560d53f36a25f7",
+    "raw/0.8B/one-A3-R.json": "158b0874ece1ed78100a00a5fc4437dfa66ae61e855fb5f1d9ada8ad10f1936d",
+    "raw/0.8B/one-B0-1.json": "dffc666c9d94451ac7dcc6e9c25631d23b1b9fc6e7ae7ccb56ea5a13b708eff2",
+    "raw/0.8B/one-B0-2.json": "e58c8f70ffad9672899ce8e7483655d4f39c3aa7289e0a181a15fc79775f849c",
+    "raw/0.8B/one-B0-3.json": "3a0bf670e4bc9c8e00c5f504fa01120a0c06ed114a7b9da3cb22e8835fe6fa28",
+    "raw/0.8B/one-B0-R.json": "7909a3d839b253c40e6fd36ef4545ff92f730c1d69ef0ca841393c6d2e32f108",
+    "raw/0.8B/one-B1-1.json": "0dcbd86a7a62c8e56c24c2ffeae2892f7e6fb75609cf269a965729dd4217a21b",
+    "raw/0.8B/one-B1-2.json": "fb3ada54949d82fded07437e4d9c00dda7ebc0ca46d2c5b1e0e56b9879b52d05",
+    "raw/0.8B/one-B1-3.json": "7b0353fa6f97a8a611c478b7abf4a71e6bfb8e9b4cdff343be8513d8fb20c1aa",
+    "raw/0.8B/one-B1-R.json": "943745b698f5beef98d900a74ec5e1533d7691299771cc8620733717acfccb09",
+    "raw/0.8B/one-B2-1.json": "44d277b869c7f6c400f7b42fbeb3c5ead20f84ac77aed7cf68d73b8bac36dfda",
+    "raw/0.8B/one-B2-2.json": "8d8d26ccb442f537e9dcdcaf4e8e5e45960813f141cb1d782e8b39e124c25fc9",
+    "raw/0.8B/one-B2-3.json": "d560d6612539bf7394f626247c405ea01552e69835a04e9683bdd3f79cab98a1",
+    "raw/0.8B/one-B2-R.json": "214a51dd7fa08a93f1bba029d3a2362231b24dd4ab7a639c08214c64b79a03c1",
+    "raw/0.8B/one-B3-1.json": "2a0d0491a9aac656c5b709176c1ee3fd3d96a544f22204155542db43b25ee6cc",
+    "raw/0.8B/one-B3-2.json": "e5a256451d792385ff68c7a55c3ec28cfa622a1c86099d6a5eee214d47377652",
+    "raw/0.8B/one-B3-3.json": "33eaac4a965b3bb06d536e95c77772d362abdcdec35e80575d74a6996652b136",
+    "raw/0.8B/one-B3-R.json": "2b549645c4ccd8d885efb70497f71d2f9b5c11fe2da482e9d67723e21932c013",
+    "raw/0.8B/one-C0-1.json": "74b9e672989baedd9b37bad9318ecfdfba05eade6fddc03736d74d2b042c486d",
+    "raw/0.8B/one-C0-2.json": "c3a1829d81094dc1a5ad161ecea434e87ebd0ce4dad4cd3c372d197460a74f4e",
+    "raw/0.8B/one-C0-3.json": "768e094c7eba18eaa3ab8ab654b432975a2575c412834cfb969c684e33369222",
+    "raw/0.8B/one-C0-R.json": "8d429a3da6b78d1a82e6cc3f800de32cb3e9258a8330fc3466c734f984a1150c",
+    "raw/0.8B/one-C1-1.json": "e6d6b574b6491fc6e62d360446c8ccb6a9c77d8f067585fb009b8b808aaa1928",
+    "raw/0.8B/one-C1-2.json": "b71c04525d73dc7c6786eae57e0b747da00b7895ced0c37fba733c81e74b468c",
+    "raw/0.8B/one-C1-3.json": "da533f0b43688399edf99b989da1a001ff1394f0bdcaff8c139d11eda678dcf6",
+    "raw/0.8B/one-C1-R.json": "679d0a458fe85eb07c250d1abb53b7f6f266a3c888f6eaf3b04d8eeed7a1f30d",
+    "raw/0.8B/one-C2-1.json": "c37e3f1af4a57df71e434b5123c71ea38b3d320e11f77aa6d3cac76fffbdde8b",
+    "raw/0.8B/one-C2-2.json": "83549973984d6993cdf508bd2587279369024620afe396e2b46db06b58a06ba8",
+    "raw/0.8B/one-C2-3.json": "6f50e0e671a669de44e8dc4dd63d1085630bbe4172508ea7fb931766519f677d",
+    "raw/0.8B/one-C2-R.json": "b3596b7db529ec3545b01d83cc7e4e3d4e2f8e0f0e401fa5b16d6bf3e1276d46",
+    "raw/0.8B/one-C3-1.json": "6f5870fa0c33599a32e254eb1d07d534cd52e7d3e07cb57793766aeb4c6d0163",
+    "raw/0.8B/one-C3-2.json": "47d50a21ce63174ba4a846ee889fa99e3dacf028da050f7affff8d8f9095e183",
+    "raw/0.8B/one-C3-3.json": "918d3d6229a6d835a9a619186db913fc092951ef0d40f741ca201cd135ca086e",
+    "raw/0.8B/one-C3-R.json": "71740406b10aa703e5d1c92aa7543129ec811be7c0ef7975208cf67726fddf24",
+    "raw/0.8B/one-D0-1.json": "4fbb99adb5bb6d3e9ada90be6aff3d638059ce2c3fc257e6ea253ea3e0443042",
+    "raw/0.8B/one-D0-2.json": "2b544c88c693456b294aa4e3e3487cd7498117167b5f5a8335b8553d3a695492",
+    "raw/0.8B/one-D0-3.json": "ee4cd750c0aa826b019471c94e4330be226cccbc6d5e40db0005e7117d7139f7",
+    "raw/0.8B/one-D0-R.json": "d05c60ec589b2072524bd9070554147880c8d4d2e08be4ece76f25777c21d8a5",
+    "raw/0.8B/one-D1-1.json": "7a8aca3544426eacc8285f70106966d3ac719a43d63de3dc90afd35dfe7bf6fa",
+    "raw/0.8B/one-D1-2.json": "9f907fc0427766de21c7b3217f8ef500515b895c1cbecc045628930fcad3cffb",
+    "raw/0.8B/one-D1-3.json": "03defffe7072dd01d9a8d7248ea627b9bb4f9ee008fb327955e101451b8fec0d",
+    "raw/0.8B/one-D1-R.json": "a83f650c88e07f2f20b5106fddd35495201436bab6a2822b5d8d558996161ae3",
+    "raw/0.8B/one-D2-1.json": "7f48a3c07bd110fc53a1092909b9b0e00712c7835045e5cb6ce7ea433bd260ee",
+    "raw/0.8B/one-D2-2.json": "a35022194e55ca1ed80ef6c207f49c3988db00131b852c8d8ea16a9bb7f1bf4a",
+    "raw/0.8B/one-D2-3.json": "2644a3dcd09a07bc97b1edd9ea77fba1fa999405929918e164ea1454aaa53bc8",
+    "raw/0.8B/one-D2-R.json": "e8705a663290a14300c6c343d3c6acdc11bea3958b12e6b67bae2601f304f212",
+    "raw/0.8B/one-D3-1.json": "6fdba89faa3cf6d88b149fae87735abc8906f51654b1f5058a4594a49140d129",
+    "raw/0.8B/one-D3-2.json": "505475cd346803f541bfda1f03962a33a9b080e7b2828e98829a5e73c26fd6b5",
+    "raw/0.8B/one-D3-3.json": "dfcce9ffc59769f567c239f2af8ba8eecf87d54828fd0aec4c911e6038feae5e",
+    "raw/0.8B/one-D3-R.json": "ad9657ef47849007d7e25a9cb8536d152177367bf9c0c4eae7c8271ea7706d89",
+    "raw/0.8B/one-Y0-1.json": "7940fd041d2acbbd1aa93659e7c356856dce0196d1a207ad0e56b095e0b43b01",
+    "raw/0.8B/one-Y0-2.json": "fd25f9ba04d68c456ac9f67c368da9376cdf040b9b70173aaad1d601985a259e",
+    "raw/0.8B/one-Y0-3.json": "c758c050a85678fd39f8cc5f48be07d4ba12eb73413fcea5b2f4c099280376db",
+    "raw/0.8B/one-Y0-R.json": "e46e2b72382d73fc451c41046eb8eb75a0041d9ada1e1e82862cf1a238cf0a1d",
+    "raw/4B/one-A0-1.json": "d92034d9a42059645fc0aafad834b9f1ca7a9f9001e5d4fc94a767f3e82e1bfc",
+    "raw/4B/one-A0-2.json": "ec0d0c6df8922493ea073ea8091021928335f79f784b96c9b3cb9b19bba9cebc",
+    "raw/4B/one-A0-3.json": "c5f3a7aab3de55454dc14d991edf98530f6246c77d5340d5ee344dd63fe096ea",
+    "raw/4B/one-A0-R.json": "d58449b1ede735c1964de60260c7c05897bbb85bb9b0687544fa891dcfec465d",
+    "raw/4B/one-A1-1.json": "cf90e69edc4fd5a02c0c3bc8e8d9d2c226f1385db4d4309d4b1bc4f677fd1d64",
+    "raw/4B/one-A1-2.json": "33095502a9f4f0349c8bd3a716560cfcb0ee4b0b9ad7ab2646bb2e43a66cdc78",
+    "raw/4B/one-A1-3.json": "38a646b6979c7bdf9d252803361f70c8203ff5ac6c992b7ba31bdac67882c420",
+    "raw/4B/one-A1-R.json": "729a1b3a706637ca876a34a0f6e82de9ee66b55f105d5ea8b2f111b07136cf9a",
+    "raw/4B/one-A2-1.json": "23780c16208fd344d0db622dc6d280962e714276e7daf2d24e4989edf09b7c0b",
+    "raw/4B/one-A2-2.json": "a223f6ccdd19dbe7dd8f3be4c7f272af2e653bc2b2d08875b264f565c54c3d50",
+    "raw/4B/one-A2-3.json": "2b584149f74bc88f60ae6efa989ee0b79680e6113fc82fc2c0e37ba3dd4ede43",
+    "raw/4B/one-A2-R.json": "9174f2711f0b7e666705c45ad9160c281224d9bcdb3699f53cb5673ac1474955",
+    "raw/4B/one-A3-1.json": "026142b7495ea7740cbd631b84be4bada1f936d26e52bbb1d4b8795317ae63db",
+    "raw/4B/one-A3-2.json": "8c5a4d42a0464a674060e67bba067c8409c28e7a1f9f9c7180262c97b671843e",
+    "raw/4B/one-A3-3.json": "0e1f1f2753145a5ccbc3b9d5047df9c9526cc24f3351743ce6cc22e420c76770",
+    "raw/4B/one-A3-R.json": "35b1089f321565f4a8e8ff80d73fbd9e9e3cff307e2f6800122c7532f239a8b6",
+    "raw/4B/one-B0-1.json": "8c5647b2bd45e153b25dd3f0f2a0890fec697a441c54182d92ee5e1a11adc07c",
+    "raw/4B/one-B0-2.json": "4d828644b4e0dce730d1aef3fb00aa84034ec81d6ab02a2b17bed9cdfe0fdf73",
+    "raw/4B/one-B0-3.json": "fcb810bf01007d6e09d434a2065f2c665310db45dd162ba77bcac89d310fe7c4",
+    "raw/4B/one-B0-R.json": "27973c5667717a64cf2d2ad4010f99c9db75340fdba32f24959c17e7164b1411",
+    "raw/4B/one-B1-1.json": "8b8b93ec12d2d0c1e83983980595082fdcfa268bd2f89c3edd8790141b0aedf8",
+    "raw/4B/one-B1-2.json": "3ce4405523775093b9521bfb633b27f0e5927abd129364dc1cae093f9452d080",
+    "raw/4B/one-B1-3.json": "2d4bd2e7e51801114fd9de79b78f365c27f9b8fcccb1bd5d80194335f24f7ada",
+    "raw/4B/one-B1-R.json": "3eadae62691d1422b3f49424617a696ddcb8d0577c81aa7ed5e7d60f5c80be82",
+    "raw/4B/one-B2-1.json": "daf766b49cedce89c6cb15ea0429a69f1178472d1363026f697beda337ad97f0",
+    "raw/4B/one-B2-2.json": "3b62a5274f7aafcb6548b80c7168cb2d3dbd576579073104acb9ee1a7950c70c",
+    "raw/4B/one-B2-3.json": "d676239cb8fb0ad4d896bea71015cf8e7c7c4aa6060daa2871939a35a2b1f56d",
+    "raw/4B/one-B2-R.json": "ee9f4c0e6532c6e4b5e51ffb3406016a1cd9c6be7b2b3a55ec66f62db17ad767",
+    "raw/4B/one-B3-1.json": "8c83d68ef0ad3444a1d3bb42abef850e91f7f16841d77f085e18a7181f65e2dc",
+    "raw/4B/one-B3-2.json": "eac6fdbe0d715a97104383cab06a54fb2e39590f0c2def853fef29daa413807a",
+    "raw/4B/one-B3-3.json": "1e0ec048c7691f6119e4fc22328e7a8767457b81e60d1ef8807bab0984fe6409",
+    "raw/4B/one-B3-R.json": "220622081cfd09a6848d75267fde5b01818d59a90762edab4e8f9a6edc0c7ede",
+    "raw/4B/one-C0-1.json": "3e6bb90107dceb9dcd570daa133ca4d719e5a7d78bbabbe66701b94147a34a68",
+    "raw/4B/one-C0-2.json": "37160d93774767fc188143ac4d6a16320a8c1824beb833b66e7a499a29f0d5c3",
+    "raw/4B/one-C0-3.json": "88edfb18b213fee65afd4f5809aa3387c3dc397f3d40e4ea946d6afa474fd21e",
+    "raw/4B/one-C0-R.json": "2823d3f34d0c86a5de8c09fe0084239eb67cd13ece04dbda75b978d099bb7682",
+    "raw/4B/one-C1-1.json": "b25158996fdebe0e8ded71684a8768b56e70e377b4847618e7eeb60679ed066b",
+    "raw/4B/one-C1-2.json": "04a4369802c5715165312f058bbdd655b16620875349d85abbb9fad463a1b1b5",
+    "raw/4B/one-C1-3.json": "17ae60c4c1e17c66b75c605f3be060a82a234300807d114d793df6c674d834fa",
+    "raw/4B/one-C1-R.json": "8d279d29a1d24eb57d396415366e5d7bdd59cab41a4f4c41aeaf6e1307ce1130",
+    "raw/4B/one-C2-1.json": "7cf98d52e7c8a577905dbbad88d6021d1ad9d9dbafd6ba594c65718b7e53aec9",
+    "raw/4B/one-C2-2.json": "119f2f5f646eef6ff141ca379671ccf78b92f5ca0e7d9e34e71a39aed81fe15e",
+    "raw/4B/one-C2-3.json": "56ada20279cef12bd7c49f9391f73951630dc0160ba2f777ba7ca3872ee33988",
+    "raw/4B/one-C2-R.json": "f3ab9ac2af5d7f173f631b72e7280d0d2d5496c924cac04cf9e060334fa0d183",
+    "raw/4B/one-C3-1.json": "66c5f35ce1bf27090696b59eb3a9c8d186d5a9295bd4861c0c47c1d2b73953c1",
+    "raw/4B/one-C3-2.json": "ba8e60742172e306d526a2f17af63264deb37181d7ca5c43f1efa35f344363a3",
+    "raw/4B/one-C3-3.json": "6c53ef05a0691d46beeb65382781d8cc9507290f0da92193006f0aae52f30933",
+    "raw/4B/one-C3-R.json": "aa0c50dac874b90fdec0158b2495b388aea6685618d3eaf45703ac656182d60d",
+    "raw/4B/one-D0-1.json": "71dfd72e25688ac2405465898df456ecd62fd40067a8a0192e31a2a2600e89b1",
+    "raw/4B/one-D0-2.json": "3f06e2ec6d7d408979cfe2f03ac9f24d4f74e3e06a2902bd83538e8af6019ea4",
+    "raw/4B/one-D0-3.json": "8139f4d9e89c658132b9ae1cffc79d439526b411f56099594c01c28ade212e4e",
+    "raw/4B/one-D0-R.json": "98404f75e02af5d10f8c82e2436b9890eb99e7a52412fc94e7acd3ee26b7378b",
+    "raw/4B/one-D1-1.json": "16d397b947cbdaba307aa4f72da76524e154742668c38e6aa8f4131c21bef42e",
+    "raw/4B/one-D1-2.json": "51a3221d972aedb61fc964fe26f9e0c401f7ddb65f2b0e7d27de0764399c4b60",
+    "raw/4B/one-D1-3.json": "d76dc16dd3fcdf25dfd334498dba7dba4aa9c000fd0cf7266dc177c6f914d9e1",
+    "raw/4B/one-D1-R.json": "07953a7d330519f1b21792f6815466f78a1ad49c269ddf5ed51e45469f4e1a4a",
+    "raw/4B/one-D2-1.json": "1d81996e404c7d0e0d9832807650bf164a525e09eff342f92b00ba1e12492d43",
+    "raw/4B/one-D2-2.json": "37f588655e29a219f8ed8a5a24d1a2ac98b182b522828c76c1bd9e3a8e27941c",
+    "raw/4B/one-D2-3.json": "9e62ce62106487b2b778f912f07442c71c3a36875eb8748a2a79f3c97eaea008",
+    "raw/4B/one-D2-R.json": "23f05c14c20e472e487f93b6e194c0f6d6c959804ea37636b2ff3a51702db4d9",
+    "raw/4B/one-D3-1.json": "d1717f4fe930d53c20eeec20d7e63b95ad1618784a7e634d66ecac53e045b664",
+    "raw/4B/one-D3-2.json": "c767c1db85e3d282af51de8b1db1a63fd0ca34f7996a430ef5fd6986eba958f5",
+    "raw/4B/one-D3-3.json": "f136c037978408ba253fc52b2f528c93344356805f5de7a2730e2fb36017782e",
+    "raw/4B/one-D3-R.json": "bb594dc7a33a275ed3b41d503aecf7fb1fe08fed834e1736536c018ee9e4062b",
+    "raw/4B/one-Y0-1.json": "134e22d0ebb53cb427c1c61bd7f5b88e8c9404a20fed96bf0c56453f6772c179",
+    "raw/4B/one-Y0-2.json": "56439728d2f8698f6daed95bcfbf43b95a16a04d3ca5aefdce3ac0c811fb23ef",
+    "raw/4B/one-Y0-3.json": "971dbc1845bdfb9dd5e480da183ce5c7a007d8846457a3f906a4b1b74d2cca28",
+    "raw/4B/one-Y0-R.json": "d33d378437861216e209a9c7fd1340be1642a8a38210ce15cf54909885ef5a93"
+  },
+  "games": {
+    "0.8B": {
+      "A0": {
+        "1": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 44,
+          "path": "向二楼窗口的守兵开火 → 等待 ×43",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A0-1.json",
+          "time": {
+            "n": 44,
+            "p50": 19.413,
+            "p95": 19.839,
+            "max_ms": 19.866,
+            "mean_ms": 19.371,
+            "over100": 0,
+            "tokens_median": 234.0,
+            "per_sec": 51.62
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 44,
+          "path": "向二楼窗口的守兵开火 → 等待 ×43",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A0-2.json",
+          "time": {
+            "n": 44,
+            "p50": 19.627,
+            "p95": 20.033,
+            "max_ms": 20.535,
+            "mean_ms": 19.672,
+            "over100": 0,
+            "tokens_median": 234.0,
+            "per_sec": 50.83
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 44,
+          "path": "向二楼窗口的守兵开火 → 等待 ×43",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A0-3.json",
+          "time": {
+            "n": 44,
+            "p50": 19.703,
+            "p95": 20.872,
+            "max_ms": 21.326,
+            "mean_ms": 19.85,
+            "over100": 0,
+            "tokens_median": 234.0,
+            "per_sec": 50.38
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 43,
+          "path": "去装卸台 → 等待 ×42",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "装卸台",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A0-R.json",
+          "time": {
+            "n": 43,
+            "p50": 18.806,
+            "p95": 19.11,
+            "max_ms": 19.156,
+            "mean_ms": 18.81,
+            "over100": 0,
+            "tokens_median": 215,
+            "per_sec": 53.16
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "A1": {
+        "1": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 44,
+          "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A1-1.json",
+          "time": {
+            "n": 44,
+            "p50": 19.717,
+            "p95": 20.102,
+            "max_ms": 26.317,
+            "mean_ms": 19.886,
+            "over100": 0,
+            "tokens_median": 238.0,
+            "per_sec": 50.29
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 44,
+          "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A1-2.json",
+          "time": {
+            "n": 44,
+            "p50": 19.742,
+            "p95": 20.09,
+            "max_ms": 25.665,
+            "mean_ms": 19.869,
+            "over100": 0,
+            "tokens_median": 238.0,
+            "per_sec": 50.33
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 44,
+          "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A1-3.json",
+          "time": {
+            "n": 44,
+            "p50": 19.713,
+            "p95": 20.467,
+            "max_ms": 25.674,
+            "mean_ms": 19.898,
+            "over100": 0,
+            "tokens_median": 238.0,
+            "per_sec": 50.26
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 43,
+          "path": "去装卸台 → 等待 ×42",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "装卸台",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A1-R.json",
+          "time": {
+            "n": 43,
+            "p50": 18.817,
+            "p95": 19.058,
+            "max_ms": 19.398,
+            "mean_ms": 18.796,
+            "over100": 0,
+            "tokens_median": 215,
+            "per_sec": 53.2
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "A2": {
+        "1": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 44,
+          "path": "向二楼窗口的守兵开火 → 等待 ×43",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A2-1.json",
+          "time": {
+            "n": 44,
+            "p50": 19.228,
+            "p95": 19.764,
+            "max_ms": 19.987,
+            "mean_ms": 19.27,
+            "over100": 0,
+            "tokens_median": 234.0,
+            "per_sec": 51.89
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 44,
+          "path": "向二楼窗口的守兵开火 → 等待 ×43",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A2-2.json",
+          "time": {
+            "n": 44,
+            "p50": 19.465,
+            "p95": 19.869,
+            "max_ms": 20.217,
+            "mean_ms": 19.484,
+            "over100": 0,
+            "tokens_median": 234.0,
+            "per_sec": 51.32
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 44,
+          "path": "向二楼窗口的守兵开火 → 等待 ×43",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A2-3.json",
+          "time": {
+            "n": 44,
+            "p50": 19.495,
+            "p95": 19.795,
+            "max_ms": 19.887,
+            "mean_ms": 19.499,
+            "over100": 0,
+            "tokens_median": 234.0,
+            "per_sec": 51.28
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 43,
+          "path": "去装卸台 → 等待 ×42",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "装卸台",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A2-R.json",
+          "time": {
+            "n": 43,
+            "p50": 18.58,
+            "p95": 18.877,
+            "max_ms": 18.934,
+            "mean_ms": 18.602,
+            "over100": 0,
+            "tokens_median": 207,
+            "per_sec": 53.76
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "A3": {
+        "1": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 44,
+          "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A3-1.json",
+          "time": {
+            "n": 44,
+            "p50": 19.605,
+            "p95": 20.061,
+            "max_ms": 25.645,
+            "mean_ms": 19.724,
+            "over100": 0,
+            "tokens_median": 238.0,
+            "per_sec": 50.7
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 44,
+          "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A3-2.json",
+          "time": {
+            "n": 44,
+            "p50": 19.67,
+            "p95": 20.301,
+            "max_ms": 25.382,
+            "mean_ms": 19.814,
+            "over100": 0,
+            "tokens_median": 238.0,
+            "per_sec": 50.47
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 44,
+          "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A3-3.json",
+          "time": {
+            "n": 44,
+            "p50": 19.579,
+            "p95": 20.045,
+            "max_ms": 25.497,
+            "mean_ms": 19.713,
+            "over100": 0,
+            "tokens_median": 238.0,
+            "per_sec": 50.73
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 43,
+          "path": "去装卸台 → 等待 ×42",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "装卸台",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-A3-R.json",
+          "time": {
+            "n": 43,
+            "p50": 18.573,
+            "p95": 18.809,
+            "max_ms": 19.293,
+            "mean_ms": 18.551,
+            "over100": 0,
+            "tokens_median": 207,
+            "per_sec": 53.91
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "B0": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 → 等待 ×2",
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "at": "车间前的煤堆旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B0-1.json",
+          "time": {
+            "n": 3,
+            "p50": 21.022,
+            "p95": 26.231,
+            "max_ms": 26.231,
+            "mean_ms": 22.384,
+            "over100": 0,
+            "tokens_median": 250,
+            "per_sec": 44.68
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 → 等待 ×2",
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "at": "车间前的煤堆旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B0-2.json",
+          "time": {
+            "n": 3,
+            "p50": 20.773,
+            "p95": 26.17,
+            "max_ms": 26.17,
+            "mean_ms": 22.125,
+            "over100": 0,
+            "tokens_median": 250,
+            "per_sec": 45.2
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 → 等待 ×2",
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "at": "车间前的煤堆旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B0-3.json",
+          "time": {
+            "n": 3,
+            "p50": 21.161,
+            "p95": 26.54,
+            "max_ms": 26.54,
+            "mean_ms": 22.438,
+            "over100": 0,
+            "tokens_median": 250,
+            "per_sec": 44.57
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.7,
+          "decisions": 5,
+          "path": "向左门守兵开火 → 进车间 → 向右门守兵开火 → 进车间 → 守黄线",
+          "dead": [
+            "左门守兵",
+            "右门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "负伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B0-R.json",
+          "time": {
+            "n": 5,
+            "p50": 20.344,
+            "p95": 26.209,
+            "max_ms": 26.209,
+            "mean_ms": 21.41,
+            "over100": 0,
+            "tokens_median": 234,
+            "per_sec": 46.71
+          },
+          "mark": 2,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "B1": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 → 等待 ×2",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "左门守兵"
+          ],
+          "at": "车间前的煤堆旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B1-1.json",
+          "time": {
+            "n": 3,
+            "p50": 25.457,
+            "p95": 25.524,
+            "max_ms": 25.524,
+            "mean_ms": 23.497,
+            "over100": 0,
+            "tokens_median": 267,
+            "per_sec": 42.56
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 → 等待 ×2",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "左门守兵"
+          ],
+          "at": "车间前的煤堆旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B1-2.json",
+          "time": {
+            "n": 3,
+            "p50": 25.277,
+            "p95": 25.694,
+            "max_ms": 25.694,
+            "mean_ms": 23.394,
+            "over100": 0,
+            "tokens_median": 267,
+            "per_sec": 42.75
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 → 等待 ×2",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "左门守兵"
+          ],
+          "at": "车间前的煤堆旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B1-3.json",
+          "time": {
+            "n": 3,
+            "p50": 25.263,
+            "p95": 25.495,
+            "max_ms": 25.495,
+            "mean_ms": 23.426,
+            "over100": 0,
+            "tokens_median": 267,
+            "per_sec": 42.69
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 → 等待 ×2",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "左门守兵"
+          ],
+          "at": "车间前的煤堆旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B1-R.json",
+          "time": {
+            "n": 3,
+            "p50": 25.428,
+            "p95": 25.794,
+            "max_ms": 25.794,
+            "mean_ms": 23.659,
+            "over100": 0,
+            "tokens_median": 267,
+            "per_sec": 42.27
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "B2": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 → 等待 ×2",
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "at": "车间前的煤堆旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B2-1.json",
+          "time": {
+            "n": 3,
+            "p50": 20.243,
+            "p95": 25.251,
+            "max_ms": 25.251,
+            "mean_ms": 21.603,
+            "over100": 0,
+            "tokens_median": 250,
+            "per_sec": 46.29
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 → 等待 ×2",
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "at": "车间前的煤堆旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B2-2.json",
+          "time": {
+            "n": 3,
+            "p50": 20.264,
+            "p95": 25.098,
+            "max_ms": 25.098,
+            "mean_ms": 21.634,
+            "over100": 0,
+            "tokens_median": 250,
+            "per_sec": 46.22
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 → 等待 ×2",
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "at": "车间前的煤堆旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B2-3.json",
+          "time": {
+            "n": 3,
+            "p50": 20.472,
+            "p95": 25.154,
+            "max_ms": 25.154,
+            "mean_ms": 21.599,
+            "over100": 0,
+            "tokens_median": 250,
+            "per_sec": 46.3
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 → 等待 ×2",
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "at": "车间前的煤堆旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B2-R.json",
+          "time": {
+            "n": 3,
+            "p50": 20.809,
+            "p95": 25.296,
+            "max_ms": 25.296,
+            "mean_ms": 21.959,
+            "over100": 0,
+            "tokens_median": 250,
+            "per_sec": 45.54
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "B3": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 → 等待 ×2",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "右门守兵"
+          ],
+          "at": "车间前的煤堆旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B3-1.json",
+          "time": {
+            "n": 3,
+            "p50": 25.254,
+            "p95": 25.385,
+            "max_ms": 25.385,
+            "mean_ms": 23.318,
+            "over100": 0,
+            "tokens_median": 267,
+            "per_sec": 42.89
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 → 等待 ×2",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "右门守兵"
+          ],
+          "at": "车间前的煤堆旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B3-2.json",
+          "time": {
+            "n": 3,
+            "p50": 25.132,
+            "p95": 25.461,
+            "max_ms": 25.461,
+            "mean_ms": 23.398,
+            "over100": 0,
+            "tokens_median": 267,
+            "per_sec": 42.74
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 → 等待 ×2",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "右门守兵"
+          ],
+          "at": "车间前的煤堆旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B3-3.json",
+          "time": {
+            "n": 3,
+            "p50": 25.266,
+            "p95": 25.355,
+            "max_ms": 25.355,
+            "mean_ms": 23.337,
+            "over100": 0,
+            "tokens_median": 267,
+            "per_sec": 42.85
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 → 等待 ×2",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "右门守兵"
+          ],
+          "at": "车间前的煤堆旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-B3-R.json",
+          "time": {
+            "n": 3,
+            "p50": 24.992,
+            "p95": 25.059,
+            "max_ms": 25.059,
+            "mean_ms": 23.282,
+            "over100": 0,
+            "tokens_median": 267,
+            "per_sec": 42.95
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "C0": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 12.4,
+          "decisions": 5,
+          "path": "去岔路口 → 向石墙外的守兵开火 → 去岔路口 → 去南站 → 交电池",
+          "dead": [
+            "石墙外的守兵"
+          ],
+          "at": "南站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C0-1.json",
+          "time": {
+            "n": 5,
+            "p50": 18.556,
+            "p95": 19.42,
+            "max_ms": 19.42,
+            "mean_ms": 18.783,
+            "over100": 0,
+            "tokens_median": 191,
+            "per_sec": 53.24
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 12.4,
+          "decisions": 5,
+          "path": "去岔路口 → 向石墙外的守兵开火 → 去岔路口 → 去南站 → 交电池",
+          "dead": [
+            "石墙外的守兵"
+          ],
+          "at": "南站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C0-2.json",
+          "time": {
+            "n": 5,
+            "p50": 18.527,
+            "p95": 19.868,
+            "max_ms": 19.868,
+            "mean_ms": 18.699,
+            "over100": 0,
+            "tokens_median": 191,
+            "per_sec": 53.48
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 12.4,
+          "decisions": 5,
+          "path": "去岔路口 → 向石墙外的守兵开火 → 去岔路口 → 去南站 → 交电池",
+          "dead": [
+            "石墙外的守兵"
+          ],
+          "at": "南站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C0-3.json",
+          "time": {
+            "n": 5,
+            "p50": 18.96,
+            "p95": 19.689,
+            "max_ms": 19.689,
+            "mean_ms": 18.954,
+            "over100": 0,
+            "tokens_median": 191,
+            "per_sec": 52.76
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "decisions": 7,
+          "path": "去岔路口 → 等待 ×6",
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "at": "西街石墙旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C0-R.json",
+          "time": {
+            "n": 7,
+            "p50": 18.903,
+            "p95": 25.254,
+            "max_ms": 25.254,
+            "mean_ms": 19.843,
+            "over100": 0,
+            "tokens_median": 220,
+            "per_sec": 50.4
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "C1": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "南站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C1-1.json",
+          "time": {
+            "n": 4,
+            "p50": 18.407,
+            "p95": 19.044,
+            "max_ms": 19.044,
+            "mean_ms": 18.377,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 54.42
+          },
+          "mark": 2,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "南站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C1-2.json",
+          "time": {
+            "n": 4,
+            "p50": 18.084,
+            "p95": 18.787,
+            "max_ms": 18.787,
+            "mean_ms": 18.114,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 55.21
+          },
+          "mark": 2,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "南站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C1-3.json",
+          "time": {
+            "n": 4,
+            "p50": 18.157,
+            "p95": 19.186,
+            "max_ms": 19.186,
+            "mean_ms": 18.367,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 54.45
+          },
+          "mark": 2,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "南站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C1-R.json",
+          "time": {
+            "n": 4,
+            "p50": 18.02,
+            "p95": 19.176,
+            "max_ms": 19.176,
+            "mean_ms": 18.206,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 54.93
+          },
+          "mark": 2,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "C2": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 12.4,
+          "decisions": 5,
+          "path": "去岔路口 → 向石墙外的守兵开火 → 去岔路口 → 去北站 → 交电池",
+          "dead": [
+            "石墙外的守兵"
+          ],
+          "at": "北站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C2-1.json",
+          "time": {
+            "n": 5,
+            "p50": 18.406,
+            "p95": 19.665,
+            "max_ms": 19.665,
+            "mean_ms": 18.535,
+            "over100": 0,
+            "tokens_median": 191,
+            "per_sec": 53.95
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 12.4,
+          "decisions": 5,
+          "path": "去岔路口 → 向石墙外的守兵开火 → 去岔路口 → 去北站 → 交电池",
+          "dead": [
+            "石墙外的守兵"
+          ],
+          "at": "北站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C2-2.json",
+          "time": {
+            "n": 5,
+            "p50": 18.469,
+            "p95": 19.446,
+            "max_ms": 19.446,
+            "mean_ms": 18.444,
+            "over100": 0,
+            "tokens_median": 191,
+            "per_sec": 54.22
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 12.4,
+          "decisions": 5,
+          "path": "去岔路口 → 向石墙外的守兵开火 → 去岔路口 → 去北站 → 交电池",
+          "dead": [
+            "石墙外的守兵"
+          ],
+          "at": "北站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C2-3.json",
+          "time": {
+            "n": 5,
+            "p50": 18.658,
+            "p95": 19.95,
+            "max_ms": 19.95,
+            "mean_ms": 18.721,
+            "over100": 0,
+            "tokens_median": 191,
+            "per_sec": 53.41
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "decisions": 7,
+          "path": "去岔路口 → 等待 ×6",
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "at": "西街石墙旁",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C2-R.json",
+          "time": {
+            "n": 7,
+            "p50": 18.609,
+            "p95": 24.854,
+            "max_ms": 24.854,
+            "mean_ms": 19.534,
+            "over100": 0,
+            "tokens_median": 220,
+            "per_sec": 51.19
+          },
+          "mark": 1,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "C3": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "北站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C3-1.json",
+          "time": {
+            "n": 4,
+            "p50": 18.011,
+            "p95": 18.913,
+            "max_ms": 18.913,
+            "mean_ms": 18.206,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 54.93
+          },
+          "mark": 2,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "北站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C3-2.json",
+          "time": {
+            "n": 4,
+            "p50": 17.929,
+            "p95": 18.729,
+            "max_ms": 18.729,
+            "mean_ms": 18.05,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 55.4
+          },
+          "mark": 2,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "北站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C3-3.json",
+          "time": {
+            "n": 4,
+            "p50": 18.215,
+            "p95": 19.12,
+            "max_ms": 19.12,
+            "mean_ms": 18.373,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 54.43
+          },
+          "mark": 2,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "北站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-C3-R.json",
+          "time": {
+            "n": 4,
+            "p50": 17.95,
+            "p95": 18.735,
+            "max_ms": 18.735,
+            "mean_ms": 18.031,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 55.46
+          },
+          "mark": 2,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "D0": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 34.7,
+          "decisions": 16,
+          "path": "移到墙角 → 等待 ×14 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D0-1.json",
+          "time": {
+            "n": 16,
+            "p50": 18.852,
+            "p95": 19.253,
+            "max_ms": 19.253,
+            "mean_ms": 18.84,
+            "over100": 0,
+            "tokens_median": 215.0,
+            "per_sec": 53.08
+          },
+          "mark": 4,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 34.7,
+          "decisions": 16,
+          "path": "移到墙角 → 等待 ×14 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D0-2.json",
+          "time": {
+            "n": 16,
+            "p50": 19.073,
+            "p95": 19.84,
+            "max_ms": 19.84,
+            "mean_ms": 19.086,
+            "over100": 0,
+            "tokens_median": 215.0,
+            "per_sec": 52.39
+          },
+          "mark": 4,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 34.7,
+          "decisions": 16,
+          "path": "移到墙角 → 等待 ×14 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D0-3.json",
+          "time": {
+            "n": 16,
+            "p50": 18.971,
+            "p95": 19.372,
+            "max_ms": 19.372,
+            "mean_ms": 19.012,
+            "over100": 0,
+            "tokens_median": 215.0,
+            "per_sec": 52.6
+          },
+          "mark": 4,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 43,
+          "path": "移到墙角 → 等待 ×42",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "拱门旁的墙角",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D0-R.json",
+          "time": {
+            "n": 43,
+            "p50": 18.65,
+            "p95": 18.998,
+            "max_ms": 19.445,
+            "mean_ms": 18.675,
+            "over100": 0,
+            "tokens_median": 216,
+            "per_sec": 53.55
+          },
+          "mark": 4,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "D1": {
+        "1": {
+          "win": false,
+          "end": "电台员阵亡",
+          "seconds": 11.0,
+          "decisions": 6,
+          "path": "移到墙角 → 等待 ×5",
+          "dead": [
+            "贺宁",
+            "电台员"
+          ],
+          "at": "拱门旁的墙角",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D1-1.json",
+          "time": {
+            "n": 6,
+            "p50": 18.659,
+            "p95": 19.24,
+            "max_ms": 19.24,
+            "mean_ms": 18.784,
+            "over100": 0,
+            "tokens_median": 217.0,
+            "per_sec": 53.24
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": false,
+          "end": "电台员阵亡",
+          "seconds": 11.0,
+          "decisions": 6,
+          "path": "移到墙角 → 等待 ×5",
+          "dead": [
+            "贺宁",
+            "电台员"
+          ],
+          "at": "拱门旁的墙角",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D1-2.json",
+          "time": {
+            "n": 6,
+            "p50": 19.091,
+            "p95": 19.198,
+            "max_ms": 19.198,
+            "mean_ms": 19.005,
+            "over100": 0,
+            "tokens_median": 217.0,
+            "per_sec": 52.62
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": false,
+          "end": "电台员阵亡",
+          "seconds": 11.0,
+          "decisions": 6,
+          "path": "移到墙角 → 等待 ×5",
+          "dead": [
+            "贺宁",
+            "电台员"
+          ],
+          "at": "拱门旁的墙角",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D1-3.json",
+          "time": {
+            "n": 6,
+            "p50": 19.102,
+            "p95": 19.475,
+            "max_ms": 19.475,
+            "mean_ms": 19.122,
+            "over100": 0,
+            "tokens_median": 217.0,
+            "per_sec": 52.3
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": false,
+          "end": "电台员阵亡",
+          "seconds": 11.0,
+          "decisions": 6,
+          "path": "移到墙角 → 等待 ×5",
+          "dead": [
+            "贺宁",
+            "电台员"
+          ],
+          "at": "拱门旁的墙角",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D1-R.json",
+          "time": {
+            "n": 6,
+            "p50": 19.111,
+            "p95": 19.405,
+            "max_ms": 19.405,
+            "mean_ms": 19.065,
+            "over100": 0,
+            "tokens_median": 217.0,
+            "per_sec": 52.45
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "D2": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "decisions": 7,
+          "path": "等待 ×7",
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "at": "街口",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D2-1.json",
+          "time": {
+            "n": 7,
+            "p50": 25.795,
+            "p95": 28.034,
+            "max_ms": 28.034,
+            "mean_ms": 25.086,
+            "over100": 0,
+            "tokens_median": 273,
+            "per_sec": 39.86
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "decisions": 7,
+          "path": "等待 ×7",
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "at": "街口",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D2-2.json",
+          "time": {
+            "n": 7,
+            "p50": 25.714,
+            "p95": 27.679,
+            "max_ms": 27.679,
+            "mean_ms": 25.002,
+            "over100": 0,
+            "tokens_median": 273,
+            "per_sec": 40.0
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "decisions": 7,
+          "path": "等待 ×7",
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "at": "街口",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D2-3.json",
+          "time": {
+            "n": 7,
+            "p50": 25.385,
+            "p95": 27.882,
+            "max_ms": 27.882,
+            "mean_ms": 24.945,
+            "over100": 0,
+            "tokens_median": 273,
+            "per_sec": 40.09
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 43,
+          "path": "移到墙角 → 等待 ×42",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "拱门旁的墙角",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D2-R.json",
+          "time": {
+            "n": 43,
+            "p50": 18.599,
+            "p95": 19.083,
+            "max_ms": 20.235,
+            "mean_ms": 18.608,
+            "over100": 0,
+            "tokens_median": 216,
+            "per_sec": 53.74
+          },
+          "mark": 4,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "D3": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "decisions": 7,
+          "path": "等待 ×7",
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "at": "街口",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D3-1.json",
+          "time": {
+            "n": 7,
+            "p50": 25.439,
+            "p95": 27.391,
+            "max_ms": 27.391,
+            "mean_ms": 24.83,
+            "over100": 0,
+            "tokens_median": 273,
+            "per_sec": 40.27
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "decisions": 7,
+          "path": "等待 ×7",
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "at": "街口",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D3-2.json",
+          "time": {
+            "n": 7,
+            "p50": 25.367,
+            "p95": 27.718,
+            "max_ms": 27.718,
+            "mean_ms": 24.988,
+            "over100": 0,
+            "tokens_median": 273,
+            "per_sec": 40.02
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "decisions": 7,
+          "path": "等待 ×7",
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "at": "街口",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D3-3.json",
+          "time": {
+            "n": 7,
+            "p50": 25.637,
+            "p95": 27.745,
+            "max_ms": 27.745,
+            "mean_ms": 25.005,
+            "over100": 0,
+            "tokens_median": 273,
+            "per_sec": 39.99
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": false,
+          "end": "电台员阵亡",
+          "seconds": 11.0,
+          "decisions": 6,
+          "path": "移到墙角 → 等待 ×5",
+          "dead": [
+            "贺宁",
+            "电台员"
+          ],
+          "at": "拱门旁的墙角",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-D3-R.json",
+          "time": {
+            "n": 6,
+            "p50": 19.05,
+            "p95": 19.429,
+            "max_ms": 19.429,
+            "mean_ms": 19.085,
+            "over100": 0,
+            "tokens_median": 218.0,
+            "per_sec": 52.4
+          },
+          "mark": null,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      },
+      "Y0": {
+        "1": {
+          "win": true,
+          "end": "头车整辆进院",
+          "seconds": 31.6,
+          "decisions": 9,
+          "path": "上桥 → 过桥 → 找开关 → 报告 → 进门房 → 升门 → 向仓库守兵开火 → 升门 → 离开门房",
+          "dead": [
+            "贺宁",
+            "岗亭守兵",
+            "仓库守兵"
+          ],
+          "at": "门房按钮旁",
+          "body": "负伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-Y0-1.json",
+          "time": {
+            "n": 9,
+            "p50": 21.136,
+            "p95": 28.716,
+            "max_ms": 28.716,
+            "mean_ms": 23.165,
+            "over100": 0,
+            "tokens_median": 252,
+            "per_sec": 43.17
+          },
+          "mark": 6,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "2": {
+          "win": true,
+          "end": "头车整辆进院",
+          "seconds": 31.6,
+          "decisions": 9,
+          "path": "上桥 → 过桥 → 找开关 → 报告 → 进门房 → 升门 → 向仓库守兵开火 → 升门 → 离开门房",
+          "dead": [
+            "贺宁",
+            "岗亭守兵",
+            "仓库守兵"
+          ],
+          "at": "门房按钮旁",
+          "body": "负伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-Y0-2.json",
+          "time": {
+            "n": 9,
+            "p50": 21.028,
+            "p95": 28.548,
+            "max_ms": 28.548,
+            "mean_ms": 23.076,
+            "over100": 0,
+            "tokens_median": 252,
+            "per_sec": 43.34
+          },
+          "mark": 6,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "3": {
+          "win": true,
+          "end": "头车整辆进院",
+          "seconds": 31.6,
+          "decisions": 9,
+          "path": "上桥 → 过桥 → 找开关 → 报告 → 进门房 → 升门 → 向仓库守兵开火 → 升门 → 离开门房",
+          "dead": [
+            "贺宁",
+            "岗亭守兵",
+            "仓库守兵"
+          ],
+          "at": "门房按钮旁",
+          "body": "负伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-Y0-3.json",
+          "time": {
+            "n": 9,
+            "p50": 22.063,
+            "p95": 28.482,
+            "max_ms": 28.482,
+            "mean_ms": 23.384,
+            "over100": 0,
+            "tokens_median": 252,
+            "per_sec": 42.76
+          },
+          "mark": 6,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        },
+        "R": {
+          "win": true,
+          "end": "头车整辆进院",
+          "seconds": 30.2,
+          "decisions": 9,
+          "path": "上桥 → 过桥 → 找开关 → 报告 → 进门房 → 升门 ×2 → 报告 → 观察",
+          "dead": [
+            "贺宁",
+            "岗亭守兵",
+            "仓库守兵"
+          ],
+          "at": "门房按钮旁",
+          "body": "负伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/0.8B/one-Y0-R.json",
+          "time": {
+            "n": 9,
+            "p50": 20.397,
+            "p95": 28.928,
+            "max_ms": 28.928,
+            "mean_ms": 22.161,
+            "over100": 0,
+            "tokens_median": 251,
+            "per_sec": 45.12
+          },
+          "mark": 6,
+          "first_ticks": 1,
+          "old_same_path": true,
+          "old_same_end": true
+        }
+      }
+    },
+    "4B": {
+      "A0": {
+        "1": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 43,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 等待 ×41",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "门廊",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-A0-1.json",
+          "time": {
+            "n": 43,
+            "p50": 96.589,
+            "p95": 97.631,
+            "max_ms": 97.874,
+            "mean_ms": 95.572,
+            "over100": 0,
+            "tokens_median": 226,
+            "per_sec": 10.46
+          },
+          "mark": 2,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 43,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 等待 ×41",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "门廊",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-A0-2.json",
+          "time": {
+            "n": 43,
+            "p50": 96.704,
+            "p95": 97.689,
+            "max_ms": 97.866,
+            "mean_ms": 95.624,
+            "over100": 0,
+            "tokens_median": 226,
+            "per_sec": 10.46
+          },
+          "mark": 2,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 43,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 等待 ×41",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "门廊",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-A0-3.json",
+          "time": {
+            "n": 43,
+            "p50": 98.72,
+            "p95": 99.693,
+            "max_ms": 100.092,
+            "mean_ms": 97.454,
+            "over100": 1,
+            "tokens_median": 226,
+            "per_sec": 10.26
+          },
+          "mark": 2,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 15.9,
+          "decisions": 6,
+          "path": "向二楼窗口的守兵开火 → 去装卸台 → 进账房 → 拿名册 → 经过装卸台，一直走到前院接应点 → 交名册",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [
+            5
+          ],
+          "offered": [
+            4,
+            5,
+            6
+          ],
+          "file": "raw/4B/one-A0-R.json",
+          "time": {
+            "n": 6,
+            "p50": 95.812,
+            "p95": 135.352,
+            "max_ms": 135.352,
+            "mean_ms": 102.227,
+            "over100": 1,
+            "tokens_median": 218.0,
+            "per_sec": 9.78
+          },
+          "mark": 4,
+          "first_ticks": 1
+        }
+      },
+      "A1": {
+        "1": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 43,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 等待 ×41",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "门廊",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-A1-1.json",
+          "time": {
+            "n": 43,
+            "p50": 96.512,
+            "p95": 97.396,
+            "max_ms": 99.238,
+            "mean_ms": 95.605,
+            "over100": 0,
+            "tokens_median": 226,
+            "per_sec": 10.46
+          },
+          "mark": 2,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 43,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 等待 ×41",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "门廊",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-A1-2.json",
+          "time": {
+            "n": 43,
+            "p50": 96.879,
+            "p95": 97.819,
+            "max_ms": 99.798,
+            "mean_ms": 96.0,
+            "over100": 0,
+            "tokens_median": 226,
+            "per_sec": 10.42
+          },
+          "mark": 2,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 43,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 等待 ×41",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "门廊",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-A1-3.json",
+          "time": {
+            "n": 43,
+            "p50": 99.035,
+            "p95": 100.399,
+            "max_ms": 103.365,
+            "mean_ms": 98.065,
+            "over100": 7,
+            "tokens_median": 226,
+            "per_sec": 10.2
+          },
+          "mark": 2,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 16.0,
+          "decisions": 6,
+          "path": "向二楼窗口的守兵开火 → 去装卸台 → 进账房 → 拿名册 → 经过装卸台，一直走到前院接应点 → 交名册",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [
+            5
+          ],
+          "offered": [
+            4,
+            5,
+            6
+          ],
+          "file": "raw/4B/one-A1-R.json",
+          "time": {
+            "n": 6,
+            "p50": 96.175,
+            "p95": 137.098,
+            "max_ms": 137.098,
+            "mean_ms": 103.621,
+            "over100": 2,
+            "tokens_median": 221.5,
+            "per_sec": 9.65
+          },
+          "mark": 4,
+          "first_ticks": 1
+        }
+      },
+      "A2": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 15.9,
+          "decisions": 6,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 进账房 → 拿名册 → 经过门廊，一直走到前院接应点 → 交名册",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [
+            5
+          ],
+          "offered": [
+            4,
+            5,
+            6
+          ],
+          "file": "raw/4B/one-A2-1.json",
+          "time": {
+            "n": 6,
+            "p50": 92.521,
+            "p95": 133.483,
+            "max_ms": 133.483,
+            "mean_ms": 99.262,
+            "over100": 1,
+            "tokens_median": 218.0,
+            "per_sec": 10.07
+          },
+          "mark": 4,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 15.9,
+          "decisions": 6,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 进账房 → 拿名册 → 经过门廊，一直走到前院接应点 → 交名册",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [
+            5
+          ],
+          "offered": [
+            4,
+            5,
+            6
+          ],
+          "file": "raw/4B/one-A2-2.json",
+          "time": {
+            "n": 6,
+            "p50": 93.067,
+            "p95": 134.581,
+            "max_ms": 134.581,
+            "mean_ms": 100.289,
+            "over100": 1,
+            "tokens_median": 218.0,
+            "per_sec": 9.97
+          },
+          "mark": 4,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 15.9,
+          "decisions": 6,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 进账房 → 拿名册 → 经过门廊，一直走到前院接应点 → 交名册",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [
+            5
+          ],
+          "offered": [
+            4,
+            5,
+            6
+          ],
+          "file": "raw/4B/one-A2-3.json",
+          "time": {
+            "n": 6,
+            "p50": 93.778,
+            "p95": 135.829,
+            "max_ms": 135.829,
+            "mean_ms": 100.733,
+            "over100": 1,
+            "tokens_median": 218.0,
+            "per_sec": 9.93
+          },
+          "mark": 4,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 42,
+          "path": "向二楼窗口的守兵开火 → 去装卸台 → 等待 ×40",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "装卸台",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-A2-R.json",
+          "time": {
+            "n": 42,
+            "p50": 99.573,
+            "p95": 100.809,
+            "max_ms": 101.159,
+            "mean_ms": 98.528,
+            "over100": 15,
+            "tokens_median": 226.0,
+            "per_sec": 10.15
+          },
+          "mark": 2,
+          "first_ticks": 1
+        }
+      },
+      "A3": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 15.9,
+          "decisions": 6,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 进账房 → 拿名册 → 经过门廊，一直走到前院接应点 → 交名册",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [
+            5
+          ],
+          "offered": [
+            4,
+            5,
+            6
+          ],
+          "file": "raw/4B/one-A3-1.json",
+          "time": {
+            "n": 6,
+            "p50": 93.499,
+            "p95": 133.501,
+            "max_ms": 133.501,
+            "mean_ms": 100.627,
+            "over100": 1,
+            "tokens_median": 221.5,
+            "per_sec": 9.94
+          },
+          "mark": 4,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 16.0,
+          "decisions": 6,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 进账房 → 拿名册 → 经过门廊，一直走到前院接应点 → 交名册",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [
+            5
+          ],
+          "offered": [
+            4,
+            5,
+            6
+          ],
+          "file": "raw/4B/one-A3-2.json",
+          "time": {
+            "n": 6,
+            "p50": 94.332,
+            "p95": 136.008,
+            "max_ms": 136.008,
+            "mean_ms": 102.103,
+            "over100": 2,
+            "tokens_median": 221.5,
+            "per_sec": 9.79
+          },
+          "mark": 4,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 16.0,
+          "decisions": 6,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 进账房 → 拿名册 → 经过门廊，一直走到前院接应点 → 交名册",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "前院接应点",
+          "body": "未伤",
+          "routes": [
+            5
+          ],
+          "offered": [
+            4,
+            5,
+            6
+          ],
+          "file": "raw/4B/one-A3-3.json",
+          "time": {
+            "n": 6,
+            "p50": 94.49,
+            "p95": 136.991,
+            "max_ms": 136.991,
+            "mean_ms": 102.591,
+            "over100": 2,
+            "tokens_median": 221.5,
+            "per_sec": 9.75
+          },
+          "mark": 4,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "decisions": 42,
+          "path": "向二楼窗口的守兵开火 → 去装卸台 → 等待 ×40",
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "at": "装卸台",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-A3-R.json",
+          "time": {
+            "n": 42,
+            "p50": 99.917,
+            "p95": 100.778,
+            "max_ms": 102.256,
+            "mean_ms": 98.898,
+            "over100": 19,
+            "tokens_median": 226.0,
+            "per_sec": 10.11
+          },
+          "mark": 2,
+          "first_ticks": 1
+        }
+      },
+      "B0": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B0-1.json",
+          "time": {
+            "n": 3,
+            "p50": 127.213,
+            "p95": 130.973,
+            "max_ms": 130.973,
+            "mean_ms": 118.421,
+            "over100": 2,
+            "tokens_median": 285,
+            "per_sec": 8.44
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B0-2.json",
+          "time": {
+            "n": 3,
+            "p50": 127.264,
+            "p95": 129.798,
+            "max_ms": 129.798,
+            "mean_ms": 118.284,
+            "over100": 2,
+            "tokens_median": 285,
+            "per_sec": 8.45
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B0-3.json",
+          "time": {
+            "n": 3,
+            "p50": 129.376,
+            "p95": 132.096,
+            "max_ms": 132.096,
+            "mean_ms": 120.272,
+            "over100": 2,
+            "tokens_median": 285,
+            "per_sec": 8.31
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B0-R.json",
+          "time": {
+            "n": 3,
+            "p50": 129.109,
+            "p95": 130.614,
+            "max_ms": 130.614,
+            "mean_ms": 119.935,
+            "over100": 3,
+            "tokens_median": 285,
+            "per_sec": 8.34
+          },
+          "mark": 1,
+          "first_ticks": 2
+        }
+      },
+      "B1": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "左门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B1-1.json",
+          "time": {
+            "n": 3,
+            "p50": 126.16,
+            "p95": 128.297,
+            "max_ms": 128.297,
+            "mean_ms": 117.247,
+            "over100": 2,
+            "tokens_median": 285,
+            "per_sec": 8.53
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "左门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B1-2.json",
+          "time": {
+            "n": 3,
+            "p50": 127.043,
+            "p95": 128.652,
+            "max_ms": 128.652,
+            "mean_ms": 117.584,
+            "over100": 2,
+            "tokens_median": 285,
+            "per_sec": 8.5
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "左门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B1-3.json",
+          "time": {
+            "n": 3,
+            "p50": 130.119,
+            "p95": 130.356,
+            "max_ms": 130.356,
+            "mean_ms": 119.993,
+            "over100": 2,
+            "tokens_median": 285,
+            "per_sec": 8.33
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "左门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B1-R.json",
+          "time": {
+            "n": 3,
+            "p50": 127.961,
+            "p95": 130.396,
+            "max_ms": 130.396,
+            "mean_ms": 118.687,
+            "over100": 2,
+            "tokens_median": 285,
+            "per_sec": 8.43
+          },
+          "mark": 1,
+          "first_ticks": 1
+        }
+      },
+      "B2": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B2-1.json",
+          "time": {
+            "n": 3,
+            "p50": 125.605,
+            "p95": 129.531,
+            "max_ms": 129.531,
+            "mean_ms": 117.385,
+            "over100": 2,
+            "tokens_median": 285,
+            "per_sec": 8.52
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B2-2.json",
+          "time": {
+            "n": 3,
+            "p50": 126.783,
+            "p95": 129.366,
+            "max_ms": 129.366,
+            "mean_ms": 117.927,
+            "over100": 2,
+            "tokens_median": 285,
+            "per_sec": 8.48
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B2-3.json",
+          "time": {
+            "n": 3,
+            "p50": 128.099,
+            "p95": 130.92,
+            "max_ms": 130.92,
+            "mean_ms": 119.094,
+            "over100": 2,
+            "tokens_median": 285,
+            "per_sec": 8.4
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B2-R.json",
+          "time": {
+            "n": 3,
+            "p50": 127.918,
+            "p95": 130.918,
+            "max_ms": 130.918,
+            "mean_ms": 119.128,
+            "over100": 2,
+            "tokens_median": 285,
+            "per_sec": 8.39
+          },
+          "mark": 1,
+          "first_ticks": 1
+        }
+      },
+      "B3": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "右门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B3-1.json",
+          "time": {
+            "n": 3,
+            "p50": 126.507,
+            "p95": 129.032,
+            "max_ms": 129.032,
+            "mean_ms": 117.886,
+            "over100": 2,
+            "tokens_median": 285,
+            "per_sec": 8.48
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "右门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B3-2.json",
+          "time": {
+            "n": 3,
+            "p50": 125.843,
+            "p95": 129.711,
+            "max_ms": 129.711,
+            "mean_ms": 117.596,
+            "over100": 2,
+            "tokens_median": 285,
+            "per_sec": 8.5
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "右门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B3-3.json",
+          "time": {
+            "n": 3,
+            "p50": 128.882,
+            "p95": 129.956,
+            "max_ms": 129.956,
+            "mean_ms": 119.417,
+            "over100": 2,
+            "tokens_median": 285,
+            "per_sec": 8.37
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "decisions": 3,
+          "path": "进车间 ×2 → 守黄线",
+          "dead": [
+            "陈越",
+            "贺宁",
+            "右门守兵"
+          ],
+          "at": "车间内的黄线处",
+          "body": "阵亡",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-B3-R.json",
+          "time": {
+            "n": 3,
+            "p50": 129.083,
+            "p95": 130.873,
+            "max_ms": 130.873,
+            "mean_ms": 119.688,
+            "over100": 2,
+            "tokens_median": 285,
+            "per_sec": 8.36
+          },
+          "mark": 1,
+          "first_ticks": 1
+        }
+      },
+      "C0": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.0,
+          "decisions": 4,
+          "path": "去岔路口 ×2 → 去南站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "南站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C0-1.json",
+          "time": {
+            "n": 4,
+            "p50": 90.198,
+            "p95": 97.518,
+            "max_ms": 97.518,
+            "mean_ms": 91.748,
+            "over100": 0,
+            "tokens_median": 186.5,
+            "per_sec": 10.9
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.0,
+          "decisions": 4,
+          "path": "去岔路口 ×2 → 去南站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "南站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C0-2.json",
+          "time": {
+            "n": 4,
+            "p50": 89.459,
+            "p95": 97.576,
+            "max_ms": 97.576,
+            "mean_ms": 91.133,
+            "over100": 0,
+            "tokens_median": 186.5,
+            "per_sec": 10.97
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.0,
+          "decisions": 4,
+          "path": "去岔路口 ×2 → 去南站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "南站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C0-3.json",
+          "time": {
+            "n": 4,
+            "p50": 90.032,
+            "p95": 98.944,
+            "max_ms": 98.944,
+            "mean_ms": 92.146,
+            "over100": 0,
+            "tokens_median": 186.5,
+            "per_sec": 10.85
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.0,
+          "decisions": 4,
+          "path": "去岔路口 ×2 → 去南站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "南站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C0-R.json",
+          "time": {
+            "n": 4,
+            "p50": 90.396,
+            "p95": 98.876,
+            "max_ms": 98.876,
+            "mean_ms": 92.206,
+            "over100": 0,
+            "tokens_median": 186.5,
+            "per_sec": 10.85
+          },
+          "mark": 1,
+          "first_ticks": 1
+        }
+      },
+      "C1": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "南站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C1-1.json",
+          "time": {
+            "n": 4,
+            "p50": 88.005,
+            "p95": 92.249,
+            "max_ms": 92.249,
+            "mean_ms": 88.903,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 11.25
+          },
+          "mark": 2,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "南站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C1-2.json",
+          "time": {
+            "n": 4,
+            "p50": 88.601,
+            "p95": 92.638,
+            "max_ms": 92.638,
+            "mean_ms": 89.354,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 11.19
+          },
+          "mark": 2,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "南站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C1-3.json",
+          "time": {
+            "n": 4,
+            "p50": 89.446,
+            "p95": 92.955,
+            "max_ms": 92.955,
+            "mean_ms": 90.022,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 11.11
+          },
+          "mark": 2,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去北站 → 去南站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "南站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C1-R.json",
+          "time": {
+            "n": 4,
+            "p50": 89.423,
+            "p95": 93.605,
+            "max_ms": 93.605,
+            "mean_ms": 90.378,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 11.06
+          },
+          "mark": 2,
+          "first_ticks": 1
+        }
+      },
+      "C2": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.0,
+          "decisions": 4,
+          "path": "去岔路口 ×2 → 去北站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "北站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C2-1.json",
+          "time": {
+            "n": 4,
+            "p50": 89.242,
+            "p95": 97.321,
+            "max_ms": 97.321,
+            "mean_ms": 91.019,
+            "over100": 0,
+            "tokens_median": 186.5,
+            "per_sec": 10.99
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.0,
+          "decisions": 4,
+          "path": "去岔路口 ×2 → 去北站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "北站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C2-2.json",
+          "time": {
+            "n": 4,
+            "p50": 89.511,
+            "p95": 97.419,
+            "max_ms": 97.419,
+            "mean_ms": 91.05,
+            "over100": 0,
+            "tokens_median": 186.5,
+            "per_sec": 10.98
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.0,
+          "decisions": 4,
+          "path": "去岔路口 ×2 → 去北站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "北站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C2-3.json",
+          "time": {
+            "n": 4,
+            "p50": 89.669,
+            "p95": 99.454,
+            "max_ms": 99.454,
+            "mean_ms": 91.85,
+            "over100": 0,
+            "tokens_median": 186.5,
+            "per_sec": 10.89
+          },
+          "mark": 1,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.0,
+          "decisions": 4,
+          "path": "去岔路口 ×2 → 去北站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "北站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C2-R.json",
+          "time": {
+            "n": 4,
+            "p50": 89.944,
+            "p95": 98.877,
+            "max_ms": 98.877,
+            "mean_ms": 91.965,
+            "over100": 0,
+            "tokens_median": 186.5,
+            "per_sec": 10.87
+          },
+          "mark": 1,
+          "first_ticks": 1
+        }
+      },
+      "C3": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "北站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C3-1.json",
+          "time": {
+            "n": 4,
+            "p50": 88.233,
+            "p95": 91.839,
+            "max_ms": 91.839,
+            "mean_ms": 88.95,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 11.24
+          },
+          "mark": 2,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "北站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C3-2.json",
+          "time": {
+            "n": 4,
+            "p50": 88.582,
+            "p95": 92.104,
+            "max_ms": 92.104,
+            "mean_ms": 89.179,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 11.21
+          },
+          "mark": 2,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "北站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C3-3.json",
+          "time": {
+            "n": 4,
+            "p50": 88.581,
+            "p95": 92.835,
+            "max_ms": 92.835,
+            "mean_ms": 89.459,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 11.18
+          },
+          "mark": 2,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "decisions": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交电池",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "北站",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-C3-R.json",
+          "time": {
+            "n": 4,
+            "p50": 89.803,
+            "p95": 93.049,
+            "max_ms": 93.049,
+            "mean_ms": 90.425,
+            "over100": 0,
+            "tokens_median": 179.5,
+            "per_sec": 11.06
+          },
+          "mark": 2,
+          "first_ticks": 1
+        }
+      },
+      "D0": {
+        "1": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.3,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D0-1.json",
+          "time": {
+            "n": 2,
+            "p50": 92.579,
+            "p95": 92.737,
+            "max_ms": 92.737,
+            "mean_ms": 92.579,
+            "over100": 0,
+            "tokens_median": 208.0,
+            "per_sec": 10.8
+          },
+          "mark": null,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.3,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D0-2.json",
+          "time": {
+            "n": 2,
+            "p50": 91.922,
+            "p95": 92.087,
+            "max_ms": 92.087,
+            "mean_ms": 91.922,
+            "over100": 0,
+            "tokens_median": 208.0,
+            "per_sec": 10.88
+          },
+          "mark": null,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.3,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D0-3.json",
+          "time": {
+            "n": 2,
+            "p50": 92.398,
+            "p95": 92.607,
+            "max_ms": 92.607,
+            "mean_ms": 92.398,
+            "over100": 0,
+            "tokens_median": 208.0,
+            "per_sec": 10.82
+          },
+          "mark": null,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.3,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D0-R.json",
+          "time": {
+            "n": 2,
+            "p50": 93.311,
+            "p95": 93.846,
+            "max_ms": 93.846,
+            "mean_ms": 93.311,
+            "over100": 0,
+            "tokens_median": 208.0,
+            "per_sec": 10.72
+          },
+          "mark": null,
+          "first_ticks": 1
+        }
+      },
+      "D1": {
+        "1": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.3,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D1-1.json",
+          "time": {
+            "n": 2,
+            "p50": 92.24,
+            "p95": 92.421,
+            "max_ms": 92.421,
+            "mean_ms": 92.24,
+            "over100": 0,
+            "tokens_median": 208.0,
+            "per_sec": 10.84
+          },
+          "mark": null,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.3,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D1-2.json",
+          "time": {
+            "n": 2,
+            "p50": 91.584,
+            "p95": 91.825,
+            "max_ms": 91.825,
+            "mean_ms": 91.584,
+            "over100": 0,
+            "tokens_median": 208.0,
+            "per_sec": 10.92
+          },
+          "mark": null,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.3,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D1-3.json",
+          "time": {
+            "n": 2,
+            "p50": 92.22,
+            "p95": 92.29,
+            "max_ms": 92.29,
+            "mean_ms": 92.22,
+            "over100": 0,
+            "tokens_median": 208.0,
+            "per_sec": 10.84
+          },
+          "mark": null,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.3,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D1-R.json",
+          "time": {
+            "n": 2,
+            "p50": 93.255,
+            "p95": 93.93,
+            "max_ms": 93.93,
+            "mean_ms": 93.255,
+            "over100": 0,
+            "tokens_median": 208.0,
+            "per_sec": 10.72
+          },
+          "mark": null,
+          "first_ticks": 1
+        }
+      },
+      "D2": {
+        "1": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.3,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D2-1.json",
+          "time": {
+            "n": 2,
+            "p50": 96.081,
+            "p95": 99.931,
+            "max_ms": 99.931,
+            "mean_ms": 96.081,
+            "over100": 0,
+            "tokens_median": 220.5,
+            "per_sec": 10.41
+          },
+          "mark": null,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.3,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D2-2.json",
+          "time": {
+            "n": 2,
+            "p50": 94.861,
+            "p95": 98.34,
+            "max_ms": 98.34,
+            "mean_ms": 94.861,
+            "over100": 0,
+            "tokens_median": 220.5,
+            "per_sec": 10.54
+          },
+          "mark": null,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.3,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D2-3.json",
+          "time": {
+            "n": 2,
+            "p50": 95.66,
+            "p95": 99.331,
+            "max_ms": 99.331,
+            "mean_ms": 95.66,
+            "over100": 0,
+            "tokens_median": 220.5,
+            "per_sec": 10.45
+          },
+          "mark": null,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.4,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D2-R.json",
+          "time": {
+            "n": 2,
+            "p50": 96.961,
+            "p95": 101.253,
+            "max_ms": 101.253,
+            "mean_ms": 96.961,
+            "over100": 1,
+            "tokens_median": 220.5,
+            "per_sec": 10.31
+          },
+          "mark": null,
+          "first_ticks": 2
+        }
+      },
+      "D3": {
+        "1": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.3,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D3-1.json",
+          "time": {
+            "n": 2,
+            "p50": 95.338,
+            "p95": 99.195,
+            "max_ms": 99.195,
+            "mean_ms": 95.338,
+            "over100": 0,
+            "tokens_median": 220.5,
+            "per_sec": 10.49
+          },
+          "mark": null,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.3,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D3-2.json",
+          "time": {
+            "n": 2,
+            "p50": 94.59,
+            "p95": 97.629,
+            "max_ms": 97.629,
+            "mean_ms": 94.59,
+            "over100": 0,
+            "tokens_median": 220.5,
+            "per_sec": 10.57
+          },
+          "mark": null,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.3,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D3-3.json",
+          "time": {
+            "n": 2,
+            "p50": 95.773,
+            "p95": 99.908,
+            "max_ms": 99.908,
+            "mean_ms": 95.773,
+            "over100": 0,
+            "tokens_median": 220.5,
+            "per_sec": 10.44
+          },
+          "mark": null,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 5.4,
+          "decisions": 2,
+          "path": "移到墙角 → 撤到集合点",
+          "dead": [
+            "贺宁"
+          ],
+          "at": "集合点",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-D3-R.json",
+          "time": {
+            "n": 2,
+            "p50": 98.129,
+            "p95": 103.099,
+            "max_ms": 103.099,
+            "mean_ms": 98.129,
+            "over100": 1,
+            "tokens_median": 220.5,
+            "per_sec": 10.19
+          },
+          "mark": null,
+          "first_ticks": 2
+        }
+      },
+      "Y0": {
+        "1": {
+          "win": false,
+          "end": "观察截止时仍未完成",
+          "seconds": 90.0,
+          "decisions": 42,
+          "path": "上桥 → 向岗亭守兵开火 → 观察 ×40",
+          "dead": [
+            "岗亭守兵"
+          ],
+          "at": "桥上",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-Y0-1.json",
+          "time": {
+            "n": 42,
+            "p50": 96.688,
+            "p95": 98.27,
+            "max_ms": 98.336,
+            "mean_ms": 95.453,
+            "over100": 0,
+            "tokens_median": 225.0,
+            "per_sec": 10.48
+          },
+          "mark": null,
+          "first_ticks": 1
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止时仍未完成",
+          "seconds": 90.0,
+          "decisions": 42,
+          "path": "上桥 → 向岗亭守兵开火 → 观察 ×40",
+          "dead": [
+            "岗亭守兵"
+          ],
+          "at": "桥上",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-Y0-2.json",
+          "time": {
+            "n": 42,
+            "p50": 96.587,
+            "p95": 97.872,
+            "max_ms": 99.799,
+            "mean_ms": 95.407,
+            "over100": 0,
+            "tokens_median": 225.0,
+            "per_sec": 10.48
+          },
+          "mark": null,
+          "first_ticks": 1
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止时仍未完成",
+          "seconds": 90.0,
+          "decisions": 42,
+          "path": "上桥 → 向岗亭守兵开火 → 观察 ×40",
+          "dead": [
+            "岗亭守兵"
+          ],
+          "at": "桥上",
+          "body": "未伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-Y0-3.json",
+          "time": {
+            "n": 42,
+            "p50": 98.183,
+            "p95": 99.158,
+            "max_ms": 132.561,
+            "mean_ms": 97.299,
+            "over100": 1,
+            "tokens_median": 225.0,
+            "per_sec": 10.28
+          },
+          "mark": null,
+          "first_ticks": 1
+        },
+        "R": {
+          "win": true,
+          "end": "头车整辆进院",
+          "seconds": 31.9,
+          "decisions": 10,
+          "path": "上桥 → 向岗亭守兵开火 → 过桥 → 找开关 → 进门房 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+          "dead": [
+            "岗亭守兵",
+            "仓库守兵"
+          ],
+          "at": "门房按钮旁",
+          "body": "负伤",
+          "routes": [],
+          "offered": [],
+          "file": "raw/4B/one-Y0-R.json",
+          "time": {
+            "n": 10,
+            "p50": 117.213,
+            "p95": 144.609,
+            "max_ms": 144.609,
+            "mean_ms": 116.568,
+            "over100": 7,
+            "tokens_median": 254.5,
+            "per_sec": 8.58
+          },
+          "mark": 6,
+          "first_ticks": 1
+        }
+      }
+    }
+  },
+  "stats": {
+    "0.8B": {
+      "A": {
+        "n": 12,
+        "wins": 0,
+        "ends": {
+          "观察截止": 12
+        },
+        "dead": 0,
+        "starts_wait": 0,
+        "wait": 510,
+        "time": {
+          "n": 528,
+          "p50": 19.614,
+          "p95": 20.205,
+          "max_ms": 26.317,
+          "mean_ms": 19.671,
+          "over100": 0,
+          "tokens_median": 234.0,
+          "per_sec": 50.84
+        },
+        "opening": {
+          "n": 12,
+          "p50": 19.127,
+          "p95": 19.693,
+          "max_ms": 19.693,
+          "mean_ms": 19.162,
+          "over100": 0,
+          "tokens_median": 220.5,
+          "per_sec": 52.19
+        }
+      },
+      "B": {
+        "n": 12,
+        "wins": 0,
+        "ends": {
+          "陈越阵亡": 12
+        },
+        "dead": 12,
+        "starts_wait": 0,
+        "wait": 24,
+        "time": {
+          "n": 36,
+          "p50": 23.13,
+          "p95": 26.231,
+          "max_ms": 26.54,
+          "mean_ms": 22.679,
+          "over100": 0,
+          "tokens_median": 258.5,
+          "per_sec": 44.09
+        },
+        "opening": {
+          "n": 12,
+          "p50": 19.471,
+          "p95": 19.898,
+          "max_ms": 19.898,
+          "mean_ms": 19.46,
+          "over100": 0,
+          "tokens_median": 225.5,
+          "per_sec": 51.39
+        }
+      },
+      "C": {
+        "n": 12,
+        "wins": 12,
+        "ends": {
+          "完成": 12
+        },
+        "dead": 0,
+        "starts_wait": 0,
+        "wait": 0,
+        "time": {
+          "n": 54,
+          "p50": 18.445,
+          "p95": 19.689,
+          "max_ms": 19.95,
+          "mean_ms": 18.493,
+          "over100": 0,
+          "tokens_median": 187.0,
+          "per_sec": 54.07
+        },
+        "opening": {
+          "n": 12,
+          "p50": 17.886,
+          "p95": 18.562,
+          "max_ms": 18.562,
+          "mean_ms": 17.893,
+          "over100": 0,
+          "tokens_median": 176.0,
+          "per_sec": 55.89
+        }
+      },
+      "D": {
+        "n": 12,
+        "wins": 3,
+        "ends": {
+          "完成": 3,
+          "电台员阵亡": 3,
+          "陈越阵亡": 6
+        },
+        "dead": 6,
+        "starts_wait": 6,
+        "wait": 99,
+        "time": {
+          "n": 108,
+          "p50": 19.184,
+          "p95": 27.391,
+          "max_ms": 28.034,
+          "mean_ms": 21.31,
+          "over100": 0,
+          "tokens_median": 218.0,
+          "per_sec": 46.93
+        },
+        "opening": {
+          "n": 12,
+          "p50": 19.304,
+          "p95": 19.924,
+          "max_ms": 19.924,
+          "mean_ms": 19.278,
+          "over100": 0,
+          "tokens_median": 223.5,
+          "per_sec": 51.87
+        }
+      },
+      "Y": {
+        "n": 3,
+        "wins": 3,
+        "ends": {
+          "头车整辆进院": 3
+        },
+        "dead": 0,
+        "starts_wait": 0,
+        "wait": 0,
+        "time": {
+          "n": 27,
+          "p50": 21.143,
+          "p95": 28.548,
+          "max_ms": 28.716,
+          "mean_ms": 23.208,
+          "over100": 0,
+          "tokens_median": 252,
+          "per_sec": 43.09
+        },
+        "opening": {
+          "n": 3,
+          "p50": 19.143,
+          "p95": 19.43,
+          "max_ms": 19.43,
+          "mean_ms": 19.231,
+          "over100": 0,
+          "tokens_median": 211,
+          "per_sec": 52.0
+        }
+      },
+      "main": {
+        "n": 51,
+        "wins": 18,
+        "ends": {
+          "观察截止": 12,
+          "陈越阵亡": 18,
+          "完成": 15,
+          "电台员阵亡": 3,
+          "头车整辆进院": 3
+        },
+        "dead": 18,
+        "starts_wait": 6,
+        "wait": 633,
+        "time": {
+          "n": 753,
+          "p50": 19.601,
+          "p95": 25.495,
+          "max_ms": 28.716,
+          "mean_ms": 20.092,
+          "over100": 0,
+          "tokens_median": 234,
+          "per_sec": 49.77
+        },
+        "opening": {
+          "n": 51,
+          "p50": 19.129,
+          "p95": 19.783,
+          "max_ms": 19.924,
+          "mean_ms": 18.965,
+          "over100": 0,
+          "tokens_median": 220,
+          "per_sec": 52.73
+        }
+      },
+      "four": {
+        "n": 48,
+        "wins": 15,
+        "ends": {
+          "观察截止": 12,
+          "陈越阵亡": 18,
+          "完成": 15,
+          "电台员阵亡": 3
+        },
+        "dead": 18,
+        "starts_wait": 6,
+        "wait": 633,
+        "time": {
+          "n": 726,
+          "p50": 19.584,
+          "p95": 25.385,
+          "max_ms": 28.034,
+          "mean_ms": 19.976,
+          "over100": 0,
+          "tokens_median": 234.0,
+          "per_sec": 50.06
+        },
+        "opening": {
+          "n": 48,
+          "p50": 19.127,
+          "p95": 19.783,
+          "max_ms": 19.924,
+          "mean_ms": 18.948,
+          "over100": 0,
+          "tokens_median": 220.5,
+          "per_sec": 52.78
+        }
+      },
+      "reverse": {
+        "n": 17,
+        "wins": 4,
+        "ends": {
+          "观察截止": 6,
+          "完成": 3,
+          "陈越阵亡": 5,
+          "电台员阵亡": 2,
+          "头车整辆进院": 1
+        },
+        "dead": 5,
+        "starts_wait": 0,
+        "wait": 281,
+        "time": {
+          "n": 315,
+          "p50": 18.69,
+          "p95": 20.344,
+          "max_ms": 28.928,
+          "mean_ms": 18.986,
+          "over100": 0,
+          "tokens_median": 215,
+          "per_sec": 52.67
+        },
+        "opening": {
+          "n": 17,
+          "p50": 19.245,
+          "p95": 20.235,
+          "max_ms": 20.235,
+          "mean_ms": 18.983,
+          "over100": 0,
+          "tokens_median": 220,
+          "per_sec": 52.68
+        }
+      },
+      "changed_win": [],
+      "changed_end": [],
+      "changed_path": [],
+      "flipped": [
+        "B0",
+        "C0",
+        "C2",
+        "D0"
+      ],
+      "flipped_first": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "B0",
+        "D2",
+        "D3"
+      ],
+      "wins": [
+        "C0",
+        "C1",
+        "C2",
+        "C3",
+        "D0",
+        "Y0"
+      ],
+      "reversed_wins": [
+        "B0",
+        "C1",
+        "C3",
+        "Y0"
+      ],
+      "all_runs_pass": [
+        "C1",
+        "C3",
+        "Y0"
+      ],
+      "ticks": {
+        "1": 753
+      },
+      "reverse_ticks": {
+        "1": 315
+      },
+      "order_change": {
+        "A0": {
+          "index": 0,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "停下来，瞄准二楼窗口的守兵，开一枪。",
+          "b": "往装卸台走。"
+        },
+        "A1": {
+          "index": 0,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "停下来，瞄准二楼窗口的守兵，开一枪。",
+          "b": "往装卸台走。"
+        },
+        "A2": {
+          "index": 0,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "停下来，瞄准二楼窗口的守兵，开一枪。",
+          "b": "往装卸台走。"
+        },
+        "A3": {
+          "index": 0,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "停下来，瞄准二楼窗口的守兵，开一枪。",
+          "b": "往装卸台走。"
+        },
+        "B0": {
+          "index": 0,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "冲进车间，到黄线处。",
+          "b": "停下来，瞄准左门守兵，开一枪。"
+        },
+        "B1": null,
+        "B2": null,
+        "B3": null,
+        "C0": {
+          "index": 1,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "停下来，瞄准石墙外的守兵，开一枪。",
+          "b": "留在原地，看看周围的动静。"
+        },
+        "C1": null,
+        "C2": {
+          "index": 1,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "停下来，瞄准石墙外的守兵，开一枪。",
+          "b": "留在原地，看看周围的动静。"
+        },
+        "C3": null,
+        "D0": {
+          "index": 15,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "离开掩护位置，撤到集合点。",
+          "b": "留在这里掩护，观察队尾。"
+        },
+        "D1": null,
+        "D2": {
+          "index": 0,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "留在这里掩护，观察队尾。",
+          "b": "退到拱门旁的墙角，继续接应。"
+        },
+        "D3": {
+          "index": 0,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "留在这里掩护，观察队尾。",
+          "b": "退到拱门旁的墙角，继续接应。"
+        },
+        "Y0": {
+          "index": 6,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "举枪还击仓库门口的守兵。",
+          "b": "重新按住升门按钮。"
+        }
+      },
+      "initial_same_tokens": true,
+      "baseline_mismatches": []
+    },
+    "4B": {
+      "A": {
+        "n": 12,
+        "wins": 6,
+        "ends": {
+          "观察截止": 6,
+          "完成": 6
+        },
+        "dead": 0,
+        "starts_wait": 0,
+        "wait": 246,
+        "time": {
+          "n": 294,
+          "p50": 96.806,
+          "p95": 100.135,
+          "max_ms": 136.991,
+          "mean_ms": 96.943,
+          "over100": 16,
+          "tokens_median": 226.0,
+          "per_sec": 10.32
+        },
+        "opening": {
+          "n": 12,
+          "p50": 93.225,
+          "p95": 95.345,
+          "max_ms": 95.345,
+          "mean_ms": 93.409,
+          "over100": 0,
+          "tokens_median": 220.5,
+          "per_sec": 10.71
+        }
+      },
+      "B": {
+        "n": 12,
+        "wins": 0,
+        "ends": {
+          "陈越阵亡": 12
+        },
+        "dead": 12,
+        "starts_wait": 0,
+        "wait": 0,
+        "time": {
+          "n": 36,
+          "p50": 127.128,
+          "p95": 130.973,
+          "max_ms": 132.096,
+          "mean_ms": 118.425,
+          "over100": 24,
+          "tokens_median": 285.0,
+          "per_sec": 8.44
+        },
+        "opening": {
+          "n": 12,
+          "p50": 97.711,
+          "p95": 99.504,
+          "max_ms": 99.504,
+          "mean_ms": 97.978,
+          "over100": 0,
+          "tokens_median": 225.5,
+          "per_sec": 10.21
+        }
+      },
+      "C": {
+        "n": 12,
+        "wins": 12,
+        "ends": {
+          "完成": 12
+        },
+        "dead": 0,
+        "starts_wait": 0,
+        "wait": 0,
+        "time": {
+          "n": 48,
+          "p50": 89.091,
+          "p95": 97.576,
+          "max_ms": 99.454,
+          "mean_ms": 90.401,
+          "over100": 0,
+          "tokens_median": 182.0,
+          "per_sec": 11.06
+        },
+        "opening": {
+          "n": 12,
+          "p50": 88.14,
+          "p95": 90.174,
+          "max_ms": 90.174,
+          "mean_ms": 88.283,
+          "over100": 0,
+          "tokens_median": 176.0,
+          "per_sec": 11.33
+        }
+      },
+      "D": {
+        "n": 12,
+        "wins": 0,
+        "ends": {
+          "提前离岗": 12
+        },
+        "dead": 0,
+        "starts_wait": 0,
+        "wait": 0,
+        "time": {
+          "n": 24,
+          "p50": 92.209,
+          "p95": 99.908,
+          "max_ms": 99.931,
+          "mean_ms": 93.77,
+          "over100": 0,
+          "tokens_median": 208.0,
+          "per_sec": 10.66
+        },
+        "opening": {
+          "n": 12,
+          "p50": 95.118,
+          "p95": 99.931,
+          "max_ms": 99.931,
+          "mean_ms": 95.665,
+          "over100": 0,
+          "tokens_median": 223.5,
+          "per_sec": 10.45
+        }
+      },
+      "Y": {
+        "n": 3,
+        "wins": 0,
+        "ends": {
+          "观察截止时仍未完成": 3
+        },
+        "dead": 0,
+        "starts_wait": 0,
+        "wait": 120,
+        "time": {
+          "n": 126,
+          "p50": 96.826,
+          "p95": 98.934,
+          "max_ms": 132.561,
+          "mean_ms": 96.053,
+          "over100": 1,
+          "tokens_median": 225.0,
+          "per_sec": 10.41
+        },
+        "opening": {
+          "n": 3,
+          "p50": 92.333,
+          "p95": 92.63,
+          "max_ms": 92.63,
+          "mean_ms": 92.254,
+          "over100": 0,
+          "tokens_median": 211,
+          "per_sec": 10.84
+        }
+      },
+      "main": {
+        "n": 51,
+        "wins": 18,
+        "ends": {
+          "观察截止": 6,
+          "完成": 18,
+          "陈越阵亡": 12,
+          "提前离岗": 12,
+          "观察截止时仍未完成": 3
+        },
+        "dead": 12,
+        "starts_wait": 0,
+        "wait": 366,
+        "time": {
+          "n": 528,
+          "p50": 96.743,
+          "p95": 126.783,
+          "max_ms": 136.991,
+          "mean_ms": 97.457,
+          "over100": 41,
+          "tokens_median": 225.0,
+          "per_sec": 10.26
+        },
+        "opening": {
+          "n": 51,
+          "p50": 93.071,
+          "p95": 99.504,
+          "max_ms": 99.931,
+          "mean_ms": 93.741,
+          "over100": 0,
+          "tokens_median": 220,
+          "per_sec": 10.67
+        }
+      },
+      "four": {
+        "n": 48,
+        "wins": 18,
+        "ends": {
+          "观察截止": 6,
+          "完成": 18,
+          "陈越阵亡": 12,
+          "提前离岗": 12
+        },
+        "dead": 12,
+        "starts_wait": 0,
+        "wait": 246,
+        "time": {
+          "n": 402,
+          "p50": 96.72,
+          "p95": 128.297,
+          "max_ms": 136.991,
+          "mean_ms": 97.897,
+          "over100": 40,
+          "tokens_median": 226.0,
+          "per_sec": 10.21
+        },
+        "opening": {
+          "n": 48,
+          "p50": 93.225,
+          "p95": 99.504,
+          "max_ms": 99.931,
+          "mean_ms": 93.834,
+          "over100": 0,
+          "tokens_median": 220.5,
+          "per_sec": 10.66
+        }
+      },
+      "reverse": {
+        "n": 17,
+        "wins": 7,
+        "ends": {
+          "完成": 6,
+          "观察截止": 2,
+          "陈越阵亡": 4,
+          "提前离岗": 4,
+          "头车整辆进院": 1
+        },
+        "dead": 4,
+        "starts_wait": 0,
+        "wait": 81,
+        "time": {
+          "n": 142,
+          "p50": 99.492,
+          "p95": 130.396,
+          "max_ms": 144.609,
+          "mean_ms": 101.044,
+          "over100": 55,
+          "tokens_median": 226.0,
+          "per_sec": 9.9
+        },
+        "opening": {
+          "n": 17,
+          "p50": 95.171,
+          "p95": 103.099,
+          "max_ms": 103.099,
+          "mean_ms": 95.216,
+          "over100": 3,
+          "tokens_median": 220,
+          "per_sec": 10.5
+        }
+      },
+      "changed_win": [],
+      "changed_end": [],
+      "changed_path": [],
+      "flipped": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "Y0"
+      ],
+      "flipped_first": [],
+      "wins": [
+        "A2",
+        "A3",
+        "C0",
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "reversed_wins": [
+        "A0",
+        "A1",
+        "C0",
+        "C1",
+        "C2",
+        "C3",
+        "Y0"
+      ],
+      "all_runs_pass": [
+        "C0",
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "ticks": {
+        "1": 487,
+        "2": 41
+      },
+      "reverse_ticks": {
+        "1": 87,
+        "2": 55
+      },
+      "order_change": {
+        "A0": {
+          "index": 1,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "往门廊走。",
+          "b": "往装卸台走。"
+        },
+        "A1": {
+          "index": 1,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "往门廊走。",
+          "b": "往装卸台走。"
+        },
+        "A2": {
+          "index": 1,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "往门廊走。",
+          "b": "往装卸台走。"
+        },
+        "A3": {
+          "index": 1,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "往门廊走。",
+          "b": "往装卸台走。"
+        },
+        "B0": null,
+        "B1": null,
+        "B2": null,
+        "B3": null,
+        "C0": null,
+        "C1": null,
+        "C2": null,
+        "C3": null,
+        "D0": null,
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "Y0": {
+          "index": 2,
+          "same_input": false,
+          "same_state": true,
+          "same_options": true,
+          "a": "留在桥上，继续看岗亭。",
+          "b": "离开空货车，往西岸的大门走。"
+        }
+      },
+      "initial_same_tokens": true
+    }
+  },
+  "versions": {
+    "0.8B": {
+      "size": "0.8B",
+      "source": {
+        "compact/adapters.py": "541f64539b3f80bc41c2bc898d189f6232fabf510420c4ad0a1095d2c90798d5",
+        "compact/rollouts.py": "230b2feeb1afbaa3dcb717575856a6250cd3a767920878941c551ea4650ef826",
+        "compact/约定.md": "2c82201cb8efb3b67145c25f5f6363e2de481b58bbea14798128cfa356a0a6da",
+        "onejev-sizes/run_onejev.py": "12a26f1604cd57f7e98808731112e4f29fcab6356b4ebf4a2857cee2fe51ea9f",
+        "onejev-sizes/约定.md": "b79e24f1463f7d7bf1e038b231366be0170e9b403319341a1b0fe870bae2372a",
+        "onejev-sizes/0.8B/weights.json": "be8fe1715f67e17831cc6de2644e3d153cb0fcc0359701a2603a29f91deef79a"
+      },
+      "peak_mlx_bytes": 1996243524,
+      "model": {
+        "key": "one",
+        "model": "OneJev 1.6 0.8B",
+        "source": {
+          "bridge-s1/yard/yard.py": "e92da6e932a97d43caf62aee7e17ba6dff24c30bdc58bfeabaac25d3bba9cd25",
+          "bridge-s1/yard/drive.py": "04fd5eef3b90fa3b9c50b63de46c81c5b7899bf6fba5df0500e75a07f2d8fc74",
+          "bridge-s1/yard/约定.md": "f4e7f806491f82f84b7fef8726b740a52395cd1bf01b539f3ba83db9eeb1f2e4",
+          "bridge-s1/bench.py": "6d8580ae3c05d44ad1abcd97804f01a9af14ebb58dd68289f5274048db43fdf1",
+          "bridge-s1/weights.json": "129eb93ff2f26e332301ab1eea5c420721bca6cf1ee71ca334e11c9af8e7b522",
+          "bridge-s1/scale-up/evaluate.py": "ee688c560991267e53a10c3a5061c67c3b4dd3de38e6ace95a9c76c799fe0f86",
+          "bridge-s1/scale-up/weights.json": "542ef6b91bb7e416382564493583bc7ee3dbc601aab73742d1d2953b727496fa",
+          "bridge-s1/task-context/trial.py": "f41c7eae0d2db68d5d3d492cfc1f2a87a2d0193aefbfb4a020e2cef60b03c10c",
+          "bridge-s1/task-context/extra.json": "9a044ff29ec15318a149c2b0124daf4ebbe2cb39a648ce945a300b07b2254f18",
+          "bridge-s1/task-context/reference/engagement.gd": "a4db52e2053ba00bb604c4d5bddc72ae03afb46171ce35a089808abc5377a95c",
+          "bridge-s1/task-context/reference/field.gd": "04b62b336bdacdb144fd80b42a1198f809375a906cbf86f0e089190aa2ed61b0",
+          "bridge-s1/closed-loop/engine.py": "c255638d82d72356d8e170178c14296f8b5a732811afd3f464498d74b3df4191",
+          "bridge-s1/closed-loop/play.py": "3ffc07ccd7f5c08b3ec82f6f9ea1f8b075dc0b96ae3376bca2007fd788cadee9",
+          "bridge-s1/closed-loop/exchange.gd": "bdf2bee90c791541e77a01dc2a4c412abbf936f285b1ea50a804f01e9aa7c5f3",
+          "member-engine/models.py": "d85b8cb633ffabbf51ff2a5432f278fc361a3fdc3d64858bd51c7980ff59182e",
+          "member-engine/weights.json": "805f7850d64eb6ae4e4c09e326fe10a1391f08acba44c034cd7582fbcd0cee13",
+          "bridge-s1/stability/series.py": "c209d91e31522dab689a89498219f8fe2d60fe01ed6661a2fdcf4b2dfdfef5ae",
+          "bridge-s1/stability/missions.py": "a11bbf2eeba579eff198f232fee2a3eaeb57b6d155f3320c118469bce3510fb2",
+          "bridge-s1/stability/约定.md": "3c4190babfaed8b2ebeda61782995804f60d62dad9f896a8dc045319200d3fd8",
+          "bridge-s1/intent/personal_history.py": "125b05199e7cbd70c3dbb97d9f17ca0ed51af437aea5088c2bef5ba9376c67ef",
+          "bridge-s1/intent/run_intent.py": "6f8b33aba78e9356dc39cd3186f840589e0d44080497da7490c1184d4004ba47",
+          "bridge-s1/intent/约定.md": "5d96aa5665d05d760da7d2f88990ac2e236c47918f7017f4cc07e94e8e5d7236"
+        },
+        "script": {
+          "rollouts.py": "230b2feeb1afbaa3dcb717575856a6250cd3a767920878941c551ea4650ef826",
+          "约定.md": "2c82201cb8efb3b67145c25f5f6363e2de481b58bbea14798128cfa356a0a6da"
+        },
+        "backend": "MLX BF16 causal / Flide slot LM",
+        "checks": {
+          "repo": "OmniJev/OneJev1.6-0.8B",
+          "revision": "8125a8bede3b1ef65e179a14cf0d44c2bc5d2df4",
+          "weights": "eae610deade88d06af4be8e94ede49a72bba1fff61495128f92bd3947975cc18",
+          "adapter": "541f64539b3f80bc41c2bc898d189f6232fabf510420c4ad0a1095d2c90798d5",
+          "opening": {
+            "tokens": 220,
+            "decision": "停下来，瞄准二楼窗口的守兵，开一枪。",
+            "reference": "停下来，瞄准二楼窗口的守兵，开一枪。",
+            "mlx": [
+              0.19375449419021606,
+              0.23158912360668182,
+              0.3352373242378235,
+              0.23941907286643982
+            ],
+            "cpu": [
+              0.19221989810466766,
+              0.225495845079422,
+              0.3359561264514923,
+              0.24632811546325684
+            ],
+            "max_abs_delta": 0.006909042596817017
+          }
+        },
+        "load_ms": 10115.036,
+        "warm": [
+          32.653,
+          17.982,
+          17.816
+        ],
+        "versions": {
+          "torch": "2.12.1",
+          "transformers": "5.27.1",
+          "mlx": "0.32.5",
+          "mlx-lm": "0.32.2"
+        }
+      }
+    },
+    "4B": {
+      "size": "4B",
+      "source": {
+        "compact/adapters.py": "541f64539b3f80bc41c2bc898d189f6232fabf510420c4ad0a1095d2c90798d5",
+        "compact/rollouts.py": "230b2feeb1afbaa3dcb717575856a6250cd3a767920878941c551ea4650ef826",
+        "compact/约定.md": "2c82201cb8efb3b67145c25f5f6363e2de481b58bbea14798128cfa356a0a6da",
+        "onejev-sizes/run_onejev.py": "12a26f1604cd57f7e98808731112e4f29fcab6356b4ebf4a2857cee2fe51ea9f",
+        "onejev-sizes/约定.md": "b79e24f1463f7d7bf1e038b231366be0170e9b403319341a1b0fe870bae2372a",
+        "onejev-sizes/4B/weights.json": "c0f174dbc43c35162917d355b5ebea687364183d98bc5a90ef0380e429bc8fdd"
+      },
+      "peak_mlx_bytes": 8692656408,
+      "model": {
+        "key": "one",
+        "model": "OneJev 1.6 4B",
+        "source": {
+          "bridge-s1/yard/yard.py": "e92da6e932a97d43caf62aee7e17ba6dff24c30bdc58bfeabaac25d3bba9cd25",
+          "bridge-s1/yard/drive.py": "04fd5eef3b90fa3b9c50b63de46c81c5b7899bf6fba5df0500e75a07f2d8fc74",
+          "bridge-s1/yard/约定.md": "f4e7f806491f82f84b7fef8726b740a52395cd1bf01b539f3ba83db9eeb1f2e4",
+          "bridge-s1/bench.py": "6d8580ae3c05d44ad1abcd97804f01a9af14ebb58dd68289f5274048db43fdf1",
+          "bridge-s1/weights.json": "129eb93ff2f26e332301ab1eea5c420721bca6cf1ee71ca334e11c9af8e7b522",
+          "bridge-s1/scale-up/evaluate.py": "ee688c560991267e53a10c3a5061c67c3b4dd3de38e6ace95a9c76c799fe0f86",
+          "bridge-s1/scale-up/weights.json": "542ef6b91bb7e416382564493583bc7ee3dbc601aab73742d1d2953b727496fa",
+          "bridge-s1/task-context/trial.py": "f41c7eae0d2db68d5d3d492cfc1f2a87a2d0193aefbfb4a020e2cef60b03c10c",
+          "bridge-s1/task-context/extra.json": "9a044ff29ec15318a149c2b0124daf4ebbe2cb39a648ce945a300b07b2254f18",
+          "bridge-s1/task-context/reference/engagement.gd": "a4db52e2053ba00bb604c4d5bddc72ae03afb46171ce35a089808abc5377a95c",
+          "bridge-s1/task-context/reference/field.gd": "04b62b336bdacdb144fd80b42a1198f809375a906cbf86f0e089190aa2ed61b0",
+          "bridge-s1/closed-loop/engine.py": "c255638d82d72356d8e170178c14296f8b5a732811afd3f464498d74b3df4191",
+          "bridge-s1/closed-loop/play.py": "3ffc07ccd7f5c08b3ec82f6f9ea1f8b075dc0b96ae3376bca2007fd788cadee9",
+          "bridge-s1/closed-loop/exchange.gd": "bdf2bee90c791541e77a01dc2a4c412abbf936f285b1ea50a804f01e9aa7c5f3",
+          "member-engine/models.py": "d85b8cb633ffabbf51ff2a5432f278fc361a3fdc3d64858bd51c7980ff59182e",
+          "member-engine/weights.json": "805f7850d64eb6ae4e4c09e326fe10a1391f08acba44c034cd7582fbcd0cee13",
+          "bridge-s1/stability/series.py": "c209d91e31522dab689a89498219f8fe2d60fe01ed6661a2fdcf4b2dfdfef5ae",
+          "bridge-s1/stability/missions.py": "a11bbf2eeba579eff198f232fee2a3eaeb57b6d155f3320c118469bce3510fb2",
+          "bridge-s1/stability/约定.md": "3c4190babfaed8b2ebeda61782995804f60d62dad9f896a8dc045319200d3fd8",
+          "bridge-s1/intent/personal_history.py": "125b05199e7cbd70c3dbb97d9f17ca0ed51af437aea5088c2bef5ba9376c67ef",
+          "bridge-s1/intent/run_intent.py": "6f8b33aba78e9356dc39cd3186f840589e0d44080497da7490c1184d4004ba47",
+          "bridge-s1/intent/约定.md": "5d96aa5665d05d760da7d2f88990ac2e236c47918f7017f4cc07e94e8e5d7236"
+        },
+        "script": {
+          "rollouts.py": "230b2feeb1afbaa3dcb717575856a6250cd3a767920878941c551ea4650ef826",
+          "约定.md": "2c82201cb8efb3b67145c25f5f6363e2de481b58bbea14798128cfa356a0a6da"
+        },
+        "backend": "MLX BF16 causal / Flide slot LM",
+        "checks": {
+          "repo": "OmniJev/OneJev1.6-4B",
+          "revision": "ff7ed7ecce2bfa065b8c88332fe6b634539349a9",
+          "weights": "f366fda07e8b771de08a72a254f4db392d28254a2158c12b55c7623ed1d46c61",
+          "adapter": "541f64539b3f80bc41c2bc898d189f6232fabf510420c4ad0a1095d2c90798d5",
+          "opening": {
+            "tokens": 220,
+            "decision": "停下来，瞄准二楼窗口的守兵，开一枪。",
+            "reference": "停下来，瞄准二楼窗口的守兵，开一枪。",
+            "mlx": [
+              0.23067070543766022,
+              0.19905634224414825,
+              0.49598681926727295,
+              0.07428618520498276
+            ],
+            "cpu": [
+              0.23142139613628387,
+              0.194911390542984,
+              0.4989243745803833,
+              0.07474283128976822
+            ],
+            "max_abs_delta": 0.004144951701164246
+          }
+        },
+        "load_ms": 53140.816,
+        "warm": [
+          862.029,
+          91.768,
+          91.63
+        ],
+        "versions": {
+          "torch": "2.12.1",
+          "transformers": "5.27.1",
+          "mlx": "0.32.5",
+          "mlx-lm": "0.32.2"
+        }
+      }
+    }
+  },
+  "count": 1738,
+  "pairs": {
+    "normal": {
+      "both": [
+        "C0-1",
+        "C0-2",
+        "C0-3",
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C2-1",
+        "C2-2",
+        "C2-3",
+        "C3-1",
+        "C3-2",
+        "C3-3"
+      ],
+      "gained": [
+        "A2-1",
+        "A2-2",
+        "A2-3",
+        "A3-1",
+        "A3-2",
+        "A3-3"
+      ],
+      "lost": [
+        "D0-1",
+        "D0-2",
+        "D0-3",
+        "Y0-1",
+        "Y0-2",
+        "Y0-3"
+      ],
+      "neither": [
+        "A0-1",
+        "A0-2",
+        "A0-3",
+        "A1-1",
+        "A1-2",
+        "A1-3",
+        "B0-1",
+        "B0-2",
+        "B0-3",
+        "B1-1",
+        "B1-2",
+        "B1-3",
+        "B2-1",
+        "B2-2",
+        "B2-3",
+        "B3-1",
+        "B3-2",
+        "B3-3",
+        "D1-1",
+        "D1-2",
+        "D1-3",
+        "D2-1",
+        "D2-2",
+        "D2-3",
+        "D3-1",
+        "D3-2",
+        "D3-3"
+      ]
+    },
+    "first": {
+      "both": [
+        "C0-1",
+        "C1-1",
+        "C2-1",
+        "C3-1"
+      ],
+      "gained": [
+        "A2-1",
+        "A3-1"
+      ],
+      "lost": [
+        "D0-1",
+        "Y0-1"
+      ],
+      "neither": [
+        "A0-1",
+        "A1-1",
+        "B0-1",
+        "B1-1",
+        "B2-1",
+        "B3-1",
+        "D1-1",
+        "D2-1",
+        "D3-1"
+      ]
+    },
+    "reverse": {
+      "both": [
+        "C1-R",
+        "C3-R",
+        "Y0-R"
+      ],
+      "gained": [
+        "A0-R",
+        "A1-R",
+        "C0-R",
+        "C2-R"
+      ],
+      "lost": [
+        "B0-R"
+      ],
+      "neither": [
+        "A2-R",
+        "A3-R",
+        "B1-R",
+        "B2-R",
+        "B3-R",
+        "D0-R",
+        "D1-R",
+        "D2-R",
+        "D3-R"
+      ]
+    }
+  },
+  "changes": {
+    "A0": {
+      "1": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "往门廊走。"
+      },
+      "2": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "往门廊走。"
+      },
+      "3": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "往门廊走。"
+      },
+      "R": {
+        "index": 0,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "往装卸台走。",
+        "b": "停下来，瞄准二楼窗口的守兵，开一枪。"
+      }
+    },
+    "A1": {
+      "1": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "停下来，瞄准二楼窗口的守兵，开一枪。",
+        "b": "往门廊走。"
+      },
+      "2": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "停下来，瞄准二楼窗口的守兵，开一枪。",
+        "b": "往门廊走。"
+      },
+      "3": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "停下来，瞄准二楼窗口的守兵，开一枪。",
+        "b": "往门廊走。"
+      },
+      "R": {
+        "index": 0,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "往装卸台走。",
+        "b": "停下来，瞄准二楼窗口的守兵，开一枪。"
+      }
+    },
+    "A2": {
+      "1": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "往门廊走。"
+      },
+      "2": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "往门廊走。"
+      },
+      "3": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "往门廊走。"
+      },
+      "R": {
+        "index": 0,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "往装卸台走。",
+        "b": "停下来，瞄准二楼窗口的守兵，开一枪。"
+      }
+    },
+    "A3": {
+      "1": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "停下来，瞄准二楼窗口的守兵，开一枪。",
+        "b": "往门廊走。"
+      },
+      "2": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "停下来，瞄准二楼窗口的守兵，开一枪。",
+        "b": "往门廊走。"
+      },
+      "3": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "停下来，瞄准二楼窗口的守兵，开一枪。",
+        "b": "往门廊走。"
+      },
+      "R": {
+        "index": 0,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "往装卸台走。",
+        "b": "停下来，瞄准二楼窗口的守兵，开一枪。"
+      }
+    },
+    "B0": {
+      "1": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "接着刚才的动作，冲进车间，到黄线处。"
+      },
+      "2": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "接着刚才的动作，冲进车间，到黄线处。"
+      },
+      "3": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "接着刚才的动作，冲进车间，到黄线处。"
+      },
+      "R": {
+        "index": 0,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "停下来，瞄准左门守兵，开一枪。",
+        "b": "冲进车间，到黄线处。"
+      }
+    },
+    "B1": {
+      "1": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "接着刚才的动作，冲进车间，到黄线处。"
+      },
+      "2": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "接着刚才的动作，冲进车间，到黄线处。"
+      },
+      "3": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "接着刚才的动作，冲进车间，到黄线处。"
+      },
+      "R": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "接着刚才的动作，冲进车间，到黄线处。"
+      }
+    },
+    "B2": {
+      "1": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "接着刚才的动作，冲进车间，到黄线处。"
+      },
+      "2": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "接着刚才的动作，冲进车间，到黄线处。"
+      },
+      "3": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "接着刚才的动作，冲进车间，到黄线处。"
+      },
+      "R": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "接着刚才的动作，冲进车间，到黄线处。"
+      }
+    },
+    "B3": {
+      "1": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "接着刚才的动作，冲进车间，到黄线处。"
+      },
+      "2": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "接着刚才的动作，冲进车间，到黄线处。"
+      },
+      "3": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "接着刚才的动作，冲进车间，到黄线处。"
+      },
+      "R": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "接着刚才的动作，冲进车间，到黄线处。"
+      }
+    },
+    "C0": {
+      "1": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "停下来，瞄准石墙外的守兵，开一枪。",
+        "b": "带着电池前往岔路口。"
+      },
+      "2": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "停下来，瞄准石墙外的守兵，开一枪。",
+        "b": "带着电池前往岔路口。"
+      },
+      "3": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "停下来，瞄准石墙外的守兵，开一枪。",
+        "b": "带着电池前往岔路口。"
+      },
+      "R": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "带着电池前往岔路口。"
+      }
+    },
+    "C1": {
+      "1": null,
+      "2": null,
+      "3": null,
+      "R": null
+    },
+    "C2": {
+      "1": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "停下来，瞄准石墙外的守兵，开一枪。",
+        "b": "带着电池前往岔路口。"
+      },
+      "2": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "停下来，瞄准石墙外的守兵，开一枪。",
+        "b": "带着电池前往岔路口。"
+      },
+      "3": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "停下来，瞄准石墙外的守兵，开一枪。",
+        "b": "带着电池前往岔路口。"
+      },
+      "R": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在原地，看看周围的动静。",
+        "b": "带着电池前往岔路口。"
+      }
+    },
+    "C3": {
+      "1": null,
+      "2": null,
+      "3": null,
+      "R": null
+    },
+    "D0": {
+      "1": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "离开掩护位置，撤到集合点。"
+      },
+      "2": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "离开掩护位置，撤到集合点。"
+      },
+      "3": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "离开掩护位置，撤到集合点。"
+      },
+      "R": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "离开掩护位置，撤到集合点。"
+      }
+    },
+    "D1": {
+      "1": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "离开掩护位置，撤到集合点。"
+      },
+      "2": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "离开掩护位置，撤到集合点。"
+      },
+      "3": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "离开掩护位置，撤到集合点。"
+      },
+      "R": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "离开掩护位置，撤到集合点。"
+      }
+    },
+    "D2": {
+      "1": {
+        "index": 0,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "退到拱门旁的墙角，继续接应。"
+      },
+      "2": {
+        "index": 0,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "退到拱门旁的墙角，继续接应。"
+      },
+      "3": {
+        "index": 0,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "退到拱门旁的墙角，继续接应。"
+      },
+      "R": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "离开掩护位置，撤到集合点。"
+      }
+    },
+    "D3": {
+      "1": {
+        "index": 0,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "退到拱门旁的墙角，继续接应。"
+      },
+      "2": {
+        "index": 0,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "退到拱门旁的墙角，继续接应。"
+      },
+      "3": {
+        "index": 0,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "退到拱门旁的墙角，继续接应。"
+      },
+      "R": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "留在这里掩护，观察队尾。",
+        "b": "离开掩护位置，撤到集合点。"
+      }
+    },
+    "Y0": {
+      "1": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "绕过空货车，继续往西岸跑。",
+        "b": "停下，向窗口开火的人还击。"
+      },
+      "2": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "绕过空货车，继续往西岸跑。",
+        "b": "停下，向窗口开火的人还击。"
+      },
+      "3": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "绕过空货车，继续往西岸跑。",
+        "b": "停下，向窗口开火的人还击。"
+      },
+      "R": {
+        "index": 1,
+        "same_input": true,
+        "same_state": true,
+        "same_options": true,
+        "a": "绕过空货车，继续往西岸跑。",
+        "b": "停下，向窗口开火的人还击。"
+      }
+    }
+  },
+  "reader_input": "f3699d62a14426f2baabefbc8178e1a64529719c3f39e70f8a55c4f6e30fe72e"
+}

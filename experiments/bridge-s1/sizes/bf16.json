@@ -1,0 +1,20 @@
+{
+  "repo": "t-tech/T-Decision-1-9B",
+  "revision": "3b15aac70481b8715e412a9d178b5da2c1344595",
+  "sha256": {
+    "README.md": "333a677eec8e14e2317a92fa27a4e53a9f6eb22b62f7b50a78bb1e46bc3e15b3",
+    "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "config.json": "9dd7c9703ccd8192a582e41e9282bc25b8f26570b559fd87a18024777162f159",
+    "model-00001-of-00004.safetensors": "c526fc35f86cc3bc2db7e2f23931772887d0a5ff37d5ecc66b78a3a0c1ecc0d1",
+    "model-00002-of-00004.safetensors": "7d52e588889847c7ba6663dbc577cc772cad0f51945d163d2edb269bf70a6232",
+    "model-00003-of-00004.safetensors": "ba41217455c580db4ec26df02dd3e9bef072f58b720dfbf617a228d4c1ad1796",
+    "model-00004-of-00004.safetensors": "d93074f93b5ca476c80b384564892f88d9c07ba050a7cc798c61943a6459b882",
+    "model.safetensors.index.json": "e2f57888d62cc9aeeb8f603f208f35538cee97dab0db71a6f35eaf94b7b7beff",
+    "new256-profile.json": "7419191ca6eab0052bac819d0b113dc500eb84d1be1ea6437651577ce75f94cc",
+    "preprocessor_config.json": "3a159dfec9978a186a72ba085e0ad6a050f3968d8b364218d7bd13f5c89381f2",
+    "processor_config.json": "c5a9103c1eacb9dd3452601ffc3e29734c38aa9e4035b2246844d127c0ddfde8",
+    "src/tdecision_adapter.py": "012114fc738decb68edfb3ec072d3a7691c74ec41108c75e5306982dfa65328e",
+    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8"
+  }
+}

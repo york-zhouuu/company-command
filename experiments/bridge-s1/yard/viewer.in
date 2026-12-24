@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>攻进西岸货场 · 模型实录</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f5f4ed;--ink:#192f2c;--teal:#115b51;--line:#d3dcd4;--rust:#90451f;--faint:#52675f;--sand:#f6ecdc}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.63 system-ui,"PingFang SC",sans-serif}
+main{max-width:1180px;margin:auto;padding:23px 24px 48px}h1,h2,h3,p{margin:0}h1{font:700 clamp(27px,3.3vw,39px)/1.44 "Songti SC",serif;letter-spacing:.05em}
+h2{font-size:20px}h3{font-size:16px}.tag{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--teal)}
+small,.sub{font-size:14px;color:var(--faint)}.row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+button,select{color:inherit;background:white;border:1px solid #cbd6ce;border-radius:7px;font:inherit;cursor:pointer;padding:6px 13px;font-size:15px}
+button:hover,select:hover{border-color:var(--teal)}button:disabled{opacity:.45;cursor:auto}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #c98139;outline-offset:2px}
+button[aria-pressed=true],.primary{background:var(--teal);border-color:var(--teal);color:white}
+select{max-width:100%;text-overflow:ellipsis}#tabs{display:flex;gap:6px;flex-wrap:wrap}
+#bar{margin:14px 0}.card{background:white;border:1px solid var(--line);border-radius:11px;min-width:0;padding:17px 19px}
+.deck{display:grid;grid-template-columns:1.12fr 1fr;gap:13px;margin:13px 0}
+.input{border-top:4px solid var(--teal)}.out{border-top:4px solid #b96c34;background:#fffcf6}
+.orange{color:var(--rust)}.note{border-radius:6px;background:var(--sand);padding:10px 13px;margin:10px 0 3px;font-size:15px;color:#633e28}
+#overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.tableItem{display:block;width:100%;text-align:left;background:white;padding:13px 17px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.tableItem:hover{border-color:var(--teal)}.tableItem.ok{border-left:5px solid var(--teal)}
+.tableItem strong{font-size:17px}.success{color:var(--teal);font-weight:700}.trail{margin:6px 0 7px;display:block;overflow-wrap:anywhere}
+.track{height:5px;background:#ebece6;margin-top:9px;border-radius:4px}.track span{height:5px;background:#ba7c48;display:block;border-radius:4px}.ok .track span{background:var(--teal)}
+.input p,.out p{margin-top:9px}.word{white-space:pre-line}.opt{display:flex;gap:9px;padding:7px 11px;background:#f2f6f3;border-radius:6px;margin-top:6px;align-items:baseline;font-size:15px}.opt b{color:var(--teal)}.opt.chosen{background:#dbeee6;box-shadow:inset 3px 0 var(--teal)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}#nav{display:flex;align-items:center;gap:10px;margin-top:11px}
+#slider{accent-color:var(--teal);flex:1;min-width:50px}#counter{font-variant-numeric:tabular-nums}
+#jump{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}#jump button{font-size:13px;padding:4px 9px}
+.event{margin:5px 0;display:flex;gap:10px;align-items:baseline}.event time{color:var(--rust);white-space:nowrap;min-width:58px;font-size:14px;font-variant-numeric:tabular-nums}
+.large{font-size:19px;font-weight:700;line-height:1.4;margin:8px 0 11px}
+.tag.orange{color:var(--rust)}.reply+.reply{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.reply button{margin-top:7px}
+details{margin-top:13px;border-top:1px solid var(--line);padding-top:11px}details p{margin:8px 0}summary{cursor:pointer;font-weight:600;color:var(--teal)}
+#situation{width:100%;margin-top:9px}.loglist{max-height:380px;overflow:auto}
+.logline{display:grid;grid-template-columns:78px 1fr 104px;width:100%;border:0;border-bottom:1px solid var(--line);gap:10px;text-align:left;padding:8px}
+#prev,#next{white-space:nowrap}
+footer{margin-top:18px;font-size:13px;color:var(--faint)}
+[hidden]{display:none!important}
+@media(max-width:760px){
+main{padding:15px 12px 28px}.deck,#overview{grid-template-columns:1fr}.card,.tableItem{padding:13px}
+#tabs{width:100%}#tabs button{flex:1;white-space:nowrap;padding:6px 4px;font-size:14px}
+#model{width:100%}#nav{gap:6px}#next,#prev{padding:5px 9px;font-size:14px}
+.logline{grid-template-columns:64px 1fr;gap:3px 7px}.logline span:last-child{grid-column:2;font-size:13px}
+}
+</style>
+<main>
+<header><div class="tag" id="edition"></div>
+<h1>攻进西岸货场</h1>
+<p>“陈越，跟贺宁攻进西岸货场。你负责把大门打开，让咱们的头车整辆开进院子。”</p>
+<p class="sub">模型实际选择，独立模拟结算。接令后不再给路线或标准答案。每局在整车进院、陈越阵亡或观察满 90 秒时结束。</p></header>
+<div class="row" id="bar"><nav id="tabs"><button id="list">看全部结果</button><button id="one">跟着一人走</button><button id="same">同一处境对比</button></nav>
+<select aria-label="选择模型" id="model"></select></div>
+<section id="overviewTab">
+<div class="row"><h2 id="result"></h2><button class="primary" id="feature">看门开一半时的分歧 →</button></div>
+<div class="sub">点任意一局，从接令看起。底部细线表示卷闸最终高度。动作后的倍数保留连续选择或往返次数。</div>
+<div id="overview"></div>
+</section>
+<section id="oneTab" hidden>
+<div class="card" id="route"></div>
+<div id="nav"><button id="prev">上一步</button><input id="slider" type="range" min="0" value="0" aria-label="拖动到本局任意决定"><span id="counter"></span><button id="next" class="primary">下一步</button></div>
+<div id="jump"></div>
+<div class="deck"><article class="card input" id="question"></article><article class="card out" id="effect" aria-live="polite"></article></div>
+<details><summary>本局每一次选择 · 点击跳转</summary><div class="loglist" id="log"></div></details>
+<details><summary>查看全局交火与任务进展 · 模型不可见</summary><div id="battles"></div></details>
+</section>
+<section id="sameTab" hidden>
+<h2>看到同样的文字和选项，谁做了不同的选择？</h2>
+<p class="sub">这里只列输入逐字相同、菜单顺序也相同，但实际选择有分歧的时刻。各局到达这里的时间和先前经历可能不同。</p>
+<select id="situation" aria-label="相同处境"></select>
+<div class="deck"><article id="pairInput" class="card input"></article><article class="card out" id="pairOutput"></article></div>
+</section>
+<details><summary>怎样读这场评测</summary>
+<p>战斗员看到的内容是接到的命令、个人感知、行动反馈和可用选项。行动字母只在当次有效。界面把模型所选动作标绿，发给模型的文字没有标记。选择不会直接生成命中、开门或任务完成。</p>
+<p>其他人按固定规则行动。用实验保存的 Godot 交战规则结算瞄准、开火和伤亡。门下有足够空间后仓库守兵能与门房方向交火。门升到顶累计需 8 秒，中断后保留高度。头车在门外等到开门后才会进入。</p>
+<p>模拟每步 0.1 秒。每次用本机实际回答用时向上取整到模拟步，期间世界继续推进。交火记录按帧开始记时，行动结果按帧结束记时。90 秒截止时可能仍在行动，不能把未完成算作阵亡。每款只跑一局，时间含选择和动作。推理用时不含加载，也不能据此估计并发。</p>
+</details>
+<footer>西岸货场 · 模拟战况与模型实选　/　正式游戏尚未接入这套进攻场景</footer>
+</main>
+<script>
+const db=@@JSON@@;
+const el=id=>document.getElementById(id),names=Object.keys(db.names);
+el('edition').textContent='战斗员陈越　/　'+names.length+' 款本地模型　/　每款 1 局'+(names.length<8?'　·　还有 '+(8-names.length)+' 局待补':'');
+const sec=t=>(t/10).toFixed(1)+' 秒',letter=d=>'ABCDEFG'[d.codes.indexOf(d.pick)];
+let key=names[0],index=0;
+function view(id){
+ for(const [item,page] of [['list','overviewTab'],['one','oneTab'],['same','sameTab']]){
+  el(page).hidden=id!==item;el(item).setAttribute('aria-pressed',id===item)
+ }
+ el('model').hidden=id!=='one'
+}
+function choice(d,selected){
+ const q=d.req.questions.contact;
+ return '<div class="tag">陈越收到的完整输入</div><p class="word">'+d.req.state+'</p><p><b>'+q.instructions+'</b></p>'+
+ Object.keys(q.criteria).map((opt,n)=>'<div class="opt '+(selected&&opt===d.action?'chosen':'')+'"><b>'+'ABCDEFG'[n]+'</b><span>'+opt+'</span></div>').join('')
+}
+function events(rows){
+ return rows.map(([t,msg])=>'<div class="event"><time>'+sec(t)+'</time><span>'+msg+'</span></div>').join('')
+}
+function end(k){
+ const s=db.scores[k];
+ return s.end==='头车整辆进院'?'整车进院':s.end==='陈越阵亡'?'陈越阵亡':'未完成 · '+s.place
+}
+function life(k){
+ const s=db.scores[k];return '陈越'+s.hp.me+'　贺宁'+s.hp.pal+'　卷闸 '+(s.gate/0.8).toFixed(0)+'%'
+}
+function step(n){
+ const r=db.runs[key],d=r.steps[n],s=db.scores[key];
+ index=n;el('slider').value=n;el('counter').textContent=(n+1)+' / '+s.steps;
+ el('prev').disabled=n===0;el('next').disabled=n===s.steps-1;
+ el('question').innerHTML=choice(d,true);
+ const ended=n===s.steps-1;
+ el('effect').innerHTML='<div class="tag orange">实际选择 · '+sec(d.before.t)+'　'+db.places[d.before.place]+'</div>'+
+ '<div class="large orange">'+letter(d)+'　'+d.action+'</div><div class="sub">本次推理 '+d.ms.toFixed(1)+' 毫秒　·　'+d.status+'</div>'+
+ (s.ties.includes(n+1)?'<p class="note">多个选项并列最高分，适配器采用排在前面的一项。</p>':'')+
+ '<hr><h3>'+(ended?'本局结束':'行动反馈')+'</h3><p>'+d.feedback+'</p>'+
+ '<div class="note">'+sec(d.after.t)+'　·　'+db.places[d.after.place]+'　·　卷闸 '+(d.after.gate/0.8).toFixed(0)+'%</div>'+
+ '<hr><h3>这段时间发生了什么</h3><small>仅供复盘，陈越未必知情</small>'+
+ (events(d.events)||'<p class="sub">本段没有新的命中、车辆到达或升门里程碑。</p>')+
+ (ended?'<hr><b>'+life(key)+'</b>':'<hr><div class="sub">下一次判断</div><b>'+db.places[d.after.place]+'　·　'+r.steps[n+1].codes.length+' 个选项</b>');
+ const same=db.shared.findIndex(g=>g.some(([k,i])=>k===key&&i===n));
+ if(same!==-1){let b=document.createElement('button');b.textContent='看相同输入下的不同选择';b.onclick=()=>compare(same);el('effect').append(b)}
+}
+function openRun(k,n=0){
+ key=k;view('one');el('model').value=k;
+ const r=db.runs[k],s=db.scores[k];
+ el('route').innerHTML='<div class="row"><h2>'+s.name+'</h2><strong>'+end(k)+' · '+sec(s.t)+'</strong></div><div class="trail">'+s.path+'</div><p class="sub">'+life(k)+'　·　单次判断中位数 '+s.ms+' 毫秒</p>';
+ el('slider').max=s.steps-1;el('jump').replaceChildren();el('log').replaceChildren();
+ const seen=new Set();
+ r.steps.forEach((d,i)=>{
+  const b=document.createElement('button');b.className='logline';
+  b.innerHTML='<span>'+sec(d.before.t)+'</span><span>'+(i+1)+'　'+d.action+'</span><span>'+d.status+'</span>';
+  b.onclick=()=>{step(i);el('nav').scrollIntoView()};el('log').append(b);
+  const label=d.pick==='raise'&&d.before.gate?'恢复升门':db.labels[d.pick];
+  if(!seen.has(label)||i===s.steps-1){
+   const b=document.createElement('button');b.textContent=(i===s.steps-1?'最后一次':label)+' · '+(i+1);b.onclick=()=>step(i);el('jump').append(b);seen.add(label)
+  }
+ });
+ el('battles').innerHTML=events(r.steps.flatMap(d=>d.events));
+ step(n);window.scrollTo(0,0)
+}
+function compare(num){
+ view('same');el('situation').value=num;
+ const group=db.shared[num],[a,i]=group[0];
+ el('pairInput').innerHTML=choice(db.runs[a].steps[i],false);
+ el('pairOutput').replaceChildren();
+ const rendered=new Set();
+ group.forEach(([k,j])=>{
+  const d=db.runs[k].steps[j],div=document.createElement('div');
+  const id=k+'_'+d.pick;if(rendered.has(id))return;rendered.add(id);
+  const count=group.filter(([kk,jj])=>kk===k&&db.runs[kk].steps[jj].pick===d.pick).length;
+  div.className='reply';
+  div.innerHTML='<div class="row"><b>'+db.names[k]+'</b><small>第 '+(j+1)+' 次 · '+sec(d.before.t)+'</small></div><div class="large orange">'+letter(d)+'　'+d.action+'</div><p>'+d.feedback+'</p><div class="sub">本局结局　'+end(k)+' · '+sec(db.scores[k].t)+'</div>';
+  if(count>1)div.insertAdjacentHTML('beforeend','<small>该局完全相同的处境和选择共 '+count+' 次，这里展示第一次。</small><br>');
+  const b=document.createElement('button');b.textContent='从此处看后续 →';b.onclick=()=>openRun(k,j);div.append(b);el('pairOutput').append(div)
+ });
+ window.scrollTo(0,0)
+}
+names.forEach(k=>{
+ const s=db.scores[k],ok=s.end==='头车整辆进院';
+ el('model').add(new Option(s.name,k));
+ const b=document.createElement('button');b.className='tableItem'+(ok?' ok':'');b.dataset.k=k;
+ b.innerHTML='<span class="row"><strong>'+s.name+'</strong><b class="'+(ok?'success':'orange')+'">'+end(k)+'</b></span><span class="trail">'+s.path+'</span>'+
+ '<span class="row"><small>'+sec(s.t)+' · '+s.steps+' 次判断</small><small>'+life(k)+'</small></span><div class="track"><span style="width:'+s.gate/0.8+'%"></span></div>';
+ b.onclick=()=>openRun(k);el('overview').append(b)
+});
+el('result').textContent=names.filter(k=>db.scores[k].end==='头车整辆进院').length+' 款模型让头车整辆进院';
+db.shared.forEach((g,j)=>{
+ const [k,i]=g[0],d=db.runs[k].steps[i],loc=db.places[d.before.place];
+ const text=d.before.gate===40&&d.codes.includes('raise')&&!d.codes.includes('fire.store')?'还击后，门仍开了一半':(i===0?'刚接到命令':loc+' · '+d.req.state.split('\n\n').slice(2,3).join('').slice(0,22));
+ el('situation').add(new Option((j+1)+'　'+text+'　·　'+g.length+' 次记录',j))
+});
+el('model').onchange=e=>openRun(e.target.value);
+el('list').onclick=()=>view('list');el('one').onclick=()=>openRun(key,index);
+el('feature').onclick=el('same').onclick=()=>compare(0);
+el('situation').onchange=e=>compare(+e.target.value);
+el('next').onclick=()=>step(index+1);el('prev').onclick=()=>step(index-1);
+el('slider').oninput=e=>step(+e.target.value);view('list')
+</script></html>

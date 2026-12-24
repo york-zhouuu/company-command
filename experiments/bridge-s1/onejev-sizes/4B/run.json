@@ -1,0 +1,12 @@
+{
+  "size": "4B",
+  "source": {
+    "compact/adapters.py": "541f64539b3f80bc41c2bc898d189f6232fabf510420c4ad0a1095d2c90798d5",
+    "compact/rollouts.py": "230b2feeb1afbaa3dcb717575856a6250cd3a767920878941c551ea4650ef826",
+    "compact/约定.md": "2c82201cb8efb3b67145c25f5f6363e2de481b58bbea14798128cfa356a0a6da",
+    "onejev-sizes/run_onejev.py": "12a26f1604cd57f7e98808731112e4f29fcab6356b4ebf4a2857cee2fe51ea9f",
+    "onejev-sizes/约定.md": "b79e24f1463f7d7bf1e038b231366be0170e9b403319341a1b0fe870bae2372a",
+    "onejev-sizes/4B/weights.json": "c0f174dbc43c35162917d355b5ebea687364183d98bc5a90ef0380e429bc8fdd"
+  },
+  "peak_mlx_bytes": 8692656408
+}

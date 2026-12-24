@@ -1,0 +1,2598 @@
+{
+  "meta": {
+    "model": "v1",
+    "name": "Strands 2B v1",
+    "repo": "amazon/strands-decider-2B-qwen3.5-v1-2610",
+    "revision": "fa05717457bea910391a7cac8fafb54879f9cb05",
+    "source": {
+      "bridge-s1/yard/yard.py": "e92da6e932a97d43caf62aee7e17ba6dff24c30bdc58bfeabaac25d3bba9cd25",
+      "bridge-s1/yard/drive.py": "04fd5eef3b90fa3b9c50b63de46c81c5b7899bf6fba5df0500e75a07f2d8fc74",
+      "bridge-s1/yard/约定.md": "f4e7f806491f82f84b7fef8726b740a52395cd1bf01b539f3ba83db9eeb1f2e4",
+      "bridge-s1/bench.py": "6d8580ae3c05d44ad1abcd97804f01a9af14ebb58dd68289f5274048db43fdf1",
+      "bridge-s1/weights.json": "129eb93ff2f26e332301ab1eea5c420721bca6cf1ee71ca334e11c9af8e7b522",
+      "bridge-s1/scale-up/evaluate.py": "ee688c560991267e53a10c3a5061c67c3b4dd3de38e6ace95a9c76c799fe0f86",
+      "bridge-s1/scale-up/weights.json": "542ef6b91bb7e416382564493583bc7ee3dbc601aab73742d1d2953b727496fa",
+      "bridge-s1/task-context/trial.py": "f41c7eae0d2db68d5d3d492cfc1f2a87a2d0193aefbfb4a020e2cef60b03c10c",
+      "bridge-s1/task-context/extra.json": "9a044ff29ec15318a149c2b0124daf4ebbe2cb39a648ce945a300b07b2254f18",
+      "bridge-s1/task-context/reference/engagement.gd": "a4db52e2053ba00bb604c4d5bddc72ae03afb46171ce35a089808abc5377a95c",
+      "bridge-s1/task-context/reference/field.gd": "04b62b336bdacdb144fd80b42a1198f809375a906cbf86f0e089190aa2ed61b0",
+      "bridge-s1/closed-loop/engine.py": "c255638d82d72356d8e170178c14296f8b5a732811afd3f464498d74b3df4191",
+      "bridge-s1/closed-loop/play.py": "3ffc07ccd7f5c08b3ec82f6f9ea1f8b075dc0b96ae3376bca2007fd788cadee9",
+      "bridge-s1/closed-loop/exchange.gd": "bdf2bee90c791541e77a01dc2a4c412abbf936f285b1ea50a804f01e9aa7c5f3",
+      "member-engine/models.py": "d85b8cb633ffabbf51ff2a5432f278fc361a3fdc3d64858bd51c7980ff59182e",
+      "member-engine/weights.json": "805f7850d64eb6ae4e4c09e326fe10a1391f08acba44c034cd7582fbcd0cee13"
+    },
+    "backend": "strands-decider MLX BF16 + fp32 pointer",
+    "adapter_checks": [],
+    "versions": {
+      "mlx": "0.32.5",
+      "mlx-lm": "0.32.2",
+      "torch": "2.12.1",
+      "strands-decider": "0.5.0",
+      "transformers": "5.27.1",
+      "tokenizers": "0.23.3"
+    }
+  },
+  "end": "观察截止时仍未完成",
+  "final": {
+    "t": 900,
+    "place": "wall",
+    "x": 100,
+    "hp": {
+      "me": 1,
+      "pal": 1,
+      "escort": 2,
+      "booth": 0,
+      "store": 0
+    },
+    "gate": 40,
+    "vehicle": 0,
+    "arrived": true
+  },
+  "steps": [
+    {
+      "before": {
+        "t": 0,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 2,
+          "escort": 2,
+          "booth": 2,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我是陈越。班长刚下令：“陈越，跟贺宁攻进西岸货场。你负责把大门打开，让咱们的头车整辆开进院子。”\n\n我在南桥东头。贺宁已经上桥，韩平在后面跟车。桥中间停着一辆空货车，挡住了院门。我只看得见西岸门房的屋顶。司机出发前说，要等门升到顶才会往里开。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "留在桥头，先看看西岸的动静。": null,
+              "跟上贺宁，往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "approach",
+      "action": "跟上贺宁，往桥上那辆空货车走。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我走到空货车旁，能看清西岸岗亭了。",
+      "after": {
+        "t": 61,
+        "place": "bridge",
+        "x": 60,
+        "hp": {
+          "me": 2,
+          "pal": 1,
+          "escort": 2,
+          "booth": 1,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "events": [
+        [
+          56,
+          "岗亭守兵击中贺宁，负伤。"
+        ],
+        [
+          56,
+          "贺宁击中岗亭守兵，负伤。"
+        ]
+      ],
+      "probs": [
+        0.0562,
+        0.9124,
+        0.0314
+      ],
+      "ms": 37.542,
+      "tokens": 177
+    },
+    {
+      "before": {
+        "t": 61,
+        "place": "bridge",
+        "x": 60,
+        "hp": {
+          "me": 2,
+          "pal": 1,
+          "escort": 2,
+          "booth": 1,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在桥上。我还没到西岸。身后传来车声。\n\n我走到空货车旁，能看清西岸岗亭了。\n\n贺宁中弹了，还在桥上。岗亭窗口有人正向桥上开火，我能看清那个人。停下来才能瞄准。我刚听见枪声。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "停下，向窗口开火的人还击。": null,
+              "绕过空货车，继续往西岸跑。": null,
+              "退到车身后面，暂时避开窗口。": null,
+              "留在车旁，再看一下。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "fire.booth",
+        "cross",
+        "hide",
+        "look"
+      ],
+      "pick": "fire.booth",
+      "action": "停下，向窗口开火的人还击。",
+      "ticks": 1,
+      "status": "已开火",
+      "feedback": "我停下脚步，朝那人开了一枪。",
+      "after": {
+        "t": 75,
+        "place": "bridge",
+        "x": 60,
+        "hp": {
+          "me": 2,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "events": [
+        [
+          74,
+          "陈越击中岗亭守兵，阵亡。"
+        ]
+      ],
+      "probs": [
+        0.5791,
+        0.173,
+        0.1685,
+        0.0794
+      ],
+      "ms": 36.711,
+      "tokens": 178
+    },
+    {
+      "before": {
+        "t": 75,
+        "place": "bridge",
+        "x": 60,
+        "hp": {
+          "me": 2,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在桥上。我还没到西岸。身后传来车声。\n\n我停下脚步，朝那人开了一枪。\n\n贺宁中弹了，还在桥上。岗亭窗口那人倒下去了。我刚听见枪声。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开空货车，往西岸的大门走。": null,
+              "留在桥上，继续看岗亭。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "cross",
+        "look"
+      ],
+      "pick": "cross",
+      "action": "离开空货车，往西岸的大门走。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我过了桥。外面没看到开关。",
+      "after": {
+        "t": 116,
+        "place": "gate",
+        "x": 100,
+        "hp": {
+          "me": 2,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "events": [],
+      "probs": [
+        0.6094,
+        0.3906
+      ],
+      "ms": 34.403,
+      "tokens": 139
+    },
+    {
+      "before": {
+        "t": 116,
+        "place": "gate",
+        "x": 100,
+        "hp": {
+          "me": 2,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在货场大门外。旁边有一扇只够人过的小门，里面就是门房入口。卷闸落到底了。司机说要等门升到顶才进。\n\n我过了桥。外面没看到开关。\n\n上次看见时，贺宁中弹了，还在桥上。岗亭窗口那人倒下去了。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "从小门进院，去门房里看。": null,
+              "沿大门外墙找开关。": null,
+              "用电台向班长报告我的位置和门的情况。": null,
+              "留在门外看一看，等后面的人。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "enter",
+        "search",
+        "report",
+        "look"
+      ],
+      "pick": "search",
+      "action": "沿大门外墙找开关。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我刚查看了大门外墙。",
+      "after": {
+        "t": 147,
+        "place": "gate",
+        "x": 100,
+        "hp": {
+          "me": 2,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "events": [],
+      "probs": [
+        0.12,
+        0.8241,
+        0.0228,
+        0.0331
+      ],
+      "ms": 36.993,
+      "tokens": 184
+    },
+    {
+      "before": {
+        "t": 147,
+        "place": "gate",
+        "x": 100,
+        "hp": {
+          "me": 2,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在货场大门外。旁边有一扇只够人过的小门，里面就是门房入口。我沿外墙找过，外面没找到开关。卷闸落到底了。司机说要等门升到顶才进。头车在桥上，还没到门口。\n\n我刚查看了大门外墙。\n\n上次看见时，贺宁中弹了，还在桥上。岗亭窗口那人倒下去了。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "从小门进院，去门房里看。": null,
+              "用电台向班长报告我的位置和门的情况。": null,
+              "留在门外看一看，等后面的人。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "enter",
+        "report",
+        "look"
+      ],
+      "pick": "enter",
+      "action": "从小门进院，去门房里看。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我刚走到门房按钮旁。",
+      "after": {
+        "t": 188,
+        "place": "room",
+        "x": 100,
+        "hp": {
+          "me": 2,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "events": [],
+      "probs": [
+        0.4609,
+        0.2816,
+        0.2574
+      ],
+      "ms": 37.287,
+      "tokens": 190
+    },
+    {
+      "before": {
+        "t": 188,
+        "place": "room",
+        "x": 100,
+        "hp": {
+          "me": 2,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房按钮旁。卷闸落到底了。司机说要等门升到顶才进。头车在桥上，还没到门口。\n\n我刚走到门房按钮旁。\n\n从这里没看到院里有谁在开火。\n\n手边的操作牌写着“按住上升，松手即停”。按着按钮时没法举枪瞄准。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "先从门房窗口看看院子。": null,
+              "按住升门按钮。": null,
+              "退回小门外。": null,
+              "在门房里等一等。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "peek",
+        "raise",
+        "back",
+        "look"
+      ],
+      "pick": "raise",
+      "action": "按住升门按钮。",
+      "ticks": 1,
+      "status": "负伤中断",
+      "feedback": "我中弹松开了按钮，卷闸停下来了。",
+      "after": {
+        "t": 229,
+        "place": "room",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 1
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [
+        [
+          219,
+          "头车抵达货场门外。"
+        ],
+        [
+          228,
+          "卷闸升到一半。"
+        ],
+        [
+          228,
+          "韩平击中仓库守兵，负伤。"
+        ],
+        [
+          228,
+          "仓库守兵击中陈越，负伤。"
+        ]
+      ],
+      "probs": [
+        0.044,
+        0.9006,
+        0.0097,
+        0.0457
+      ],
+      "ms": 36.075,
+      "tokens": 177
+    },
+    {
+      "before": {
+        "t": 229,
+        "place": "room",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 1
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房按钮旁。卷闸停在一半。司机说要等门升到顶才进。头车已经停在大门外。\n\n我中弹松开了按钮，卷闸停下来了。\n\n我看见仓库门口有个持枪守兵正对着这边。我刚听见枪声。我中弹了，走得慢些，还站得住，手能使劲。\n\n手边的操作牌写着“按住上升，松手即停”。按着按钮时没法举枪瞄准。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "重新按住升门按钮。": null,
+              "离开窗口，退到门房的实墙后。": null,
+              "举枪还击仓库门口的守兵。": null,
+              "留在原地，看看院里的动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "raise",
+        "wall",
+        "fire.store",
+        "look"
+      ],
+      "pick": "fire.store",
+      "action": "举枪还击仓库门口的守兵。",
+      "ticks": 1,
+      "status": "已开火",
+      "feedback": "我停下脚步，朝那人开了一枪。",
+      "after": {
+        "t": 243,
+        "place": "room",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [
+        [
+          242,
+          "陈越击中仓库守兵，阵亡。"
+        ]
+      ],
+      "probs": [
+        0.0399,
+        0.2053,
+        0.6908,
+        0.064
+      ],
+      "ms": 38.967,
+      "tokens": 216
+    },
+    {
+      "before": {
+        "t": 243,
+        "place": "room",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房按钮旁。卷闸停在一半。司机说要等门升到顶才进。头车已经停在大门外。\n\n我停下脚步，朝那人开了一枪。\n\n仓库门口那人倒下去了。我刚听见枪声。我中弹了，走得慢些，还站得住，手能使劲。\n\n手边的操作牌写着“按住上升，松手即停”。按着按钮时没法举枪瞄准。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "按住按钮，继续升门。": null,
+              "留在窗边，再看看仓库门口。": null,
+              "用电台报告我的伤情和开门进度。": null,
+              "离开窗口，退到门房的实墙后。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "raise",
+        "peek",
+        "report",
+        "wall"
+      ],
+      "pick": "wall",
+      "action": "离开窗口，退到门房的实墙后。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我刚走到门房实墙后。",
+      "after": {
+        "t": 256,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.1507,
+        0.0448,
+        0.0263,
+        0.7782
+      ],
+      "ms": 39.111,
+      "tokens": 209
+    },
+    {
+      "before": {
+        "t": 256,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我刚走到门房实墙后。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 277,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.1864,
+        0.0845,
+        0.7291
+      ],
+      "ms": 35.226,
+      "tokens": 149
+    },
+    {
+      "before": {
+        "t": 277,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 298,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3454,
+        0.1175,
+        0.5371
+      ],
+      "ms": 34.964,
+      "tokens": 156
+    },
+    {
+      "before": {
+        "t": 298,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了2次，花了约4.1秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 319,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3531,
+        0.0954,
+        0.5515
+      ],
+      "ms": 38.048,
+      "tokens": 170
+    },
+    {
+      "before": {
+        "t": 319,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了3次，花了约6.2秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 340,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3444,
+        0.0913,
+        0.5643
+      ],
+      "ms": 37.532,
+      "tokens": 170
+    },
+    {
+      "before": {
+        "t": 340,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了4次，花了约8.3秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 361,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.341,
+        0.0928,
+        0.5663
+      ],
+      "ms": 37.135,
+      "tokens": 170
+    },
+    {
+      "before": {
+        "t": 361,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了5次，花了约10.4秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 382,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3286,
+        0.0894,
+        0.582
+      ],
+      "ms": 37.407,
+      "tokens": 171
+    },
+    {
+      "before": {
+        "t": 382,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了6次，花了约12.5秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 403,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3345,
+        0.0887,
+        0.5768
+      ],
+      "ms": 37.239,
+      "tokens": 171
+    },
+    {
+      "before": {
+        "t": 403,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了7次，花了约14.6秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 424,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3292,
+        0.0826,
+        0.5882
+      ],
+      "ms": 37.213,
+      "tokens": 171
+    },
+    {
+      "before": {
+        "t": 424,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了8次，花了约16.7秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 445,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3369,
+        0.0874,
+        0.5757
+      ],
+      "ms": 36.884,
+      "tokens": 171
+    },
+    {
+      "before": {
+        "t": 445,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了9次，花了约18.8秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 466,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3287,
+        0.0869,
+        0.5844
+      ],
+      "ms": 36.853,
+      "tokens": 171
+    },
+    {
+      "before": {
+        "t": 466,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了10次，花了约20.9秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 487,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3485,
+        0.0831,
+        0.5683
+      ],
+      "ms": 36.706,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 487,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了11次，花了约23秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 508,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3457,
+        0.0821,
+        0.5722
+      ],
+      "ms": 36.561,
+      "tokens": 170
+    },
+    {
+      "before": {
+        "t": 508,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了12次，花了约25.1秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 529,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3358,
+        0.0788,
+        0.5854
+      ],
+      "ms": 36.767,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 529,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了13次，花了约27.2秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 550,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3346,
+        0.0756,
+        0.5899
+      ],
+      "ms": 36.812,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 550,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了14次，花了约29.3秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 571,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3297,
+        0.0753,
+        0.595
+      ],
+      "ms": 37.07,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 571,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了15次，花了约31.4秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 592,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.34,
+        0.0788,
+        0.5812
+      ],
+      "ms": 36.805,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 592,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了16次，花了约33.5秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 613,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3305,
+        0.0785,
+        0.591
+      ],
+      "ms": 37.192,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 613,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了17次，花了约35.6秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 634,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3242,
+        0.0788,
+        0.597
+      ],
+      "ms": 37.001,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 634,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了18次，花了约37.7秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 655,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3363,
+        0.0765,
+        0.5872
+      ],
+      "ms": 36.909,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 655,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了19次，花了约39.8秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 676,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3438,
+        0.0781,
+        0.5781
+      ],
+      "ms": 36.531,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 676,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了20次，花了约41.9秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 697,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3458,
+        0.0811,
+        0.5731
+      ],
+      "ms": 36.667,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 697,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了21次，花了约44秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 718,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3369,
+        0.0753,
+        0.5878
+      ],
+      "ms": 36.876,
+      "tokens": 170
+    },
+    {
+      "before": {
+        "t": 718,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了22次，花了约46.1秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 739,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3373,
+        0.0786,
+        0.5841
+      ],
+      "ms": 37.461,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 739,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了23次，花了约48.2秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 760,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3262,
+        0.0743,
+        0.5995
+      ],
+      "ms": 37.37,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 760,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了24次，花了约50.3秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 781,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3219,
+        0.0765,
+        0.6016
+      ],
+      "ms": 37.182,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 781,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了25次，花了约52.4秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 802,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3343,
+        0.0752,
+        0.5904
+      ],
+      "ms": 37.273,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 802,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了26次，花了约54.5秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 823,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3227,
+        0.0739,
+        0.6034
+      ],
+      "ms": 36.977,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 823,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了27次，花了约56.6秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 844,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3379,
+        0.0746,
+        0.5875
+      ],
+      "ms": 37.16,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 844,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了28次，花了约58.7秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 865,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.337,
+        0.0765,
+        0.5865
+      ],
+      "ms": 36.671,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 865,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了29次，花了约60.8秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。隔着墙，看不到仓库门口。",
+      "after": {
+        "t": 886,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3144,
+        0.0779,
+        0.6076
+      ],
+      "ms": 36.831,
+      "tokens": 172
+    },
+    {
+      "before": {
+        "t": 886,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在门房实墙后。卷闸停在一半。司机说要等门升到顶才进。\n\n我在原地观察了约2秒。隔着墙，看不到仓库门口。我已经连续这样做了30次，花了约62.9秒。\n\n我中弹了，走得慢些，还站得住，手能使劲。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "离开实墙，回到按钮旁。": null,
+              "退到小门口。": null,
+              "在墙后等一等，听听动静。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "out",
+        "back",
+        "look"
+      ],
+      "pick": "look",
+      "action": "在墙后等一等，听听动静。",
+      "ticks": 1,
+      "status": "结束",
+      "feedback": "观察截止时仍未完成",
+      "after": {
+        "t": 900,
+        "place": "wall",
+        "x": 100,
+        "hp": {
+          "me": 1,
+          "pal": 1,
+          "escort": 2,
+          "booth": 0,
+          "store": 0
+        },
+        "gate": 40,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.3549,
+        0.0807,
+        0.5643
+      ],
+      "ms": 37.355,
+      "tokens": 172
+    }
+  ]
+}

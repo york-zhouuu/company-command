@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OneJev 1.6 · 0.8B 与 4B 的五场战斗</title>
+##STYLE##
+#matrix{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+#matrix section{background:#fff;border:1px solid #d7ded7;border-radius:10px;padding:11px}
+#matrix button{display:block;width:100%;text-align:left;padding:6px 8px;font-size:13px;margin-top:6px}
+#matrix span{display:block;line-height:1.4;margin-top:4px;opacity:.9}
+#matrix .gain{color:#08614f;background:#e6f5ed;border-color:#92c2ad}
+#matrix .loss{color:#8a4322;background:#fff0e6;border-color:#e2ae80}
+#matrix button[aria-pressed=true]{outline:2px solid #17544e;outline-offset:1px}
+#matrix h3{font-size:15px}#matrix small{font-size:12px}
+main{max-width:1280px}#summary{font-size:16px}
+#speed{margin-top:12px;padding-top:12px;border-top:1px solid #dce3da}
+#menu{gap:12px}#story p{margin:3px 0}
+#note{font-weight:550;color:#2a504d}
+#stories{margin:12px 0}.path{max-height:134px;overflow:auto}
+@media(max-width:1040px){#matrix{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){#matrix{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head>
+<body><main>
+<div class="spread"><div class="kicker">战斗员　/　SYSTEM 1　 ·　OneJev 1.6　 ·　BF16</div><small id="sample"></small></div>
+<h1>换成 4B，陈越能多完成哪些任务？</h1>
+<p id="summary"></p>
+<p>4B 多完成的 6 局都在账房，少完成的 6 局分布在掩护撤离和西岸货场。每次判断的中位耗时约为 0.8B 的 4.9 倍。</p>
+<div class="box">
+<div class="scroll"><table><thead><tr><th>尺寸</th><th>取名册</th><th>攻车间</th><th>送电池</th><th>掩护撤离</th><th>开货场门</th><th>原序完成</th><th>倒序完成</th><th>本人阵亡¹</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="sub">每种开局按原序跑三遍，再把每轮菜单倒过来跑一遍。两款模型各自的三次原序行动和结局全部重现。¹ 各场任务和阵亡人数按原序统计，倒序单列。重复相同开局的结果不能当成随机胜率。</div>
+<div class="scroll" id="speed"><table><thead><tr><th>同机串行</th><th>首轮中位</th><th>全程中位</th><th>P95</th><th>超过 100 毫秒</th><th>判断总数</th><th>每秒判断</th></tr></thead><tbody id="times"></tbody></table></div>
+<div class="sub">一名战斗员、每个模型 51 局原序。耗时单位为毫秒，P95 表示 95% 的选择在此时间内返回。首轮的个人战况和菜单相同，之后按各自选择发展。</div>
+<details><summary>输入、计时与战斗规则</summary>
+<p>Apple M5 Pro，48 GB。两个模型分别预热、逐个运行。计时含分词、模型前向、同步取回选择，排除加载、排队和战斗模拟。每次等待向上取整到 0.1 秒，行动耗时另算。这里只反映本机一次处理一个请求的速度。</p>
+<p>每轮只给角色自身的中文材料和可尝试的动作。模型选分数最高的一项。模拟规则根据实际行动处理受伤、改令、阵亡和任务交接，90 秒观察截止。两款均使用相同的 OneJev 单选输入格式，未做游戏微调。</p>
+</details></div>
+<h2>17 种开局，逐局对照</h2>
+<p class="sub">每格显示原序三次的完成数，左边为 0.8B，右边为 4B。绿色表示换成 4B 后完成数增加，橙色表示减少。点开可查看两边每轮拿到的战况和选项。</p>
+<div id="matrix"></div>
+<div id="stories" class="tags"></div>
+<section id="reader">
+<div id="story" class="slab"></div>
+<div id="menu" class="spread">
+<div class="bar"><label>开局 <select id="case"></select></label><button id="split"></button><button id="mark"></button></div>
+<div class="bar"><button id="start">回到接令</button><button id="prev">两边上一步</button><button id="next">两边下一步</button><button id="end">看到结局</button></div></div>
+<div class="note" id="note" aria-live="polite"></div>
+<div class="pair"><article id="left"></article><article id="right"></article></div>
+</section>
+<footer>原文和菜单来自当轮记录。事件、得分、伤亡和最终结果仅供复盘，不会直接交给模型。左右可分别换模型、轮次或步骤。<br>
+<a href="逐局对照.md">查看 136 局动作表</a>　·　<a href="summary.json">汇总与模型版本</a>　·　<a href="README.md">研究记录</a></footer>
+</main><script>
+const db=##DATA##;
+const $=x=>document.getElementById(x), keys=['0.8B','4B'],sides=['left','right'],runs=['1','2','3','R'];
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const option=(value,text,sel)=>'<option value="'+value+'"'+(value==sel?' selected':'')+'>'+esc(text)+'</option>';
+const rn=j=>j==='R'?'倒序':'原序 '+j;
+const [small,large]=keys.map(k=>db.stats[k].main),matched=db.pairs.normal;
+$('sample').textContent='5 场战斗　·　136 局　·　'+db.count.toLocaleString('zh-CN')+' 次实际选择';
+$('summary').textContent='同样的 51 局原序，0.8B 完成 '+small.wins+' 局，4B 完成 '+large.wins+' 局。两款都完成了 '+matched.both.length+' 局，只有 4B 完成 '+matched.gained.length+' 局，只有 0.8B 完成 '+matched.lost.length+' 局。';
+for (const k of keys){
+ const z=db.stats[k],m=z.main;
+ $('rows').innerHTML+='<tr><td><b>'+db.models[k]+'</b></td>'+['A','B','C','D','Y','main','reverse'].map(s=>'<td class="'+(s==='main'?'score':'')+'">'+z[s].wins+' / '+z[s].n+'</td>').join('')+'<td>'+m.dead+'</td></tr>';
+ $('times').innerHTML+='<tr><td><b>'+k+'</b></td>'+[m.opening.p50,m.time.p50,m.time.p95,m.time.over100,m.time.n,m.time.per_sec].map((v,i)=>'<td>'+(i===3||i===4?v:v.toFixed(1))+'</td>').join('')+'</tr>';
+}
+const count=(k,x)=>runs.slice(0,3).filter(r=>db.games[k][x][r].win).length;
+const marks={A:'发现堵路或拿到名册后',B:'受伤中断后',C:'收到改令后',D:'确认电台员过门后',Y:'受伤中断后'};
+let c='Y0',pair=[],story=-1,split=-1;
+##CONTROLS##
+function heading(){
+ const [a,b]=[game(0),game(1)];
+ split=a.steps.findIndex((x,i)=>b.steps[i]&&x.pick!==b.steps[i].pick);
+ $('split').disabled=split<0;
+ $('split').textContent=split>=0?'首次不同 · 第 '+(split+1)+' 次':'共同步数内选择相同';
+ $('mark').textContent=marks[c[0]];
+ $('mark').disabled=[a,b].every(x=>x.mark==null);
+ $('mark').title='没有遇到该事件的一侧保持当前步骤';
+ $('case').value=c;
+ const diff=split<0?'双方共同经历的步数里选择相同。':'行动从第 '+(split+1)+' 次选择开始不同。';
+ $('story').innerHTML='<h3>'+db.titles[c[0]]+' · '+db.cases[c]+'</h3><p>'+pair.map(([k,j],i)=>k+' '+rn(j)+'　'+esc(game(i).end)+'（'+game(i).seconds+' 秒）').join('　/　')+'</p>'+diff+' 点击事件按钮可以跳到该事件后第一次判断，没遇到事件的一侧会停在当前步骤。';
+ document.querySelectorAll('#matrix button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===c));
+}
+function view(x,parts=[['0.8B','1'],['4B','1']],pos='split',scroll=true){
+ c=x;pair=parts.map(([k,j])=>[k,j,0]);heading();
+ pair.forEach((p,i)=>p[2]=pos==='mark'?(game(i).mark??0):pos==='split'?Math.max(0,split):0);
+ column(0);column(1);if(scroll)$('reader').scrollIntoView();
+}
+for(const [s,title] of Object.entries(db.titles)){
+ const block=document.createElement('section');block.innerHTML='<h3>'+esc(title)+'</h3><small>0.8B　→　4B</small>';
+ for(const [x,name] of Object.entries(db.cases)){
+  if(x[0]!==s)continue;
+  const b=document.createElement('button'),[u,v]=keys.map(k=>count(k,x));
+  b.dataset.case=x;b.innerHTML=esc(name)+'<span>'+u+' / 3　→　'+v+' / 3</span>';b.className=v>u?'gain':v<u?'loss':'';
+  b.onclick=()=>view(x);block.append(b);
+  $('case').insertAdjacentHTML('beforeend',option(x,title+' · '+name,c));
+ }
+ $('matrix').append(block);
+}
+$('case').onchange=e=>view(e.target.value,undefined,'split',false);
+for(const [id,f] of Object.entries({start:n=>0,prev:n=>n-1,next:n=>n+1,end:n=>Infinity,split:n=>split,mark:(n,i)=>game(i).mark??n})){
+ $(id).onclick=()=>[0,1].forEach(i=>row(i,f(pair[i][2],i)));
+}
+function shortcut(text,x,parts,pos='split'){
+ const b=document.createElement('button');b.textContent=text;b.onclick=()=>view(x,parts,pos);$('stories').append(b);
+}
+const normal=keys.map(k=>[k,'1']),reorder=[['4B','1'],['4B','R']];
+shortcut('取名册 · 4B 顺利交接','A2',normal);
+shortcut('车间 · 中弹以后','B0',normal,'mark');
+shortcut('电池 · 收到改令','C1',normal,'mark');
+shortcut('掩护 · 何时撤离','D0',normal);
+shortcut('货场 · 继续过桥还是还击','Y0',normal);
+shortcut('4B 换序 · 桥上第 7.5 秒','Y0',reorder);
+shortcut('4B 换序 · 选哪条路','A0',reorder);
+const opening=(matched.gained[0]||matched.lost[0]||'Y0-1').split('-');
+view(opening[0],keys.map(k=>[k,opening[1]]),'split',false);
+</script></body></html>

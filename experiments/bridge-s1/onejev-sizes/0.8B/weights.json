@@ -1,0 +1,16 @@
+{
+  "one": {
+    "repo": "OmniJev/OneJev1.6-0.8B",
+    "revision": "8125a8bede3b1ef65e179a14cf0d44c2bc5d2df4",
+    "sha256": {
+      "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+      "config.json": "09e987471d022500c939c71e06f86bf1239586e491546a8296d855689c022e2a",
+      "decision_config.json": "cde7598820ce71c4d1f44c1bc386bb666cc8d055202f89f022cd9a0f93b35074",
+      "generation_config.json": "62153eb6c69f2e1f426beaa8002b7186437e949c7588167085df14e10e9c0a73",
+      "model.safetensors": "eae610deade88d06af4be8e94ede49a72bba1fff61495128f92bd3947975cc18",
+      "processor_config.json": "bfbc24af59a3e73a9cd0653b8d4ae758dfaec4e3e6c15dfb1c6c8ee8d5683c85",
+      "tokenizer.json": "b6d27c11283798debbfbcb1bd3bbdbcebac6c9b20d0be0c5b79231c97de97501",
+      "tokenizer_config.json": "7488550a894dcf741616126e322ea31d66cf9457b59ec5825f4c7efdced421f8"
+    }
+  }
+}

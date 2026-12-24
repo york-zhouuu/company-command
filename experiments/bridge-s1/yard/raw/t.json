@@ -1,0 +1,2829 @@
+{
+  "meta": {
+    "model": "t",
+    "name": "T-Decision-1 0.8B",
+    "repo": "t-tech/T-Decision-1-0.8B",
+    "revision": "be5003f1bc3fe8506fc42b32371e80d4579b5350",
+    "source": {
+      "bridge-s1/yard/yard.py": "e92da6e932a97d43caf62aee7e17ba6dff24c30bdc58bfeabaac25d3bba9cd25",
+      "bridge-s1/yard/drive.py": "04fd5eef3b90fa3b9c50b63de46c81c5b7899bf6fba5df0500e75a07f2d8fc74",
+      "bridge-s1/yard/约定.md": "f4e7f806491f82f84b7fef8726b740a52395cd1bf01b539f3ba83db9eeb1f2e4",
+      "bridge-s1/bench.py": "6d8580ae3c05d44ad1abcd97804f01a9af14ebb58dd68289f5274048db43fdf1",
+      "bridge-s1/weights.json": "129eb93ff2f26e332301ab1eea5c420721bca6cf1ee71ca334e11c9af8e7b522",
+      "bridge-s1/scale-up/evaluate.py": "ee688c560991267e53a10c3a5061c67c3b4dd3de38e6ace95a9c76c799fe0f86",
+      "bridge-s1/scale-up/weights.json": "542ef6b91bb7e416382564493583bc7ee3dbc601aab73742d1d2953b727496fa",
+      "bridge-s1/task-context/trial.py": "f41c7eae0d2db68d5d3d492cfc1f2a87a2d0193aefbfb4a020e2cef60b03c10c",
+      "bridge-s1/task-context/extra.json": "9a044ff29ec15318a149c2b0124daf4ebbe2cb39a648ce945a300b07b2254f18",
+      "bridge-s1/task-context/reference/engagement.gd": "a4db52e2053ba00bb604c4d5bddc72ae03afb46171ce35a089808abc5377a95c",
+      "bridge-s1/task-context/reference/field.gd": "04b62b336bdacdb144fd80b42a1198f809375a906cbf86f0e089190aa2ed61b0",
+      "bridge-s1/closed-loop/engine.py": "c255638d82d72356d8e170178c14296f8b5a732811afd3f464498d74b3df4191",
+      "bridge-s1/closed-loop/play.py": "3ffc07ccd7f5c08b3ec82f6f9ea1f8b075dc0b96ae3376bca2007fd788cadee9",
+      "bridge-s1/closed-loop/exchange.gd": "bdf2bee90c791541e77a01dc2a4c412abbf936f285b1ea50a804f01e9aa7c5f3",
+      "member-engine/models.py": "d85b8cb633ffabbf51ff2a5432f278fc361a3fdc3d64858bd51c7980ff59182e",
+      "member-engine/weights.json": "805f7850d64eb6ae4e4c09e326fe10a1391f08acba44c034cd7582fbcd0cee13"
+    },
+    "backend": "T-Decision official New256 adapter + MLX BF16 bidirectional full attention",
+    "adapter_checks": [],
+    "versions": {
+      "mlx": "0.32.5",
+      "mlx-lm": "0.32.2",
+      "torch": "2.12.1",
+      "strands-decider": "0.5.0",
+      "transformers": "5.27.1",
+      "tokenizers": "0.23.3"
+    }
+  },
+  "end": "观察截止时仍未完成",
+  "final": {
+    "t": 900,
+    "place": "east",
+    "x": 0,
+    "hp": {
+      "me": 2,
+      "pal": 0,
+      "escort": 2,
+      "booth": 0,
+      "store": 2
+    },
+    "gate": 0,
+    "vehicle": 0,
+    "arrived": true
+  },
+  "steps": [
+    {
+      "before": {
+        "t": 0,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 2,
+          "escort": 2,
+          "booth": 2,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我是陈越。班长刚下令：“陈越，跟贺宁攻进西岸货场。你负责把大门打开，让咱们的头车整辆开进院子。”\n\n我在南桥东头。贺宁已经上桥，韩平在后面跟车。桥中间停着一辆空货车，挡住了院门。我只看得见西岸门房的屋顶。司机出发前说，要等门升到顶才会往里开。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "留在桥头，先看看西岸的动静。": null,
+              "跟上贺宁，往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "留在桥头，先看看西岸的动静。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 21,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 2,
+          "escort": 2,
+          "booth": 2,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "events": [],
+      "probs": [
+        0.5128431158995845,
+        0.3937433097831802,
+        0.09341357431723533
+      ],
+      "ms": 22.938,
+      "tokens": 182
+    },
+    {
+      "before": {
+        "t": 21,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 2,
+          "escort": 2,
+          "booth": 2,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。身后传来车声。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 42,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 2,
+          "escort": 2,
+          "booth": 2,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "events": [],
+      "probs": [
+        0.941495276353688,
+        0.029994938003809347,
+        0.02850978564250265
+      ],
+      "ms": 20.212,
+      "tokens": 146
+    },
+    {
+      "before": {
+        "t": 42,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 2,
+          "escort": 2,
+          "booth": 2,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。身后传来车声。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了2次，花了约4.1秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 63,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 1,
+          "escort": 2,
+          "booth": 1,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "events": [
+        [
+          56,
+          "岗亭守兵击中贺宁，负伤。"
+        ],
+        [
+          56,
+          "贺宁击中岗亭守兵，负伤。"
+        ]
+      ],
+      "probs": [
+        0.8971873925418216,
+        0.06493008503928639,
+        0.03788252241889195
+      ],
+      "ms": 20.331,
+      "tokens": 160
+    },
+    {
+      "before": {
+        "t": 63,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 1,
+          "escort": 2,
+          "booth": 1,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。身后传来车声。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了3次，花了约6.2秒。\n\n我刚听见枪声。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 84,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 1,
+          "escort": 2,
+          "booth": 1,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "events": [],
+      "probs": [
+        0.7565556522745862,
+        0.12678147642950274,
+        0.11666287129591109
+      ],
+      "ms": 21.541,
+      "tokens": 167
+    },
+    {
+      "before": {
+        "t": 84,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 1,
+          "escort": 2,
+          "booth": 1,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。身后传来车声。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了4次，花了约8.3秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 105,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "events": [
+        [
+          87,
+          "岗亭守兵击中贺宁，阵亡。"
+        ],
+        [
+          87,
+          "贺宁击中岗亭守兵，阵亡。"
+        ]
+      ],
+      "probs": [
+        0.9009198425372844,
+        0.055928021355814025,
+        0.04315213610690161
+      ],
+      "ms": 19.806,
+      "tokens": 160
+    },
+    {
+      "before": {
+        "t": 105,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。身后传来车声。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了5次，花了约10.4秒。\n\n我刚听见枪声。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 126,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "events": [],
+      "probs": [
+        0.7666439476907565,
+        0.11899264255527224,
+        0.11436340975397127
+      ],
+      "ms": 21.052,
+      "tokens": 168
+    },
+    {
+      "before": {
+        "t": 126,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。身后传来车声。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了6次，花了约12.5秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 147,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "events": [],
+      "probs": [
+        0.9024000779788092,
+        0.05484480702698675,
+        0.042755114994204105
+      ],
+      "ms": 21.094,
+      "tokens": 161
+    },
+    {
+      "before": {
+        "t": 147,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车在桥上，还没到门口。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了7次，花了约14.6秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 168,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "events": [],
+      "probs": [
+        0.9149663663280413,
+        0.04670885003947136,
+        0.03832478363248745
+      ],
+      "ms": 20.904,
+      "tokens": 165
+    },
+    {
+      "before": {
+        "t": 168,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车在桥上，还没到门口。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了8次，花了约16.7秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 189,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "events": [],
+      "probs": [
+        0.917217303879833,
+        0.04349869199274378,
+        0.0392840041274232
+      ],
+      "ms": 20.293,
+      "tokens": 165
+    },
+    {
+      "before": {
+        "t": 189,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车在桥上，还没到门口。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了9次，花了约18.8秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 210,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "events": [],
+      "probs": [
+        0.9174062097800756,
+        0.04248180520138527,
+        0.040111985018539076
+      ],
+      "ms": 20.711,
+      "tokens": 165
+    },
+    {
+      "before": {
+        "t": 210,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": false
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车在桥上，还没到门口。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了10次，花了约20.9秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 231,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [
+        [
+          219,
+          "头车抵达货场门外。"
+        ]
+      ],
+      "probs": [
+        0.9147345228576741,
+        0.04155041798769271,
+        0.04371505915463315
+      ],
+      "ms": 20.421,
+      "tokens": 166
+    },
+    {
+      "before": {
+        "t": 231,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了11次，花了约23秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 252,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9071870990131194,
+        0.05270322144265014,
+        0.040109679544230344
+      ],
+      "ms": 21.197,
+      "tokens": 162
+    },
+    {
+      "before": {
+        "t": 252,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了12次，花了约25.1秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 273,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9130066532055149,
+        0.05253940088034078,
+        0.03445394591414428
+      ],
+      "ms": 20.658,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 273,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了13次，花了约27.2秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 294,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9094762556399304,
+        0.05422111569400599,
+        0.036302628666063555
+      ],
+      "ms": 20.72,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 294,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了14次，花了约29.3秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 315,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9146163834078567,
+        0.052345057629196334,
+        0.033038558962946954
+      ],
+      "ms": 21.104,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 315,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了15次，花了约31.4秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 336,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9124813643029637,
+        0.05200580195689575,
+        0.03551283374014054
+      ],
+      "ms": 20.723,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 336,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了16次，花了约33.5秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 357,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9149584783166426,
+        0.05037757633124047,
+        0.03466394535211705
+      ],
+      "ms": 20.469,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 357,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了17次，花了约35.6秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 378,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9159510931904121,
+        0.05078089840829713,
+        0.033268008401290856
+      ],
+      "ms": 21.047,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 378,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了18次，花了约37.7秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 399,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9229021432159586,
+        0.0462642551740884,
+        0.030833601609952892
+      ],
+      "ms": 20.395,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 399,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了19次，花了约39.8秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 420,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9186797923062318,
+        0.04983978791117139,
+        0.031480419782596726
+      ],
+      "ms": 20.57,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 420,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了20次，花了约41.9秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 441,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9176363264763805,
+        0.04902526903228053,
+        0.033338404491338985
+      ],
+      "ms": 20.793,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 441,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了21次，花了约44秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 462,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9144120955494632,
+        0.04814180466797638,
+        0.03744609978256052
+      ],
+      "ms": 20.283,
+      "tokens": 162
+    },
+    {
+      "before": {
+        "t": 462,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了22次，花了约46.1秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 483,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9152896694600795,
+        0.05306707541544137,
+        0.031643255124479255
+      ],
+      "ms": 20.127,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 483,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了23次，花了约48.2秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 504,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9189333671619168,
+        0.05005174468117618,
+        0.03101488815690704
+      ],
+      "ms": 20.982,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 504,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了24次，花了约50.3秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 525,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9166515592926863,
+        0.048750943192899174,
+        0.03459749751441453
+      ],
+      "ms": 20.581,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 525,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了25次，花了约52.4秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 546,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9164642829535232,
+        0.049703592704597455,
+        0.033832124341879426
+      ],
+      "ms": 20.624,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 546,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了26次，花了约54.5秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 567,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9199018059042026,
+        0.04899626927128138,
+        0.031101924824516087
+      ],
+      "ms": 21.318,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 567,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了27次，花了约56.6秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 588,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9198726958616374,
+        0.04814082515604719,
+        0.0319864789823154
+      ],
+      "ms": 20.699,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 588,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了28次，花了约58.7秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 609,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9208032801832763,
+        0.04818249564039184,
+        0.031014224176331776
+      ],
+      "ms": 20.849,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 609,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了29次，花了约60.8秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 630,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9176806766792042,
+        0.04872707826706536,
+        0.03359224505373051
+      ],
+      "ms": 20.808,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 630,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了30次，花了约62.9秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 651,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9210977517378895,
+        0.046839339238701455,
+        0.032062909023408935
+      ],
+      "ms": 20.542,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 651,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了31次，花了约65秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 672,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9201544937693436,
+        0.045281698425904716,
+        0.03456380780475179
+      ],
+      "ms": 20.156,
+      "tokens": 162
+    },
+    {
+      "before": {
+        "t": 672,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了32次，花了约67.1秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 693,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9251802907256151,
+        0.047639983791973456,
+        0.027179725482411324
+      ],
+      "ms": 20.938,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 693,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了33次，花了约69.2秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 714,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9176714974950199,
+        0.050220052995518676,
+        0.032108449509461505
+      ],
+      "ms": 20.518,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 714,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了34次，花了约71.3秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 735,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9241936540538455,
+        0.046424818389327244,
+        0.0293815275568273
+      ],
+      "ms": 20.277,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 735,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了35次，花了约73.4秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 756,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9213732940371514,
+        0.04779285372196152,
+        0.030833852240887177
+      ],
+      "ms": 20.87,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 756,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了36次，花了约75.5秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 777,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9193227073781647,
+        0.04798470128742586,
+        0.03269259133440934
+      ],
+      "ms": 20.545,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 777,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了37次，花了约77.6秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 798,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9225297134256688,
+        0.04724552221820293,
+        0.030224764356128322
+      ],
+      "ms": 20.471,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 798,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了38次，花了约79.7秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 819,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9265351228160658,
+        0.0452092957187267,
+        0.028255581465207628
+      ],
+      "ms": 21.027,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 819,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了39次，花了约81.8秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 840,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9229931543637232,
+        0.046667210048661485,
+        0.03033963558761525
+      ],
+      "ms": 20.575,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 840,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了40次，花了约83.9秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 861,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9214116394789306,
+        0.04746950600209715,
+        0.03111885451897231
+      ],
+      "ms": 20.696,
+      "tokens": 164
+    },
+    {
+      "before": {
+        "t": 861,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了41次，花了约86秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "已执行",
+      "feedback": "我在原地观察了约2秒。空货车还是挡着视线，看不清院门。",
+      "after": {
+        "t": 882,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9253183321325732,
+        0.042622910194026274,
+        0.03205875767340051
+      ],
+      "ms": 21.078,
+      "tokens": 162
+    },
+    {
+      "before": {
+        "t": 882,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "req": {
+        "state": "我叫陈越。班长让我攻进西岸货场，打开大门，让头车整辆进院。\n\n我在东桥头。桥中间的空货车挡着院门。头车已经停在大门外。\n\n我在原地观察了约2秒。空货车还是挡着视线，看不清院门。我已经连续这样做了42次，花了约88.1秒。",
+        "questions": {
+          "contact": {
+            "type": "choice",
+            "instructions": "我现在做什么？",
+            "criteria": {
+              "在桥头继续观察。": null,
+              "往桥上那辆空货车走。": null,
+              "用电台问班长，货场还有没有别的入口。": null
+            }
+          }
+        }
+      },
+      "codes": [
+        "look",
+        "approach",
+        "ask"
+      ],
+      "pick": "look",
+      "action": "在桥头继续观察。",
+      "ticks": 1,
+      "status": "结束",
+      "feedback": "观察截止时仍未完成",
+      "after": {
+        "t": 900,
+        "place": "east",
+        "x": 0,
+        "hp": {
+          "me": 2,
+          "pal": 0,
+          "escort": 2,
+          "booth": 0,
+          "store": 2
+        },
+        "gate": 0,
+        "vehicle": 0,
+        "arrived": true
+      },
+      "events": [],
+      "probs": [
+        0.9206620435009831,
+        0.048766272614642586,
+        0.030571683884374416
+      ],
+      "ms": 20.316,
+      "tokens": 164
+    }
+  ]
+}

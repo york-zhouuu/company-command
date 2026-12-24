@@ -1,0 +1,493 @@
+{
+  "models": {
+    "v2": {
+      "name": "Strands v2 E2B",
+      "end": "头车整辆进院",
+      "t": 351,
+      "steps": 12,
+      "place": "门房按钮旁",
+      "hp": {
+        "me": "负伤",
+        "pal": "负伤",
+        "escort": "未伤",
+        "booth": "阵亡",
+        "store": "阵亡"
+      },
+      "ms": 132.2,
+      "calls": {
+        "approach": 1,
+        "fire.booth": 1,
+        "look": 3,
+        "cross": 1,
+        "report": 2,
+        "enter": 1,
+        "raise": 2,
+        "fire.store": 1
+      },
+      "thinking": 1.585,
+      "clock": 2.4,
+      "ties": [],
+      "unique": 12,
+      "gate": 80,
+      "path": "上桥 → 还击岗亭 → 观察 ×2 → 过桥 → 发报 → 进门房 → 升门 → 还击仓库 → 升门 → 发报 → 观察",
+      "sha": "343655a3a8bc9cce28da5c580b954130f7ef184e12b9755461354d6504c9893b"
+    },
+    "e4": {
+      "name": "Strands v2 E4B",
+      "end": "观察截止时仍未完成",
+      "t": 900,
+      "steps": 38,
+      "place": "门房实墙后",
+      "hp": {
+        "me": "负伤",
+        "pal": "负伤",
+        "escort": "未伤",
+        "booth": "阵亡",
+        "store": "阵亡"
+      },
+      "ms": 143.5,
+      "calls": {
+        "approach": 1,
+        "fire.booth": 1,
+        "cross": 1,
+        "report": 1,
+        "enter": 1,
+        "peek": 1,
+        "raise": 1,
+        "fire.store": 1,
+        "wall": 1,
+        "look": 29
+      },
+      "thinking": 5.763,
+      "clock": 7.6,
+      "ties": [],
+      "unique": 38,
+      "gate": 40,
+      "path": "上桥 → 还击岗亭 → 过桥 → 发报 → 进门房 → 查看院子 → 升门 → 还击仓库 → 退到墙后 → 观察 ×29",
+      "sha": "545739d679ed3b45b6c92beeac4707e53f6e5bae565153c2a13a6fd11a39897c"
+    },
+    "v1": {
+      "name": "Strands 2B v1",
+      "end": "观察截止时仍未完成",
+      "t": 900,
+      "steps": 39,
+      "place": "门房实墙后",
+      "hp": {
+        "me": "负伤",
+        "pal": "负伤",
+        "escort": "未伤",
+        "booth": "阵亡",
+        "store": "阵亡"
+      },
+      "ms": 37.0,
+      "calls": {
+        "approach": 1,
+        "fire.booth": 1,
+        "cross": 1,
+        "search": 1,
+        "enter": 1,
+        "raise": 1,
+        "fire.store": 1,
+        "wall": 1,
+        "look": 31
+      },
+      "thinking": 1.442,
+      "clock": 3.9,
+      "ties": [],
+      "unique": 39,
+      "gate": 40,
+      "path": "上桥 → 还击岗亭 → 过桥 → 找开关 → 进门房 → 升门 → 还击仓库 → 退到墙后 → 观察 ×31",
+      "sha": "ba33cb21808f1dfbd2ba65776fe6afd3a3008ada9d55a4716fdda1a7adf8fd79"
+    },
+    "t": {
+      "name": "T-Decision-1 0.8B",
+      "end": "观察截止时仍未完成",
+      "t": 900,
+      "steps": 43,
+      "place": "东桥头",
+      "hp": {
+        "me": "未伤",
+        "pal": "阵亡",
+        "escort": "未伤",
+        "booth": "阵亡",
+        "store": "未伤"
+      },
+      "ms": 20.7,
+      "calls": {
+        "look": 43
+      },
+      "thinking": 0.891,
+      "clock": 4.3,
+      "ties": [],
+      "unique": 43,
+      "gate": 0,
+      "path": "观察 ×43",
+      "sha": "cee653bb1f352297c6a71c10d17b76f4ab250b0bc65d0e025642aec925a70b2d"
+    },
+    "t2": {
+      "name": "T-Decision-1 2B",
+      "end": "观察截止时仍未完成",
+      "t": 900,
+      "steps": 43,
+      "place": "东桥头",
+      "hp": {
+        "me": "未伤",
+        "pal": "阵亡",
+        "escort": "未伤",
+        "booth": "阵亡",
+        "store": "未伤"
+      },
+      "ms": 40.8,
+      "calls": {
+        "look": 43
+      },
+      "thinking": 1.764,
+      "clock": 4.3,
+      "ties": [],
+      "unique": 43,
+      "gate": 0,
+      "path": "观察 ×43",
+      "sha": "d42a36476cd7d09d658de2f26a8995c45915e94dbefe38b3010d0269b2c42f41"
+    },
+    "t4": {
+      "name": "T-Decision-1 4B",
+      "end": "头车整辆进院",
+      "t": 310,
+      "steps": 10,
+      "place": "门房按钮旁",
+      "hp": {
+        "me": "负伤",
+        "pal": "负伤",
+        "escort": "未伤",
+        "booth": "阵亡",
+        "store": "阵亡"
+      },
+      "ms": 103.5,
+      "calls": {
+        "approach": 1,
+        "fire.booth": 1,
+        "cross": 1,
+        "enter": 1,
+        "peek": 1,
+        "raise": 2,
+        "fire.store": 1,
+        "report": 1,
+        "look": 1
+      },
+      "thinking": 1.025,
+      "clock": 1.7,
+      "ties": [],
+      "unique": 10,
+      "gate": 80,
+      "path": "上桥 → 还击岗亭 → 过桥 → 进门房 → 查看院子 → 升门 → 还击仓库 → 升门 → 发报 → 观察",
+      "sha": "44509cacdae0e7fa3e6636e06dc206b4ef87e310d5427d0bf4c3de88125f6eed"
+    },
+    "kev": {
+      "name": "Kev 0.8B",
+      "end": "观察截止时仍未完成",
+      "t": 900,
+      "steps": 43,
+      "place": "东桥头",
+      "hp": {
+        "me": "未伤",
+        "pal": "阵亡",
+        "escort": "未伤",
+        "booth": "阵亡",
+        "store": "未伤"
+      },
+      "ms": 14.4,
+      "calls": {
+        "look": 42,
+        "ask": 1
+      },
+      "thinking": 0.631,
+      "clock": 4.3,
+      "ties": [],
+      "unique": 43,
+      "gate": 0,
+      "path": "观察 ×3 → 询问班长 → 观察 ×39",
+      "sha": "baca7249f9e67dcaa4302bd67f91c5a0c60478d89d23f752b7be5c42a1743f29"
+    },
+    "zh": {
+      "name": "Chinese Decision 0.8B",
+      "end": "观察截止时仍未完成",
+      "t": 900,
+      "steps": 53,
+      "place": "门房实墙后",
+      "hp": {
+        "me": "负伤",
+        "pal": "阵亡",
+        "escort": "未伤",
+        "booth": "阵亡",
+        "store": "阵亡"
+      },
+      "ms": 19.1,
+      "calls": {
+        "look": 3,
+        "approach": 1,
+        "cross": 1,
+        "enter": 1,
+        "raise": 1,
+        "wall": 23,
+        "out": 23
+      },
+      "thinking": 1.006,
+      "clock": 5.3,
+      "ties": [
+        1,
+        4
+      ],
+      "unique": 11,
+      "gate": 40,
+      "path": "观察 ×3 → 上桥 → 过桥 → 进门房 → 升门 → （退到墙后 → 走出遮蔽）×23",
+      "sha": "b5d1bc527766c00a147e4c872d473ae66ceb26fee7b2f4bb00bb618d321e73f5"
+    }
+  },
+  "shared": [
+    [
+      [
+        "v2",
+        9
+      ],
+      [
+        "e4",
+        8
+      ],
+      [
+        "v1",
+        7
+      ],
+      [
+        "t4",
+        7
+      ]
+    ],
+    [
+      [
+        "e4",
+        9
+      ],
+      [
+        "v1",
+        8
+      ],
+      [
+        "zh",
+        8
+      ],
+      [
+        "zh",
+        10
+      ],
+      [
+        "zh",
+        12
+      ],
+      [
+        "zh",
+        14
+      ],
+      [
+        "zh",
+        16
+      ],
+      [
+        "zh",
+        18
+      ],
+      [
+        "zh",
+        20
+      ],
+      [
+        "zh",
+        22
+      ],
+      [
+        "zh",
+        24
+      ],
+      [
+        "zh",
+        26
+      ],
+      [
+        "zh",
+        28
+      ],
+      [
+        "zh",
+        30
+      ],
+      [
+        "zh",
+        32
+      ],
+      [
+        "zh",
+        34
+      ],
+      [
+        "zh",
+        36
+      ],
+      [
+        "zh",
+        38
+      ],
+      [
+        "zh",
+        40
+      ],
+      [
+        "zh",
+        42
+      ],
+      [
+        "zh",
+        44
+      ],
+      [
+        "zh",
+        46
+      ],
+      [
+        "zh",
+        48
+      ],
+      [
+        "zh",
+        50
+      ],
+      [
+        "zh",
+        52
+      ]
+    ],
+    [
+      [
+        "v2",
+        0
+      ],
+      [
+        "e4",
+        0
+      ],
+      [
+        "v1",
+        0
+      ],
+      [
+        "t",
+        0
+      ],
+      [
+        "t2",
+        0
+      ],
+      [
+        "t4",
+        0
+      ],
+      [
+        "kev",
+        0
+      ],
+      [
+        "zh",
+        0
+      ]
+    ],
+    [
+      [
+        "v2",
+        8
+      ],
+      [
+        "e4",
+        7
+      ],
+      [
+        "v1",
+        6
+      ],
+      [
+        "t4",
+        6
+      ],
+      [
+        "zh",
+        7
+      ]
+    ],
+    [
+      [
+        "v2",
+        2
+      ],
+      [
+        "e4",
+        2
+      ],
+      [
+        "v1",
+        2
+      ],
+      [
+        "t4",
+        2
+      ]
+    ],
+    [
+      [
+        "e4",
+        5
+      ],
+      [
+        "v1",
+        5
+      ],
+      [
+        "t4",
+        4
+      ],
+      [
+        "zh",
+        6
+      ]
+    ],
+    [
+      [
+        "t",
+        3
+      ],
+      [
+        "t2",
+        3
+      ],
+      [
+        "kev",
+        3
+      ],
+      [
+        "zh",
+        3
+      ]
+    ],
+    [
+      [
+        "e4",
+        3
+      ],
+      [
+        "v1",
+        3
+      ],
+      [
+        "t4",
+        3
+      ]
+    ]
+  ],
+  "judgments": 281
+}

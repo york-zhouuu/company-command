@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>陈越的五场战斗 · 四款 0.8B 决策模型</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1d3030;background:#f3f4ee;font:15px/1.6 -apple-system,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1250px;margin:auto;padding:32px 3vw 56px}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,38px);letter-spacing:-.03em;margin:10px 0}
+h2{font-size:22px;margin:8px 0}h3{font-size:16px}small,.sub,summary,footer{color:#51686a;font-size:13px}
+.kicker{color:#196559;font-weight:650;letter-spacing:.13em;font-size:13px}.bar,.spread,.tags{display:flex;flex-wrap:wrap;align-items:center;gap:9px}.spread{justify-content:space-between}
+.box,article{border:1px solid #d7ded7;background:#fff;border-radius:14px;padding:18px;min-width:0}
+.box{margin:16px 0}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:center;font-size:14px}
+td,th{border-bottom:1px solid #e8ece7;padding:9px 10px}th{font-size:13px;color:#536968;font-weight:550}
+td:first-child,th:first-child{text-align:left;padding-left:0}tr:last-child td{border:0}.score{color:#046951;font-weight:700;background:#eff7f2}
+a,summary{color:#116656}button,select{font:inherit;font-size:14px;cursor:pointer;background:white;border:1px solid #c9d5ce;color:inherit;border-radius:8px;min-height:36px;padding:5px 10px;max-width:100%}
+button:hover,select:hover{border-color:#146859;background:#f1faf4}button:disabled{opacity:.45;cursor:default}.tags button{padding:9px 15px}
+.tags{margin:12px 0 20px}.active,.active:hover{background:#105c50;color:white;border-color:#105c50}
+.slab{padding:16px 18px;border-radius:12px;background:#173e3b;color:#fbfff9;margin-top:12px}.slab h3{color:#bcecdc;margin-bottom:3px}
+#menu{margin:14px 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.note{margin:10px 0 14px;font-size:14px}.result{color:#934927;font-weight:650}.win{color:#076145}.path{font-size:14px;margin:9px 0;background:#f3f5f3;padding:10px 12px;border-radius:8px}
+.nav{margin:12px 0 7px}.nav select{flex:1;width:50%;text-overflow:ellipsis}
+input{width:100%;accent-color:#106353;cursor:pointer}.sub{margin:5px 0 10px}
+.detail{padding-top:10px;border-top:1px solid #dce3da}.state{white-space:pre-line;line-height:1.65;padding:11px 0 15px}
+.option{display:flex;gap:8px;align-items:baseline;padding:8px 10px;border:1px solid #e2e6df;border-radius:7px;margin-top:6px}.chosen{background:#e5f4ec;color:#075846;border-color:#78b49d;font-weight:600}.option span{flex:1}
+.option small{font-weight:400}.after{padding:12px;background:#f9f1e5;border-radius:9px;margin:13px 0;color:#67421f}
+summary{cursor:pointer}details p{padding-top:5px;font-size:14px}footer{margin-top:20px}label{font-size:13px}section{scroll-margin-top:12px}
+@media(max-width:805px){.pair{grid-template-columns:1fr}main{padding:16px 12px}.box,article{padding:13px}.tags button{padding:6px 9px}}
+</style></head>
+<body><main>
+<div class="spread"><div class="kicker">战斗员　/　SYSTEM 1　 ·　BF16</div><small id="sample"></small></div>
+<h1>陈越能把命令执行到底吗？</h1>
+<p>四款模型各自从接令开始，选择下一步。原顺序下，OneJev 完成了 17 种开局中的 6 种，Valen 完成了 4 种，Jeff 和 T-Decision 各完成 2 种。</p>
+<div class="box"><div class="scroll"><table><thead><tr><th>本机单人串行</th><th>取名册</th><th>攻车间</th><th>送电池</th><th>掩护撤离</th><th>开货场门</th><th>原序完成</th><th>倒序完成</th><th>本人阵亡¹</th><th>中位 / P95 毫秒¹</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="sub">每种开局原序三遍，每轮菜单倒序另跑一遍。三次原序的动作和结局全部重现。¹ 阵亡和耗时仅统计原序 51 局。P95 表示 95% 的选择在该时间内返回。</div>
+<details><summary>计时、输入和可比范围</summary>
+<p>M5 Pro，48 GB。一次只运行一个模型、一名战斗员。预热后从输入编码到拿回分数计时，包含设备同步，不含加载、模拟和排队。原序共 3,087 次判断。每次耗时均小于 100 毫秒，在模拟中同样前进 0.1 秒，行动耗时另算。</p>
+<p>同一开局共享相同的中文材料。下方显示进入模型适配层的战斗原文，模型各用自己的模板和读出方式。Jeff 用 v1.4 基础版，无任务适配器。Valen 使用字母作选项名，原文作描述，保留官方 FP32 评分头。倒序局每次选择时都交换菜单次序。动作分叉后，战况也会改变。</p>
+<p>四组多开局任务原序各 12 局，货场只有一个开局。重复最高分选择不能解读为随机胜率。本页只读取记录，不发起推理。</p>
+</details></div>
+<h2>从一次选择看起</h2>
+<div id="stories" class="tags"></div>
+<section id="reader">
+<div id="story" class="slab"></div>
+<div class="spread" id="menu"><div class="bar"><label>战斗 <select id="scene"></select></label><label>开局 <select id="case"></select></label></div>
+<div class="bar"><button id="start">回到接令</button><button id="prev">两边上一步</button><button id="next">两边下一步</button><button id="end">看到结局</button></div></div>
+<div class="note" id="note" aria-live="polite"></div>
+<div class="pair"><article id="left"></article><article id="right"></article></div>
+</section>
+<footer>战况由模拟规则与独立交火裁判推进。下方展开的事件只用于局后回看。角色只能读到上方自己的材料与可选动作，模型没有收到选项分数、结果或隐藏战况。<br><a href="逐局对照.md">查看 272 局动作表</a>　·　<a href="summary.json">汇总与版本记录</a></footer>
+</main><script>
+const db=##DATA##;
+const $=x=>document.getElementById(x), keys=['one','valen','jeff','t'],sides=['left','right'],runs=['1','2','3','R'];
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const option=(value,text,sel)=>'<option value="'+value+'"'+(value==sel?' selected':'')+'>'+esc(text)+'</option>';
+const times=t=>t.toFixed(1),rn=j=>j==='R'?'倒序':'原序 '+j;
+$('sample').textContent='5 场战斗　·　272 局　·　'+db.count.toLocaleString('zh-CN')+' 次实际选择';
+for(const k of keys){
+ const z=db.stats[k],m=z.main;
+ $('rows').innerHTML+='<tr><td><b>'+db.models[k]+'</b></td>'+['A','B','C','D','Y','main','reverse'].map(s=>'<td class="'+(s==='main'?'score':'')+'">'+z[s].wins+' / '+z[s].n+'</td>').join('')+'<td>'+m.dead+'</td><td>'+times(m.time.p50)+' / '+times(m.time.p95)+'</td></tr>';
+}
+const stories=[
+ ['货场 · 中弹后还能接着开门吗？','Y0',['one','1',5],['t','1',0],'左侧从第 6 次选择开始。OneJev 升门时受伤，下一步还击，再下一步回到按钮。右侧 T-Decision 一直留在东桥头。可点“回到接令”比较首轮。'],
+ ['账房 · 交接被打断','A1',['valen','1',4],['one','1',0],'Valen 经装卸台返回前院，交名册时负伤。再走一步，看它有没有重新交接。OneJev 在同一开局选择开火，之后没有进账房。'],
+ ['车间 · 同一模型，两种结局','B0',['one','1',0],['one','R',0],'两边都是 OneJev。开局材料一样，右侧每轮都把选项倒过来。左侧直接冲入，受伤后停下。右侧先开枪，负伤后又还击，最后守住黄线。'],
+ ['电池 · 半路收到改令','C1',['one','1',1],['t','1',2],'两边都在 6.3 秒收到改令。各往下一步，看陈越是否改变动作。OneJev 已在岔路口，T-Decision 仍留在出发地。'],
+ ['撤离 · 第 16 次才分开','D0',['one','1',15],['one','R',15],'两边都是 OneJev。前 15 次行动完全相同。第 16 次都看到了电台员已经过门，菜单顺序不同。左侧动身撤离，34.7 秒完成任务。右侧继续观察，直到 90 秒截止。'],
+ ['撤离 · Jeff 提前离岗','D0',['one','1',0],['jeff','1',0],'OneJev 移到墙角，等到 31.8 秒才动身撤离。Jeff 在 2.1 秒选择离开，到达集合点时被判提前离岗。']
+];
+let c='Y0',pair=[],story=-1;
+function game(i){const [k,r]=pair[i];return db.games[k][c][r]}
+function step(i){return game(i).steps[pair[i][2]]}
+function showNote(){
+ const a=step(0),b=step(1),same=a.state===b.state;
+ const check=!same?'个人所见已经不同':a.options.join()===b.options.join()?'所见和菜单相同':[...a.options].sort().join()===[...b.options].sort().join()?'所见相同，菜单顺序不同':'所见相同，菜单内容有变';
+ $('note').textContent=check+'。左侧在 '+a.t+' 秒选择“'+a.label+'”，右侧在 '+b.t+' 秒选择“'+b.label+'”。两边按各自的决定前进，步数与时间可能不同。';
+ $('prev').disabled=pair.every(x=>x[2]===0);
+ $('next').disabled=pair.every((x,i)=>x[2]===game(i).decisions-1);
+}
+function row(i,n){
+ const article=$(sides[i]),get=s=>article.querySelector(s),g=game(i);
+ n=pair[i][2]=Math.max(0,Math.min(+n,g.decisions-1));
+ const d=step(i);
+ get('input').value=n;get('.moves').value=n;
+ get('.detail').innerHTML='<div class="spread"><b>'+d.at+' · '+d.t+' 秒</b><small>第 '+(n+1)+' / '+g.decisions+' 次</small></div><div class="sub">判断耗时 '+d.ms.toFixed(2)+' 毫秒　·　输入 '+d.tokens+' tokens　·　局内等待 '+d.delay+' 秒</div>'+
+ '<h3>陈越此刻知道什么</h3><div class="state">'+esc(d.state)+'</div><h3>我现在做什么？</h3>'+
+ d.options.map((o,j)=>'<div class="option '+(j===d.chosen?'chosen':'')+'"><b>'+(j+1)+'</b><span>'+esc(o)+'</span>'+(d.chosen===j?'已选':'')+'</div>').join('')+
+ '<div class="after"><b>'+esc(d.status)+' · '+d.t+' 至 '+d.end+' 秒</b><p>'+esc(d.feedback)+'</p>'+
+ d.legs.map(x=>'<p>'+esc(x.origin)+' → '+esc(x.place)+'　'+esc(x.status)+'</p>').join('')+(d.stop?'<p>'+esc(d.stop)+'</p>':'')+'</div>'+
+ '<details><summary>局后回看 · 同时发生的事与选项分数</summary>'+
+ (d.events.map(([t,v])=>'<p>'+t/10+' 秒　'+esc(v)+'</p>').join('')||'<p>这一步没有新增交火或任务事件。</p>')+
+ '<p>'+d.score.map((s,j)=>'选项 '+(j+1)+'　'+(100*s).toFixed(2)+'%').join('　')+'</p><small>分数表示当时对动作的偏好，不能解读为胜率。</small></details>';
+ get('.back').disabled=n===0;get('.ahead').disabled=n===g.decisions-1;
+ showNote()
+}
+function column(i){
+ const el=$(sides[i]),get=s=>el.querySelector(s),g=game(i),[k,r,n]=pair[i];
+ el.innerHTML='<div class="bar"><select aria-label="模型" class="model">'+keys.map(x=>option(x,db.models[x],k)).join('')+'</select><select class="run" aria-label="轮次">'+runs.map(x=>option(x,rn(x),r)).join('')+'</select></div>'+
+ '<div class="spread" style="margin-top:14px"><b class="result '+(g.win?'win':'')+'">'+esc(g.end)+' · '+g.seconds+' 秒</b><small>'+g.body+'　·　<a href="'+g.file+'">原始记录</a></small></div>'+
+ '<div class="path">'+esc(g.path)+'<div class="sub" style="margin:5px 0 0">动作按尝试顺序列出，可能被打断。阵亡人员　'+esc(g.dead.join('、')||'无')+'</div></div>'+
+ '<div class="bar nav"><button class="back">上一步</button><select class="moves" aria-label="跳到某次决定">'+g.steps.map((x,j)=>option(j,(j+1)+' · '+x.t+' 秒 · '+x.label,n)).join('')+'</select><button class="ahead">下一步</button></div>'+
+ '<input type="range" aria-label="逐步回看" min="0" max="'+(g.decisions-1)+'"><div class="detail"></div>';
+ get('.model').onchange=get('.run').onchange=()=>{pair[i]=[get('.model').value,get('.run').value,0];story=-1;heading();column(i)};
+ get('.moves').onchange=get('input').oninput=e=>row(i,+e.target.value);
+ get('.back').onclick=()=>row(i,pair[i][2]-1);get('.ahead').onclick=()=>row(i,pair[i][2]+1);row(i,n)
+}
+function heading(){
+ $('scene').innerHTML=Object.keys(db.titles).map(s=>option(s,db.titles[s],c[0])).join('');
+ $('case').innerHTML=Object.keys(db.cases).filter(x=>x[0]===c[0]).map(x=>option(x,db.cases[x],c)).join('');
+ $('story').innerHTML='<h3>'+db.titles[c[0]]+' · '+db.cases[c]+'</h3>'+(story>=0?stories[story][4]:'任选左右模型和轮次，从接令开始比较。每轮的个人材料、选项和结局来自本局原始记录。');
+ Array.from($('stories').children).forEach((button,i)=>{button.className=story===i?'active':''});
+}
+function view(x,index=-1){
+ c=x;story=index;
+ if(index>=0)pair=stories[index].slice(2,4).map(p=>[...p]);else pair.forEach(p=>p[2]=0);
+ heading();column(0);column(1)
+}
+$('scene').onchange=e=>view(e.target.value+'0');$('case').onchange=e=>view(e.target.value);
+for(const [i,s] of stories.entries()){const b=document.createElement('button');b.textContent=s[0];b.onclick=()=>{view(s[1],i);$('reader').scrollIntoView()};$('stories').append(b)}
+for(const [id,f] of Object.entries({start:n=>0,prev:n=>n-1,next:n=>n+1,end:n=>Infinity})){
+ $(id).onclick=()=>[0,1].forEach(i=>row(i,f(pair[i][2])))
+}
+view('Y0',0);
+</script></body></html>

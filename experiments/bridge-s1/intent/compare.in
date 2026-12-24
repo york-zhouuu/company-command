@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>取回名册以后，陈越怎么走？ · 五场战斗前后对照</title>
+<style>
+:root{--ink:#172e33;--muted:#50676a;--teal:#096459;--line:#d5dedb;--rust:#903e25;--paper:#f5f5f0}
+*{box-sizing:border-box}
+body{color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--paper);margin:0}
+main{max-width:1210px;margin:auto;padding:26px 25px 60px}
+h1,h2,h3,p{margin:0}
+h1{font:700 clamp(26px,3.6vw,38px)/1.35 "Songti SC",serif;margin:6px 0}
+h2{font-size:21px}h3{font-size:17px}small,.hint{color:var(--muted);font-size:14px}a{color:var(--teal)}
+button,select{font:inherit;font-size:15px;background:#fff;border:1px solid #c9d4d1;border-radius:7px;cursor:pointer;color:inherit;padding:7px 11px;max-width:100%}
+button:hover,select:hover{border-color:var(--teal);box-shadow:0 1px 4px #15272616}
+button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+button:disabled{opacity:.5;cursor:default}input{min-width:0;accent-color:var(--teal)}
+summary{cursor:pointer}button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #dc9535;outline-offset:2px}
+.line,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.line{justify-content:space-between}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.09em;color:var(--teal)}
+.over{display:grid;grid-template-columns:minmax(300px, .9fr) 1.55fr;gap:15px;margin:18px 0}
+.totals{display:grid;gap:10px}
+.total{padding:13px 17px;border-radius:10px;background:#193d43;color:#fff;display:flex;flex-direction:column;justify-content:center}
+.total+.total{background:#31455f}.total strong{font-size:25px;line-height:1.4}.total small{color:#f0f4f3;display:block;margin-top:4px}
+.table{border-radius:10px;border:1px solid var(--line);background:white;overflow:hidden}
+.metric{display:grid;grid-template-columns:1.18fr 1fr 1fr;gap:5px;align-items:center;padding:7px 14px}
+.metric+.metric{border-top:1px solid #ebefed}
+.metric:first-child{color:var(--muted);font-size:14px}.metric>*:not(:first-child){text-align:center}
+.metric button{padding:2px 5px;border-color:transparent;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#adc7bf;white-space:nowrap}
+.metric button[aria-pressed=true]{text-decoration:none}
+.metric:last-child{border-top-color:#b5c7c2;background:#fafaf7}
+#stories{margin:10px 0 18px}#stories button{padding:6px 10px}
+#controls{padding:13px 0 10px;border-top:1px solid #c5d3ce;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#title{margin:4px 0 7px}
+#markers{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#markers button{font-size:14px;line-height:1.6}
+#note{background:#e3edeb;border-left:3px solid var(--teal);padding:9px 13px;border-radius:0 6px 6px 0;font-size:15px}
+#detail{scroll-margin-top:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:12px 0}
+article{border:1px solid var(--line);border-top:4px solid var(--edge);background:white;padding:15px 18px 18px;border-radius:10px;min-width:0}
+#before{--edge:#526379}#now{--edge:var(--teal)}article h3{color:var(--edge)}
+.badge{border-radius:6px;padding:3px 9px;background:#f8e9e2;color:var(--rust);font-size:15px;font-weight:600}
+.good{background:#deeee7;color:#125343}
+.path{margin:7px 0 8px;font-size:15px}
+.path p{padding:6px 5px}.nav{display:grid;grid-template-columns:auto 1fr auto;gap:10px;margin:10px 0 8px;align-items:center}
+select.step{width:100%}
+.state{white-space:pre-line;font-size:15.5px;line-height:1.43;margin:6px 0 12px}
+.extra{background:#fdf3d5;color:#603d04;border-radius:4px}
+.frame{margin:14px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+.choice{display:flex;gap:9px;align-items:baseline;border:1px solid #e3e9e6;padding:6px 9px;margin-top:5px;border-radius:6px;font-size:15px}
+.choice b{font-size:13px;min-width:18px}
+.choice.selected{background:#e4f1ee;border-color:#65a296;color:#104d44;font-weight:600}
+.picked{font-size:13px;margin-left:auto;white-space:nowrap}
+.result{background:#eef2f3;border-radius:7px;padding:10px 13px;margin:12px 0;font-size:15px}
+.result p{margin-top:5px}.events{border-left:2px solid var(--line);padding-left:12px;font-size:14px}
+.events b{color:var(--muted)}.events p{margin-top:4px}
+.foot{margin:14px 0;line-height:1.85;font-size:14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-top:13px}
+@media(max-width:900px){.over{grid-template-columns:1fr}.totals{grid-template-columns:1fr 1fr}.total{padding:11px 12px}.metric{padding:6px 8px}}
+@media(max-width:700px){main{padding:15px 12px 40px}.totals,.cols{grid-template-columns:1fr}.metric,.metric:first-child{font-size:13px}.metric button{font-size:13px}.total strong{font-size:22px}article{padding:12px}.nav{gap:6px}button,select{font-size:14px;padding:6px 8px}}
+</style>
+</head>
+<body>
+<main>
+<div class="line"><span class="kicker">战斗员　/　SYSTEM 1　 ·　离线复盘</span><small>5 场战斗　·　17 种开局　·　136 对记录</small></div>
+<h1>取回名册以后，陈越怎么走？</h1>
+<p>这次，陈越记得自己走过的路，也可以一次选走两段熟路。遇到改令或受伤，下一步仍由模型选。</p>
+<section class="over">
+<div class="totals" id="totals"></div>
+<div class="table" id="metrics"></div>
+</section>
+<p class="hint">数字是上轮 → 这次的完成局数。前四场每场 4 种开局，每种原序跑 3 遍。货场只有 1 种开局，单列。点数字查看对应模型。</p>
+<div class="row" id="stories"></div>
+<section id="detail">
+<div id="controls">
+<select id="model" aria-label="模型"></select><select id="scene" aria-label="战斗"></select><select id="opening" aria-label="开局"></select><select id="run" aria-label="轮次"></select>
+</div>
+<div class="line" id="title"><h2 id="battle"></h2><small id="tally"></small></div>
+<p id="note"></p>
+<div id="markers"><button id="first">从接令看起</button><button id="split">第一次选得不同</button><button id="last">看最后一步</button><button id="bothprev">两局各退一步</button><button id="bothnext">两局各进一步</button></div>
+<p class="hint">浅黄色是这次多给模型的个人记忆。绿色是模型实际选项。颜色、分数、结局和下方战况只在复盘里显示。两局分开推进，同一步可能已在不同地方。</p>
+<div class="cols"><article id="before"></article><article id="now"></article></div>
+</section>
+<footer class="hint"><p id="base"></p><p>倒序局把每次菜单完整反转，每个开局只跑一遍。模型按最高分选，不做随机采样。推理和行动都消耗局内时间。命中按帧开始记录，后果在帧末确认，可能相差 0.1 秒。</p><p>走两段只执行模型点名的路线。取件、交接、还击和撤离均须单独决定。这里使用本地模型和模拟战况，未接入正式游戏。</p></footer>
+</main>
+<script>
+'use strict';
+const db=@@DATA@@;
+const $=id=>document.getElementById(id),keys=Object.keys(db.models),scenes=Object.keys(db.titles),runs=['1','2','3','R'];
+const sides=['before','now'],rn=j=>j==='R'?'倒序':'原序 '+j, levels=s=>Object.keys(db.cases).filter(c=>c[0]===s);
+function opt(id,vals,current,fn){
+ $(id).replaceChildren(...vals.map(v=>new Option(fn(v),v,false,v===current)));
+}
+const cards=[
+ ['名册到手，绕了一圈','t4','A2','1',4,4,'第 7 秒，两局都已拿到名册。上轮留在账房，这次先走到门廊，又折回账房。点下一步，看它什么时候选了整条路。'],
+ ['没拿名册前能回去吗？','t4','A2','1',3,3,'还没取件时，沿来路回前院已经是可选项。模型自己选了拿名册。拿到后菜单里仍有回程、只走到门廊和原地等待。'],
+ ['查看两段路怎么执行','t4','A2','1',6,6,'这次第 6 次判断，模型选择经门廊走到前院。下方能看到两段各花了多久。到达后，下一次判断才选交接。'],
+ ['门廊堵了，等到截止','t4','A0','1',2,2,'陈越已经看到碎砖堵死了路。两局都有往装卸台走的选项，两局都选择了等待。'],
+ ['改令后，4B 继续走','t4','C0','1',2,2,'同是第 1.9 秒，三个选项逐字相同。上轮等待，这次又选去岔路口。两局贺宁都阵亡。'],
+ ['同一改令，E2B 停下','v2','C0','1',2,2,'上轮还击后交付，贺宁也活了下来。这次它在收到改令后选择等待，随后两人先后阵亡。'],
+ ['车间里，受伤之后','t4','B0','1',2,2,'第一次冲入车间被打断。上轮还击，这次再次选择进车间，到了黄线。两局陈越都没活下来。'],
+ ['撤离时，4B 没再还击','t4','D1','1',3,3,'贺宁刚倒下。上轮陈越还击，等电台员过门才走。这次他继续等待，在电台员到达前阵亡。'],
+ ['倒序局，E2B 等到人了','v2','D2','R',4,4,'这里两局都将菜单倒序。上轮电台员还在门的这一侧，陈越已经选择离开。这次他又等了两次，看到人过门后才走。'],
+ ['货场同样通车，代价不同','t4','Y0','1',2,2,'两局头车都进了院。看第 2 次选择和随后发生的交火，贺宁只有上轮活到了通车。']
+];
+
+const button=(s,fn)=>{const b=document.createElement('button');b.textContent=s;b.onclick=fn;return b};
+for(const k of keys){
+ const m=db.stats[k].main,a=m.before,b=m.now;
+ $('totals').insertAdjacentHTML('beforeend','<div class="total"><div class="line"><b>'+db.models[k]+'</b><strong>'+a.wins+' → '+b.wins+' / 48</strong></div><small>转为完成 '+(m.paired['败→成']||0)+' 局　·　转为失败 '+(m.paired['成→败']||0)+' 局<br>陈越阵亡 '+a.ends['陈越阵亡']+' → '+b.ends['陈越阵亡']+' 局　·　贺宁阵亡 '+a.partner_dead+' → '+b.partner_dead+' 局</small></div>');
+}
+$('metrics').innerHTML='<div class="metric"><b>任务</b><b>T-Decision 4B</b><b>Strands E2B</b></div>';
+for(const s of scenes){
+ const row=document.createElement('div');row.className='metric';
+ row.innerHTML='<span>'+db.titles[s]+'</span>';
+ for(const k of keys){
+  const m=db.stats[k][s],n=m.now;
+  const b=button(m.before.wins+' → '+n.wins+' / '+n.played,()=>change(k,s==='A'?'A2':levels(s)[0],'1'));
+  b.dataset.topic=k+s;b.title=db.titles[s]+' · '+db.models[k];row.append(b);
+ }
+ $('metrics').append(row);
+}
+$('base').textContent='上轮留存 '+db.decisions.before.toLocaleString()+' 次选择，这次本地重新推理 '+db.decisions.now.toLocaleString()+' 次。每组记录按模型、开局和轮次配对。只有各局首轮保证两版输入完全相同。';
+let k,c,j,pair,idx=[0,0],split=-1;
+for(const [id,[title,model,scene,run,x,y]] of cards.entries()){
+ const b=button(title,()=>change(model,scene,run,x-1,y-1,id));
+ $('stories').append(b);
+}
+const get=i=>pair[sides[i]];
+function update(){
+ $('bothprev').disabled=idx.every(x=>!x);
+ $('bothnext').disabled=idx.every((x,i)=>x===get(i).steps.length-1);
+}
+function focus(i,n){
+ const col=$(sides[i]),find=q=>col.querySelector(q),g=get(i),ds=g.steps;
+ n=Math.max(0,Math.min(n,ds.length-1));idx[i]=n;
+ const d=ds[n];
+ find('input').value=n;find('.step').value=n;
+ find('.prev').disabled=!n;find('.next').disabled=n===ds.length-1;
+ const text=d.extra?d.state.slice(0,-d.extra.length)+'<span class="extra">'+d.extra+'</span>':d.state;
+ const menu=d.options.map((v,x)=>'<div class="choice'+(x===d.chosen?' selected':'')+'"><b>'+(x+1)+'</b><span>'+v+'</span>'+(x===d.chosen?'<span class="picked">已选</span>':'')+'</div>').join('');
+ const legs=d.legs.map((v,x)=>'<p>第 '+(x+1)+' 段　'+v.start/10+' 至 '+v.finish/10+' 秒　'+v.origin+' → '+v.place+'　'+v.status+'</p>').join('');
+ const events=d.events.map(([t,v])=>'<p>'+t/10+' 秒　'+v+'</p>').join('');
+ find('.content').innerHTML='<div class="frame"><div class="line"><b>'+d.t+' 秒 · '+d.at+'</b><small>第 '+(n+1)+' 次 / 共 '+ds.length+' 次</small></div><p class="state">'+text+'</p></div><b>我现在做什么？</b>'+menu+
+ '<div class="result"><b>'+d.status+'　·　'+d.t+' 至 '+d.end+' 秒</b><p>'+d.feedback+'</p>'+legs+'</div>'+
+ '<div class="events"><b>这段时间发生的事 · 仅供复盘</b>'+(events||'<p>没有新增命中或任务事件。</p>')+'</div>'+
+ '<details class="foot"><summary>本次判断耗时 '+d.ms+' 毫秒 · 查看选项得分</summary><p>按菜单顺序　'+d.score.map((s,x)=>(x+1)+' 号 '+(s*100).toFixed(2)+'%').join('　')+'</p>得分用于选动作，不代表完成任务的概率。</details>';
+ update();
+}
+function column(i){
+ const col=$(sides[i]),g=get(i),ds=g.steps,find=q=>col.querySelector(q);
+ col.innerHTML='<div class="line"><h3>'+(i?'这次 · 增加亲历记录和熟路选项':'上轮 · 原有个人材料与选项')+'</h3><span class="badge '+(g.win?'good':'')+'">'+g.end+' · '+g.seconds+' 秒</span></div>'+
+ '<small>陈越'+g.body+'　·　阵亡人员　'+(g.dead.join('、')||'无')+'</small>'+
+ '<details class="path"><summary>展开整局的 '+ds.length+' 次选择</summary><p>'+g.path+'</p><small>连续相同的选择已合并。所选行动可能被打断。</small></details>'+
+ '<div class="nav"><button class="prev">上一步</button><input type="range" min="0" max="'+(ds.length-1)+'" aria-label="决策进度"><button class="next">下一步</button></div>'+
+ '<select class="step" aria-label="本局任意一步"></select><div class="content"></div><a class="hint" href="'+g.file+'">本局原始记录 ↗</a>';
+ ds.forEach((d,n)=>find('.step').append(new Option((n+1)+'　'+d.t+' 秒　'+d.label,n)));
+ find('.prev').onclick=()=>focus(i,idx[i]-1);find('.next').onclick=()=>focus(i,idx[i]+1);
+ find('input').oninput=find('select').onchange=e=>focus(i,+e.target.value);
+ focus(i,idx[i]);
+}
+function change(model,scenario,run,a=0,b=0,id=-1,scroll=true){
+ k=model;c=scenario;j=run;pair=db.pairs[k][c][j];idx=[a,b];
+ opt('model',keys,k,x=>db.models[x]);opt('scene',scenes,c[0],x=>db.titles[x]);
+ opt('opening',levels(c[0]),c,x=>db.cases[x]);opt('run',runs,j,rn);
+ document.querySelectorAll('[data-topic]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.topic===k+c[0]));
+ Array.from($('stories').children).forEach((el,x)=>el.setAttribute('aria-pressed',x===id));
+ $('battle').textContent=db.titles[c[0]]+' · '+db.cases[c];
+ const count=w=>runs.slice(0,3).filter(x=>db.pairs[k][c][x][w].win).length;
+ $('tally').textContent='该开局原序完成　'+count('before')+'/3 → '+count('now')+'/3';
+ const left=get(0).steps,right=get(1).steps;
+ split=left.findIndex((d,n)=>right[n]&&d.pick!==right[n].pick);
+ $('split').disabled=split<0;
+ $('note').textContent=id>=0?cards[id][6]:db.models[k]+' · '+rn(j)+'。'+(split>=0?'第 '+(split+1)+' 次，两版首次选择了不同动作。点“第一次选得不同”查看当时各自所见。':left.length===right.length?'两局的行动顺序相同，实际时间和后果仍可能不同。':'在较短一局结束前，两局的行动顺序相同。');
+ column(0);column(1);if(scroll)$('detail').scrollIntoView();
+}
+$('model').onchange=e=>change(e.target.value,c,j);
+$('scene').onchange=e=>change(k,levels(e.target.value)[0],j);
+$('opening').onchange=e=>change(k,e.target.value,j);
+$('run').onchange=e=>change(k,c,e.target.value);
+$('first').onclick=()=>sides.forEach((_,i)=>focus(i,0));
+$('last').onclick=()=>sides.forEach((_,i)=>focus(i,get(i).steps.length-1));
+$('split').onclick=()=>sides.forEach((_,i)=>focus(i,split));
+$('bothprev').onclick=()=>sides.forEach((_,i)=>focus(i,idx[i]-1));
+$('bothnext').onclick=()=>sides.forEach((_,i)=>focus(i,idx[i]+1));
+change('t4','A2','1',3,3,0,false);
+</script>
+</body>
+</html>

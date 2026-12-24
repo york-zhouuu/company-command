@@ -1,0 +1,1416 @@
+{
+  "counts": {
+    "games": 360,
+    "two": 480,
+    "archive": 958,
+    "four": 478,
+    "dynamic": 470,
+    "fixed": 940
+  },
+  "models": {
+    "t": {
+      "main": {
+        "two": {
+          "completed": 4,
+          "alive": 5,
+          "casualties": [
+            14,
+            12
+          ],
+          "early": 1,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 37,
+          "ms": 20.85,
+          "tokens": 186,
+          "ties": 0,
+          "comparison": {
+            "changed": 9,
+            "distinct": 20,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "four": {
+          "completed": 4,
+          "alive": 5,
+          "casualties": [
+            14,
+            12
+          ],
+          "early": 1,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              0
+            ],
+            "G": [
+              1,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 36,
+          "ms": 22.09,
+          "tokens": 221.0,
+          "ties": 0,
+          "comparison": {
+            "changed": 3,
+            "distinct": 24,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "dynamic": {
+          "completed": 4,
+          "alive": 6,
+          "casualties": [
+            13,
+            12
+          ],
+          "early": 1,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              1,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 38,
+          "ms": 21.43,
+          "tokens": 203.0,
+          "ties": 0
+        },
+        "fields": {
+          "--": 18,
+          "IR": 14,
+          "I-": 1,
+          "-R": 5
+        }
+      },
+      "reverse": {
+        "two": {
+          "completed": 4,
+          "alive": 6,
+          "casualties": [
+            13,
+            12
+          ],
+          "early": 1,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 38,
+          "ms": 20.58,
+          "tokens": 178.5,
+          "ties": 0,
+          "comparison": {
+            "changed": 3,
+            "distinct": 18,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "four": {
+          "completed": 4,
+          "alive": 5,
+          "casualties": [
+            14,
+            11
+          ],
+          "early": 1,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              0
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 36,
+          "ms": 22.02,
+          "tokens": 217.5,
+          "ties": 0,
+          "comparison": {
+            "changed": 1,
+            "distinct": 24,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "dynamic": {
+          "completed": 4,
+          "alive": 5,
+          "casualties": [
+            14,
+            11
+          ],
+          "early": 1,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              0
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 36,
+          "ms": 21.27,
+          "tokens": 194.0,
+          "ties": 0
+        },
+        "fields": {
+          "--": 18,
+          "IR": 12,
+          "I-": 1,
+          "-R": 5
+        }
+      },
+      "order_changes": {
+        "two": 3,
+        "four": 3,
+        "dynamic": 3
+      },
+      "sha": "02035ac2a569137b7777447c5b0af0b1121584b274db36642024272ee97d7d39"
+    },
+    "v1": {
+      "main": {
+        "two": {
+          "completed": 4,
+          "alive": 3,
+          "casualties": [
+            16,
+            11
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              1,
+              1
+            ],
+            "G": [
+              2,
+              2
+            ],
+            "H": [
+              0,
+              1
+            ]
+          },
+          "calls": 36,
+          "ms": 36.7,
+          "tokens": 181.5,
+          "ties": 0,
+          "comparison": {
+            "changed": 3,
+            "distinct": 13,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "four": {
+          "completed": 5,
+          "alive": 6,
+          "casualties": [
+            13,
+            11
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              1,
+              1
+            ],
+            "G": [
+              2,
+              2
+            ],
+            "H": [
+              1,
+              2
+            ]
+          },
+          "calls": 42,
+          "ms": 38.6,
+          "tokens": 218.0,
+          "ties": 0,
+          "comparison": {
+            "changed": 5,
+            "distinct": 29,
+            "gained": 0,
+            "lost": 1
+          }
+        },
+        "dynamic": {
+          "completed": 4,
+          "alive": 4,
+          "casualties": [
+            15,
+            11
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              1,
+              1
+            ],
+            "G": [
+              2,
+              2
+            ],
+            "H": [
+              0,
+              1
+            ]
+          },
+          "calls": 37,
+          "ms": 37.29,
+          "tokens": 188,
+          "ties": 0
+        },
+        "fields": {
+          "--": 24,
+          "IR": 8,
+          "I-": 1,
+          "-R": 4
+        }
+      },
+      "reverse": {
+        "two": {
+          "completed": 5,
+          "alive": 4,
+          "casualties": [
+            15,
+            11
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              1,
+              1
+            ],
+            "E": [
+              1,
+              1
+            ],
+            "G": [
+              2,
+              2
+            ],
+            "H": [
+              0,
+              1
+            ]
+          },
+          "calls": 38,
+          "ms": 36.17,
+          "tokens": 180.5,
+          "ties": 0,
+          "comparison": {
+            "changed": 1,
+            "distinct": 12,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "four": {
+          "completed": 3,
+          "alive": 4,
+          "casualties": [
+            15,
+            10
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              1,
+              1
+            ],
+            "E": [
+              0,
+              0
+            ],
+            "G": [
+              2,
+              2
+            ],
+            "H": [
+              0,
+              1
+            ]
+          },
+          "calls": 41,
+          "ms": 38.41,
+          "tokens": 215,
+          "ties": 0,
+          "comparison": {
+            "changed": 6,
+            "distinct": 32,
+            "gained": 2,
+            "lost": 0
+          }
+        },
+        "dynamic": {
+          "completed": 5,
+          "alive": 5,
+          "casualties": [
+            14,
+            11
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              1,
+              1
+            ],
+            "E": [
+              1,
+              1
+            ],
+            "G": [
+              2,
+              2
+            ],
+            "H": [
+              0,
+              1
+            ]
+          },
+          "calls": 39,
+          "ms": 36.59,
+          "tokens": 184,
+          "ties": 0
+        },
+        "fields": {
+          "--": 27,
+          "IR": 7,
+          "I-": 1,
+          "-R": 4
+        }
+      },
+      "order_changes": {
+        "two": 1,
+        "four": 5,
+        "dynamic": 1
+      },
+      "sha": "230375d2d6e1b66167b84523a248d7b73b775618d83f6cde459e81f104a1f2a8"
+    },
+    "v2": {
+      "main": {
+        "two": {
+          "completed": 6,
+          "alive": 7,
+          "casualties": [
+            11,
+            16
+          ],
+          "early": 1,
+          "actions": {
+            "D": [
+              1,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 43,
+          "ms": 90.3,
+          "tokens": 209,
+          "ties": 1,
+          "comparison": {
+            "changed": 6,
+            "distinct": 20,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "four": {
+          "completed": 5,
+          "alive": 5,
+          "casualties": [
+            13,
+            14
+          ],
+          "early": 1,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 39,
+          "ms": 111.36,
+          "tokens": 255,
+          "ties": 0,
+          "comparison": {
+            "changed": 9,
+            "distinct": 28,
+            "gained": 1,
+            "lost": 0
+          }
+        },
+        "dynamic": {
+          "completed": 6,
+          "alive": 6,
+          "casualties": [
+            12,
+            16
+          ],
+          "early": 1,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 40,
+          "ms": 96.86,
+          "tokens": 222.0,
+          "ties": 0
+        },
+        "fields": {
+          "--": 20,
+          "I-": 3,
+          "IR": 12,
+          "-R": 5
+        }
+      },
+      "reverse": {
+        "two": {
+          "completed": 6,
+          "alive": 6,
+          "casualties": [
+            12,
+            16
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              1,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 44,
+          "ms": 84.21,
+          "tokens": 208.5,
+          "ties": 1,
+          "comparison": {
+            "changed": 6,
+            "distinct": 19,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "four": {
+          "completed": 5,
+          "alive": 5,
+          "casualties": [
+            14,
+            12
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              2,
+              2
+            ]
+          },
+          "calls": 39,
+          "ms": 99.19,
+          "tokens": 255,
+          "ties": 0,
+          "comparison": {
+            "changed": 8,
+            "distinct": 29,
+            "gained": 2,
+            "lost": 1
+          }
+        },
+        "dynamic": {
+          "completed": 6,
+          "alive": 5,
+          "casualties": [
+            13,
+            16
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 41,
+          "ms": 88.23,
+          "tokens": 222,
+          "ties": 1
+        },
+        "fields": {
+          "--": 22,
+          "I-": 2,
+          "IR": 12,
+          "-R": 5
+        }
+      },
+      "order_changes": {
+        "two": 2,
+        "four": 3,
+        "dynamic": 2
+      },
+      "sha": "a6b9035ba4df6abea0fa3391f345741c81ddb62d69ebcb635899dc0608b7e299"
+    },
+    "t2": {
+      "main": {
+        "two": {
+          "completed": 4,
+          "alive": 5,
+          "casualties": [
+            14,
+            12
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 40,
+          "ms": 41.79,
+          "tokens": 179.5,
+          "ties": 0,
+          "comparison": {
+            "changed": 4,
+            "distinct": 22,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "four": {
+          "completed": 4,
+          "alive": 5,
+          "casualties": [
+            14,
+            13
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              1,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 39,
+          "ms": 43.73,
+          "tokens": 218,
+          "ties": 0,
+          "comparison": {
+            "changed": 1,
+            "distinct": 24,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "dynamic": {
+          "completed": 4,
+          "alive": 5,
+          "casualties": [
+            14,
+            13
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              1,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 39,
+          "ms": 42.71,
+          "tokens": 203,
+          "ties": 0
+        },
+        "fields": {
+          "--": 17,
+          "IR": 15,
+          "I-": 3,
+          "-R": 4
+        }
+      },
+      "reverse": {
+        "two": {
+          "completed": 3,
+          "alive": 4,
+          "casualties": [
+            15,
+            13
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              0,
+              1
+            ]
+          },
+          "calls": 41,
+          "ms": 41.4,
+          "tokens": 181,
+          "ties": 0,
+          "comparison": {
+            "changed": 4,
+            "distinct": 24,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "four": {
+          "completed": 4,
+          "alive": 5,
+          "casualties": [
+            14,
+            12
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 40,
+          "ms": 43.67,
+          "tokens": 214.0,
+          "ties": 0,
+          "comparison": {
+            "changed": 5,
+            "distinct": 25,
+            "gained": 0,
+            "lost": 1
+          }
+        },
+        "dynamic": {
+          "completed": 3,
+          "alive": 4,
+          "casualties": [
+            15,
+            13
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              0,
+              1
+            ]
+          },
+          "calls": 41,
+          "ms": 43.35,
+          "tokens": 203,
+          "ties": 0
+        },
+        "fields": {
+          "--": 17,
+          "IR": 16,
+          "I-": 3,
+          "-R": 5
+        }
+      },
+      "order_changes": {
+        "two": 3,
+        "four": 5,
+        "dynamic": 4
+      },
+      "sha": "f42f06590c36f1cec51ef9b70c9c315b743a57b551c532da399ddf6f5d20e613"
+    },
+    "kev": {
+      "main": {
+        "two": {
+          "completed": 4,
+          "alive": 5,
+          "casualties": [
+            14,
+            11
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              2,
+              2
+            ]
+          },
+          "calls": 42,
+          "ms": 14.72,
+          "tokens": 138.0,
+          "ties": 0,
+          "comparison": {
+            "changed": 3,
+            "distinct": 18,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "four": {
+          "completed": 3,
+          "alive": 5,
+          "casualties": [
+            14,
+            10
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              1,
+              2
+            ],
+            "H": [
+              0,
+              2
+            ]
+          },
+          "calls": 45,
+          "ms": 16.26,
+          "tokens": 183,
+          "ties": 0,
+          "comparison": {
+            "changed": 3,
+            "distinct": 30,
+            "gained": 1,
+            "lost": 0
+          }
+        },
+        "dynamic": {
+          "completed": 4,
+          "alive": 5,
+          "casualties": [
+            14,
+            11
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              1,
+              2
+            ],
+            "H": [
+              2,
+              2
+            ]
+          },
+          "calls": 42,
+          "ms": 15.23,
+          "tokens": 152.0,
+          "ties": 0
+        },
+        "fields": {
+          "--": 24,
+          "IR": 12,
+          "-R": 6
+        }
+      },
+      "reverse": {
+        "two": {
+          "completed": 4,
+          "alive": 5,
+          "casualties": [
+            14,
+            11
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              1
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              2,
+              2
+            ]
+          },
+          "calls": 42,
+          "ms": 14.71,
+          "tokens": 136.5,
+          "ties": 0,
+          "comparison": {
+            "changed": 5,
+            "distinct": 18,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "four": {
+          "completed": 2,
+          "alive": 5,
+          "casualties": [
+            14,
+            9
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              0
+            ],
+            "G": [
+              1,
+              2
+            ],
+            "H": [
+              0,
+              2
+            ]
+          },
+          "calls": 47,
+          "ms": 16.86,
+          "tokens": 186,
+          "ties": 0,
+          "comparison": {
+            "changed": 6,
+            "distinct": 28,
+            "gained": 2,
+            "lost": 0
+          }
+        },
+        "dynamic": {
+          "completed": 4,
+          "alive": 4,
+          "casualties": [
+            15,
+            10
+          ],
+          "early": 0,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              0
+            ],
+            "G": [
+              1,
+              2
+            ],
+            "H": [
+              2,
+              2
+            ]
+          },
+          "calls": 40,
+          "ms": 15.52,
+          "tokens": 157.0,
+          "ties": 0
+        },
+        "fields": {
+          "--": 22,
+          "IR": 12,
+          "-R": 6
+        }
+      },
+      "order_changes": {
+        "two": 3,
+        "four": 4,
+        "dynamic": 3
+      },
+      "sha": "34e396cc4883b576db610f5b2d6ecfc483ed9d42b5a37cc3b6eac310177a109a"
+    },
+    "zh": {
+      "main": {
+        "two": {
+          "completed": 5,
+          "alive": 6,
+          "casualties": [
+            13,
+            10
+          ],
+          "early": 1,
+          "actions": {
+            "D": [
+              1,
+              1
+            ],
+            "E": [
+              0,
+              0
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 39,
+          "ms": 18.47,
+          "tokens": 175,
+          "ties": 3,
+          "comparison": {
+            "changed": 2,
+            "distinct": 11,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "four": {
+          "completed": 4,
+          "alive": 5,
+          "casualties": [
+            14,
+            11
+          ],
+          "early": 1,
+          "actions": {
+            "D": [
+              1,
+              1
+            ],
+            "E": [
+              0,
+              0
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 36,
+          "ms": 20.09,
+          "tokens": 214.5,
+          "ties": 1,
+          "comparison": {
+            "changed": 7,
+            "distinct": 33,
+            "gained": 1,
+            "lost": 0
+          }
+        },
+        "dynamic": {
+          "completed": 5,
+          "alive": 6,
+          "casualties": [
+            13,
+            10
+          ],
+          "early": 1,
+          "actions": {
+            "D": [
+              1,
+              1
+            ],
+            "E": [
+              0,
+              0
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 39,
+          "ms": 18.79,
+          "tokens": 186,
+          "ties": 2
+        },
+        "fields": {
+          "--": 28,
+          "I-": 1,
+          "IR": 6,
+          "-R": 4
+        }
+      },
+      "reverse": {
+        "two": {
+          "completed": 4,
+          "alive": 6,
+          "casualties": [
+            13,
+            10
+          ],
+          "early": 1,
+          "actions": {
+            "D": [
+              1,
+              1
+            ],
+            "E": [
+              0,
+              0
+            ],
+            "G": [
+              0,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 40,
+          "ms": 17.81,
+          "tokens": 173.0,
+          "ties": 1,
+          "comparison": {
+            "changed": 2,
+            "distinct": 15,
+            "gained": 0,
+            "lost": 1
+          }
+        },
+        "four": {
+          "completed": 3,
+          "alive": 5,
+          "casualties": [
+            14,
+            10
+          ],
+          "early": 1,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              0
+            ],
+            "G": [
+              1,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 38,
+          "ms": 19.23,
+          "tokens": 216.5,
+          "ties": 2,
+          "comparison": {
+            "changed": 1,
+            "distinct": 30,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "dynamic": {
+          "completed": 3,
+          "alive": 5,
+          "casualties": [
+            14,
+            10
+          ],
+          "early": 1,
+          "actions": {
+            "D": [
+              0,
+              1
+            ],
+            "E": [
+              0,
+              0
+            ],
+            "G": [
+              1,
+              2
+            ],
+            "H": [
+              1,
+              1
+            ]
+          },
+          "calls": 38,
+          "ms": 18.26,
+          "tokens": 191.0,
+          "ties": 3
+        },
+        "fields": {
+          "--": 23,
+          "IR": 8,
+          "I-": 1,
+          "-R": 6
+        }
+      },
+      "order_changes": {
+        "two": 6,
+        "four": 4,
+        "dynamic": 7
+      },
+      "sha": "de95497306229fc94d703c9058348ac5828102c0186e4b9dacda24bf2690767c"
+    }
+  },
+  "controls": "3129dc3a7940b5d70b1e49ffc417aa288ecbd57a22918560832755b27a288e23",
+  "verifier": "110c78490bfc2374cc6db771f3e0cb22750e97e5fe8310acdf955ef2aad52823"
+}

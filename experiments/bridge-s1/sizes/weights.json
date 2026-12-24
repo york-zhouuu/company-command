@@ -1,0 +1,31 @@
+{
+  "4": {
+    "repo": "t-tech/T-Decision-1-4B-GGUF",
+    "revision": "400edda1f311ee966cce8598ba74c9bba85fae1c",
+    "sha256": {
+      "T-Decision-1-4B-Q4_K_M.gguf": "93ddea9aa39fa915928d3165c876739a60d7e9637472502748b9ebb51b6bcc35",
+      "src/tdecision_adapter.py": "012114fc738decb68edfb3ec072d3a7691c74ec41108c75e5306982dfa65328e",
+      "tokenizer/chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+      "tokenizer/config.json": "a6fa5264de7468c2513e6da7a919d45c0c5b026fb090a51fdb29004d0ce2356d",
+      "tokenizer/new256-profile.json": "fa94707ecb2014395f24a69e1361bf20ef275aca80baae88a0707ce387a5e025",
+      "tokenizer/processor_config.json": "b4b905eee2d1cf96dcbdac1c68b35113c8151958a4c1f76667242b01168572cd",
+      "tokenizer/tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "tokenizer/tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8"
+    }
+  },
+  "9": {
+    "repo": "t-tech/T-Decision-1-9B-GGUF",
+    "revision": "fae554a1c08d675c1a4cfda91f3106bef101b604",
+    "sha256": {
+      "T-Decision-1-9B-Q4_K_M.gguf": "f08ee0f121ad7eb4ca7bdd611e7dc0b87c9313571a4bf3b4373c0b4397aa7e5e",
+      "src/tdecision_adapter.py": "012114fc738decb68edfb3ec072d3a7691c74ec41108c75e5306982dfa65328e",
+      "tokenizer/chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+      "tokenizer/config.json": "9dd7c9703ccd8192a582e41e9282bc25b8f26570b559fd87a18024777162f159",
+      "tokenizer/new256-profile.json": "7419191ca6eab0052bac819d0b113dc500eb84d1be1ea6437651577ce75f94cc",
+      "tokenizer/preprocessor_config.json": "3a159dfec9978a186a72ba085e0ad6a050f3968d8b364218d7bd13f5c89381f2",
+      "tokenizer/processor_config.json": "c5a9103c1eacb9dd3452601ffc3e29734c38aa9e4035b2246844d127c0ddfde8",
+      "tokenizer/tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "tokenizer/tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8"
+    }
+  }
+}

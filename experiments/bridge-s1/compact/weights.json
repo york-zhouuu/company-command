@@ -1,0 +1,54 @@
+{
+  "jeff": {
+    "repo": "mstrasser/jeff-base",
+    "revision": "da320e510c6eaa15a36a2eeaa2aad9d2370321fe",
+    "sha256": {
+      "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+      "config.json": "e430598ca8aa6228b9856573dcc0425d0710acad4a19a937da52cde724b34f25",
+      "decision_config.json": "b43751c13234d57e145b23ede4f1df7e20fd618ffb733abb8d62f452fe8c94f7",
+      "model.safetensors": "22fd9a1ee317894fe8a987e362a313f36e4246129602a19ce54f617fa90e2f9b",
+      "processor_config.json": "abb488b9a03a53407dc9c8e43c0a2caec9142e5fc7a1203807fdf54b2149cc8f",
+      "readout.safetensors": "fb17558292e616a0f6b05e4c83101ee057b9cc08c366b68f9280603641a0c486",
+      "tokenizer.json": "6f32ce20dc35f57a7f9ad1eac03525bd7d30f9df8cea6507e958279cc3657706",
+      "tokenizer_config.json": "5f7aa0d810000c4a0940b35c8f16e56c3439260fccc13a321826ebc3ccf2501f"
+    }
+  },
+  "one": {
+    "repo": "OmniJev/OneJev1.6-0.8B",
+    "revision": "8125a8bede3b1ef65e179a14cf0d44c2bc5d2df4",
+    "sha256": {
+      "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+      "config.json": "09e987471d022500c939c71e06f86bf1239586e491546a8296d855689c022e2a",
+      "decision_config.json": "cde7598820ce71c4d1f44c1bc386bb666cc8d055202f89f022cd9a0f93b35074",
+      "generation_config.json": "62153eb6c69f2e1f426beaa8002b7186437e949c7588167085df14e10e9c0a73",
+      "model.safetensors": "eae610deade88d06af4be8e94ede49a72bba1fff61495128f92bd3947975cc18",
+      "processor_config.json": "bfbc24af59a3e73a9cd0653b8d4ae758dfaec4e3e6c15dfb1c6c8ee8d5683c85",
+      "tokenizer.json": "b6d27c11283798debbfbcb1bd3bbdbcebac6c9b20d0be0c5b79231c97de97501",
+      "tokenizer_config.json": "7488550a894dcf741616126e322ea31d66cf9457b59ec5825f4c7efdced421f8"
+    }
+  },
+  "valen": {
+    "repo": "Valen-Team/Valen-Decision-1.5-0.8B",
+    "revision": "dc9d3924ae3f129264b89ee6ce18ec30c8defb73",
+    "sha256": {
+      "batching.py": "ea45d4724bcafca559fc5a2a18092918b633746771c19da6554c29bc5f2cef64",
+      "block_attention.py": "27b0a2b209a17afe13a7ecd0afd180d99ba6b873147e7b18bd1e028dea96e074",
+      "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+      "compiler.py": "72cada57ec9a50ad688e8542f52615b82a021cc60e90e80c5e147e86a823de85",
+      "config.json": "13f0d828c5a39e18bd8329231e5ad259d087bd3b83326f2c3cd8e1b26e95af93",
+      "configuration_valen.py": "29f930d193a75547bd5fa63715c0b5f3ac6acf4b5cc803f98d61713d0e951534",
+      "data_types.py": "b06ce08081d8f7b2bf36abf302410a96086395e75a04f9e9b1c591db519b1641",
+      "decisions.py": "476e998b624d7222c156e8e87e3d9c07b04dafe44c412cbe95b29f9d76b9935b",
+      "grounding.py": "a40ae673819a3cc243e081bcd2020980044ad26f2ea9591d5f49b29fc855c16b",
+      "heads.py": "63b5970a8bfa121eff94d50ffd35e1fa8387f3af5abccc5f5b75381fb084fc34",
+      "model.safetensors": "d2808df20a2501debe47bd8bacac41d1cd33cc1a9d6f687d8dc436da9f3603bc",
+      "modeling_valen.py": "15f388154a3cf78683dcb50b8c302554dc2a554fb7b247cb54d948eb6f99b71a",
+      "processor_config.json": "d89ef49ce9cd37fbf510158e13c1ef063d9286411c1ec9049932dbe0487143b1",
+      "responses.py": "a7239109a0a466966037c690040a773a03fa0ee8476a80408cfacf79ce463a7b",
+      "runtime_model.py": "04a971069fbfb1a86315d52c294c9ac184f691f5223771efcca4454bc1be2915",
+      "schema.py": "20277d14d11542c23b45e56b22f1c1dcb27a3853b4b06af449d72b6accd95d63",
+      "tokenizer.json": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+      "tokenizer_config.json": "7488550a894dcf741616126e322ea31d66cf9457b59ec5825f4c7efdced421f8"
+    }
+  }
+}

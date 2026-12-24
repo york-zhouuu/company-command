@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T-Decision · 4B 与 9B 的五场战斗</title>
+<style>
+:root{--ink:#172e33;--muted:#50676a;--teal:#096459;--line:#d5dedb;--rust:#903e25;--paper:#f5f5f0}
+*{box-sizing:border-box}
+body{color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--paper);margin:0}
+main{max-width:1210px;margin:auto;padding:26px 25px 60px}
+h1,h2,h3,p{margin:0}
+h1{font:700 clamp(26px,3.6vw,38px)/1.35 "Songti SC",serif;margin:6px 0}
+h2{font-size:21px}h3{font-size:17px}small,.hint{color:var(--muted);font-size:14px}a{color:var(--teal)}
+button,select{font:inherit;font-size:15px;background:#fff;border:1px solid #c9d4d1;border-radius:7px;cursor:pointer;color:inherit;padding:7px 11px;max-width:100%}
+button:hover,select:hover{border-color:var(--teal);box-shadow:0 1px 4px #15272616}
+button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+button:disabled{opacity:.5;cursor:default}input{min-width:0;accent-color:var(--teal)}
+summary{cursor:pointer}button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #dc9535;outline-offset:2px}
+.line,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.line{justify-content:space-between}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.09em;color:var(--teal)}
+.over{display:grid;grid-template-columns:minmax(300px, .9fr) 1.55fr;gap:15px;margin:18px 0}
+.totals{display:grid;gap:10px}
+.total{padding:13px 17px;border-radius:10px;background:#193d43;color:#fff;display:flex;flex-direction:column;justify-content:center}
+.total+.total{background:#31455f}.total strong{font-size:25px;line-height:1.4}.total small{color:#f0f4f3;display:block;margin-top:4px}
+.table{border-radius:10px;border:1px solid var(--line);background:white;overflow:hidden}
+.metric{display:grid;grid-template-columns:1.18fr 1fr 1fr;gap:5px;align-items:center;padding:7px 14px}
+.metric+.metric{border-top:1px solid #ebefed}
+.metric:first-child{color:var(--muted);font-size:14px}.metric>*:not(:first-child){text-align:center}
+.metric button{padding:2px 5px;border-color:transparent;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#adc7bf;white-space:nowrap}
+.metric button[aria-pressed=true]{text-decoration:none}
+.metric:last-child{border-top-color:#b5c7c2;background:#fafaf7}
+#stories{margin:10px 0 18px}#stories button{padding:6px 10px}
+#controls{padding:13px 0 10px;border-top:1px solid #c5d3ce;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#title{margin:4px 0 7px}
+#markers{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#markers button{font-size:14px;line-height:1.6}
+#note{background:#e3edeb;border-left:3px solid var(--teal);padding:9px 13px;border-radius:0 6px 6px 0;font-size:15px}
+#detail{scroll-margin-top:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:12px 0}
+article{border:1px solid var(--line);border-top:4px solid var(--edge);background:white;padding:15px 18px 18px;border-radius:10px;min-width:0}
+#before{--edge:#526379}#now{--edge:var(--teal)}article h3{color:var(--edge)}
+.badge{border-radius:6px;padding:3px 9px;background:#f8e9e2;color:var(--rust);font-size:15px;font-weight:600}
+.good{background:#deeee7;color:#125343}
+.path{margin:7px 0 8px;font-size:15px}
+.path p{padding:6px 5px}.nav{display:grid;grid-template-columns:auto 1fr auto;gap:10px;margin:10px 0 8px;align-items:center}
+select.step{width:100%}
+.state{white-space:pre-line;font-size:15.5px;line-height:1.43;margin:6px 0 12px}
+.extra{background:#fdf3d5;color:#603d04;border-radius:4px}
+.frame{margin:14px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+.choice{display:flex;gap:9px;align-items:baseline;border:1px solid #e3e9e6;padding:6px 9px;margin-top:5px;border-radius:6px;font-size:15px}
+.choice b{font-size:13px;min-width:18px}
+.choice.selected{background:#e4f1ee;border-color:#65a296;color:#104d44;font-weight:600}
+.picked{font-size:13px;margin-left:auto;white-space:nowrap}
+.result{background:#eef2f3;border-radius:7px;padding:10px 13px;margin:12px 0;font-size:15px}
+.result p{margin-top:5px}.events{border-left:2px solid var(--line);padding-left:12px;font-size:14px}
+.events b{color:var(--muted)}.events p{margin-top:4px}
+.foot{margin:14px 0;line-height:1.85;font-size:14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-top:13px}
+@media(max-width:900px){.over{grid-template-columns:1fr}.totals{grid-template-columns:1fr 1fr}.total{padding:11px 12px}.metric{padding:6px 8px}}
+@media(max-width:700px){main{padding:15px 12px 40px}.totals,.cols{grid-template-columns:1fr}.metric,.metric:first-child{font-size:13px}.metric button{font-size:13px}.total strong{font-size:22px}article{padding:12px}.nav{gap:6px}button,select{font-size:14px;padding:6px 8px}}
+
+.total .hero{font-size:27px;font-weight:700;line-height:1.3}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.speedwrap{border-radius:10px;background:#fff;border:1px solid var(--line);margin:13px 0 5px;padding:10px 15px;overflow-x:auto}
+.spt{border-collapse:collapse;width:100%;font-size:14px;text-align:right;white-space:nowrap}
+.spt th,.spt td{padding:5px 6px}.spt th{color:var(--muted);font-weight:500}.spt td{border-top:1px solid #e6eae7}.spt :first-child{text-align:left}
+.spt b{font-size:17px}.spt th:first-child{color:var(--ink);font-weight:700}
+#chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#chips button{font-size:14px}
+.rowline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+#cases{background:white;border-radius:10px;border:1px solid var(--line);overflow:hidden;margin:12px 0}
+.cond{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:7px;align-items:center;padding:7px 14px;border-bottom:1px solid #e6e9e6}
+.cond:last-child{border:0}.cond.active{background:#edf3ef}.cond:first-child{font-size:14px;color:var(--muted)}
+.cond button.which{text-align:left;border:none;background:transparent;padding:0;font-size:14px}
+.outcomes{display:grid;grid-template-columns:repeat(3,1fr) 1.15fr;gap:4px}
+.outcomes button{font-size:13px;padding:6px 2px;line-height:1.3;background:#f6e6e1;color:var(--rust);border-color:transparent}
+.outcomes button.done{background:#dcefe6;color:#115043}
+.outcomes button.limit{background:#faeecf;color:#71501e}
+.outcomes button:last-child{margin-left:4px;border:1px dashed currentColor}
+.outcomes button.sel{outline:2px solid var(--ink);outline-offset:0}
+#detail{margin-top:20px}.metric button{white-space:normal}
+.frame .timing{color:var(--muted);font-size:14px;margin:5px 0}.excerpt{margin:7px 0 4px;line-height:1.4;font-size:15px}
+@media(max-width:740px){.cond{grid-template-columns:1fr;padding:8px}.cond:first-child{display:none}.outcomes:before{content:attr(data-tag);font-size:12px;line-height:2.2}.outcomes{grid-template-columns:1.25fr repeat(3,1fr) 1.15fr}}
+</style>
+</head>
+<body>
+<main>
+<div class="line"><div class="kicker">战斗员　/　SYSTEM 1　 ·　M5 Pro　48 GB</div><small>5 场战斗　·　17 种开局　·　同一套规则</small></div>
+<h1>从 4B 到 9B，陈越能多完成几场任务？</h1>
+<p>每种开局分别跑三遍，再把每轮菜单倒过来跑一遍。陈越只根据自己看到、听到和记得的事选行动。等待回复时，战况也在变化。</p>
+<div class="tabs" id="mode"></div>
+<p id="context" class="hint"></p>
+<section class="over"><div class="totals" id="totals"></div><div class="table" id="metrics"></div></section>
+<p id="gain"></p>
+<div class="tabs" id="examples" aria-label="几个具体决定"></div>
+<section class="speedwrap"><table class="spt" id="perf"></table></section>
+<p class="hint">速度按 51 局原序统计。开局输入逐字相同。P95 表示 95% 的判断在该时间内返回。每秒次数按总次数除以判断总用时计算，不含排队与模拟。各项耗时单位为毫秒。</p>
+<section id="pick">
+<div class="line" style="margin-top:22px"><h2>每一局发生了什么</h2><small>点任意结局，对照两边各自的选择</small></div>
+<div id="chips"></div><div id="cases"></div>
+<p class="hint">每格从左至右依次为原序第 1、2、3 局及倒序局。阵亡指陈越本人。队员阵亡指受掩护的电台员。早撤指电台员过门前离岗。</p>
+</section>
+<section id="detail">
+<div id="controls"><select id="scene" aria-label="战斗"></select><select id="opening" aria-label="开局"></select><select id="run" aria-label="轮次"></select><button id="top">回到尺寸选择 ↑</button></div>
+<div class="line" id="title"><h2 id="battle"></h2><small id="tally"></small></div>
+<p id="note"></p>
+<div id="markers"><button id="first">从接令看起</button><button id="split">第一次选得不同</button><button id="mark"></button><button id="last">看最后一步</button><button id="bothprev">两局各退一步</button><button id="bothnext">两局各进一步</button></div>
+<p class="hint">浅黄标出个人记忆，绿色显示实际选择。标色、用时、得分、结局与战况仅供复盘。两边从各自的选择继续发展，步数相同也可能已经身处不同地点。</p>
+<div class="cols"><article id="before"></article><article id="now"></article></div>
+</section>
+<footer class="hint">按每次最高分选择，重复运行不等于独立抽样。每次回复耗时向上取整到 0.1 秒。战斗员可以等待、重复行动或中途改变主意。独立模拟使用冻结的交火规则，命中时间与帧末结果可能相差 0.1 秒。这里没有接入正式游戏多人调度。</footer>
+</main>
+<script>
+'use strict';
+const db=@@DATA@@;
+const $=id=>document.getElementById(id),scenes=Object.keys(db.titles),runs=['1','2','3','R'];
+const sides=['before','now'],rn=j=>j==='R'?'倒序':'原序 '+j,levels=s=>Object.keys(db.cases).filter(c=>c[0]===s);
+const button=(s,fn)=>{const b=document.createElement('button');b.textContent=s;b.onclick=fn;return b};
+function opt(id,vals,current,fn){$(id).replaceChildren(...vals.map(v=>new Option(fn(v),v,false,v===current)))}
+const modes=[
+ ['同精度 · BF16','prev','bf9','沿用上轮的 MLX 推理方式，4B 取自上轮记录，9B 本次运行。'],
+ ['同量化 · Q4','4','9','本次均用官方 Q4_K_M 文件及 llama.cpp 的 Metal 后端。两款都重新推理。'],
+ ['4B · 两种运行方式','prev','4','同一尺寸，精度与后端同时变化。上轮 MLX BF16 对照本次 llama.cpp Q4。'],
+ ['9B · 两种运行方式','bf9','9','同一尺寸，精度与后端同时变化。两款均在本机重新推理。']
+].filter(m=>db.models[m[1]]&&db.models[m[2]]);
+let mode=0,c='A2',j='1',pair,idx=[0,0],split=-1,keys;
+const game=(k,x=c,r=j)=>db.games[k][x][r];
+const name=k=>db.models[k];
+const tally=(k,x)=>runs.slice(0,3).filter(r=>game(k,x,r).win).length;
+function header(){
+ const item=modes[mode];keys=item.slice(1,3);$('context').textContent=item[3];
+ $('mode').replaceChildren(...modes.map((v,n)=>{const b=button(v[0],()=>{mode=n;header();draw(c,j,false)});b.setAttribute('aria-pressed',n===mode);return b}));
+ $('totals').innerHTML=keys.map(k=>{
+  const a=db.stats[k].all,b=db.stats[k].main;
+  return '<div class="total"><div class="line"><b>'+name(k)+'</b><span class="hero">'+a.wins+' / 51</span></div><small>五场原序完成　·　其中前四场 '+b.wins+' / 48<br>陈越阵亡 '+a.death+' 局　·　贺宁阵亡 '+a.partner_dead+' 局<br>三遍全成 '+a.all_win+' / 17 种开局　·　倒序完成 '+a.reversed+' / 17</small></div>'
+ }).join('');
+ $('metrics').innerHTML='<div class="metric"><b>原序完成</b>'+keys.map(k=>'<b>'+name(k)+'</b>').join('')+'</div>';
+ for (const s of scenes){
+  const row=document.createElement('div');row.className='metric';row.innerHTML='<span>'+db.titles[s]+'</span>';
+  for(const k of keys){
+   const z=db.stats[k][s],b=button(z.wins+' / '+z.played,()=>{draw(levels(s)[0],'1',false);$('pick').scrollIntoView()});
+   row.append(b)
+  }
+  $('metrics').append(row)
+ }
+ const both=[0,0,0,0];
+ for(const x of Object.keys(db.cases)) for(const r of runs.slice(0,3))both[(game(keys[0],x,r).win?2:0)+(game(keys[1],x,r).win?1:0)]++;
+ $('gain').textContent='同开局、同轮次对照　·　都完成 '+both[3]+' 局，只有 '+name(keys[0])+' 完成 '+both[2]+' 局，只有 '+name(keys[1])+' 完成 '+both[1]+' 局，都没完成 '+both[0]+' 局。';
+ $('perf').innerHTML='<tr><th>本地判断速度</th><th>开局中位数</th><th>全程中位数</th><th>全程 P95</th><th>每秒次数</th><th>总判断数</th></tr>'+keys.map(k=>{
+ const a=db.stats[k].all,z=a.all_steps;return '<tr><td>'+name(k)+'</td><td>'+a.first_steps.median_ms.toFixed(2)+'</td><td><b>'+z.median_ms.toFixed(1)+'</b></td><td>'+z.p95_ms.toFixed(1)+'</td><td>'+z.steps_per_second+'</td><td>'+z.count+'</td></tr>'}).join('')
+}
+const get=i=>pair[sides[i]];
+function update(){
+ $('bothprev').disabled=idx.every(x=>!x);
+ $('bothnext').disabled=idx.every((x,i)=>x===get(i).steps.length-1);
+}
+function focus(i,n){
+ const col=$(sides[i]),find=q=>col.querySelector(q),g=get(i),ds=g.steps;
+ n=Math.max(0,Math.min(n,ds.length-1));idx[i]=n;
+ const d=ds[n];
+ find('input').value=n;find('.step').value=n;
+ find('.prev').disabled=!n;find('.next').disabled=n===ds.length-1;
+ const text=d.extra?d.state.slice(0,-d.extra.length)+'<span class="extra">'+d.extra+'</span>':d.state;
+ const menu=d.options.map((v,x)=>'<div class="choice'+(x===d.chosen?' selected':'')+'"><b>'+(x+1)+'</b><span>'+v+'</span>'+(x===d.chosen?'<span class="picked">已选</span>':'')+'</div>').join('');
+ const legs=d.legs.map((v,x)=>'<p>第 '+(x+1)+' 段　'+v.start/10+' 至 '+v.finish/10+' 秒　'+v.origin+' → '+v.place+'　'+v.status+'</p>').join('');
+ const events=d.events.map(([t,v])=>'<p>'+t/10+' 秒　'+v+'</p>').join('');
+ find('.content').innerHTML='<div class="frame"><div class="line"><b>'+d.t+' 秒 · '+d.at+'</b><small>第 '+(n+1)+' 次 / 共 '+ds.length+' 次</small></div><p class="timing">耗时 '+d.ms.toFixed(1)+' 毫秒　·　局内计 '+d.charged+' 毫秒　·　'+d.tokens+' 个词元</p><p class="state">'+text+'</p></div><b>我现在做什么？</b>'+menu+
+ '<div class="result"><b>'+d.status+'　·　'+d.t+' 至 '+d.end+' 秒</b><p>'+d.feedback+'</p>'+legs+'</div>'+
+ '<div class="events"><b>这段时间发生的事 · 仅供复盘</b>'+(events||'<p>没有新增命中或任务事件。</p>')+'</div>'+
+ '<details class="foot"><summary>本次判断耗时 '+d.ms+' 毫秒 · 查看选项得分</summary><p>按菜单顺序　'+d.score.map((s,x)=>(x+1)+' 号 '+(s*100).toFixed(2)+'%').join('　')+'</p>得分用于选动作，不代表完成任务的概率。</details>';
+ update();note();
+}
+function column(i){
+ const col=$(sides[i]),g=get(i),ds=g.steps,find=q=>col.querySelector(q);
+ col.innerHTML='<div class="line"><h3>'+g.title+'</h3><span class="badge '+(g.win?'good':'')+'">'+g.end+' · '+g.seconds+' 秒</span></div>'+
+ '<small>陈越'+g.body+'　·　阵亡人员　'+(g.dead.join('、')||'无')+'</small>'+
+ '<p class="excerpt">每次判断中位 '+g.time.median_ms.toFixed(1)+' 毫秒</p><details class="path"><summary>展开整局的 '+ds.length+' 次选择</summary><p>'+g.path+'</p><small>连续相同的选择已合并。所选行动可能被打断。</small></details>'+
+ '<div class="nav"><button class="prev">上一步</button><input type="range" min="0" max="'+(ds.length-1)+'" aria-label="决策进度"><button class="next">下一步</button></div>'+
+ '<select class="step" aria-label="本局任意一步"></select><div class="content"></div><a class="hint" href="'+g.file+'">本局原始记录 ↗</a>';
+ ds.forEach((d,n)=>find('.step').append(new Option((n+1)+'　'+d.t+' 秒　'+d.label,n)));
+ find('.prev').onclick=()=>focus(i,idx[i]-1);find('.next').onclick=()=>focus(i,idx[i]+1);
+ find('input').oninput=find('select').onchange=e=>focus(i,+e.target.value);
+ focus(i,idx[i]);
+}
+
+function board(){
+ $('chips').replaceChildren(...scenes.map(s=>{const b=button(db.titles[s],()=>draw(levels(s)[0],'1',false));b.setAttribute('aria-pressed',s===c[0]);return b}));
+ $('cases').innerHTML='<div class="cond"><b>开局</b>'+keys.map(k=>'<b>'+name(k)+'</b>').join('')+'</div>';
+ for(const x of levels(c[0])){
+  const line=document.createElement('div');line.className='cond'+(x===c?' active':'');
+  const title=button(db.cases[x],()=>draw(x,'1'));title.className='which';line.append(title);
+  for(const k of keys){
+   const cell=document.createElement('div');cell.dataset.tag=name(k).split('（')[0];cell.className='outcomes';
+   for(const r of runs){
+    const g=game(k,x,r),b=button(g.win?'完成':g.end.includes('截止')?'截止':g.end==='提前离岗'?'早撤':g.end==='电台员阵亡'?'队员阵亡':'阵亡',()=>draw(x,r));
+    b.title=name(k)+' · '+rn(r)+' · '+g.end+' · '+g.seconds+' 秒';
+    b.className=(g.win?'done':g.end.includes('截止')?'limit':'')+(x===c&&r===j?' sel':'');
+    cell.append(b)
+   }
+   line.append(cell)
+  }
+  $('cases').append(line)
+ }
+}
+function note(){
+ const [a,b]=sides.map((s,i)=>get(i).steps[idx[i]]);
+ const same= a.state===b.state && JSON.stringify(a.options)===JSON.stringify(b.options);
+ $('note').textContent=(same?'两边此时看到的内容和选项完全相同。':'此时两边的个人材料或选项已有差别。')+
+ name(keys[0])+' 选了“'+a.label+'”，'+name(keys[1])+' 选了“'+b.label+'”。';
+}
+function draw(x,r,scroll=true,initial=false){
+ c=x;j=r;pair={before:game(keys[0]),now:game(keys[1])};idx=[0,0];board();
+ opt('scene',scenes,c[0],s=>db.titles[s]);opt('opening',levels(c[0]),c,n=>db.cases[n]);opt('run',runs,j,rn);
+ $('battle').textContent=db.titles[c[0]]+' · '+db.cases[c];
+ $('tally').textContent='原序完成　'+keys.map(k=>name(k)+' '+tally(k,c)+'/3').join('　');
+ const a=get(0).steps,b=get(1).steps;
+ split=a.findIndex((d,n)=>b[n]&&d.pick!==b[n].pick);
+ $('split').disabled=split<0;$('split').textContent=split<0?'共同步数内选择相同':'首次改选 · 第 '+(split+1)+' 步';
+ $('mark').textContent=({A:'拿到名册后',B:'冲入受伤后',C:'接到改令后',D:'选择离岗时',Y:'升门中断后'})[c[0]]+'（未发生则看末步）';
+ if(initial&&split>=0)idx=[split,split];
+ column(0);column(1);note();if(scroll)$('detail').scrollIntoView()
+}
+$('top').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+$('mark').onclick=()=>sides.forEach((s,i)=>focus(i,get(i).mark??(get(i).decisions-1)));
+$('scene').onchange=e=>draw(levels(e.target.value)[0],j);
+$('opening').onchange=e=>draw(e.target.value,j);
+$('run').onchange=e=>draw(c,e.target.value);
+$('first').onclick=()=>sides.forEach((_,i)=>focus(i,0));
+$('last').onclick=()=>sides.forEach((_,i)=>focus(i,get(i).steps.length-1));
+$('split').onclick=()=>sides.forEach((_,i)=>focus(i,split));
+$('bothprev').onclick=()=>sides.forEach((_,i)=>focus(i,idx[i]-1));
+$('bothnext').onclick=()=>sides.forEach((_,i)=>focus(i,idx[i]+1));
+const scenesToSee=[
+ ['货场 · 24.8 秒松开按钮',0,'Y0','mark'],
+ ['名册 · 拿到手以后',0,'A2','mark'],
+ ['撤离 · 电台员离得近',0,'D2','first'],
+ ['撤离 · 电台员离得远',0,'D3','first'],
+ ['车间 · 负伤之后',0,'B0','mark'],
+ ['转送 · Q4 的第一次选择',1,'C0','first']
+];
+for(const [label,m,x,at] of scenesToSee){
+ $('examples').append(button(label,()=>{
+   mode=m;header();draw(x,'1',false);$(at).click();$('detail').scrollIntoView()
+ }))
+}
+header();draw('Y0','1',false);$('mark').click();
+</script>
+</body>
+</html>

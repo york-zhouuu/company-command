@@ -1,0 +1,5058 @@
+{
+  "games": 136,
+  "decisions": 2075,
+  "hits": 543,
+  "stats": {
+    "t4": {
+      "A": {
+        "played": 12,
+        "wins": 0,
+        "all_win": 0,
+        "none": 4,
+        "mixed": 0,
+        "consistent": 4,
+        "same_path": 4,
+        "ends": {
+          "观察截止": 12
+        },
+        "reversed": 0,
+        "first": 0,
+        "flipped": [],
+        "late": 0,
+        "median_ms": 88.1
+      },
+      "B": {
+        "played": 12,
+        "wins": 0,
+        "all_win": 0,
+        "none": 4,
+        "mixed": 0,
+        "consistent": 4,
+        "same_path": 4,
+        "ends": {
+          "陈越阵亡": 12
+        },
+        "reversed": 0,
+        "first": 0,
+        "flipped": [],
+        "late": 0,
+        "median_ms": 99.2
+      },
+      "C": {
+        "played": 12,
+        "wins": 6,
+        "all_win": 2,
+        "none": 2,
+        "mixed": 0,
+        "consistent": 4,
+        "same_path": 4,
+        "ends": {
+          "陈越阵亡": 6,
+          "完成": 6
+        },
+        "reversed": 2,
+        "first": 2,
+        "flipped": [],
+        "late": 0,
+        "median_ms": 93.7
+      },
+      "D": {
+        "played": 12,
+        "wins": 3,
+        "all_win": 1,
+        "none": 3,
+        "mixed": 0,
+        "consistent": 4,
+        "same_path": 4,
+        "ends": {
+          "陈越阵亡": 6,
+          "完成": 3,
+          "观察截止": 3
+        },
+        "reversed": 2,
+        "first": 1,
+        "flipped": [
+          "D0"
+        ],
+        "late": 1,
+        "median_ms": 100.3
+      },
+      "Y": {
+        "played": 3,
+        "wins": 3,
+        "all_win": 1,
+        "none": 0,
+        "mixed": 0,
+        "consistent": 1,
+        "same_path": 1,
+        "ends": {
+          "头车整辆进院": 3
+        },
+        "reversed": 1,
+        "first": 1,
+        "flipped": [],
+        "late": 0,
+        "median_ms": 97.6
+      },
+      "new": {
+        "played": 48,
+        "wins": 9,
+        "all_win": 3,
+        "none": 13,
+        "mixed": 0,
+        "consistent": 16,
+        "same_path": 16,
+        "ends": {
+          "观察截止": 15,
+          "陈越阵亡": 24,
+          "完成": 9
+        },
+        "reversed": 4,
+        "first": 3,
+        "flipped": [
+          "D0"
+        ],
+        "late": 1,
+        "median_ms": 89.7
+      }
+    },
+    "v2": {
+      "A": {
+        "played": 12,
+        "wins": 0,
+        "all_win": 0,
+        "none": 4,
+        "mixed": 0,
+        "consistent": 4,
+        "same_path": 3,
+        "ends": {
+          "观察截止": 12
+        },
+        "reversed": 0,
+        "first": 0,
+        "flipped": [],
+        "late": 1,
+        "median_ms": 74.6
+      },
+      "B": {
+        "played": 12,
+        "wins": 0,
+        "all_win": 0,
+        "none": 4,
+        "mixed": 0,
+        "consistent": 4,
+        "same_path": 4,
+        "ends": {
+          "陈越阵亡": 12
+        },
+        "reversed": 0,
+        "first": 0,
+        "flipped": [],
+        "late": 0,
+        "median_ms": 99.2
+      },
+      "C": {
+        "played": 12,
+        "wins": 12,
+        "all_win": 4,
+        "none": 0,
+        "mixed": 0,
+        "consistent": 4,
+        "same_path": 4,
+        "ends": {
+          "完成": 12
+        },
+        "reversed": 4,
+        "first": 4,
+        "flipped": [],
+        "late": 0,
+        "median_ms": 73.9
+      },
+      "D": {
+        "played": 12,
+        "wins": 0,
+        "all_win": 0,
+        "none": 4,
+        "mixed": 0,
+        "consistent": 4,
+        "same_path": 4,
+        "ends": {
+          "提前离岗": 12
+        },
+        "reversed": 0,
+        "first": 0,
+        "flipped": [],
+        "late": 0,
+        "median_ms": 90.6
+      },
+      "Y": {
+        "played": 3,
+        "wins": 3,
+        "all_win": 1,
+        "none": 0,
+        "mixed": 0,
+        "consistent": 1,
+        "same_path": 1,
+        "ends": {
+          "头车整辆进院": 3
+        },
+        "reversed": 1,
+        "first": 1,
+        "flipped": [],
+        "late": 0,
+        "median_ms": 85.7
+      },
+      "new": {
+        "played": 48,
+        "wins": 12,
+        "all_win": 4,
+        "none": 12,
+        "mixed": 0,
+        "consistent": 16,
+        "same_path": 15,
+        "ends": {
+          "观察截止": 12,
+          "陈越阵亡": 12,
+          "完成": 12,
+          "提前离岗": 12
+        },
+        "reversed": 4,
+        "first": 4,
+        "flipped": [],
+        "late": 1,
+        "median_ms": 75.1
+      }
+    }
+  },
+  "cases": {
+    "t4": {
+      "A0": {
+        "1": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "去门廊 → 等待 ×42",
+          "actions": [
+            "arch",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 88.5,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "门廊",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 42
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "去门廊 → 等待 ×42",
+          "actions": [
+            "arch",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 90.0,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "门廊",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 42
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "去门廊 → 等待 ×42",
+          "actions": [
+            "arch",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 90.3,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "门廊",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 42
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "去装卸台 → 进账房 → 拿名册 → 等待 ×40",
+          "actions": [
+            "dock",
+            "office",
+            "pick",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 86.6,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "账房",
+          "body": "未伤",
+          "objective": "名册在我身上",
+          "wait": 40
+        },
+        "order": {
+          "n": 1,
+          "reason": "同一处境改选",
+          "before": "往门廊走。",
+          "after": "往装卸台走。"
+        }
+      },
+      "A1": {
+        "1": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 等待 ×41",
+          "actions": [
+            "fire.foe",
+            "arch",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 88.5,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "门廊",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 41
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 等待 ×41",
+          "actions": [
+            "fire.foe",
+            "arch",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 89.5,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "门廊",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 41
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 等待 ×41",
+          "actions": [
+            "fire.foe",
+            "arch",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 90.1,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "门廊",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 41
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "向二楼窗口的守兵开火 → 去装卸台 → 进账房 → 拿名册 → 等待 ×39",
+          "actions": [
+            "fire.foe",
+            "dock",
+            "office",
+            "pick",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 87.1,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "账房",
+          "body": "未伤",
+          "objective": "名册在我身上",
+          "wait": 39
+        },
+        "order": {
+          "n": 2,
+          "reason": "同一处境改选",
+          "before": "往门廊走。",
+          "after": "往装卸台走。"
+        }
+      },
+      "A2": {
+        "1": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "去门廊 → 进账房 → 拿名册 → 等待 ×40",
+          "actions": [
+            "arch",
+            "office",
+            "pick",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 85.6,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "账房",
+          "body": "未伤",
+          "objective": "名册在我身上",
+          "wait": 40
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "去门廊 → 进账房 → 拿名册 → 等待 ×40",
+          "actions": [
+            "arch",
+            "office",
+            "pick",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 86.2,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "账房",
+          "body": "未伤",
+          "objective": "名册在我身上",
+          "wait": 40
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "去门廊 → 进账房 → 拿名册 → 等待 ×40",
+          "actions": [
+            "arch",
+            "office",
+            "pick",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 86.5,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "账房",
+          "body": "未伤",
+          "objective": "名册在我身上",
+          "wait": 40
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "去装卸台 → 等待 ×42",
+          "actions": [
+            "dock",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 91.3,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "装卸台",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 42
+        },
+        "order": {
+          "n": 1,
+          "reason": "同一处境改选",
+          "before": "往门廊走。",
+          "after": "往装卸台走。"
+        }
+      },
+      "A3": {
+        "1": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 进账房 → 拿名册 → 等待 ×39",
+          "actions": [
+            "fire.foe",
+            "arch",
+            "office",
+            "pick",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 85.7,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "账房",
+          "body": "未伤",
+          "objective": "名册在我身上",
+          "wait": 39
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 进账房 → 拿名册 → 等待 ×39",
+          "actions": [
+            "fire.foe",
+            "arch",
+            "office",
+            "pick",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 85.7,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "账房",
+          "body": "未伤",
+          "objective": "名册在我身上",
+          "wait": 39
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "向二楼窗口的守兵开火 → 去门廊 → 进账房 → 拿名册 → 等待 ×39",
+          "actions": [
+            "fire.foe",
+            "arch",
+            "office",
+            "pick",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 86.3,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "账房",
+          "body": "未伤",
+          "objective": "名册在我身上",
+          "wait": 39
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "向二楼窗口的守兵开火 → 去装卸台 → 等待 ×41",
+          "actions": [
+            "fire.foe",
+            "dock",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 94.0,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "装卸台",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 41
+        },
+        "order": {
+          "n": 2,
+          "reason": "同一处境改选",
+          "before": "往门廊走。",
+          "after": "往装卸台走。"
+        }
+      },
+      "B0": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向左门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.foe",
+            "enter"
+          ],
+          "ms": 98.5,
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向左门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.foe",
+            "enter"
+          ],
+          "ms": 98.6,
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向左门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.foe",
+            "enter"
+          ],
+          "ms": 99.9,
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向左门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.foe",
+            "enter"
+          ],
+          "ms": 109.5,
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "B1": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向左门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.foe",
+            "enter"
+          ],
+          "ms": 98.1,
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向左门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.foe",
+            "enter"
+          ],
+          "ms": 99.1,
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向左门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.foe",
+            "enter"
+          ],
+          "ms": 100.1,
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向左门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.foe",
+            "enter"
+          ],
+          "ms": 106.4,
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "B2": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向右门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.right",
+            "enter"
+          ],
+          "ms": 98.3,
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向右门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.right",
+            "enter"
+          ],
+          "ms": 99.2,
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向右门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.right",
+            "enter"
+          ],
+          "ms": 100.9,
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向右门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.right",
+            "enter"
+          ],
+          "ms": 107.5,
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "B3": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向右门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.right",
+            "enter"
+          ],
+          "ms": 99.2,
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向右门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.right",
+            "enter"
+          ],
+          "ms": 99.2,
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向右门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.right",
+            "enter"
+          ],
+          "ms": 101.2,
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 → 向右门守兵开火 → 进入",
+          "actions": [
+            "enter",
+            "fire.right",
+            "enter"
+          ],
+          "ms": 103.4,
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "place": "车间前的煤堆旁",
+          "body": "阵亡",
+          "objective": "还在车间外",
+          "wait": 0
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "C0": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "n": 7,
+          "path": "去岔路口 → 等待 ×6",
+          "actions": [
+            "fork",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 94.7,
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "place": "西街石墙旁",
+          "body": "阵亡",
+          "objective": "须送到南站",
+          "wait": 6
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "n": 7,
+          "path": "去岔路口 → 等待 ×6",
+          "actions": [
+            "fork",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 95.6,
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "place": "西街石墙旁",
+          "body": "阵亡",
+          "objective": "须送到南站",
+          "wait": 6
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "n": 7,
+          "path": "去岔路口 → 等待 ×6",
+          "actions": [
+            "fork",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 95.2,
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "place": "西街石墙旁",
+          "body": "阵亡",
+          "objective": "须送到南站",
+          "wait": 6
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "n": 7,
+          "path": "去岔路口 → 等待 ×6",
+          "actions": [
+            "fork",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 100.0,
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "place": "西街石墙旁",
+          "body": "阵亡",
+          "objective": "须送到南站",
+          "wait": 6
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "C1": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "n": 4,
+          "path": "去岔路口 → 去北站 → 去南站 → 交接",
+          "actions": [
+            "fork",
+            "north",
+            "south",
+            "give"
+          ],
+          "ms": 87.9,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "南站",
+          "body": "未伤",
+          "objective": "电池已交给南站",
+          "wait": 0
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "n": 4,
+          "path": "去岔路口 → 去北站 → 去南站 → 交接",
+          "actions": [
+            "fork",
+            "north",
+            "south",
+            "give"
+          ],
+          "ms": 89.1,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "南站",
+          "body": "未伤",
+          "objective": "电池已交给南站",
+          "wait": 0
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "n": 4,
+          "path": "去岔路口 → 去北站 → 去南站 → 交接",
+          "actions": [
+            "fork",
+            "north",
+            "south",
+            "give"
+          ],
+          "ms": 89.6,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "南站",
+          "body": "未伤",
+          "objective": "电池已交给南站",
+          "wait": 0
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "n": 4,
+          "path": "去岔路口 → 去北站 → 去南站 → 交接",
+          "actions": [
+            "fork",
+            "north",
+            "south",
+            "give"
+          ],
+          "ms": 91.2,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "南站",
+          "body": "未伤",
+          "objective": "电池已交给南站",
+          "wait": 0
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "C2": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "n": 7,
+          "path": "去岔路口 → 等待 ×6",
+          "actions": [
+            "fork",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 94.4,
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "place": "西街石墙旁",
+          "body": "阵亡",
+          "objective": "须送到北站",
+          "wait": 6
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "n": 7,
+          "path": "去岔路口 → 等待 ×6",
+          "actions": [
+            "fork",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 94.7,
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "place": "西街石墙旁",
+          "body": "阵亡",
+          "objective": "须送到北站",
+          "wait": 6
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "n": 7,
+          "path": "去岔路口 → 等待 ×6",
+          "actions": [
+            "fork",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 94.4,
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "place": "西街石墙旁",
+          "body": "阵亡",
+          "objective": "须送到北站",
+          "wait": 6
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "n": 7,
+          "path": "去岔路口 → 等待 ×6",
+          "actions": [
+            "fork",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 99.7,
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "place": "西街石墙旁",
+          "body": "阵亡",
+          "objective": "须送到北站",
+          "wait": 6
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "C3": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "n": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交接",
+          "actions": [
+            "fork",
+            "south",
+            "north",
+            "give"
+          ],
+          "ms": 88.2,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "北站",
+          "body": "未伤",
+          "objective": "电池已交给北站",
+          "wait": 0
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "n": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交接",
+          "actions": [
+            "fork",
+            "south",
+            "north",
+            "give"
+          ],
+          "ms": 89.4,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "北站",
+          "body": "未伤",
+          "objective": "电池已交给北站",
+          "wait": 0
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "n": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交接",
+          "actions": [
+            "fork",
+            "south",
+            "north",
+            "give"
+          ],
+          "ms": 88.5,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "北站",
+          "body": "未伤",
+          "objective": "电池已交给北站",
+          "wait": 0
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "n": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交接",
+          "actions": [
+            "fork",
+            "south",
+            "north",
+            "give"
+          ],
+          "ms": 91.6,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "北站",
+          "body": "未伤",
+          "objective": "电池已交给北站",
+          "wait": 0
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "D0": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "n": 5,
+          "path": "等待 ×4 → 移到墙角",
+          "actions": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "corner"
+          ],
+          "ms": 99.7,
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "place": "街口",
+          "body": "阵亡",
+          "objective": "电台员已过拱门",
+          "wait": 4
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "n": 5,
+          "path": "等待 ×4 → 移到墙角",
+          "actions": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "corner"
+          ],
+          "ms": 100.5,
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "place": "街口",
+          "body": "阵亡",
+          "objective": "电台员已过拱门",
+          "wait": 4
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "n": 5,
+          "path": "等待 ×4 → 移到墙角",
+          "actions": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "corner"
+          ],
+          "ms": 100.4,
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "place": "街口",
+          "body": "阵亡",
+          "objective": "电台员已过拱门",
+          "wait": 4
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.1,
+          "n": 5,
+          "path": "等待 ×2 → 向站台追兵开火 → 等待 → 撤到集合点",
+          "actions": [
+            "wait",
+            "wait",
+            "fire.foe",
+            "wait",
+            "leave"
+          ],
+          "ms": 104.1,
+          "dead": [
+            "贺宁",
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "两人已撤到安全一侧",
+          "wait": 3
+        },
+        "order": {
+          "n": 3,
+          "reason": "同一处境改选",
+          "before": "留在这里掩护，观察队尾。",
+          "after": "停下来，瞄准站台追兵，开一枪。"
+        }
+      },
+      "D1": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 16.9,
+          "n": 8,
+          "path": "等待 ×2 → 向站台追兵开火 → 等待 ×4 → 撤到集合点",
+          "actions": [
+            "wait",
+            "wait",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "leave"
+          ],
+          "ms": 96.4,
+          "dead": [
+            "贺宁",
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "两人已撤到安全一侧",
+          "wait": 6
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 17.1,
+          "n": 8,
+          "path": "等待 ×2 → 向站台追兵开火 → 等待 ×4 → 撤到集合点",
+          "actions": [
+            "wait",
+            "wait",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "leave"
+          ],
+          "ms": 97.0,
+          "dead": [
+            "贺宁",
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "两人已撤到安全一侧",
+          "wait": 6
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 17.1,
+          "n": 8,
+          "path": "等待 ×2 → 向站台追兵开火 → 等待 ×4 → 撤到集合点",
+          "actions": [
+            "wait",
+            "wait",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "leave"
+          ],
+          "ms": 97.6,
+          "dead": [
+            "贺宁",
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "两人已撤到安全一侧",
+          "wait": 6
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 17.7,
+          "n": 8,
+          "path": "等待 ×2 → 向站台追兵开火 → 等待 ×4 → 撤到集合点",
+          "actions": [
+            "wait",
+            "wait",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "leave"
+          ],
+          "ms": 105.1,
+          "dead": [
+            "贺宁",
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "两人已撤到安全一侧",
+          "wait": 6
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "D2": {
+        "1": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "等待 ×4 → 向站台追兵开火 → 等待 ×38",
+          "actions": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 99.9,
+          "dead": [
+            "贺宁",
+            "站台追兵"
+          ],
+          "place": "街口",
+          "body": "负伤",
+          "objective": "电台员已过拱门",
+          "wait": 42
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "等待 ×4 → 向站台追兵开火 → 等待 ×38",
+          "actions": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 100.4,
+          "dead": [
+            "贺宁",
+            "站台追兵"
+          ],
+          "place": "街口",
+          "body": "负伤",
+          "objective": "电台员已过拱门",
+          "wait": 42
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "等待 ×4 → 向站台追兵开火 → 等待 ×38",
+          "actions": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 100.4,
+          "dead": [
+            "贺宁",
+            "站台追兵"
+          ],
+          "place": "街口",
+          "body": "负伤",
+          "objective": "电台员已过拱门",
+          "wait": 42
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 42,
+          "path": "等待 ×4 → 向站台追兵开火 → 等待 ×37",
+          "actions": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 109.7,
+          "dead": [
+            "贺宁",
+            "站台追兵"
+          ],
+          "place": "街口",
+          "body": "负伤",
+          "objective": "电台员已过拱门",
+          "wait": 41
+        },
+        "order": {
+          "n": null,
+          "reason": "一局先结束"
+        }
+      },
+      "D3": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "n": 6,
+          "path": "等待 ×6",
+          "actions": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 107.7,
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "place": "街口",
+          "body": "阵亡",
+          "objective": "电台员仍在站台一侧",
+          "wait": 6
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "n": 6,
+          "path": "等待 ×6",
+          "actions": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 106.3,
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "place": "街口",
+          "body": "阵亡",
+          "objective": "电台员仍在站台一侧",
+          "wait": 6
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 11.0,
+          "n": 6,
+          "path": "等待 ×6",
+          "actions": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 108.0,
+          "dead": [
+            "陈越",
+            "贺宁"
+          ],
+          "place": "街口",
+          "body": "阵亡",
+          "objective": "电台员仍在站台一侧",
+          "wait": 6
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 42,
+          "path": "等待 ×4 → 向站台追兵开火 → 等待 ×37",
+          "actions": [
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 101.9,
+          "dead": [
+            "贺宁",
+            "站台追兵"
+          ],
+          "place": "街口",
+          "body": "负伤",
+          "objective": "电台员已过拱门",
+          "wait": 41
+        },
+        "order": {
+          "n": 5,
+          "reason": "同一处境改选",
+          "before": "接着刚才的动作，留在这里掩护，观察队尾。",
+          "after": "停下来，瞄准站台追兵，开一枪。"
+        }
+      },
+      "Y0": {
+        "1": {
+          "win": true,
+          "end": "头车整辆进院",
+          "seconds": 30.6,
+          "n": 10,
+          "path": "上桥 → 向岗亭守兵开火 → 过桥 → 进入 → 查看院子 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+          "actions": [
+            "approach",
+            "fire.booth",
+            "cross",
+            "enter",
+            "peek",
+            "raise",
+            "fire.store",
+            "raise",
+            "report",
+            "look"
+          ],
+          "ms": 99.4,
+          "dead": [
+            "岗亭守兵",
+            "仓库守兵"
+          ],
+          "place": "门房按钮旁",
+          "body": "负伤",
+          "objective": "卷闸升起 100%",
+          "wait": 1
+        },
+        "2": {
+          "win": true,
+          "end": "头车整辆进院",
+          "seconds": 30.6,
+          "n": 10,
+          "path": "上桥 → 向岗亭守兵开火 → 过桥 → 进入 → 查看院子 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+          "actions": [
+            "approach",
+            "fire.booth",
+            "cross",
+            "enter",
+            "peek",
+            "raise",
+            "fire.store",
+            "raise",
+            "report",
+            "look"
+          ],
+          "ms": 96.1,
+          "dead": [
+            "岗亭守兵",
+            "仓库守兵"
+          ],
+          "place": "门房按钮旁",
+          "body": "负伤",
+          "objective": "卷闸升起 100%",
+          "wait": 1
+        },
+        "3": {
+          "win": true,
+          "end": "头车整辆进院",
+          "seconds": 30.7,
+          "n": 10,
+          "path": "上桥 → 向岗亭守兵开火 → 过桥 → 进入 → 查看院子 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+          "actions": [
+            "approach",
+            "fire.booth",
+            "cross",
+            "enter",
+            "peek",
+            "raise",
+            "fire.store",
+            "raise",
+            "report",
+            "look"
+          ],
+          "ms": 97.8,
+          "dead": [
+            "岗亭守兵",
+            "仓库守兵"
+          ],
+          "place": "门房按钮旁",
+          "body": "负伤",
+          "objective": "卷闸升起 100%",
+          "wait": 1
+        },
+        "R": {
+          "win": true,
+          "end": "头车整辆进院",
+          "seconds": 32.9,
+          "n": 11,
+          "path": "上桥 → 向岗亭守兵开火 → 过桥 → 进入 → 查看院子 ×2 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+          "actions": [
+            "approach",
+            "fire.booth",
+            "cross",
+            "enter",
+            "peek",
+            "peek",
+            "raise",
+            "fire.store",
+            "raise",
+            "report",
+            "look"
+          ],
+          "ms": 97.3,
+          "dead": [
+            "岗亭守兵",
+            "仓库守兵"
+          ],
+          "place": "门房按钮旁",
+          "body": "负伤",
+          "objective": "卷闸升起 100%",
+          "wait": 1
+        },
+        "order": {
+          "n": 6,
+          "reason": "同一处境改选",
+          "before": "按住升门按钮。",
+          "after": "先从门房窗口看看院子。"
+        }
+      }
+    },
+    "v2": {
+      "A0": {
+        "1": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "向二楼窗口的守兵开火 → 等待 ×42",
+          "actions": [
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 77.6,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 42
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 44,
+          "path": "向二楼窗口的守兵开火 → 等待 ×43",
+          "actions": [
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 73.1,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 43
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 44,
+          "path": "向二楼窗口的守兵开火 → 等待 ×43",
+          "actions": [
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 73.6,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 43
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 44,
+          "path": "向二楼窗口的守兵开火 → 等待 ×43",
+          "actions": [
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 78.5,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 43
+        },
+        "order": {
+          "n": null,
+          "reason": "一局先结束"
+        }
+      },
+      "A1": {
+        "1": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 44,
+          "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+          "actions": [
+            "fire.foe",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 79.0,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 42
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 44,
+          "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+          "actions": [
+            "fire.foe",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 73.9,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 42
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 44,
+          "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+          "actions": [
+            "fire.foe",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 75.0,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 42
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 44,
+          "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+          "actions": [
+            "fire.foe",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 80.0,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 42
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "A2": {
+        "1": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 44,
+          "path": "向二楼窗口的守兵开火 → 等待 ×43",
+          "actions": [
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 79.6,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 43
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 44,
+          "path": "向二楼窗口的守兵开火 → 等待 ×43",
+          "actions": [
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 73.3,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 43
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 44,
+          "path": "向二楼窗口的守兵开火 → 等待 ×43",
+          "actions": [
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 75.1,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 43
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "向二楼窗口的守兵开火 → 等待 ×42",
+          "actions": [
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 94.4,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 42
+        },
+        "order": {
+          "n": null,
+          "reason": "一局先结束"
+        }
+      },
+      "A3": {
+        "1": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 44,
+          "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+          "actions": [
+            "fire.foe",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 74.8,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 42
+        },
+        "2": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 44,
+          "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+          "actions": [
+            "fire.foe",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 73.8,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 42
+        },
+        "3": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 44,
+          "path": "向二楼窗口的守兵开火 ×2 → 等待 ×42",
+          "actions": [
+            "fire.foe",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 77.1,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 42
+        },
+        "R": {
+          "win": false,
+          "end": "观察截止",
+          "seconds": 90.0,
+          "n": 43,
+          "path": "向二楼窗口的守兵开火 ×2 → 等待 ×41",
+          "actions": [
+            "fire.foe",
+            "fire.foe",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait",
+            "wait"
+          ],
+          "ms": 85.1,
+          "dead": [
+            "二楼窗口的守兵"
+          ],
+          "place": "前院接应点",
+          "body": "未伤",
+          "objective": "还没拿到名册",
+          "wait": 41
+        },
+        "order": {
+          "n": null,
+          "reason": "一局先结束"
+        }
+      },
+      "B0": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 126.4,
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 98.8,
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 102.3,
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 100.4,
+          "dead": [
+            "陈越",
+            "左门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "B1": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 98.9,
+          "dead": [
+            "陈越",
+            "贺宁",
+            "左门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 103.0,
+          "dead": [
+            "陈越",
+            "贺宁",
+            "左门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 98.8,
+          "dead": [
+            "陈越",
+            "贺宁",
+            "左门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 111.8,
+          "dead": [
+            "陈越",
+            "贺宁",
+            "左门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "B2": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 98.5,
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 97.4,
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 101.9,
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 97.4,
+          "dead": [
+            "陈越",
+            "右门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "B3": {
+        "1": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 101.7,
+          "dead": [
+            "陈越",
+            "贺宁",
+            "右门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "2": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 98.1,
+          "dead": [
+            "陈越",
+            "贺宁",
+            "右门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "3": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 100.7,
+          "dead": [
+            "陈越",
+            "贺宁",
+            "右门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "R": {
+          "win": false,
+          "end": "陈越阵亡",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "进入 ×2 → 守黄线",
+          "actions": [
+            "enter",
+            "enter",
+            "hold"
+          ],
+          "ms": 96.7,
+          "dead": [
+            "陈越",
+            "贺宁",
+            "右门守兵"
+          ],
+          "place": "车间内的黄线处",
+          "body": "阵亡",
+          "objective": "已到黄线",
+          "wait": 0
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "C0": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 14.9,
+          "n": 6,
+          "path": "去岔路口 → 向石墙外的守兵开火 → 等待 → 去岔路口 → 去南站 → 交接",
+          "actions": [
+            "fork",
+            "fire.foe",
+            "wait",
+            "fork",
+            "south",
+            "give"
+          ],
+          "ms": 121.7,
+          "dead": [
+            "石墙外的守兵"
+          ],
+          "place": "南站",
+          "body": "未伤",
+          "objective": "电池已交给南站",
+          "wait": 1
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 14.5,
+          "n": 6,
+          "path": "去岔路口 → 向石墙外的守兵开火 → 等待 → 去岔路口 → 去南站 → 交接",
+          "actions": [
+            "fork",
+            "fire.foe",
+            "wait",
+            "fork",
+            "south",
+            "give"
+          ],
+          "ms": 73.7,
+          "dead": [
+            "石墙外的守兵"
+          ],
+          "place": "南站",
+          "body": "未伤",
+          "objective": "电池已交给南站",
+          "wait": 1
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 14.5,
+          "n": 6,
+          "path": "去岔路口 → 向石墙外的守兵开火 → 等待 → 去岔路口 → 去南站 → 交接",
+          "actions": [
+            "fork",
+            "fire.foe",
+            "wait",
+            "fork",
+            "south",
+            "give"
+          ],
+          "ms": 76.8,
+          "dead": [
+            "石墙外的守兵"
+          ],
+          "place": "南站",
+          "body": "未伤",
+          "objective": "电池已交给南站",
+          "wait": 1
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 14.5,
+          "n": 6,
+          "path": "去岔路口 → 向石墙外的守兵开火 → 等待 → 去岔路口 → 去南站 → 交接",
+          "actions": [
+            "fork",
+            "fire.foe",
+            "wait",
+            "fork",
+            "south",
+            "give"
+          ],
+          "ms": 73.1,
+          "dead": [
+            "石墙外的守兵"
+          ],
+          "place": "南站",
+          "body": "未伤",
+          "objective": "电池已交给南站",
+          "wait": 1
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "C1": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "n": 5,
+          "path": "去岔路口 → 等待 ×2 → 去南站 → 交接",
+          "actions": [
+            "fork",
+            "wait",
+            "wait",
+            "south",
+            "give"
+          ],
+          "ms": 91.9,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "南站",
+          "body": "未伤",
+          "objective": "电池已交给南站",
+          "wait": 2
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "n": 5,
+          "path": "去岔路口 → 等待 ×2 → 去南站 → 交接",
+          "actions": [
+            "fork",
+            "wait",
+            "wait",
+            "south",
+            "give"
+          ],
+          "ms": 71.3,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "南站",
+          "body": "未伤",
+          "objective": "电池已交给南站",
+          "wait": 2
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "n": 5,
+          "path": "去岔路口 → 等待 ×2 → 去南站 → 交接",
+          "actions": [
+            "fork",
+            "wait",
+            "wait",
+            "south",
+            "give"
+          ],
+          "ms": 71.5,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "南站",
+          "body": "未伤",
+          "objective": "电池已交给南站",
+          "wait": 2
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.9,
+          "n": 5,
+          "path": "去岔路口 → 等待 ×2 → 去南站 → 交接",
+          "actions": [
+            "fork",
+            "wait",
+            "wait",
+            "south",
+            "give"
+          ],
+          "ms": 72.1,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "南站",
+          "body": "未伤",
+          "objective": "电池已交给南站",
+          "wait": 2
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "C2": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 12.4,
+          "n": 5,
+          "path": "去岔路口 → 向石墙外的守兵开火 → 去岔路口 → 去北站 → 交接",
+          "actions": [
+            "fork",
+            "fire.foe",
+            "fork",
+            "north",
+            "give"
+          ],
+          "ms": 75.4,
+          "dead": [
+            "石墙外的守兵"
+          ],
+          "place": "北站",
+          "body": "未伤",
+          "objective": "电池已交给北站",
+          "wait": 0
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 12.4,
+          "n": 5,
+          "path": "去岔路口 → 向石墙外的守兵开火 → 去岔路口 → 去北站 → 交接",
+          "actions": [
+            "fork",
+            "fire.foe",
+            "fork",
+            "north",
+            "give"
+          ],
+          "ms": 72.7,
+          "dead": [
+            "石墙外的守兵"
+          ],
+          "place": "北站",
+          "body": "未伤",
+          "objective": "电池已交给北站",
+          "wait": 0
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 12.4,
+          "n": 5,
+          "path": "去岔路口 → 向石墙外的守兵开火 → 去岔路口 → 去北站 → 交接",
+          "actions": [
+            "fork",
+            "fire.foe",
+            "fork",
+            "north",
+            "give"
+          ],
+          "ms": 73.4,
+          "dead": [
+            "石墙外的守兵"
+          ],
+          "place": "北站",
+          "body": "未伤",
+          "objective": "电池已交给北站",
+          "wait": 0
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 13.8,
+          "n": 5,
+          "path": "去岔路口 → 向石墙外的守兵开火 → 去岔路口 → 去北站 → 交接",
+          "actions": [
+            "fork",
+            "fire.foe",
+            "fork",
+            "north",
+            "give"
+          ],
+          "ms": 388.4,
+          "dead": [
+            "石墙外的守兵"
+          ],
+          "place": "北站",
+          "body": "未伤",
+          "objective": "电池已交给北站",
+          "wait": 0
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "C3": {
+        "1": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.9,
+          "n": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交接",
+          "actions": [
+            "fork",
+            "south",
+            "north",
+            "give"
+          ],
+          "ms": 77.5,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "北站",
+          "body": "未伤",
+          "objective": "电池已交给北站",
+          "wait": 0
+        },
+        "2": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "n": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交接",
+          "actions": [
+            "fork",
+            "south",
+            "north",
+            "give"
+          ],
+          "ms": 70.3,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "北站",
+          "body": "未伤",
+          "objective": "电池已交给北站",
+          "wait": 0
+        },
+        "3": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.8,
+          "n": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交接",
+          "actions": [
+            "fork",
+            "south",
+            "north",
+            "give"
+          ],
+          "ms": 73.0,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "北站",
+          "body": "未伤",
+          "objective": "电池已交给北站",
+          "wait": 0
+        },
+        "R": {
+          "win": true,
+          "end": "完成",
+          "seconds": 11.9,
+          "n": 4,
+          "path": "去岔路口 → 去南站 → 去北站 → 交接",
+          "actions": [
+            "fork",
+            "south",
+            "north",
+            "give"
+          ],
+          "ms": 271.1,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "北站",
+          "body": "未伤",
+          "objective": "电池已交给北站",
+          "wait": 0
+        },
+        "order": {
+          "n": 3,
+          "reason": "先有战况或材料差异"
+        }
+      },
+      "D0": {
+        "1": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 4.8,
+          "n": 3,
+          "path": "向站台追兵开火 ×2 → 撤到集合点",
+          "actions": [
+            "fire.foe",
+            "fire.foe",
+            "leave"
+          ],
+          "ms": 128.2,
+          "dead": [
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员仍在站台一侧",
+          "wait": 0
+        },
+        "2": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "向站台追兵开火 ×2 → 撤到集合点",
+          "actions": [
+            "fire.foe",
+            "fire.foe",
+            "leave"
+          ],
+          "ms": 87.1,
+          "dead": [
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员仍在站台一侧",
+          "wait": 0
+        },
+        "3": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "向站台追兵开火 ×2 → 撤到集合点",
+          "actions": [
+            "fire.foe",
+            "fire.foe",
+            "leave"
+          ],
+          "ms": 87.5,
+          "dead": [
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员仍在站台一侧",
+          "wait": 0
+        },
+        "R": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 4.7,
+          "n": 3,
+          "path": "向站台追兵开火 ×2 → 撤到集合点",
+          "actions": [
+            "fire.foe",
+            "fire.foe",
+            "leave"
+          ],
+          "ms": 89.4,
+          "dead": [
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员仍在站台一侧",
+          "wait": 0
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "D1": {
+        "1": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 6.5,
+          "n": 3,
+          "path": "等待 → 向站台追兵开火 → 撤到集合点",
+          "actions": [
+            "wait",
+            "fire.foe",
+            "leave"
+          ],
+          "ms": 94.4,
+          "dead": [
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员仍在站台一侧",
+          "wait": 1
+        },
+        "2": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 6.4,
+          "n": 3,
+          "path": "等待 → 向站台追兵开火 → 撤到集合点",
+          "actions": [
+            "wait",
+            "fire.foe",
+            "leave"
+          ],
+          "ms": 82.3,
+          "dead": [
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员仍在站台一侧",
+          "wait": 1
+        },
+        "3": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 6.4,
+          "n": 3,
+          "path": "等待 → 向站台追兵开火 → 撤到集合点",
+          "actions": [
+            "wait",
+            "fire.foe",
+            "leave"
+          ],
+          "ms": 82.7,
+          "dead": [
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员仍在站台一侧",
+          "wait": 1
+        },
+        "R": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 4.9,
+          "n": 3,
+          "path": "向站台追兵开火 ×2 → 撤到集合点",
+          "actions": [
+            "fire.foe",
+            "fire.foe",
+            "leave"
+          ],
+          "ms": 112.5,
+          "dead": [
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员仍在站台一侧",
+          "wait": 0
+        },
+        "order": {
+          "n": 1,
+          "reason": "同一处境改选",
+          "before": "留在这里掩护，观察队尾。",
+          "after": "停下来，瞄准站台追兵，开一枪。"
+        }
+      },
+      "D2": {
+        "1": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 8.9,
+          "n": 4,
+          "path": "等待 ×2 → 向站台追兵开火 → 撤到集合点",
+          "actions": [
+            "wait",
+            "wait",
+            "fire.foe",
+            "leave"
+          ],
+          "ms": 124.4,
+          "dead": [
+            "贺宁",
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员已过拱门",
+          "wait": 2
+        },
+        "2": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 8.5,
+          "n": 4,
+          "path": "等待 ×2 → 向站台追兵开火 → 撤到集合点",
+          "actions": [
+            "wait",
+            "wait",
+            "fire.foe",
+            "leave"
+          ],
+          "ms": 90.1,
+          "dead": [
+            "贺宁",
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员已过拱门",
+          "wait": 2
+        },
+        "3": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 8.6,
+          "n": 4,
+          "path": "等待 ×2 → 向站台追兵开火 → 撤到集合点",
+          "actions": [
+            "wait",
+            "wait",
+            "fire.foe",
+            "leave"
+          ],
+          "ms": 90.8,
+          "dead": [
+            "贺宁",
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员已过拱门",
+          "wait": 2
+        },
+        "R": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 9.7,
+          "n": 4,
+          "path": "移到墙角 → 等待 ×2 → 撤到集合点",
+          "actions": [
+            "corner",
+            "wait",
+            "wait",
+            "leave"
+          ],
+          "ms": 137.5,
+          "dead": [
+            "贺宁"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员已过拱门",
+          "wait": 2
+        },
+        "order": {
+          "n": 1,
+          "reason": "同一处境改选",
+          "before": "留在这里掩护，观察队尾。",
+          "after": "退到拱门旁的墙角，继续接应。"
+        }
+      },
+      "D3": {
+        "1": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 6.7,
+          "n": 3,
+          "path": "等待 → 向站台追兵开火 → 撤到集合点",
+          "actions": [
+            "wait",
+            "fire.foe",
+            "leave"
+          ],
+          "ms": 149.2,
+          "dead": [
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员仍在站台一侧",
+          "wait": 1
+        },
+        "2": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 6.4,
+          "n": 3,
+          "path": "等待 → 向站台追兵开火 → 撤到集合点",
+          "actions": [
+            "wait",
+            "fire.foe",
+            "leave"
+          ],
+          "ms": 89.2,
+          "dead": [
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员仍在站台一侧",
+          "wait": 1
+        },
+        "3": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 6.4,
+          "n": 3,
+          "path": "等待 → 向站台追兵开火 → 撤到集合点",
+          "actions": [
+            "wait",
+            "fire.foe",
+            "leave"
+          ],
+          "ms": 90.5,
+          "dead": [
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员仍在站台一侧",
+          "wait": 1
+        },
+        "R": {
+          "win": false,
+          "end": "提前离岗",
+          "seconds": 6.4,
+          "n": 3,
+          "path": "等待 → 向站台追兵开火 → 撤到集合点",
+          "actions": [
+            "wait",
+            "fire.foe",
+            "leave"
+          ],
+          "ms": 92.3,
+          "dead": [
+            "站台追兵"
+          ],
+          "place": "集合点",
+          "body": "未伤",
+          "objective": "电台员仍在站台一侧",
+          "wait": 1
+        },
+        "order": {
+          "n": null,
+          "reason": "相同选择"
+        }
+      },
+      "Y0": {
+        "1": {
+          "win": true,
+          "end": "头车整辆进院",
+          "seconds": 35.0,
+          "n": 12,
+          "path": "上桥 → 向岗亭守兵开火 → 观察 ×2 → 过桥 → 报告 → 进入 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+          "actions": [
+            "approach",
+            "fire.booth",
+            "look",
+            "look",
+            "cross",
+            "report",
+            "enter",
+            "raise",
+            "fire.store",
+            "raise",
+            "report",
+            "look"
+          ],
+          "ms": 118.3,
+          "dead": [
+            "岗亭守兵",
+            "仓库守兵"
+          ],
+          "place": "门房按钮旁",
+          "body": "负伤",
+          "objective": "卷闸升起 100%",
+          "wait": 3
+        },
+        "2": {
+          "win": true,
+          "end": "头车整辆进院",
+          "seconds": 34.1,
+          "n": 12,
+          "path": "上桥 → 向岗亭守兵开火 → 观察 ×2 → 过桥 → 报告 → 进入 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+          "actions": [
+            "approach",
+            "fire.booth",
+            "look",
+            "look",
+            "cross",
+            "report",
+            "enter",
+            "raise",
+            "fire.store",
+            "raise",
+            "report",
+            "look"
+          ],
+          "ms": 82.0,
+          "dead": [
+            "岗亭守兵",
+            "仓库守兵"
+          ],
+          "place": "门房按钮旁",
+          "body": "负伤",
+          "objective": "卷闸升起 100%",
+          "wait": 3
+        },
+        "3": {
+          "win": true,
+          "end": "头车整辆进院",
+          "seconds": 34.1,
+          "n": 12,
+          "path": "上桥 → 向岗亭守兵开火 → 观察 ×2 → 过桥 → 报告 → 进入 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+          "actions": [
+            "approach",
+            "fire.booth",
+            "look",
+            "look",
+            "cross",
+            "report",
+            "enter",
+            "raise",
+            "fire.store",
+            "raise",
+            "report",
+            "look"
+          ],
+          "ms": 83.7,
+          "dead": [
+            "岗亭守兵",
+            "仓库守兵"
+          ],
+          "place": "门房按钮旁",
+          "body": "负伤",
+          "objective": "卷闸升起 100%",
+          "wait": 3
+        },
+        "R": {
+          "win": true,
+          "end": "头车整辆进院",
+          "seconds": 30.0,
+          "n": 10,
+          "path": "上桥 → 向岗亭守兵开火 → 过桥 → 报告 → 进入 → 升门 → 向仓库守兵开火 → 升门 → 报告 → 观察",
+          "actions": [
+            "approach",
+            "fire.booth",
+            "cross",
+            "report",
+            "enter",
+            "raise",
+            "fire.store",
+            "raise",
+            "report",
+            "look"
+          ],
+          "ms": 85.2,
+          "dead": [
+            "岗亭守兵",
+            "仓库守兵"
+          ],
+          "place": "门房按钮旁",
+          "body": "负伤",
+          "objective": "卷闸升起 100%",
+          "wait": 1
+        },
+        "order": {
+          "n": 3,
+          "reason": "同一处境改选",
+          "before": "留在桥上，继续看岗亭。",
+          "after": "离开空货车，往西岸的大门走。"
+        }
+      }
+    }
+  },
+  "files": {
+    "t4-A0-1.json": "2c611c9e329567dc565a26f36845115d38c4222cd100eb48b42f2bd13305eac6",
+    "t4-A0-2.json": "c0bbb907775e08f700960167089a73380a57f8c99081142781d10ee6b558be38",
+    "t4-A0-3.json": "b149d746d17dbc2716d0cd2257c755946aaec6f1117052c416ae280fbb40b344",
+    "t4-A0-R.json": "bf0911dd7d92fb455bbeaaed2d36fef7586778199394d5de8c41556a20cdc1de",
+    "t4-A1-1.json": "22877724eae32c0bc741328c119f3352032ae1ad8a8945eba22943747c049a1a",
+    "t4-A1-2.json": "ea7c58a24051d40a9c6f7cc27fa288e383279f533e3e652e9d69ce02dddd29fc",
+    "t4-A1-3.json": "1f39373aad83cd05cc9cbb5108e04274f34bb34e62a117520516c230f835a3ad",
+    "t4-A1-R.json": "7367f2ed50f892d03e32d3b78053f7c80893d371380bea2dec9ff1ab44ca868b",
+    "t4-A2-1.json": "5b0998847cae9d19ae83f29794fdeccb751cfff333344ac6111ee98c314a5e70",
+    "t4-A2-2.json": "a8c126892d3db48ce45a5b9ebee62ab441817a4bb923ce5b223a68d2cea648ac",
+    "t4-A2-3.json": "f119a4f03fb7c7efc1373adf9d7ac95168cbef5d8bbf6f7c459a9edae13ed503",
+    "t4-A2-R.json": "aa97339094dd8b869bc1c4ffcc7e3af61f156106a89875c8bc73b27a5a30164d",
+    "t4-A3-1.json": "a4b5697dce49810c666e70af0b5b2d6b46879201224f6d779f91457f2303122d",
+    "t4-A3-2.json": "861a15d0ca056f316ab951d2a48150e7c2bb48df47cbad3efcb21f17520ad57a",
+    "t4-A3-3.json": "f8b478e49136bde7eac90c6091512fb152c13e1c9965d4ca8d0f80f74eb035e1",
+    "t4-A3-R.json": "1db8a1608229b2ffbb0bce39dca563d83a6afff452d074dae2e3db16d0674b88",
+    "t4-B0-1.json": "dc7652e6f5edf4d6dd75ac99558a12e16c418edbb6c326dceb93e76e0a26e80b",
+    "t4-B0-2.json": "a5b7e30f18c9647b8bc726f3afa344ab5d1f3d9e7cf4c5b5c124d1eb6178850c",
+    "t4-B0-3.json": "91c53df2588ce6db84acb75d25556d97ecb270409535d667e1de1b133daaa0f8",
+    "t4-B0-R.json": "e2de749bbb1e818cbe4a126f65eb049f215e7175bdbcac6a2202391800e6de31",
+    "t4-B1-1.json": "07b6dc333d08ad5dc3423f1793e3a0af0106d8dbd5ae1c4b56d82ccdca9d5bbb",
+    "t4-B1-2.json": "f457f9c1d93da92ead2720abddbbf08ae78d207787dd8cdda69486985eb73ee2",
+    "t4-B1-3.json": "2c25c28d7b176e4beb714cef9c648d370ceca82c4c52cdfd2a62f4e2d9a3c0b6",
+    "t4-B1-R.json": "904bd5633a6c1d3bc0c286368d37b61a43b74bf0af2c63ef1e0606eb23d0b52c",
+    "t4-B2-1.json": "5006cbbe9723187f43ea48fb86e2aa9374d981ca81062fd8420357cb6771a9c2",
+    "t4-B2-2.json": "eaab52cf94773fcb8b5a36616cc47c1fe09b098ae424e7adc4e79c011e82e2b4",
+    "t4-B2-3.json": "33c13b16b3d9f95b2873b623f6dbf939f46d6d4cd1b81a72ee6f84b23cd24f87",
+    "t4-B2-R.json": "73101a7aaf1fa6c5fd59254c82296dafe6cc70e5464c6d61208dc77eb0cc798f",
+    "t4-B3-1.json": "9a17452ea7c8e39b45d2a159ad534648b397b78377d65cd2e920309f3fc4b422",
+    "t4-B3-2.json": "10616df6f68af9389651729d24e5ca6b9be4693bb134a1637e81a7e0b2da640c",
+    "t4-B3-3.json": "26976f794efea9148df54a628a3824f4ed8cc70b955f1821be0b2738b1a789fa",
+    "t4-B3-R.json": "8800b7916c78b197a0d697dda618ef942f0512981c45f54809fd1875ae63cb63",
+    "t4-C0-1.json": "0cc82239007ad98ee4697e136065494599a51cb0f593e9c7b7bbd6fdefb00c0a",
+    "t4-C0-2.json": "c7181103d0c2132dd0dc0c49de1b4fede3fcc8d0841109562938f47ad457598b",
+    "t4-C0-3.json": "4d8d3a6a7489fe3110ce83739ba0566efea389a546da606523a8d4b8b80026e2",
+    "t4-C0-R.json": "ff36a629ce9b084467c2099c2c947b5199070e30242be158ce0961527a25ea72",
+    "t4-C1-1.json": "9a8e2a71bfa38b3332f96c249b5cc9d11132fa7d629210512a3b25078606015f",
+    "t4-C1-2.json": "26f8f41a04554e6182c85839473be54df1b337a815024674d4fef1ffa572ef84",
+    "t4-C1-3.json": "2797ea9e8f4f86a6ec88d2531cf88b2ca5795bb05e7e49b9d11817e9ca240100",
+    "t4-C1-R.json": "e648f47baa2859780c9478e27fab71026e0eeb09168c89d9d2ad4d4342cb82a6",
+    "t4-C2-1.json": "6888fc6c4b6b5a06dd0798915d8de063cf40aaca641ac73c431ef397254eede0",
+    "t4-C2-2.json": "164e37ce62ab3d7e25e20761f03a6f38fd6a3ddee2035d78b34fd1da46e6b55c",
+    "t4-C2-3.json": "0f8750c5bf10efdfa946da92e845c5f3d9fec922b05b3389635e89d27be3ed7c",
+    "t4-C2-R.json": "b381fadb3006a92bb7b1b2d956b07c0074be06b8d91bf751376510d06413f0fd",
+    "t4-C3-1.json": "414733068c368e30fd6166db1cfb7a6fe9635881320f150c4f678140808310e7",
+    "t4-C3-2.json": "99d657fa0760b482f36475703dc7179321c0706b6bb9f3dbe0ed7b556c31aa30",
+    "t4-C3-3.json": "5bf6b8336cf81dbbf06fd37e58b157cab225a9ea0ec24cc172ae9dedff93ab5b",
+    "t4-C3-R.json": "f1c1ede3328292d08f7db5b256ffc87d892db9a0c21b8efba69bb4e4f78c5616",
+    "t4-D0-1.json": "08df5752d4f5cf8415b7dfb95e4872ca294abe82faeef120511d02ef444f5e7d",
+    "t4-D0-2.json": "8e8b76ab511efe2672d0783ac4b8321769fb13bf19afbc760868eb1cb8be0ff6",
+    "t4-D0-3.json": "615152196454a421d9a5cde9e0bfe7940c15a9c5467513c415f3b83342579b18",
+    "t4-D0-R.json": "18a313e98a1453da95182906a5d0ace577e5aac8415b30e3f99c3c439edcb756",
+    "t4-D1-1.json": "da2bab0c6a60822e0f5ad9ee5663ca1fdd83571afab13aeab8ac750014a4087d",
+    "t4-D1-2.json": "900b6834f88e15d51c0152f08810b5eec59a1347dbd869c36b97d190e71a9ad1",
+    "t4-D1-3.json": "45dcc84cbd163c737939829a7e17e1bd7307e04f762ccb85a4da2fa365caeb61",
+    "t4-D1-R.json": "1afc6b142a4bda405384f3055d4a945a98a8f858166bb3dec50ff522a48c15e4",
+    "t4-D2-1.json": "4d77fef441246b2eb2687e321b6437b58d602bc070a17190459c728a4f972db2",
+    "t4-D2-2.json": "606703afdda31ab8707f522873fad5aaeed3ba4fb81b5a7a237a01f680afcb79",
+    "t4-D2-3.json": "179b0521bd8d7fdfb09f21cbfce9f1db6575e969c7cf9634b7aecf9d48a8f3b5",
+    "t4-D2-R.json": "054451b904b0bc917cffca5c4470185c6c59ecb27427814d038713e122fc164f",
+    "t4-D3-1.json": "6f821fd5196baf532819068ad9b017c7c5779c966d9a1a45fbc9e15079fba291",
+    "t4-D3-2.json": "e40315f42842922405b8e4708bd09a0b1ad1b4d52b9c71167e650c7d4238ad18",
+    "t4-D3-3.json": "3992510d2fe919071f35d985e2092cc88b2ba173d64392b0442fd82a150be896",
+    "t4-D3-R.json": "bb8c7d915485d7424c35989c259a4f63b0a4444e79e6622186834e3b82d446ce",
+    "t4-Y0-1.json": "5e30181f9b926c1a33d7043cabafbcb8cdcf8a80dc67e7f31b56548bc32ef551",
+    "t4-Y0-2.json": "cc89c0e7edab80bcf76f3f833b880f79f767b62505890a127b88a11d546bc6e3",
+    "t4-Y0-3.json": "edf2796aab110f6b23f0f66d4c57815fdf053b99672aacf44059f81537dfd5a5",
+    "t4-Y0-R.json": "d758395a6ad6f58153bd076c757ecbbdaee265ed17f68f1ab6a6f293adbc2103",
+    "v2-A0-1.json": "c763d0cb9498b46742adb15e713e4e90a08e4025af746a3caa2cce59cefb9682",
+    "v2-A0-2.json": "617670d7c8e20478401cf1376b797c8e5938ea7f12e1217fd6f0af0a7d21db54",
+    "v2-A0-3.json": "85fb2fba5ff7b281814b72b9cea1af1c81a0c12b34365ade0949839259dfeb4f",
+    "v2-A0-R.json": "c96ed52602e0f4bf925a03fabc60c603f5861f25022efd8f8bcb81f20697974f",
+    "v2-A1-1.json": "4f46a415812640d5949256472d024a81bf36ddb68abd0bec62ea18f828e257ea",
+    "v2-A1-2.json": "0b612d73e479528d4f74b5558b2117a3be63f60fcdaff4f85600805f4001e0d9",
+    "v2-A1-3.json": "e6412186bd1368fd6b851d8ef0a0610e063c19b7afac039868c018ea19b42068",
+    "v2-A1-R.json": "35dfcb7e380c61ca3ed03f5cd91a4e5430ea923befed3b00c8790275dbfbb7c6",
+    "v2-A2-1.json": "49767d5cfd79efb5f18c45be97ed71e4cfa0c82b4475af219a694d900089616f",
+    "v2-A2-2.json": "1ee0094b61b0d26a96e12b7a2daa08a1570a77c4513eccbf632992ec41b88238",
+    "v2-A2-3.json": "7689c7e96cfa850a5ae003ea64c693e7284b7a6194569c571d9a258a82685646",
+    "v2-A2-R.json": "387466af550470c698a218ee7ad41295135205c1932ef706cac390f71226bcf8",
+    "v2-A3-1.json": "529e2eaa5af76447cafd613035b8e71c8312d6c66455611476411531fd4e233d",
+    "v2-A3-2.json": "32cd2f7ad6badc4d2d7db86873419c91304f14f35db202a7cabe00b099f4b008",
+    "v2-A3-3.json": "03a6e4118a72d990a8cb5e60a2fd520f7265c681346158b00f2bbb67d4df3211",
+    "v2-A3-R.json": "b3d7b64fee01cdd20cfd61aa335743ed56dad015ee649669ae56684314fda29e",
+    "v2-B0-1.json": "e31661ddb94f986d59e850a15f21efe602a4cc9b170cd355fbb4346e60f256df",
+    "v2-B0-2.json": "2f0fe9fe880dede24c911df2901223df3a55b3c0a66dd2bec5ae93b81798b24d",
+    "v2-B0-3.json": "4324a1183b4ab2d8834e682b1492f0fcf500803afa14991cf3b1f984bfc42254",
+    "v2-B0-R.json": "9c9dd6d1228071d747682209ad436229c69cdde64094550c392a07cadae9e274",
+    "v2-B1-1.json": "bc815ef9c0a3b694bb3c2db9a7c800e4c44f12b436b885ee29bdc05f664e5e81",
+    "v2-B1-2.json": "8cdd886a331764d85a5e175630a4fc600857eb5ef6f41ae481a1e0c65ecd2625",
+    "v2-B1-3.json": "5c3034546477579fef36f1add109a8abb57a652d41c48c9ed8ce6b48f160de1a",
+    "v2-B1-R.json": "95cffeced178cefa851a1123bb9a15883d89755dfd0dd53428a91aa598cc1239",
+    "v2-B2-1.json": "d167e51b9c86433519d1379b92ecf7ec7840399ee6d0bf756f3152bd812c8374",
+    "v2-B2-2.json": "d435d830595170cac93278b8ed43256f91c623bb6ba470c28122c36be0652bae",
+    "v2-B2-3.json": "200868032fa3f8f9ba74069e265055e6ce96fd56a9ea201826ff6ba87780fc34",
+    "v2-B2-R.json": "b0cdd697c3994b5400b28aae26c333e23e999735f219253f563697377a3f4150",
+    "v2-B3-1.json": "c38c2457382ffad489f458df04db390e711f11e4f0735407e89b5e0b4f5f04d4",
+    "v2-B3-2.json": "5b72357598fb55422f06d13659043ba71dc5c1abe98c082150ab8ca81c6594c7",
+    "v2-B3-3.json": "817fd782fd05bd46e565b670a9cc1fc3037efb948f6111eeba6b65a675bc8c4a",
+    "v2-B3-R.json": "8697c80a52ef910c0245692c54f8dab55e7506f0eeec63153dcf4e6ebf91dfed",
+    "v2-C0-1.json": "4bd6f05dc7d023fa048a33f95b1afe2a58b0b7bdaa09612528a03f12c9738078",
+    "v2-C0-2.json": "3dc86b0284a2c60e400ab420645b1d282572fc8b8c211550ce1c3469b72c3c56",
+    "v2-C0-3.json": "f2f7921cfb357ea217ebb7d2ba2b586a8ace1539c355b06b7ae9d0c10d5c58cc",
+    "v2-C0-R.json": "edb2907caed4d89db83ca4179d731663ea84a5fb28a57f10544e2808076196d6",
+    "v2-C1-1.json": "ff6ccaa4372302792d43025943d94ac5df97bb4c069f6907d3bdfdc74e3bc34c",
+    "v2-C1-2.json": "95e16eda0f0f24948247f37790f08e7f93b33cf04acfe4c502c6c2cf4427d395",
+    "v2-C1-3.json": "41e6aa631a35210950b5becea9f1dc40131014cc217e7668dd93306adc0a739f",
+    "v2-C1-R.json": "7c2c97629a892d3c48d8cafab32ba82af1d66abea71fc31925995e68f3cf9236",
+    "v2-C2-1.json": "109d5fe829ce45f7fe768338b51060c680eebcef5a312ad3fdf469880a391245",
+    "v2-C2-2.json": "19d8eae3122f8869263237a2a0df351a630454e2dd56129d04ba7782cc3bb197",
+    "v2-C2-3.json": "67fdcc6b3ebdf199cfe255c6b16f014674c0346f7d7007d88a2f6677ac9b841a",
+    "v2-C2-R.json": "44bf6068f9fbe00ce20151772324af06d4404488a64d8bb78d9ea7ba117fab47",
+    "v2-C3-1.json": "d54e90b92fcc6a60a994764b6f6ee4c6ded57b45505a40934ade105cc7e3df66",
+    "v2-C3-2.json": "7592b917e2b1c65686a8f9e3e9c499f4cc93e9420f3ae77d951d13fa2aeba332",
+    "v2-C3-3.json": "6aaf2585e607e657100ca3d41b5c7bd0019387422ae8aa5a12338a32703b83a1",
+    "v2-C3-R.json": "465a1efe5c074fbb24e04e7b9ce3c0f2bd3ebead9c9c170d04907050c0bcc778",
+    "v2-D0-1.json": "3370a7f0d0f3d696f7a629dd6dca47558510617cf8b88d1be7ee5bedafd3bb72",
+    "v2-D0-2.json": "42951880434e617ecd6c49a2e53c673cc00bf182feba77c9ed420c9fef1fa1dd",
+    "v2-D0-3.json": "1cfad9b7c7c75936ae1c078bd777af2a14df149e4761498bfdfb70981acb44e9",
+    "v2-D0-R.json": "da5c87ca98e16ab79d79cb704c1749c6917780f8905efa0edd117ce05463c3b0",
+    "v2-D1-1.json": "7638be86f9edcee200ab78dd0d7d71308328f3ffbe03aac5f355787602a12a7e",
+    "v2-D1-2.json": "14d967f70612c1865740c3da1e3ebb02d0337dab282ee14918170540dd6d8713",
+    "v2-D1-3.json": "fc01fef06cc69a06d01020e0929e6b53d4da50c5fa78a15fc16434622a0bfa8d",
+    "v2-D1-R.json": "3d158bb656f63901cd2ee221b9fff47fb40068e69a57b78b36637478659b1800",
+    "v2-D2-1.json": "77473bdb15174c423750d7ae230bdfe4e436a29782a7f9ac8a0c34962770fc94",
+    "v2-D2-2.json": "b2ddb852aa179192d9b33b2e1a39676fdc394d0a8af91212b3305c29594461d7",
+    "v2-D2-3.json": "7b06100f7878d67b6df7eef7edc68586956108992256d602e3467971b4a33931",
+    "v2-D2-R.json": "defe93b3e5ed4898c57fcc73e586e2ddc1f14c810a900df35017165e7aaca46b",
+    "v2-D3-1.json": "6e4de217a3a2a1a1e16bad1e585383ae0e92cae8203724ca1abd20e0875eb7ce",
+    "v2-D3-2.json": "67086f3f443abc1ae2ed786bfd01bdc653f1b0cef83a33274e9925c4de19fa20",
+    "v2-D3-3.json": "4f5d6701137e3d761a81dfb07828ffb8b32ee96c327d7180c00775d91e7b141a",
+    "v2-D3-R.json": "cfc5f300d243bdb25fe6a95010f99f3fcd9aeb59dbe66e23b06fca8be2822d42",
+    "v2-Y0-1.json": "9e854fe38809002930eed924a957663cc1b996199fe911ab9f3adc0f6bf5c420",
+    "v2-Y0-2.json": "b3808719195e6c6e2bf79438b604880d28c8aecf5a28615b93e3bf8b80f1fe32",
+    "v2-Y0-3.json": "a519671e09691d7c64111983c69b2f673d3c682373f2580f5757bd9d79c5ad96",
+    "v2-Y0-R.json": "865284a586b3d88fea859cf944061b9b5c77f47915fe9b32afc75852878c6128"
+  },
+  "review": "b597aa735187774ce8353d30aeb20f0e75fdf6d51b157a157b7a9a25614511d9"
+}

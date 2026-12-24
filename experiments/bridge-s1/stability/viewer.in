@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>陈越的五场战斗 · 两款模型稳定性复盘</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f32;--paper:#f6f5ef;--line:#d6dfdb;--mut:#506760;--a:#135f51;--b:#2f5483;--red:#903d2d;--gold:#744719}
+body{background:var(--paper);margin:0;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif}
+main{max-width:1190px;margin:auto;padding:24px 23px 48px}
+h1,h2,h3,p{margin:0}h1{font:700 clamp(26px,3vw,37px)/1.45 "Songti SC",serif;letter-spacing:.04em}
+h2{font-size:21px}h3{font-size:17px}small,.mut{color:var(--mut);font-size:14px}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px}
+button,select{font:inherit;font-size:15px;cursor:pointer;color:inherit;background:white;border:1px solid #c7d4ce;border-radius:7px;padding:6px 12px;max-width:100%}
+button:hover,select:hover{border-color:var(--a);box-shadow:0 1px 5px #11242112}
+button:disabled{opacity:.48;cursor:auto}
+button[aria-pressed=true],.primary{background:#204f48;color:#fff;border-color:#204f48}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #cc853e;outline-offset:2px}
+.eyebrow{font-size:13px;letter-spacing:.1em;font-weight:650;color:var(--a)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin:13px 0}
+.card{border:1px solid var(--line);border-top:4px solid var(--color,var(--a));border-radius:11px;background:white;padding:14px 18px;min-width:0}
+.t4{--color:var(--a)}.v2{--color:var(--b)}
+.name{font-size:18px;font-weight:700;color:var(--color)}
+.count{font-size:25px;letter-spacing:-.02em;font-weight:700}
+.metric{background:#f4f6f3;border-radius:7px;padding:8px 12px;margin-top:9px;line-height:1.7;font-size:15px}
+#head{margin-bottom:12px}
+#mode,#rooms,#variation{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#rooms button{padding:8px 12px}
+#rooms small{color:inherit;margin-left:6px;font-size:13px}
+#scene{margin:19px 0 6px}
+#matrix{background:white;border-radius:10px;border:1px solid var(--line);overflow:hidden}
+.line{display:grid;grid-template-columns:1.1fr 1fr 1fr;align-items:center;gap:15px;border-bottom:1px solid var(--line);padding:9px 16px}
+.line:last-child{border-bottom:none}.line.active{background:#edf4ef}
+.line.head{font-size:14px;font-weight:bold;color:var(--mut);background:#fdfdfb}
+.which{display:block;padding:0;border:none;background:none;text-align:left;font-size:15px}
+.outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.15fr;gap:4px;min-width:0}
+.outcomes button{font-size:13px;line-height:1.35;padding:7px 0;white-space:nowrap;border-color:transparent}
+.outcomes button:last-child{margin-left:5px;border:1px dashed currentColor}.outcomes button.chosen{outline:2px solid var(--ink);outline-offset:1px}
+.ok{background:#d7ece2;color:#0c5444}.fail{background:#fae6e0;color:var(--red)}.timeout{background:#f6ecd9;color:var(--gold)}
+#detail{padding-top:15px}#current{margin-bottom:4px}#comparebar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.path{margin:9px 0;font-size:15px;overflow-wrap:anywhere}
+.result{padding:4px 9px;border-radius:5px;font-weight:600;font-size:14px}
+.sep{border-top:1px solid var(--line);margin:12px 0}
+.move{display:flex;gap:6px;align-items:center;margin:9px 0}.move button{padding:5px 9px}.move input{accent-color:var(--color);flex:1;min-width:30px}
+input{max-width:100%}.step{width:100%}
+.state{white-space:pre-line;margin:8px 0 12px}
+.option{display:flex;gap:9px;align-items:baseline;font-size:15px;padding:7px 10px;background:#f1f5f2;border-radius:6px;margin:5px 0}
+.pick{background:color-mix(in srgb,var(--color),white 89%);box-shadow:inset 4px 0 var(--color);font-weight:600}
+.after{margin-top:12px;padding:11px 12px;background:#faf2e5;border-radius:7px;color:#653f1f;font-size:15px}
+.events{font-size:14px;line-height:1.75;margin-top:10px}.events div{margin-top:4px}
+details{border-top:1px solid var(--line);padding-top:10px;margin-top:13px;font-size:15px}summary{cursor:pointer;color:var(--a);font-weight:650}
+details p{margin:8px 0}
+a{color:var(--a)}
+[hidden]{display:none!important}
+@media(max-width:780px){
+main{padding:14px 12px 32px}.grid{grid-template-columns:1fr}.card{padding:13px 12px}.line{grid-template-columns:1fr;gap:7px;padding:10px}
+.line.head{display:none}.outcomes{grid-template-columns:55px repeat(3,minmax(0,1fr)) 1.1fr;align-items:center}.outcomes::before{content:attr(data-tag);color:var(--color);font-size:13px;font-weight:bold}
+#rooms button{padding:6px 9px;font-size:14px}#comparebar select{width:100%}#comparebar{display:grid;grid-template-columns:1fr 1fr}#comparebar button{grid-column:span 2}
+}
+</style>
+<main>
+<header id="head"><div class="eyebrow" id="total"></div>
+<h1>换一场仗，陈越还能完成任务吗？</h1>
+<p>同一名战斗员，分别由两款模型控制。每次选择都会改变后面的战况。按原序重打三次，再把每次的选项倒过来打一局。</p></header>
+<h2>四场新战斗 · 只计原序</h2>
+<div class="grid" id="cards"></div>
+<div class="mut">每款模型面对 16 个开局。重复打同一个开局，不等于多了一个新任务。旧货场和倒序局在下方单列。</div>
+<div class="row" id="scene"><h2>看一场仗</h2><div class="row"><button id="example">看改令早到与晚到</button><button class="primary" id="moment">直接看第 1.9 秒的两种选择 ↓</button></div></div>
+<nav id="rooms"></nav>
+<p class="mut" id="goal"></p>
+<div id="matrix"></div>
+<p class="mut">同一行的前三格是三次原序，虚线格是倒序。点格子查看该局。截止表示观察到 90 秒仍未完成。</p>
+<section id="detail">
+<div class="row"><h2 id="current"></h2><div id="mode"><button id="models">两款模型对照</button><button id="order">同一模型换序</button><button id="conditions">同一模型换战况</button></div></div>
+<div id="comparebar"></div><p class="mut" id="explain"></p>
+<div class="grid" id="duo"><article id="col0"></article><article id="col1"></article></div>
+</section>
+<details><summary>如何解读这批实录</summary>
+<p>模型只拿到个人文字和本次可选行动。绿色或蓝色底纹表示实际选择，推理前没有提示。交火记录和结局是事后信息。不同分支的第几步没有必然对应关系。</p>
+<p>每次按最高分选一个动作，按单次实测耗时向上取整到 0.1 秒推进模拟。其他人按场景规则行动，使用冻结的 Godot 规则结算同时开火、命中、负伤和阵亡。因受伤或改令被打断时，原选择可能没有执行完。第一次和倒序对照还可能受到耗时差异影响。</p>
+<p>这是独立模拟加本地真实模型选择，不能代表正式游戏的胜率、并发或调度。原序重跑既可能一直做对，也可能一直失败。要同时看完成数和每次经历。</p></details>
+</main><script>
+const db=@@DATA@@;
+const $=id=>document.getElementById(id),keys=['t4','v2'],seq=['1','2','3','R'],cases=Object.keys(db.cases);
+const goals={A:'取回蓝皮名册，亲手交给前院接应员。拿到名册还只完成了一半。',B:'突入车间，在没有守兵争夺时控制黄线三秒。',C:'把电池交给最后一道命令指定的电台员。改令早到时在去岔路口途中，晚到时可能已经选了一个方向。',D:'守住街口或墙角，等电台员通过拱门，自己再撤到集合点。',Y:'上次的货场。陈越要开门让头车整辆通过。只有原开局，单列供对照。'};
+let c='C0',key='t4',rep='1',mode='models',other='C1';
+const levels=()=>cases.filter(t=>t[0]===c[0]);
+const outcome=g=>g.win?'完成':g.end.includes('截止')?'截止':g.end==='陈越阵亡'?'阵亡':g.end==='提前离岗'?'早撤':'失守';
+const tone=g=>g.win?'ok':g.end.includes('截止')?'timeout':'fail';
+const rn=n=>n==='R'?'倒序':'原序 '+n;
+function options(vals,selected,titles){return vals.map((v,i)=>'<option value="'+v+'" '+(selected===v?'selected':'')+'>'+titles[i]+'</option>').join('')}
+$('total').textContent='战斗员复盘　/　'+db.total+' 局　/　'+db.choices+' 次真实选择';
+for(const k of keys){
+ const s=db.stats[k].new;
+ $('cards').insertAdjacentHTML('beforeend','<article class="card '+k+'"><div class="row"><div class="name">'+db.names[k]+'</div><div class="count">'+s.wins+' / '+s.played+' 局完成</div></div><div class="metric">16 个开局中，<b>'+s.all_win+' 个三局全成</b>，'+s.mixed+' 个有成有败，'+s.none+' 个全未成。<br>三次动作顺序完全一样的有 '+s.same_path+' 个开局。</div><p class="mut">每次判断中位数 '+s.median_ms+' 毫秒。倒序后与第一局成败不同的有 '+s.flipped.length+' 个开局。</p></article>')
+}
+function change(x){c=x;mode='models';rep='1';other=levels().find(n=>n!==c)||c;draw()}
+function board(){
+ $('rooms').replaceChildren();
+ for(const s of Object.keys(db.titles)){
+  let b=document.createElement('button');b.setAttribute('aria-pressed',c[0]===s);
+  b.innerHTML=db.titles[s]+'<small>'+keys.map(k=>db.stats[k][s].wins+'/'+db.stats[k][s].played).join(' · ')+'</small>';
+  b.onclick=()=>change(s+'0');$('rooms').append(b)
+ }
+ $('goal').textContent=goals[c[0]]+' 上方数字依次为 T-Decision 和 Strands 的原序完成数。';
+ $('matrix').innerHTML='<div class="line head"><span>开局条件</span><span>T-Decision-1 4B</span><span>Strands E2B v2</span></div>';
+ for(const x of levels()){
+  let row=document.createElement('div');row.className='line'+(x===c?' active':'');
+  const label=document.createElement('button');label.className='which';label.textContent=db.cases[x];label.onclick=()=>change(x);row.append(label);
+  for(const k of keys){
+   const div=document.createElement('div');div.className='outcomes '+k;div.dataset.tag=k==='t4'?'T 4B':'E2B';
+   for(const j of seq){
+    const g=db.games[x][k][j],b=document.createElement('button');
+    b.className=tone(g)+(c===x&&rep===j&&(key===k||mode==='models')?' chosen':'');
+    b.textContent=outcome(g);b.title=db.names[k]+' · '+rn(j)+' · '+g.end+' · '+g.seconds+' 秒';
+    b.onclick=()=>{key=k;c=x;rep=j;mode='models';other=levels().find(v=>v!==x)||x;draw();$('detail').scrollIntoView()};div.append(b)
+   }
+   row.append(div)
+  }
+  $('matrix').append(row)
+ }
+}
+function column(id,k,scenario,j){
+ const col=$('col'+id),game=db.games[scenario][k][j],ds=game.rounds;
+ col.className='card '+k;
+ col.innerHTML='<div class="row"><span class="name">'+db.names[k]+'</span><span class="result '+tone(game)+'">'+game.end+' · '+game.seconds+' 秒</span></div>'+
+ '<small>'+db.cases[scenario]+'　·　'+rn(j)+'　·　'+ds.length+' 次选择</small><p class="path">'+game.path+'</p>'+
+ '<div class="metric">最后在'+game.place+'，陈越'+game.body+'。'+game.objective+'。<br>阵亡人员　'+(game.dead.join('、')||'无')+'</div>'+
+ '<div class="move"><button class="prev">上一步</button><input aria-label="本局选择" type="range" min="0" value="0" max="'+(ds.length-1)+'"><button class="next">下一步</button></div>'+
+ '<select class="step" aria-label="查看任意一次选择">'+options(ds.map((_,n)=>String(n)),'0',ds.map((d,n)=>(n+1)+'　'+d.begin+' 秒 · '+d.action))+'</select><div class="focus"></div>'+
+ '<details><summary>这局的交火与任务记录</summary>'+ds.flatMap(d=>d.events).map(([t,msg])=>'<p>'+t/10+' 秒　'+msg+'</p>').join('')+'</details>';
+ const find=s=>col.querySelector(s);
+ let n=0;
+ function focus(i){
+  n=i;const d=ds[n];find('input').value=i;find('select').value=i;
+  find('.prev').disabled=i===0;find('.next').disabled=i===ds.length-1;
+  find('.focus').innerHTML='<div class="sep"></div><div class="eyebrow">第 '+(i+1)+' 次 · 陈越本人看到的内容</div>'+
+  '<p class="state">'+d.state+'</p><b>我现在做什么？</b>'+
+  d.menu.map((s,x)=>'<div class="option '+(x===d.chosen?'pick':'')+'"><b>'+'ABCDEFG'[x]+'</b><span>'+s+'</span></div>').join('')+
+  '<div class="after"><b>'+d.status+'　·　'+d.begin+' 至 '+d.end+' 秒</b><br>'+d.feedback+'<br>这次判断用时 '+d.ms+' 毫秒</div>'+
+  '<div class="events"><b>同时发生的战况 · 仅供复盘</b>'+
+  (d.events.map(([t,m])=>'<div>'+t/10+' 秒　'+m+'</div>').join('')||'<div>这段时间没有新命中或任务事件。</div>')+'</div>'
+ }
+ find('.prev').onclick=()=>focus(n-1);find('.next').onclick=()=>focus(n+1);find('input').oninput=e=>focus(+e.target.value);find('select').onchange=e=>focus(+e.target.value);focus(0)
+}
+function draw(){
+ board();
+ $('current').textContent=db.titles[c[0]]+' · '+db.cases[c];
+ for(const v of ['models','order','conditions']){$(v).setAttribute('aria-pressed',v===mode);$(v).onclick=()=>{mode=v;if(rep==='R'&&mode!=='models')rep='1';draw()}}
+ $('conditions').disabled=c==='Y0';
+ const bar=$('comparebar');bar.replaceChildren();
+ function add(vals,current,labels,handler,caption){
+  const select=document.createElement('select');select.innerHTML=options(vals,current,labels);select.setAttribute('aria-label',caption);
+  select.onchange=e=>{handler(e.target.value);draw()};bar.append(select)
+ }
+ if(mode!=='models')add(keys,key,keys.map(k=>db.names[k]),x=>key=x,'模型');
+ if(mode!=='order')add(seq,rep,seq.map(rn),x=>rep=x,'第几局');
+ if(mode==='conditions')add(levels(),other,levels().map(x=>db.cases[x]),x=>other=x,'对照开局');
+ $('explain').textContent=mode==='order'?'左侧为第一次原序，右侧将每次菜单倒序。两局都独立推进。':'可分别拖动两局的进度条。两边只要走出了不同的路，同一步就可能面对不同的战况。';
+ column(0,mode==='models'?'t4':key,c,mode==='order'?'1':rep);
+ column(1,mode==='models'?'v2':key,mode==='conditions'?other:c,mode==='order'?'R':rep)
+}
+$('example').onclick=()=>{c='C0';other='C1';key='t4';mode='conditions';rep='1';draw();$('detail').scrollIntoView()};
+$('moment').onclick=()=>{change('C0');for(let i=0;i<2;i++)$('col'+i).querySelector('.next').click();$('detail').scrollIntoView()};
+draw();
+</script></html>
