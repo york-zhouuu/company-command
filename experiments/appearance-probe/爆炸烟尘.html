@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07 号墙 · 爆炸与动态烟尘</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11191f;color:#eef2f1;font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;--sun:#ffc782;--mint:#a4d4c7;--dim:#aec0c8;--rule:#34414b}main{width:min(95%,1840px);margin:24px auto 60px}header,.bar,.tools,.segment,figcaption{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(26px,2.35vw,39px);font-weight:620;letter-spacing:.04em;line-height:1.25}h1 span{font-weight:400;color:var(--sun);margin-right:16px}h2{font-size:22px;font-weight:550}
+header{border-bottom:1px solid var(--rule);padding-bottom:18px}header p{margin:7px 0 0}p,small{color:var(--dim)}small{font-size:13px}a{color:var(--mint);text-underline-offset:4px}button,select{border:1px solid #475660;background:#1b2831;color:inherit;padding:7px 14px;border-radius:5px;font:inherit;cursor:pointer}button:hover,select:hover{background:#33444f}button.on,#play{color:#142129;font-weight:600;background:var(--sun);border-color:var(--sun)}button:focus-visible{outline:2px solid white;outline-offset:2px}.bar{margin:20px 0 10px}.segment,.tools{justify-content:flex-start;gap:7px}#panels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 auto}#panels.dual{grid-template-columns:repeat(2,1fr)}#panels.single{grid-template-columns:1fr;max-width:min(1180px,103vh)}figure{background:#20303a;border-radius:5px;overflow:hidden}figcaption{font-size:17px;padding:9px 14px}figcaption strong{font-weight:530}canvas{display:block;width:100%;aspect-ratio:1280/820;background:#20282e;cursor:zoom-in}#panels.single canvas{cursor:zoom-out}
+video{position:absolute;width:1px;height:1px;left:0;opacity:.01;pointer-events:none}#rail{margin-top:14px;background:#1c2a33;padding:13px;border-radius:5px}.scrub{display:flex;gap:15px;align-items:center}.scrub input{min-width:90px;flex:1;accent-color:var(--sun);cursor:ew-resize}output{font:15px ui-monospace,monospace;color:var(--sun)}.keys{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.keys button{padding:5px 10px;font-size:13px}#active{min-width:118px;color:var(--mint)}.keys button span{font-size:12px;opacity:.8;margin-right:8px;font-variant-numeric:tabular-nums}
+section{padding-top:22px;margin-top:24px;border-top:1px solid var(--rule)}.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:19px 0}.nums>div{border-left:3px solid #658475;padding:0 14px}.nums b{display:block;font:550 clamp(21px,2vw,33px)/1.4 ui-sans-serif,sans-serif;color:var(--mint);font-variant-numeric:tabular-nums}.split{display:grid;grid-template-columns:1fr 1fr;gap:27px}.split>*{min-width:0}.flow{overflow:auto}
+table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:14px;margin:10px 0;font-variant-numeric:tabular-nums}td,th{padding:8px 10px;text-align:right;border-bottom:1px solid var(--rule)}th{font-weight:500;color:var(--dim)}td:first-child,th:first-child{text-align:left}tr.em{background:#273842;color:var(--sun)}section p{margin:10px 0}.split img{width:100%;display:block;border-radius:4px}.samples{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}#how{margin-top:12px}#how b{color:var(--sun)}.samples img{width:100%;border-radius:4px}details{margin-top:12px}summary{color:var(--mint);cursor:pointer}footer{margin-top:24px;display:flex;gap:22px;flex-wrap:wrap}
+@media(max-width:940px){.split{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}figcaption small{display:none}figcaption{font-size:14px;padding:6px 9px}.scrub{flex-wrap:wrap}.scrub input{order:5;min-width:100%}.keys button{font-size:12px;padding:5px}.samples{grid-template-columns:repeat(3,1fr)}button,select{font-size:13px;padding:6px 9px}}
+@media(max-width:630px){#panels,#panels.dual{grid-template-columns:1fr}.scrub{gap:8px}main{width:94%}header p{font-size:13px}.nums b{font-size:20px}.nums>div{padding:0 8px}.bar,.tools{gap:7px}#active{display:none}.keys button span{display:none}}
+</style></head>
+<body><main>
+<header><div><h1><span>07</span>爆炸与动态烟尘</h1><p>同一面砖墙，连续四发，间隔 0.32 秒。每帧对应同一时刻的破口、光照和飞散碎石。</p></div><a href="views/blast/compare.mp4">原速与慢放合辑 ↗</a></header>
+<div class="bar"><div class="segment" id="views"></div><div class="segment" id="modes"></div></div>
+<video muted playsinline preload="auto" id="video"></video>
+<div id="panels"></div>
+<div id="rail"><div class="scrub"><button id="play">播放</button><button id="restart">重播</button><select id="rate" aria-label="回放速度"><option value="1">原速</option><option value=".5">0.5 倍</option><option value=".25">0.25 倍</option></select><input type="range" id="seek" min="0" max="259" step="1" value="36" aria-label="回放进度"><output id="readout">0.72 / 5.20 s</output><span id="active"></span></div><div class="keys" id="keys"></div></div>
+<p id="how">点击画面可单独放大，再点一次返回。空格播放或暂停，左右方向键逐帧看。<b>白模</b>保留几何和碎石，关闭烟火。两组体积烟共用运动、光照和 42 步采样。</p>
+<section><h2>正常视角能看到什么</h2>
+<div id="nums" class="nums"></div>
+<div class="split"><div>
+<p>首发后 0.08 秒，模型辅助的爆焰有更明显的放射状边缘。多发重叠后，最大的变化是烟团轮廓和厚度。拉近更容易看出颗粒和卷动，正常视角下区别集中在墙边一小片区域。</p>
+<div class="flow" id="diff"></div>
+<small>对比同一帧的纯引擎与模型辅助，任一 RGB 通道至少相差 16 的像素占全屏比例。使用原始无损截帧。该数值不代表画质提升百分比。</small></div>
+<div><p>末发后多久能重新看清洞口？用墙体实际占用格投影出贯穿区域，统计其中 90% 的像素何时持续接近烟散后的参考帧。表中从第四次命中开始计时。</p>
+<div class="flow" id="holes"></div><small>以 4.64 秒为参考，各通道差值不超过 16。原始逐帧录制以 0.02 秒为步长。这里只测视觉遮挡，不涉及玩家反应时间或游戏射线判定。旧版粒子寿命更短。</small></div></div>
+</section>
+<section><h2>本机性能</h2><p id="about"></p><div class="flow" id="perf"></div>
+<p>左侧是正常游戏节奏下三轮限帧计时。右侧是四团烟重叠时，按固定动画进度连续绘制 40 帧，计入一次同步回读，取 8 批每帧均值的中位数。测的是整幅场景更新与绘制，不能当成单独的 GPU 时间。</p>
+<details><summary>查看六张本地生成素材和渲染分工</summary><div class="samples" id="samples"></div><p id="cost"></p><p>模型素材提供烟尘密度和爆焰亮度的参考。引擎在三维空间中融合不同方向的采样，用相同的湍流、上浮、风偏和深度裁切进行体积渲染。不同素材会改变覆盖面积和亮度。交火期间不需要运行生成模型。</p></details></section>
+<section><div class="split"><div><h2>同一组落点，换一次命令</h2><p>蓝方要守住黄线 18 秒，红方从左翼突破。四发都按同样顺序打进砖面。第一发打通中线，交火沿用 07 号墙的步枪规则。</p><div id="combat" class="flow"></div>
+<p>固定原位警戒时，三组及旧版的射击与伤亡记录一致。陈于 6.2 秒击毙敌丁，随后在 7.9 秒被敌丙击毙。烟尘只影响显示。再次向旧洞中心发射，弹丸穿过，没有新增烟团。</p>
+<a href="views/blast/scenes.json">查看逐炮与交火记录</a></div><a href="views/blast/fight.png"><img src="views/blast/fight.png" alt="原位警戒时的守墙交火"></a></div></section>
+<footer><a href="爆炸烟尘说明.md">操作和复测说明</a><a href="views/blast/timing.json">计时原始记录</a><a href="views/blast/batches.json">重叠绘制实测</a><a href="wall/data/blast/bank.json">模型及种子</a></footer>
+</main>
+<script src="views/blast/report.js"></script>
+<script>
+const $=id=>document.getElementById(id),v=$('video'),d=window.blast;
+const labels=['白模','纯引擎','模型辅助','原版粒子'],notes=['破口与碎石','程序体积烟','本地 4B 素材','上一轮 07 号墙'];
+let angle=0,mode=0,large=-1,frame=36,pending=false,waitAt=36;
+function buttons(id,a,n,fn){$(id).replaceChildren();a.forEach((label,i)=>{const b=document.createElement('button');b.innerHTML=label;b.className=n===i?'on':'';b.onclick=()=>fn(i);$(id).append(b)})}
+function draw(){
+ if(v.readyState<2||pending)return;
+ frame=Math.min(259,Math.floor(v.currentTime*50+.001))
+ document.querySelectorAll('canvas').forEach(c=>{const n=Number(c.dataset.n);c.getContext('2d',{alpha:false}).drawImage(v,(n%2)*1280,Math.floor(n/2)*820,1280,820,0,0,1280,820)})
+ $('seek').value=frame;$('readout').textContent=(frame/50).toFixed(2)+' / 5.20 s'
+ $('active').textContent=frame<12?'待发射':frame<32?'飞行中':frame<100?'已命中 '+Math.min(4,1+Math.floor((frame-32)/16))+' 发':frame<218?'扩散与消散':'烟散后'
+}
+function rebuild(){
+ buttons('views',['正常视角 · 34 米','近景 · 12 米'],angle,i=>{if(i===angle)return;angle=i;setvideo()})
+ buttons('modes',['三组对照','只看烟火两组','加入旧版粒子'],mode,i=>{mode=i;large=-1;rebuild()})
+ let group=large>=0?[large]:[[0,1,2],[1,2],[0,3,1,2]][mode]
+ $('panels').className=group.length===3?'':group.length===1?'single':'dual'
+ $('panels').replaceChildren()
+ group.forEach(i=>{const f=document.createElement('figure');f.innerHTML='<figcaption><strong>'+labels[i]+'</strong><small>'+notes[i]+'</small></figcaption><canvas width="1280" height="820" data-n="'+i+'"></canvas>';f.onclick=()=>{large=large<0?i:-1;rebuild()};$('panels').append(f)})
+ draw()
+}
+function jump(n){v.pause();frame=Math.max(0,Math.min(n,259));v.currentTime=(frame+.1)/50}
+function setvideo(){v.pause();pending=true;waitAt=frame;v.src='views/blast/cam'+angle+'.mp4';v.load();rebuild()}
+v.onloadedmetadata=()=>{v.playbackRate=Number($('rate').value);v.currentTime=(waitAt+.1)/50}
+v.onseeked=()=>{pending=false;draw()}
+v.onerror=()=>{$('how').textContent='浏览器未能解码本机回放，可直接打开右上方的 MP4 合辑。'}
+function update(){draw();if(!v.paused&&!v.ended)requestAnimationFrame(update)}
+v.onplay=()=>{$('play').textContent='暂停';update()};v.onpause=()=>{$('play').textContent='播放';draw()}
+$('play').onclick=()=>{if(v.paused){if(v.ended||frame===259)v.currentTime=0;v.play()}else v.pause()}
+$('restart').onclick=()=>{v.currentTime=0;v.play()}
+$('rate').onchange=()=>{v.playbackRate=Number($('rate').value)}
+$('seek').oninput=e=>jump(Number(e.target.value))
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(['ArrowRight','ArrowLeft'].includes(e.code)){e.preventDefault();jump(frame+(e.code==='ArrowLeft'?-1:1))}})
+const keys=[0,36,52,68,83,104,134,174,232]
+buttons('keys',['开火前','第一发','第二发','第三发','第四发','烟团重叠','扩散','消散','核对破口'].map((s,i)=>'<span>'+(keys[i]/50).toFixed(2)+'</span>'+s),-1,i=>jump(keys[i]))
+setvideo()
+function table(id,h,rows){$(id).innerHTML='<table><thead><tr>'+h.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(a=>'<tr class="'+(a[0]==='模型辅助'?'em':'')+'">'+a.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+$('nums').innerHTML=[['34 米 · 四团烟重叠','+'+(d.batch[34][2].median-d.batch[34][1].median).toFixed(2)+' ms / 帧'],['12 米 · 四团烟重叠','+'+(d.batch[12][2].median-d.batch[12][1].median).toFixed(2)+' ms / 帧'],['模型辅助 · 平均帧率',d.time['34_60_2'].fps.toFixed(1)+' FPS'],['34 米 · 洞口画面恢复慢了',(d.views[0].curves[1].seconds-d.views[0].curves[0].seconds).toFixed(2)+' 秒']].map(([s,x])=>'<div><small>'+s+'</small><b>'+x+'</b></div>').join('')
+table('diff',['画面差异','34 米','12 米'],[1,5,6,9].map(i=>[d.views[0].differences[i].t.toFixed(2)+' 秒',...d.views.map(c=>c.differences[i].pct.toFixed(2)+'%')]))
+table('holes',['恢复时间','34 米','12 米'],[0,1,2].map(n=>[labels[n+1],...d.views.map(c=>c.curves[n].seconds.toFixed(2)+' 秒')]))
+$('about').textContent=d.device+'　·　Godot 4.7.2　·　Metal　·　1280 × 820　·　4× MSAA　·　离屏计时，单墙演练'
+table('perf',['方案','平均 FPS','P99 帧时间','最慢一帧','重叠 34 米','重叠 12 米'],[0,3,1,2].map(i=>{const f=d.time['34_60_'+i];return[labels[i],f.fps.toFixed(1),f.p99+' ms',f.worst+' ms',...([34,12].map(w=>d.batch[w][i].median.toFixed(2)+' ms'))]}))
+$('samples').innerHTML=Array.from({length:6},(_,i)=>'<a href="wall/data/blast/vol'+i+'.png"><img src="wall/data/blast/vol'+i+'.png" alt="第 '+(i+1)+' 张体积素材"></a>').join('')
+$('cost').textContent='本地 FLUX.2 Klein 4B，4 位量化。六张素材共生成 '+(d.materials/1000).toFixed(2)+' 秒，MLX 峰值 '+(d.mlx/2**30).toFixed(2)+' GiB。游戏加载六张图约 '+d.load_ms.toFixed(1)+' 毫秒，含多级纹理约 '+(d.memory/2**20).toFixed(1)+' MiB。'
+table('combat',['预备队','我方阵亡','敌方阵亡','结果'],d.battles.map((b,n)=>[n?'增援左翼':'原位警戒',...b.deaths,b.result]))
+</script></body></html>

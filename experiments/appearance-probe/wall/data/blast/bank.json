@@ -1,0 +1,64 @@
+{
+  "id": "Runpod/FLUX.2-klein-4B-mflux-4bit",
+  "revision": "7ee1b3aa8178a1240050490072196a57da2bf2a9",
+  "device": "Apple M5 Pro",
+  "bits": 4,
+  "load_ms": 1455.3,
+  "assets": [
+    {
+      "name": "vol0.png",
+      "seed": 78014,
+      "steps": 4,
+      "prompt": "A single small isolated burst of fine dry concrete powder frozen in midair. Dense cauliflower shaped turbulent billows of pale gray dust dispersing into intricate fractal wisps. Lateral expansion. Front lit, detailed high contrast white volumetric density on a pure black empty void. High-speed studio photograph of practical special effects. Centered, roughly spherical with generous black around it on all sides. No ground, no words.",
+      "ms": 2676.67,
+      "peak": 5729116950,
+      "sha256": "6aa054a06fdb394d03132e8b3a612ed145460ea17115eabb2bab0601ef448d0a"
+    },
+    {
+      "name": "vol1.png",
+      "seed": 78141,
+      "steps": 4,
+      "prompt": "A photorealistic compact cluster of many overlapping rolling silver gray smoke billows, very thick in the center, peeling off in small curls at the edges, isolated on a pure black background. Pale grey powder with dramatic bright top left illumination and deep shaded crevices, volumetric, intricate flow, single centered floating cloud, photographic VFX element in free space. Black margins. No floor or text.",
+      "ms": 2626.51,
+      "peak": 5729110938,
+      "sha256": "c40626f3b356d89e66f558fadb1ec55eab8fe42f01cbf7e9e4560da228ecb5cb"
+    },
+    {
+      "name": "vol2.png",
+      "seed": 78268,
+      "steps": 4,
+      "prompt": "High speed VFX photograph of one turbulent round puff of fluffy light grey chalk dust ejected radially in all directions in mid-air, cloud-like vortices trailing into fine wispy dust. Well lit from upper left, dense bright center. Isolated with black margins against pitch black, no horizon, no objects, no text.",
+      "ms": 2574.65,
+      "peak": 5729123262,
+      "sha256": "e11fd437fe95a593b0618a7647a84a501106fc8d821f8b706a31db1a3bf1c552"
+    },
+    {
+      "name": "vol3.png",
+      "seed": 78395,
+      "steps": 4,
+      "prompt": "A studio photograph of a dense free floating light grey mortar dust explosion on black. A compact, multi-lobed cloud of powder breaking into small vortices. Crisp intricate turbulent texture, fully contained inside the frame, lit from above. No ground, no objects, no writing.",
+      "ms": 2579.1,
+      "peak": 5729117154,
+      "sha256": "a73a37683e3586c64557e098eaea5451f0e8c17ab857b9de33f7048b1ba98085"
+    },
+    {
+      "name": "vol4.png",
+      "seed": 78522,
+      "steps": 4,
+      "prompt": "Photographic VFX element, an isolated spherical burst of luminous amber flame and orange fire whorls rolling through dark soot in mid-air. Incandescent yellow-white hot core, ragged edges, compact, roughly circular, high speed photograph on completely black background with wide black margins, no ground or objects, no text.",
+      "ms": 2605.61,
+      "peak": 5729123334,
+      "sha256": "0092cefd12b5ea8775d4083e4fd6ef58d99f4505002b6286c28a27a3060af1bd"
+    },
+    {
+      "name": "vol5.png",
+      "seed": 78649,
+      "steps": 4,
+      "prompt": "High speed practical effects photography, one compact burst of burning gases in midair, bright yellow white incandescent center enshrouded by intensely glowing gold orange turbulent flames and black smoke. Short fiery fingers radiate out. Isolated and centered with pure black margins on every side, no ground, no typography.",
+      "ms": 2567.11,
+      "peak": 5729111082,
+      "sha256": "2b2f61e5afe8e3b3d44a66902865d35a62bcedcc60940d3cc78787085ad3544c"
+    }
+  ],
+  "elapsed_ms": 17131.26
+}

@@ -1,0 +1,106 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>临街 12 号 · 卡车撞店</title>
+<style>
+*{box-sizing:border-box}body{background:#0e161d;color:#e6eceb;font:16px/1.7 system-ui,"PingFang SC",sans-serif;margin:0}
+main{width:min(1380px,95%);margin:22px auto 80px}header,.bar,.row,.tabs{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,40px);letter-spacing:.035em}h2{font-size:24px;margin-bottom:8px}
+h3{font-size:18px;margin:22px 0 8px}p,small{color:#afc1c9}b,strong,a{color:#f5ce96}a{text-underline-offset:4px}
+.tag{color:#97cebc;letter-spacing:.09em;font-size:13px}.bar{margin:15px 0 10px}.tabs{justify-content:flex-start;gap:5px}
+button{color:#d6e6ed;background:#192833;font:inherit;padding:7px 14px;border:1px solid #34505e;border-radius:5px;cursor:pointer}
+button:hover{border-color:#efd39e}button[aria-pressed=true]{color:#131d24;background:#f1cc97}
+video{display:block;width:100%;max-height:76vh;background:#081016;aspect-ratio:10/7;object-fit:contain}
+section{margin-top:36px;border-top:1px solid #314452;padding-top:24px}
+.tools{display:grid;grid-template-columns:1fr minmax(230px,25%);gap:18px}aside{padding:18px;background:#15232d;font-size:15px}
+aside button{width:100%;display:flex;justify-content:space-between;margin:6px 0}aside p{margin:13px 0}aside h3:first-child{margin-top:0}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+figure{margin:0;min-width:0}img{width:100%;display:block;height:auto}figcaption{padding:6px 0 10px;color:#c8d9dd}
+summary{cursor:pointer;color:#a5d6cc}details{background:#15232d;padding:12px 16px;margin:14px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bdd1d7}
+table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #314552;padding:9px}th{color:#9bcec0}#intro{margin-top:4px}.wide{overflow:auto}td,th{white-space:nowrap}
+@media(max-width:830px){.tools{display:block}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}aside{margin-top:10px}.bar{font-size:14px}button{padding:5px 10px}main{width:94%}}
+@media(max-width:510px){.tiles{grid-template-columns:1fr}body{font-size:15px}}
+</style></head><body><main>
+<header><div><div class="tag">临街 12 号　 /　 历史录像　 /　 局内视觉生成已终止</div><h1>卡车撞店，楼板压落</h1></div><div>Apple M5 Pro　·　FLUX.2 Klein 4B　·　4 bit</div></header>
+<p id="intro">同一辆车、同一栋楼、34 米视宽。先看右下角什么时候变化，再对照左下角的货物和右上角的车头位置。</p>
+<div class="bar"><div class="tabs" id="scenarios"><button data-v="grain">粮店</button><button data-v="wood">木工作坊</button><button data-v="rush">连续变化</button></div><a id="source" href="views/impact/compare.mp4">单独打开原速录像 ↗</a></div>
+<div class="tools">
+<video id="clip" controls playsinline muted preload="auto" poster="views/impact/grain-2.png"></video>
+<aside><h3>同一时刻的四幅画面</h3><p>A　几何白模<br>B　基础画面，模型取图来源<br>C　引擎另做货物与细碎残片<br>D　B 的现场画面交给本机模型</p>
+<h3>跳到现场</h3><div id="moments"></div><p id="note"></p>
+<div id="stills"></div>
+<p><small>录像保留等待时间。右下角在推理期间显示基础画面。画面更新按 Godot 绘制计时，不含显示器延迟。</small></p></aside>
+</div>
+<section><div class="row"><h2>模型究竟画出了什么</h2><div class="tabs" id="stages"><button data-s="1">撞入店面</button><button data-s="2">楼板压落</button></div></div>
+<p>以下是生成前后的原图。两种店铺在同一阶段的输入图逐字节相同。上排只变更店铺用途，下排给出具体货物。点击原图可放大。</p>
+<div class="tiles" id="tiles"></div><p id="reading"></p>
+<details><summary>查看各次推理用到的完整提示词和输入文件</summary><div id="prompts"></div></details>
+</section>
+<section><h2>上一张画面会帮助模型，还是妨碍它？</h2>
+<p>同一粮店、同一坍塌帧，明确货物。第一张是输入，后两张对比是否提供同一局撞店时的上一次输出。</p><div class="tiles" id="memory"></div>
+<p>只给当前图，压在驾驶室上的楼板保留得更好。加上前图，粮袋位置更连贯，但旧遮阳篷和驾驶室重新露出。请以当前白模为判据。</p>
+<details><summary>最早的大范围尝试与快速坍塌的过期画面</summary><div class="tiles" id="fails"></div><p>最早的 512 × 448 尝试改变了颜色，还给完整的屋顶添了洞。快速坍塌试验用不同的撞点，第一张返回时已过期，只归档、不展示在游戏画面中。</p></details>
+</section>
+<section><h2>取图、推理和实际绘制</h2>
+<p>下表为本次记录的各次返回。点击场次查看时间戳、输入哈希、提示词和全部帧间隔。</p>
+<div class="wide"><table><thead><tr><th>场次</th><th>阶段</th><th>取图 / 秒</th><th>推理耗时</th><th>取图到绘制</th><th>事件到绘制</th><th>首次绘制时刻</th></tr></thead><tbody id="times"></tbody></table></div>
+<h3>关闭录屏，比较同一四格场景</h3>
+<div class="wide"><table><thead><tr><th>三轮中位数</th><th>全程 FPS</th><th>推理时段 FPS</th><th>P95 帧耗时</th><th>P99 帧耗时</th><th>超过 33.3 ms</th></tr></thead><tbody id="bench"></tbody></table></div>
+<p>三个 960 × 576 的三维视口加一个复用 B 的合成视图，限 60 帧。推理时段按第一轮开模型的两段取图至绘制时间统一切分。只有局部画面变化后才调用模型，窗口外不持续生成。没有测整款游戏的负载。</p>
+<p style="margin-top:16px"><a href="views/impact/summary.json">全部数据</a>　 <a href="07号墙渲染分工.md#卡车撞店">撞店结论与方案取舍</a>　 <a href="views/impact/rush.json">快速坍塌记录</a></p></section>
+</main><script src="views/impact/data.js"></script><script>
+const id=k=>document.getElementById(k), v=id('clip'), dir='views/impact/', {metrics,summary:s}=window.impactData
+const num=t=>t.toFixed(2), ms=t=>num(t/1000)+' 秒', raw=(k,n)=>dir+k+'-'+n+'.png'
+function tile(k,n,what,title){
+ let f=raw(k,n+'-'+what)
+ return '<figure><a target="_blank" href="'+f+'"><img loading="lazy" src="'+f+'" alt="'+title+'"></a><figcaption>'+title+'</figcaption></figure>'
+}
+function setButtons(key,attribute,value){for(const b of id(key).children)b.setAttribute('aria-pressed',b.dataset[attribute]==value)}
+let serial=0
+function select(k,play=false){
+ const a=s[k],rush=k==='rush',start=k==='wood'?Math.ceil(s.grain.timingsLast*24)/24:0
+ const url=dir+(rush?'rush':'compare')+'.mp4'
+ const token=++serial
+ setButtons('scenarios','v',k)
+ function seek(t,go=false){if(token!==serial)return;v.currentTime=t+start;if(go)v.play().catch(()=>{});else v.pause()}
+ if(v.getAttribute('src')!==url||v.readyState<1){
+   v.src=url;v.onloadedmetadata=()=>seek(0,play)
+ }else seek(0,play)
+ id('source').href=url
+ id('note').textContent=rush?'撞击后 1.10 秒即开始坍塌。首张被丢弃，后续图还要等上一张算完。':k==='wood'?'留意路面上的木板和椅子。楼板落下后，前图里的遮阳篷又回来了。':'注意粮食在车身两侧的分布。模型拿到了货物品类，摆放细节由模型补画。'
+ let entries=[['从头播放',0],['撞店',1.2]]
+ for(const c of a.calls){
+  if(c.stage===2)entries.push(['二楼压落',a.events[2].t])
+  if(c.drawn)entries.push(['模型第 '+c.id+' 张',c.drawn])
+ }
+ entries.sort((a,b)=>a[1]-b[1])
+ id('moments').replaceChildren()
+ for(const [tag,t] of entries){
+   const btn=document.createElement('button');btn.innerHTML=tag+' <b>'+num(t)+' s</b>'
+   btn.onclick=()=>seek(t===0?0:t+.14,t===0)
+   id('moments').append(btn)
+ }
+ id('stills').innerHTML=a.calls.filter(c=>c.drawn).map(c=>'<a href="'+raw(k,c.id)+'">第 '+c.id+' 张全景 ↗</a>').join('　')
+}
+for(const b of id('scenarios').children)b.onclick=()=>select(b.dataset.v,true)
+for(const b of id('stages').children)b.onclick=()=>stage(b.dataset.s)
+function stage(n){
+ setButtons('stages','s',n)
+ const arr=[['grain','in','B · 两种店的共同输入'],['shop','out','只给店名 · 粮店'],['workshop','out','只给店名 · 木工坊'],['quick','out','指定货物 · 粮店 2 步'],['grain','out','指定货物 · 粮店 4 步'],['wood','out','指定货物 · 木工坊 4 步']]
+ id('tiles').innerHTML=arr.map(a=>tile(a[0],n,a[1],a[2])).join('')
+ id('reading').textContent=n==1?'上排两个店面几乎一样。下排明确给出粮袋和散粮，或木板和椅子，模型自行决定数量、破损和堆落方式。':'上排两张都把车头画到了车尾。下排带了本局前一阶段的图，方向对了，原本压在车上的部分结构却消失了。'
+ id('prompts').replaceChildren()
+ for(const [k,w,title] of arr.slice(1)){
+   const c=s[k].calls[n-1], d=document.createElement('div')
+   d.innerHTML='<h3>'+title+'</h3><a href="'+raw(k,n+'-in')+'">现场图</a> '+(c.previous?'<a href="'+raw(k,c.previous+'-out')+'">同局前图</a>':'')+' <a href="'+dir+k+'.json">记录</a><pre></pre>'
+   d.querySelector('pre').textContent=c.prompt;id('prompts').append(d)
+ }
+}
+id('memory').innerHTML=tile('grain',2,'in','当前坍塌画面')+tile('single',2,'out','只看当前现场')+tile('grain',2,'out','当前现场 + 上一次生成结果')
+id('fails').innerHTML=(s.first?tile('first',2,'in','早期输入')+tile('first',2,'out','多出屋顶破洞'):'')+tile('rush',1,'out','已丢弃的旧图')
+for(const [k,name] of Object.entries({grain:'粮店',wood:'木工作坊',single:'粮店 · 无前图',quick:'粮店 · 2 步',rush:'连续变化'}))
+ for(const c of s[k].calls)id('times').innerHTML+='<tr><td><a href="'+dir+k+'.json">'+name+'</a></td><td>'+(c.stage==1?'撞入':'压落')+'</td><td>'+num(c.sample)+'</td><td>'+ms(c.model_ms)+'</td><td>'+(c.drawn?ms(c.delay_ms):'已过期')+'</td><td>'+(c.drawn?ms(c.event_ms):'—')+'</td><td>'+(c.drawn?num(c.drawn)+' 秒':'—')+'</td></tr>'
+for(const k of ['nogpu','gpu']){
+ const m=metrics[k];id('bench').innerHTML+='<tr><td>'+(k==='gpu'?'4 步生成':'关闭推理')+'</td><td>'+num(m.fps)+'</td><td>'+num(m.during)+'</td><td>'+num(m.p95)+' ms</td><td>'+num(m.p99)+' ms</td><td>'+m.over33+' 帧</td></tr>'
+}
+stage(2);select('grain')
+</script></body></html>

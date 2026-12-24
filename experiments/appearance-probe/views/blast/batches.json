@@ -1,0 +1,450 @@
+[
+  {
+    "batch": 1,
+    "count": 40,
+    "mode": 1,
+    "span": 34.0,
+    "us": 97909
+  },
+  {
+    "batch": 1,
+    "count": 40,
+    "mode": 2,
+    "span": 34.0,
+    "us": 111662
+  },
+  {
+    "batch": 1,
+    "count": 40,
+    "mode": 3,
+    "span": 34.0,
+    "us": 79024
+  },
+  {
+    "batch": 1,
+    "count": 40,
+    "mode": 0,
+    "span": 34.0,
+    "us": 61452
+  },
+  {
+    "batch": 2,
+    "count": 40,
+    "mode": 2,
+    "span": 34.0,
+    "us": 112430
+  },
+  {
+    "batch": 2,
+    "count": 40,
+    "mode": 3,
+    "span": 34.0,
+    "us": 78590
+  },
+  {
+    "batch": 2,
+    "count": 40,
+    "mode": 0,
+    "span": 34.0,
+    "us": 61457
+  },
+  {
+    "batch": 2,
+    "count": 40,
+    "mode": 1,
+    "span": 34.0,
+    "us": 98078
+  },
+  {
+    "batch": 3,
+    "count": 40,
+    "mode": 3,
+    "span": 34.0,
+    "us": 78353
+  },
+  {
+    "batch": 3,
+    "count": 40,
+    "mode": 0,
+    "span": 34.0,
+    "us": 61366
+  },
+  {
+    "batch": 3,
+    "count": 40,
+    "mode": 1,
+    "span": 34.0,
+    "us": 98154
+  },
+  {
+    "batch": 3,
+    "count": 40,
+    "mode": 2,
+    "span": 34.0,
+    "us": 111763
+  },
+  {
+    "batch": 4,
+    "count": 40,
+    "mode": 0,
+    "span": 34.0,
+    "us": 61113
+  },
+  {
+    "batch": 4,
+    "count": 40,
+    "mode": 1,
+    "span": 34.0,
+    "us": 98234
+  },
+  {
+    "batch": 4,
+    "count": 40,
+    "mode": 2,
+    "span": 34.0,
+    "us": 111325
+  },
+  {
+    "batch": 4,
+    "count": 40,
+    "mode": 3,
+    "span": 34.0,
+    "us": 77980
+  },
+  {
+    "batch": 5,
+    "count": 40,
+    "mode": 1,
+    "span": 34.0,
+    "us": 97601
+  },
+  {
+    "batch": 5,
+    "count": 40,
+    "mode": 2,
+    "span": 34.0,
+    "us": 111451
+  },
+  {
+    "batch": 5,
+    "count": 40,
+    "mode": 3,
+    "span": 34.0,
+    "us": 77979
+  },
+  {
+    "batch": 5,
+    "count": 40,
+    "mode": 0,
+    "span": 34.0,
+    "us": 61434
+  },
+  {
+    "batch": 6,
+    "count": 40,
+    "mode": 2,
+    "span": 34.0,
+    "us": 111321
+  },
+  {
+    "batch": 6,
+    "count": 40,
+    "mode": 3,
+    "span": 34.0,
+    "us": 78390
+  },
+  {
+    "batch": 6,
+    "count": 40,
+    "mode": 0,
+    "span": 34.0,
+    "us": 61366
+  },
+  {
+    "batch": 6,
+    "count": 40,
+    "mode": 1,
+    "span": 34.0,
+    "us": 97630
+  },
+  {
+    "batch": 7,
+    "count": 40,
+    "mode": 3,
+    "span": 34.0,
+    "us": 78543
+  },
+  {
+    "batch": 7,
+    "count": 40,
+    "mode": 0,
+    "span": 34.0,
+    "us": 61731
+  },
+  {
+    "batch": 7,
+    "count": 40,
+    "mode": 1,
+    "span": 34.0,
+    "us": 101135
+  },
+  {
+    "batch": 7,
+    "count": 40,
+    "mode": 2,
+    "span": 34.0,
+    "us": 122251
+  },
+  {
+    "batch": 8,
+    "count": 40,
+    "mode": 0,
+    "span": 34.0,
+    "us": 66191
+  },
+  {
+    "batch": 8,
+    "count": 40,
+    "mode": 1,
+    "span": 34.0,
+    "us": 104170
+  },
+  {
+    "batch": 8,
+    "count": 40,
+    "mode": 2,
+    "span": 34.0,
+    "us": 116749
+  },
+  {
+    "batch": 8,
+    "count": 40,
+    "mode": 3,
+    "span": 34.0,
+    "us": 82775
+  },
+  {
+    "batch": 1,
+    "count": 40,
+    "mode": 1,
+    "span": 12.0,
+    "us": 152141
+  },
+  {
+    "batch": 1,
+    "count": 40,
+    "mode": 2,
+    "span": 12.0,
+    "us": 166864
+  },
+  {
+    "batch": 1,
+    "count": 40,
+    "mode": 3,
+    "span": 12.0,
+    "us": 110387
+  },
+  {
+    "batch": 1,
+    "count": 40,
+    "mode": 0,
+    "span": 12.0,
+    "us": 78517
+  },
+  {
+    "batch": 2,
+    "count": 40,
+    "mode": 2,
+    "span": 12.0,
+    "us": 166443
+  },
+  {
+    "batch": 2,
+    "count": 40,
+    "mode": 3,
+    "span": 12.0,
+    "us": 110333
+  },
+  {
+    "batch": 2,
+    "count": 40,
+    "mode": 0,
+    "span": 12.0,
+    "us": 78229
+  },
+  {
+    "batch": 2,
+    "count": 40,
+    "mode": 1,
+    "span": 12.0,
+    "us": 152471
+  },
+  {
+    "batch": 3,
+    "count": 40,
+    "mode": 3,
+    "span": 12.0,
+    "us": 110390
+  },
+  {
+    "batch": 3,
+    "count": 40,
+    "mode": 0,
+    "span": 12.0,
+    "us": 78316
+  },
+  {
+    "batch": 3,
+    "count": 40,
+    "mode": 1,
+    "span": 12.0,
+    "us": 152772
+  },
+  {
+    "batch": 3,
+    "count": 40,
+    "mode": 2,
+    "span": 12.0,
+    "us": 167411
+  },
+  {
+    "batch": 4,
+    "count": 40,
+    "mode": 0,
+    "span": 12.0,
+    "us": 78293
+  },
+  {
+    "batch": 4,
+    "count": 40,
+    "mode": 1,
+    "span": 12.0,
+    "us": 152358
+  },
+  {
+    "batch": 4,
+    "count": 40,
+    "mode": 2,
+    "span": 12.0,
+    "us": 166577
+  },
+  {
+    "batch": 4,
+    "count": 40,
+    "mode": 3,
+    "span": 12.0,
+    "us": 109513
+  },
+  {
+    "batch": 5,
+    "count": 40,
+    "mode": 1,
+    "span": 12.0,
+    "us": 151612
+  },
+  {
+    "batch": 5,
+    "count": 40,
+    "mode": 2,
+    "span": 12.0,
+    "us": 165606
+  },
+  {
+    "batch": 5,
+    "count": 40,
+    "mode": 3,
+    "span": 12.0,
+    "us": 110468
+  },
+  {
+    "batch": 5,
+    "count": 40,
+    "mode": 0,
+    "span": 12.0,
+    "us": 77683
+  },
+  {
+    "batch": 6,
+    "count": 40,
+    "mode": 2,
+    "span": 12.0,
+    "us": 165899
+  },
+  {
+    "batch": 6,
+    "count": 40,
+    "mode": 3,
+    "span": 12.0,
+    "us": 109792
+  },
+  {
+    "batch": 6,
+    "count": 40,
+    "mode": 0,
+    "span": 12.0,
+    "us": 77449
+  },
+  {
+    "batch": 6,
+    "count": 40,
+    "mode": 1,
+    "span": 12.0,
+    "us": 151720
+  },
+  {
+    "batch": 7,
+    "count": 40,
+    "mode": 3,
+    "span": 12.0,
+    "us": 109880
+  },
+  {
+    "batch": 7,
+    "count": 40,
+    "mode": 0,
+    "span": 12.0,
+    "us": 78004
+  },
+  {
+    "batch": 7,
+    "count": 40,
+    "mode": 1,
+    "span": 12.0,
+    "us": 151756
+  },
+  {
+    "batch": 7,
+    "count": 40,
+    "mode": 2,
+    "span": 12.0,
+    "us": 165795
+  },
+  {
+    "batch": 8,
+    "count": 40,
+    "mode": 0,
+    "span": 12.0,
+    "us": 77837
+  },
+  {
+    "batch": 8,
+    "count": 40,
+    "mode": 1,
+    "span": 12.0,
+    "us": 151595
+  },
+  {
+    "batch": 8,
+    "count": 40,
+    "mode": 2,
+    "span": 12.0,
+    "us": 166499
+  },
+  {
+    "batch": 8,
+    "count": 40,
+    "mode": 3,
+    "span": 12.0,
+    "us": 109996
+  }
+]
