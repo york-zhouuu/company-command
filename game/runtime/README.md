@@ -16,7 +16,9 @@
 
 X4 在 attach 前确定只读的 `startup_mode`（new、resume、history）。开局结清和候选内部的 running 不授予对外操作权。旧权收回并选定新实例后才发一次 `committed(run)`，由使用方另核运行阶段。暂停候选等待恢复，历史实例不能派发。运行原局存在时同步新建、续玩和重开会返回 `requires_begin`，由同用途分批入口继续。其余可同步场合保持原语义。
 
-| G1、G2 可以调用 | 状态、结果和限制 |
+[G1、G2 主场景](../client/README.md)只调用按页、按运行绑定的 [Desk](desk.gd)。旧的免确认换局和普通离开已退出。G2 是唯一帧来源。玩家菜单先停表，confirm 交本次目标与损失确认，直接进入分批准备。可信程序同一确认可交 synchronous，调用下列同源入口。有现局缺确认返回 confirmation_required。取消、切换失败和结束提议撤销都留在暂停菜单。启动与手动继续分别核必要能力。
+
+| X4 受信入口 | 状态、结果和限制 |
 | --- | --- |
 | `open(content, selection)`、`load_slot(path, history)` | 同步新建、续玩或读取终局。内容必须有版本与来源实体。失败保留现局。新场按 E1 关卡独立建世，战役只取已发布父点的部队原件，同局恢复使用原存档的布局和起点 |
 | `begin_open`、`begin_load`、`begin_restart(instance)`、`continue_open(id,budget)`、`cancel_open(id)` | 分批准备与取消，票据只在该候选存活时有效。预算影响每次处理量。完整就绪并结清开局工作后才能替换现局 |
@@ -50,9 +52,9 @@ B2 按出勤和能力提出观察范围，[E2](../world/observation.gd) 复核�
 
 [X2](../persistence/archive.gd) 使用 [Records.SNAPSHOT](../persistence/records.gd) 写 `company-command/session/4`。局中档和终局档用途分离。先写不可变分片，核齐实际时点、分支、模块版本、可见范围、确认位置、联系版本和在途工作，再发布槽位。临时件核实后替换成功即生效。保存失败保留原槽，`status().checkpoint_fault` 返回具体缺项或存储错误。旧版 `session/2、3` 先核原有依据，再交原方解释，无法还原的历史拒绝接续，不覆盖旧槽。
 
-[战役分支 D3.3](../../openspec/changes/archive/2026-12-24-define-campaign-saves-and-branches/review.md#d33-修复) 现由 [Product](../product.gd) 统一写第 4 版。E1 在 H1 首读前确认本场开局定义。旧地点不再用于发起部队接续。只有旧战役号且本场能独立恢复时，`begin_load` 在切换前返回 `only_this_battle`，同步 `load_slot` 默认返回同名限制，接受限制才以第三个参数 true 重选。允许继续本局、再存和正常结算，不能重开为战役、跨场导出或更新原战役册。缺本局必需资料直接拒绝。独立局可从原开局内容重开。
+[战役分支 D3.3](../../openspec/changes/archive/2026-12-24-define-campaign-saves-and-branches/review.md#d33-修复) 现由 [Product](../product.gd) 统一写第 4 版。E1 在 H1 首读前确认本场开局定义。旧地点不再用于发起部队接续。只有旧战役号且本场能独立恢复时，`begin_load` 在切换前返回 `only_this_battle`，同步 `load_slot` 默认返回同名限制，无局时接受限制才以第三个参数 true 重选。有现局仍须以本次 Desk 选择和保存范围确认，限制与损失一次告知，不能用此参数代替换局确认。允许继续本局、再存和正常结算，不能重开为战役、跨场导出或更新原战役册。缺本局必需资料直接拒绝。独立局可从原开局内容重开。
 
-**结清时退出。** `status().publication` 给出 `state`、失败原因、未存损失和上次档案依据。dependencies_readable 只确认原槽身份与 E2 直接依赖可读，其他原方能否恢复仍由正式候选决定。槽已换或无法确认时给 `changed_or_unavailable`。已确认终局给 `published` 和原标识。未发布时可用 `retry_finish()` 续办，未知时只重查。对 `settling` 调用 `leave(run)` 先取得确认要求，显示损失后以 `leave(run, displayed_publication)` 原样交回显示时的完整 publication。未知只复查原终局，未发布只刷新原档依赖。实例、终局或可恢复范围变化返回 `publication_changed`，需要重新展示。第三版退出前保留 publication.lookup，重开后可用 `result(lookup)` 查询原键。只交 D4 已发布结果，不开放记录明细或写权。退出不替 D4 结算。
+**结清时退出。** `status().publication` 给出 `state`、失败原因、未存损失和上次档案依据。dependencies_readable 只确认原槽身份与 E2 直接依赖可读，其他原方能否恢复仍由正式候选决定。槽已换或无法确认时给 `changed_or_unavailable`。已确认终局给 `published` 和原标识。未发布时可用 `retry_finish()` 续办，未知时只重查。结清时由 Desk 取原始发布结果，只把损失范围和不确定性给玩家。确认后在 X4 内部以 `leave(run, displayed_publication)` 交回同一依据。未知只复查原终局，未发布只刷新原档依赖。实例、终局或可恢复范围变化返回 `publication_changed`，需要重新展示。第三版退出前保留 publication.lookup，重开后可用 `result(lookup)` 查询原键。只交 D4 已发布结果，不开放记录明细或写权。退出不替 D4 结算。
 
 **第 4 版接口，已按 [P8](../../openspec/changes/archive/2026-12-24-define-campaign-saves-and-branches/detailed-design.md#p8-操作格式与接入位置) 共同切换。** `open / begin_open` 以 `kind=new, start` 开新战役，以 `kind=point, campaign, point` 选已发布来源。根点确认不明时只对 `status().candidate` 继续 `continue_open`。此时不能取消、替换、列选、结清原局或退出。普通列表 `saves(offset,count,selected_id)` 只列公开摘要和关系，`load_selected / begin_selected` 传槽和所选记录身份，槽变化重选。终局 `result(key)` 与 `begin_history(key)` 分权。`clear_history(key)` 单独撤销详情并返回实际释放字节及保留原因，结果和后继来源继续可用。
 
@@ -89,7 +91,7 @@ X2 对本次导入签发的来源只经 Session 和 Assembly 交相应原方。B
 
 关卡的 `modules.D4.extraction` 必须提供 version 1、side 和 zones（区域名到有体积的世界坐标 AABB）。control 是接管所需的公开目标 ID 数组，空数组要求撤离。没有必要目标须显式 free。目标默认 required，依赖的任务不可保密，必要及接管条件只接受 always 或 deadline，不能撤回。战役须明示 `modules.E1.campaign.final`。独立局直接收官。概率由 G6 定版，关卡不能传随机种子。
 
-Battle.request_finish 传 rules 或 abandon。返回可披露的目标、报告、区域、警告及一次 token。选定原因不可用时返回 options，不代选放弃。取消用 cancel_finish(token)，按原状态继续。确认用 confirm_finish(token)，失败只按原选择 retry_finish()。改选、恢复运行、换实例均不可重用旧 token。成功前不开放新历史结果。此入口完成与跨战役原件切换分别记录。
+Battle.request_finish 传 rules 或 abandon。返回可披露的目标、报告、区域、警告及一次 token。选定原因不可用时返回 options，不代选放弃。取消用 cancel_finish(token)，保持暂停，玩家主动继续才恢复计时。确认用 confirm_finish(token)，失败只按原选择 retry_finish()。改选、恢复运行、换实例均不可重用旧 token。成功前不开放新历史结果。此入口完成与跨战役原件切换分别记录。
 
 
 **建队和部署。** `modules.E1.formation.id` 指向 `modules.G6.formations`。编制声明 side、units、members 与 posts，成员有稳定身份、所属单位和可选姓名。岗位给出合法候选人。E1 的 sides 以人员号指定阵营，required 列必需岗位，replacements 只从模板补员来源取人，rear 按后方接收岗位列可接收车号。C2 的 appointments 绑定本场实体，不能把稳定人员号当成本场任命。H3 的 fleet 明示各车阵营。E5 的 originals 列本队登记实物。局内实体号、座位和操作授权不跨战斗。

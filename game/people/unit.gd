@@ -337,6 +337,19 @@ static func prepare(roster: Dictionary, previous: Dictionary, grant: Dictionary,
 	result.batches.append(ref.batch)
 	return result
 
+static func readable_preparation(body: Dictionary, ref: Dictionary) -> bool:
+	if not body.get("unit") is String or not body.get("events") is Dictionary or not body.get("posts") is Dictionary: return false
+	if not body.get("batches") is Array or body.batches.size()!=ref.revision or body.batches.back()!=ref.batch: return false
+	for events in body.events.values():
+		if not events is Array: return false
+		for event in events:
+			if not event is Dictionary or not event.get("since") is int or not event.get("author") is String or not event.get("op") is String or not event.get("disclosure") is String: return false
+			if event.op=="appointment" and not event.has("post"): return false
+			if event.op in ["unit","transfer","loan","return"] and not event.has("unit"): return false
+	for post in body.posts.values():
+		if not post is Dictionary or not post.get("person") is String or not post.get("until") is int: return false
+	return true
+
 static func prepared_page(roster: Dictionary, body: Dictionary) -> Dictionary:
 	var rows := {}
 	for id in body.events:
@@ -346,7 +359,7 @@ static func prepared_page(roster: Dictionary, body: Dictionary) -> Dictionary:
 
 func _adopt(sheet: Dictionary) -> String:
 	var body: Dictionary = sheet.body
-	if body.unit!=plan.unit or body.batches.size()!=sheet.ref.revision or body.batches.back()!=sheet.ref.batch: return "wrong_preparation"
+	if not readable_preparation(body,sheet.ref) or body.unit!=plan.unit: return "wrong_preparation"
 	var policy: Dictionary = plan.management if plan.initial else _roster.get("management",{})
 	for person in body.events:
 		if person not in policy.get("members",[]) or _roster.members.get(person,{}).get("status","missing")=="missing": return "ineligible_subject"

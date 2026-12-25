@@ -170,10 +170,11 @@ func confirm(address: Dictionary, start_us := -1) -> String:
 
 func publish_root() -> String:
 	if _closed or _root==Root.NONE or _opening.get("kind")!="campaign": return "invalid_root"
-	var content := Vault.block(_point.campaign,"initial",_point.initial)
-	if content.is_empty(): return "missing_initial_definition"
-	var registered := preload("preparation.gd").register(_point,content)
-	if registered!="": return "management_publication/"+registered
+	if _root!=Root.UNCONFIRMED:
+		var content := Vault.block(_point.campaign,"initial",_point.initial)
+		if content.is_empty(): return "missing_initial_definition"
+		var registered := preload("preparation.gd").register(_point,content)
+		if registered!="": return "management_publication/"+registered
 	var issue := Vault.publish_root(_point,_root==Root.UNCONFIRMED)
 	if issue=="": _root = Root.NONE
 	elif issue=="root_unconfirmed": _root = Root.UNCONFIRMED

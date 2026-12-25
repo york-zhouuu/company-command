@@ -11,28 +11,115 @@ var _restart_origin := {}
 enum Switch { IDLE, COMMITTING, LOOKUP }
 var _switch_state := Switch.IDLE
 var _store = Vault.new()
-var _preparation
-var _management := ""
+var _client
+var _desk
+var _frame_number := -1
+var _inside := false
+var _stopping := false
+var _hold_new := false
+var _asleep := false
+var _last_issue := ""
+var _rebuilding := false
+var _detail_pending := ""
+var _sample := Time.get_ticks_usec
 
-func select_force(selection: Dictionary, definition := {}) -> Dictionary:
-	if _current!=null or _candidate!=null or _switch_state!=Switch.IDLE: return {"status":"busy"}
-	_management = ""
-	_preparation = preload("../persistence/preparation.gd").new()
-	if not _preparation.select(selection,definition,preload("../persistence/campaign.gd").new()): return {"status":"read_only"}
-	_management = Vault.identity()
-	return {"status":"selected","credential":_management}
+func bind_client(owner) -> Callable:
+	if _client!=null or owner!=get_tree().current_scene: return Callable()
+	_client = owner
+	_desk = preload("desk.gd").new(self,owner.library)
+	owner.interrupted.connect(_interrupt)
+	return _frame.bind(owner)
 
-func prepare_personnel(credential: String, branch: String, previous: int, batch: String, requests: Array) -> Dictionary:
-	if _management=="" or _management!=credential or _candidate!=null or _current!=null: return {"status":"unavailable"}
-	return _preparation.edit(branch,previous,batch,requests)
+func device_reader(owner) -> Callable:
+	return _read_hud.bind(owner) if owner==_client else Callable()
 
-func prepared_personnel(credential: String, reference: Dictionary) -> Dictionary:
-	if _management=="" or _management!=credential: return {"status":"unavailable"}
-	return _preparation.view(reference)
+func _read_hud(instance: String, owner) -> Dictionary:
+	if owner!=_client or _current==null or _current.run!=instance or _candidate!=null: return {}
+	return _current.device(instance,"G2","X3.device_status")
 
-func _process(_delta: float) -> void:
-	if _current != null:
-		_current.tick(ProjectSettings.get_setting("simulation/boundaries_per_frame", 0))
+func page(owner) -> Callable:
+	if owner!=_client or _desk==null: return Callable()
+	return _desk.attach()
+
+func management_page(panel: Control) -> Callable:
+	if _client==null or _desk==null or not is_instance_valid(panel) or not _client.is_ancestor_of(panel): return Callable()
+	var script: Script = panel.get_script()
+	if script==null or script.resource_path!=Product.MANAGEMENT_PAGE: return Callable()
+	return _desk.manage(panel)
+
+func unbind_client(owner) -> void:
+	if owner!=_client: return
+	owner.interrupted.disconnect(_interrupt)
+	_desk.close()
+	_desk = null
+	_client = null
+
+func _interrupt(stop: bool, sleeping: bool) -> void:
+	_asleep = sleeping
+	if not stop: return
+	_stopping = true
+	if _candidate!=null: _hold_new = true
+	if not _inside and _switch_state!=Switch.COMMITTING: _stop_if_needed()
+
+func _stop_if_needed() -> void:
+	if not _stopping: return
+	if _current!=null and _current.phase=="running" and _current.pause()!="paused": return
+	_stopping = false
+
+func _frame(number: int, clock: Callable, owner) -> Dictionary:
+	if owner!=_client or _inside or number<=_frame_number: return {}
+	_frame_number = number
+	_sample = clock
+	_inside = true
+	_stop_if_needed()
+	var transition := ""
+	if not _asleep:
+		if _candidate!=null:
+			transition = continue_open(_candidate.run)
+		elif _current!=null:
+			_maintain()
+	_stop_if_needed()
+	_inside = false
+	return _desk.summary(transition,_last_issue)
+
+func _maintain() -> void:
+	if _detail_pending!="":
+		_resolve_detail(_detail_pending,Records.detail_status(_detail_pending))
+		if _current==null or _detail_pending!="": return
+	var id: String = _current.run
+	if not _client.ready_for(id):
+		if _current.phase=="running": _current.pause()
+		if not _rebuilding:
+			_client.discard(id)
+			_rebuilding = true
+		var issue: String = _client.prepare(id,_current.device(id,"G2","G6.scene"),false)
+		if issue=="preparing": return
+		_rebuilding = false
+		if issue!="":
+			_last_issue = issue
+			_client.discard(id)
+			return
+		_client.show_run(id)
+		_last_issue = ""
+	if _current.phase!="running": return
+	_last_issue = _current.essential()
+	if _last_issue=="": _last_issue = _client.power_issue()
+	if _last_issue!="":
+		_current.pause()
+		return
+	_current.tick(ProjectSettings.get_setting("simulation/boundaries_per_frame",0))
+
+func _close_current() -> void:
+	if _current==null: return
+	if _client!=null: _client.discard(_current.run)
+	_current.close()
+	_current = null
+	_rebuilding = false
+	_detail_pending = ""
+	_last_issue = ""
+
+func _ready_to_change() -> bool:
+	return _switch_state==Switch.IDLE and _candidate==null and (_current==null or (not _current.locked() and not _current.has_offer()))
 
 func status() -> Dictionary:
 	var info: Dictionary = {"phase": "idle"} if _current == null else _current.status()
@@ -47,17 +134,24 @@ func begin_open(content: Dictionary, selection := {}) -> Dictionary:
 	return _begin(content,{},false,{},selection)
 
 # Public choices cannot supply a fixed time for a restart or a saved origin.
-func _begin(content: Dictionary,saved: Dictionary,history: bool,reopening := {},selection := {}) -> Dictionary:
+func _begin(content: Dictionary,saved: Dictionary,history: bool,reopening := {},selection := {},accept_local := false) -> Dictionary:
 	if not selection.is_empty() and (Product.WRITE_VERSION!=4 or selection.get("kind") not in ["new","point"]):
 		return {"status":"campaign_selection_unavailable","id":""}
-	if _switch_state!=Switch.IDLE: return {"status":"busy","id":""}
-	if _current != null and (_current.busy() or _current.phase=="settling"): return {"status":"busy","id":""}
-	if _candidate != null:
-		_candidate.close()
+	if _client==null: return {"status":"client_unavailable","id":""}
+	if not _ready_to_change(): return {"status":"busy","id":""}
+	var selected_sheet: bool = selection.has("preparation")
+	if selected_sheet and (_current!=null or not selection.preparation is Dictionary or not _desk.manages(selection.preparation)):
+		return {"status":"missing_preparation","id":""}
+	var action := "restart" if not reopening.is_empty() else ("load" if not saved.is_empty() else "start")
+	var restricted: bool = not saved.is_empty() and not history and Records.local_only(saved)
+	if _current!=null or selected_sheet or (restricted and not accept_local):
+		if not _desk.admit(action):
+			return {"status":"only_this_battle" if restricted and not accept_local else "confirmation_required","id":"","only_this_battle":restricted}
+	if _current!=null and not _current.settled_for_switch(): return {"status":"unsettled_boundary","id":""}
+	_hold_new = _asleep or _stopping
 	_restart_origin = reopening.duplicate(true)
-	_management = ""
-	_preparation = null
-	_candidate = Session.new(_store,_records,Product.BUILD)
+	_desk.release_management()
+	_candidate = Session.new(_store,_records,Product.BUILD,_sample)
 	var issue: String = _candidate.start(content,saved,history,_restart_origin.get("origin",{}),selection)
 	var id: String = _candidate.run
 	if issue != "preparing":
@@ -68,54 +162,68 @@ func cancel_open(id: String) -> String:
 	if _switch_state!=Switch.IDLE: return "busy"
 	if _candidate == null or _candidate.run != id:
 		return "obsolete"
+	_client.discard(id)
 	_candidate.close()
 	_candidate = null
+	_hold_new = false
 	_restart_origin.clear()
 	return "cancelled"
 
 func continue_open(id: String, budget := 1) -> String:
+	return _advance_open(id,budget,false)
+
+func _advance_open(id: String, budget: int, synchronous: bool) -> String:
 	if _switch_state==Switch.COMMITTING: return "busy"
-	if _candidate == null or _candidate.run != id:
-		return "obsolete"
-	if _current != null and (_current.busy() or _current.phase=="settling"): return "busy"
-	var issue := ""
-	if _candidate.phase=="preparing":
-		issue = _candidate.progress(budget)
-		if issue == "preparing": return issue
-		if issue!="":
-			cancel_open(id)
-			return issue
-		_candidate.activate()
-	var state: Dictionary = _candidate.status()
-	if state.settlement_fault != "":
-		cancel_open(id)
-		return state.settlement_fault
-	if not _restart_origin.is_empty():
-		var source := _restart(_restart_origin.instance)
-		if source.get("origin") != _restart_origin.origin:
-			cancel_open(id)
-			return source.get("error","restart/changed_origin")
-		issue = _candidate.check_reopening(source.origin,source.content)
-		if issue != "":
-			cancel_open(id)
-			return issue
+	if _candidate==null or _candidate.run!=id: return "obsolete"
+	# An ambiguous first publication can only be queried at its original address.
+	var lookup := _switch_state==Switch.LOOKUP
 	_switch_state = Switch.COMMITTING
-	issue = _candidate.confirm_source()
+	var issue := "" if lookup else _prepare_swap(id,budget,synchronous)
+	if issue=="":
+		issue = _candidate.confirm_source()
 	if issue!="":
-		_switch_state = Switch.LOOKUP if issue=="root_unconfirmed" else Switch.IDLE
-		if _switch_state==Switch.IDLE: cancel_open(id)
+		if issue=="root_unconfirmed":
+			_switch_state = Switch.LOOKUP
+			return issue
+		_switch_state = Switch.IDLE
+		if issue!="preparing": cancel_open(id)
 		return issue
-	var retired = _current
-	if retired != null: retired.close()
+	_close_current()
 	_current = _candidate
 	_candidate = null
 	_restart_origin.clear()
-	_current.commit_activation()
+	_last_issue = _current.essential()
+	if _last_issue=="" and not _client.ready_for(id): _last_issue = "missing_scene_version"
+	if _current.phase!="history" and _last_issue=="": _last_issue = _client.power_issue()
+	_current.commit_activation(_hold_new or _stopping or _asleep or _last_issue!="")
+	_client.show_run(id)
 	_switch_state = Switch.IDLE
+	_hold_new = false
 	return _current.phase
 
+func _prepare_swap(id: String, budget: int, synchronous: bool) -> String:
+	if _current!=null and (_current.locked() or _current.phase=="running" or _current.has_offer()): return "busy"
+	if _current!=null and not _current.settled_for_switch(): return "unsettled_boundary"
+	if _candidate.phase=="preparing":
+		var issue: String = _candidate.progress(budget)
+		if issue!="": return issue
+	if _candidate.phase!="ready": return "obsolete"
+	var resource: String = _client.prepare(id,_candidate.device(id,"G2","G6.scene"),synchronous)
+	if resource!="": return resource
+	if not _client.ready_for(id): return "missing_scene_version"
+	_candidate.activate()
+	var state: Dictionary = _candidate.status()
+	if state.settlement_fault!="": return state.settlement_fault
+	if not _restart_origin.is_empty():
+		if _current==null or _current.run!=_restart_origin.instance: return "obsolete"
+		var source: Dictionary = _current.restart_source()
+		if source.get("origin")!=_restart_origin.origin: return source.get("error","restart/changed_origin")
+		var changed: String = _candidate.check_reopening(source.origin,source.content)
+		if changed!="": return changed
+	return _candidate.essential()
+
 func _sync_status() -> String:
-	if _switch_state!=Switch.IDLE or (_current != null and (_current.busy() or _current.phase=="settling")): return "busy"
+	if not _ready_to_change(): return "busy"
 	if _current != null and _current.phase == "running": return "requires_begin"
 	return ""
 
@@ -125,12 +233,12 @@ func _switch(content: Dictionary, reopening := {}, selection := {}) -> String:
 	return _complete(_begin(content,{},false,reopening,selection))
 
 func _complete(ticket: Dictionary, accept_local := false) -> String:
-	if ticket.get("only_this_battle",false) and not accept_local:
+	if ticket.status=="preparing" and ticket.get("only_this_battle",false) and not accept_local:
 		cancel_open(ticket.id)
 		return "only_this_battle"
 	var result: String = ticket.status
 	while result == "preparing":
-		result = continue_open(ticket.id)
+		result = _advance_open(ticket.id,1,true)
 		if result == "preparing": OS.delay_msec(1)
 	return result
 
@@ -138,7 +246,12 @@ func pause() -> String:
 	return "idle" if _current == null else _current.pause()
 
 func resume() -> String:
-	return "idle" if _current == null else _current.resume()
+	if _current==null: return "idle"
+	if not _ready_to_change() or _asleep or _stopping or _client==null: return "busy"
+	if not _client.ready_for(_current.run): return "missing_scene_version"
+	_last_issue = _current.essential()
+	if _last_issue=="": _last_issue = _client.power_issue()
+	return _current.resume() if _last_issue=="" else _last_issue
 
 func request_finish(reason: String) -> Dictionary:
 	if _switch_state!=Switch.IDLE or _candidate!=null: return {"error":"busy"}
@@ -157,33 +270,34 @@ func retry_finish() -> String:
 	return "idle" if _current==null else _current.retry_finish()
 
 func player_history(at: int, role: String) -> Dictionary:
-	return {"status":"idle"} if _current==null else _current.history("B4",[at,role])
+	return {"status":"idle"} if _current==null or _detail_pending!="" else _current.history("B4",[at,role])
 
 func outcome() -> Dictionary:
-	return {"status":"idle"} if _current==null else _current.history("outcome")
+	return {"status":"idle"} if _current==null or _detail_pending!="" else _current.history("outcome")
 
 func effect_history() -> Dictionary:
-	return {"status":"idle"} if _current==null else _current.history("H5")
+	return {"status":"idle"} if _current==null or _detail_pending!="" else _current.history("H5")
 
 func casualty_history() -> Dictionary:
-	return {"status":"idle"} if _current==null else _current.history("H4")
+	return {"status":"idle"} if _current==null or _detail_pending!="" else _current.history("H4")
 
 func memory_history() -> Dictionary:
-	return {"status":"idle"} if _current == null else _current.history("B3")
+	return {"status":"idle"} if _current == null or _detail_pending!="" else _current.history("B3")
 
 func communication_history() -> Dictionary:
-	return {"status":"idle"} if _current == null else _current.history("B1")
+	return {"status":"idle"} if _current == null or _detail_pending!="" else _current.history("B1")
 
 func closing_material_history() -> Dictionary:
-	return {"status":"idle"} if _current==null else _current.history("H2")
+	return {"status":"idle"} if _current==null or _detail_pending!="" else _current.history("H2")
 
 func structure_history(seq: int, ids: Array) -> Dictionary:
-	return {"status":"idle"} if _current==null else _current.history("E2",[seq,ids])
+	return {"status":"idle"} if _current==null or _detail_pending!="" else _current.history("E2",[seq,ids])
 
 func perception_history() -> Dictionary:
-	return {"status": "idle"} if _current == null else _current.history("B2")
+	return {"status": "idle"} if _current == null or _detail_pending!="" else _current.history("B2")
 
-func save(path: String) -> Error:
+func save(path) -> Error:
+	if not _ready_to_change(): return ERR_BUSY
 	return ERR_UNCONFIGURED if _current == null else _current.save(path)
 
 func _exit_tree() -> void:
@@ -195,14 +309,14 @@ func _exit_tree() -> void:
 func load_slot(path: String, history := false, accept_local := false) -> String:
 	var blocked := _sync_status()
 	if blocked!="": return blocked
-	return _complete(begin_load(path,history),accept_local)
+	return _complete(_load(Records.resolve(path,history,_store),history,path,accept_local),accept_local)
 
 func begin_load(path: String, history := false) -> Dictionary:
 	return _load(Records.resolve(path,history,_store),history,path)
 
-func _load(saved: Dictionary, history: bool, source_slot := "") -> Dictionary:
+func _load(saved: Dictionary, history: bool, source_slot = "", accept_local := false) -> Dictionary:
 	if not saved.get("content") is Dictionary: return {"status":saved.get("error","invalid_or_unsupported_slot"),"id":""}
-	var ticket := _begin(saved.content,saved,history)
+	var ticket := _begin(saved.content,saved,history,{},{},accept_local)
 	if ticket.status=="preparing" and not history: _records.remember(ticket.id,saved,source_slot)
 	return ticket
 
@@ -219,10 +333,10 @@ func saves(offset: int, count: int, selected_id := "") -> Dictionary:
 func load_selected(slot: String, key: String, history := false, accept_local := false) -> String:
 	var blocked := _sync_status()
 	if blocked!="": return blocked
-	return _complete(begin_selected(slot,key,history),accept_local)
+	return _complete(_load(Records.selected(slot,key,history),history,{"slot":slot},accept_local),accept_local)
 
 func begin_selected(slot: String, key: String, history := false) -> Dictionary:
-	return _load(Records.selected(slot,key,history),history,slot)
+	return _load(Records.selected(slot,key,history),history,{"slot":slot})
 
 func begin_history(key: String) -> Dictionary:
 	if key!="" and key==_withheld(): return {"status":"publication_unconfirmed","id":""}
@@ -260,16 +374,24 @@ func personnel_page(key: String, query: Dictionary) -> Dictionary:
 
 func clear_history(key: String) -> Dictionary:
 	if Product.WRITE_VERSION!=4: return {"error":"history/unavailable"}
-	if _switch_state!=Switch.IDLE or (_current!=null and (_current.busy() or _current.phase=="settling")):
-		return {"error":"busy"}
+	if not _ready_to_change() or _detail_pending!="": return {"error":"busy"}
 	var receipt := _records.remove_detail(key)
-	if receipt.get("detail")!="removed": return receipt
-	if _candidate!=null and _candidate.reading(key): cancel_open(_candidate.run)
-	if _current!=null and _current.reading(key):
-		_current.close()
-		_current = null
-	receipt.merge(_records.reclaim(),true)
+	_resolve_detail(key,receipt.get("detail","unknown"))
+	if receipt.get("detail")=="removed": receipt.merge(_records.reclaim(),true)
 	return receipt
+
+func _resolve_detail(key: String, state: String) -> void:
+	if _current==null or not _current.reading(key): return
+	if state=="unknown":
+		if _detail_pending=="": _client.conceal()
+		_detail_pending = key
+		return
+	if state=="removed":
+		_close_current()
+	elif _detail_pending!="":
+		_detail_pending = ""
+		if not _current.still_authorized(key) or Records.replay(key).has("error"): _close_current()
+		else: _client.show_run(_current.run)
 
 func _restart(instance: String) -> Dictionary:
 	if _switch_state!=Switch.IDLE: return {"error":"busy"}
@@ -287,15 +409,15 @@ func begin_restart(instance: String) -> Dictionary:
 	return _begin(source.content,{},false,{"instance":instance,"origin":source.origin})
 
 func leave(instance: String, acknowledged := {}) -> String:
-	if _switch_state!=Switch.IDLE: return "busy"
+	if _switch_state!=Switch.IDLE or _candidate!=null: return "busy"
 	if _current == null or instance != _current.run: return "obsolete"
-	if _current.busy(): return "busy"
+	if _current.busy() or _current.has_offer(): return "busy"
+	if not _desk.admit("leave"): return "confirmation_required"
+	if _current.phase=="running": return "pause_first"
 	if _current.phase=="settling":
 		if acknowledged.is_empty(): return "confirm_"+_current.publication().state
 		var issue: String = _current.confirm_loss(acknowledged)
 		if issue!="": return issue
 	elif not acknowledged.is_empty(): return "obsolete"
-	if _candidate != null: cancel_open(_candidate.run)
-	_current.close()
-	_current = null
+	_close_current()
 	return "idle"

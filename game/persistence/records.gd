@@ -46,13 +46,31 @@ static func _valid_slot(item: Dictionary, slot: String) -> bool:
 static func _summary(key: String, use: String, title: String) -> Dictionary:
 	return {"id":key,"use":use,"title":title,"saved_at":int(Time.get_unix_time_from_system())}
 
-func save(path: String, state: Dictionary, title: String, terminal := "") -> Error:
+static func target(slot := "", expected := "") -> Dictionary:
+	if slot=="" and expected=="": slot = Vault.identity()
+	if not Vault.valid_key(slot): return {"error":"invalid_slot"}
+	var found := Vault.probe(SLOTS+slot)
+	if found.has("error"): return {"error":"slot_unavailable"}
+	var old: Dictionary = found.get("value",{})
+	if found.has("value") and not _valid_slot(old,slot): return {"error":"slot_unavailable"}
+	if old.get("id","")!=expected: return {"error":"selection_changed"}
+	return {"slot":slot,"prior":old}
+
+static func _destination(path) -> Dictionary:
+	if path is Dictionary: return path
+	if not path is String: return {}
 	var slot := _slot(path)
-	if slot=="": return ERR_INVALID_PARAMETER
-	var prior := Vault.probe(SLOTS+slot)
-	if prior.has("error"): return ERR_FILE_CANT_READ
-	if prior.has("value") and not _valid_slot(prior.value,slot): return ERR_FILE_UNRECOGNIZED
-	var old: Dictionary = prior.get("value",{})
+	if slot=="": return {}
+	var current := Vault.probe(SLOTS+slot)
+	return target(slot,current.get("value",{}).get("id",""))
+
+func save(path, state: Dictionary, title: String, terminal := "", fresh_only := false) -> Error:
+	var chosen := _destination(path)
+	if not chosen.has_all(["slot","prior"]): return ERR_INVALID_PARAMETER
+	var slot: String = chosen.slot
+	var old: Dictionary = chosen.prior
+	if fresh_only and not old.is_empty(): return ERR_ALREADY_IN_USE
+	if target(slot,old.get("id",""))!=chosen: return ERR_ALREADY_IN_USE
 	if old.get("use")=="resume" and _snapshot(old).has("error"): return ERR_FILE_CORRUPT
 	var item: Dictionary
 	if terminal=="":
@@ -68,6 +86,9 @@ func save(path: String, state: Dictionary, title: String, terminal := "") -> Err
 		item = _summary(terminal,"history",current.title)
 	item.format = SLOT
 	item.slot = slot
+	if target(slot,old.get("id",""))!=chosen:
+		if terminal=="": _retire(item.id)
+		return ERR_ALREADY_IN_USE
 	var status := Vault._write(SLOTS+slot,item,true)
 	if status!=OK: return status
 	if terminal=="": state.checkpoint = item.id
@@ -77,13 +98,14 @@ func save(path: String, state: Dictionary, title: String, terminal := "") -> Err
 
 # A candidate pins its data, not ownership of a replaceable slot. Check
 # once on publication failure, never on each frame or status query.
-func remember(run: String, state: Dictionary, address: String) -> void:
+func remember(run: String, state: Dictionary, address) -> void:
 	var key = state.get("checkpoint")
 	if not Vault.valid_key(key): return
 	if state.get("manifest")==4:
-		_users[run].save = {"slot":address if Vault.valid_key(address) else _slot(address),"id":key}
+		_users[run].save = {"slot":address.slot if address is Dictionary else _slot(address),"id":key}
 	else:
-		_users[run].save = {"path":address,"id":key}
+		var path: String = address.path if address is Dictionary else Vault.slot_path(address)
+		_users[run].save = {"path":path,"id":key,"digest":address.digest if address is Dictionary else FileAccess.get_sha256(path)}
 
 static func _through(state: Dictionary):
 	var clock = state.get("clock")
@@ -97,13 +119,14 @@ func availability(run: String, store) -> Dictionary:
 		saved = selected(source.slot,source.id,false)
 		if saved.has("error"): return {"status":"changed_or_unavailable"}
 	else:
-		saved = resolve(source.path,false,store)
+		saved = legacy(source,store)
 		if saved.get("manifest")==4 or saved.get("checkpoint")!=source.id: return {"status":"changed_or_unavailable"}
 		saved.erase("checkpoint")
 		if not store.legacy_proof(saved,source.id).is_empty(): return {"status":"changed_or_unavailable"}
 	if not Vault.valid_key(saved.get("battle")) or not Chronicle.readable(saved.get("world"),_through(saved),func(key): return store.chunk(saved.battle,key)):
 		return {"status":"changed_or_unavailable"}
 	var current := source.duplicate()
+	current.at = _through(saved)
 	current.status = "dependencies_readable"
 	return current
 
@@ -224,6 +247,8 @@ static func page(offset: int, count: int, selected_id: String, withheld := "") -
 		rows.append({"id":item.id,"slot":key,"use":"resume","title":item.title,"saved_at":item.saved_at,
 			"parent":item.parent,"snapshot":item.snapshot})
 		available[item.id] = FileAccess.file_exists(SAVES+item.id)
+		rows.back().available = available[item.id]
+		if not available[item.id]: incomplete = true
 	for key in points:
 		if key==withheld: continue
 		var record := Vault._load(Vault.POINTS+key)
@@ -237,6 +262,8 @@ static func page(offset: int, count: int, selected_id: String, withheld := "") -
 			"campaign":record.get("campaign",""),"slots":aliases.get(key,[])}
 		rows.append(row)
 		available[key] = true
+	for key in aliases:
+		if key!=withheld and not available.has(key): incomplete = true
 	for row in rows:
 		for prior in [row.parent,row.snapshot]:
 			if prior!="": children.get_or_add(prior,[]).append(row.id)
@@ -346,3 +373,54 @@ func reclaim() -> Dictionary:
 				if folder==SAVES: _retired.erase(key)
 			else: retained = "removal_failed"
 	return {"bytes":released,"retained":retained}
+
+# Trusted directory for X4. G1 receives only the displayed name and a page choice.
+static func legacy_page(store, offset: int, count: int) -> Dictionary:
+	if offset<0 or count<1: return {"error":"invalid_page"}
+	var pending := ["user://"]
+	var rows := []
+	var incomplete := false
+	while not pending.is_empty():
+		var base: String = pending.pop_back()
+		var dir := DirAccess.open(base)
+		if dir==null:
+			incomplete = true
+			continue
+		for folder in dir.get_directories():
+			var child := base.path_join(folder)
+			if dir.is_link(folder) or folder in ["logs","shader_cache",".godot"] or child==preload("preparation.gd").ROOT.trim_suffix("/") or Vault.slot_path(child)=="": continue
+			pending.append(child)
+		for file in dir.get_files():
+			var path := base.path_join(file)
+			if not Vault.legacy_file(path) or file.ends_with(".part"): continue
+			var stream := FileAccess.open(path,FileAccess.READ)
+			if stream==null:
+				incomplete = true
+				continue
+			var archive_file := stream.get_length()>=8 and stream.get_32()==stream.get_length()-4
+			stream.close()
+			if not archive_file: continue
+			var probe := Vault.probe(path)
+			if probe.has("error"):
+				incomplete = true
+				continue
+			if probe.get("value",{}).get("format") not in [Vault.PRIOR,Vault.FORMAT]: continue
+			var digest := FileAccess.get_sha256(path)
+			var old := legacy({"path":path,"digest":digest},store)
+			if old.has("error"):
+				incomplete = true
+				continue
+			rows.append({"path":path,"digest":digest,"title":file,"use":"legacy_history" if old.has("terminal") else "legacy","saved_at":FileAccess.get_modified_time(path)})
+	return {"items":rows.slice(offset,offset+count),"total":rows.size(),"incomplete":incomplete}
+
+static func legacy(ref: Dictionary, store) -> Dictionary:
+	var path: String = ref.path
+	if not Vault.legacy_file(path) or ref.digest=="" or FileAccess.get_sha256(path)!=ref.digest: return {"error":"selection_changed"}
+	var record: Dictionary = store.legacy_slot(path)
+	if record.is_empty() or not record.get("content") is Dictionary: return {"error":"slot_unavailable"}
+	if FileAccess.get_sha256(path)!=ref.digest: return {"error":"selection_changed"}
+	return record
+
+static func local_only(saved: Dictionary) -> bool:
+	if saved.get("manifest")==4: return saved.get("origin",{}).get("kind")=="local"
+	return not preload("../scenario/entry.gd").address_of(saved.content).is_empty()

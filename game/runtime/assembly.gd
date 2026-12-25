@@ -68,28 +68,42 @@ func register(build: Array, identity: Dictionary, agenda, required: Dictionary) 
 		if waiting.size()==size: return "deployment_dependency/" + ",".join(waiting)
 	return ""
 
+func _connect_requests(id: String, requests: Array, links: Dictionary, spec: Dictionary) -> String:
+	for request in requests:
+		var name: String = request if request is String else request.name
+		var version: int = 1 if request is String else request.get("version",1)
+		if links.has(name): return "duplicate_request/" + id + "/" + name
+		if not _exports.has(name):
+			if request is Dictionary and request.get("optional",false): continue
+			return "missing_operation/" + id + "/" + name
+		var offer: Array = _exports[name]
+		if id not in offer[0]: return "forbidden/" + id + "/" + name
+		if version != (offer[2] if offer.size()>2 else 1): return "version/" + name
+		var source = name.get_slice(".",0)
+		var operation: Callable = offer[1]
+		if offer.size()>3 and offer[3]: operation = operation.bind(id)
+		links[name] = operation
+		_entries[source].supplied.get_or_add(name,[]).append(id)
+		if spec.has("authorize") and name in spec.get("proof_for",[]):
+			_specs[source].get_or_add("approvals",{})[id] = spec.authorize
+	return ""
+
+func connect_clients(declarations: Dictionary, clients: Dictionary) -> String:
+	for owner in declarations:
+		if _entries.has(owner): return "device_owner_collision"
+		var links := {}
+		var issue := _connect_requests(owner,declarations[owner],links,{})
+		if issue!="": return issue
+		clients[owner] = links
+	return ""
+
 func connect_all(saved: Dictionary) -> String:
 	_active = true
 	for id in _order:
 		var spec: Dictionary = _specs[id]
 		var links := {}
-		for request in spec.get("needs",[]):
-			var name: String = request if request is String else request.name
-			var version: int = 1 if request is String else request.get("version",1)
-			if links.has(name): return "duplicate_request/" + id + "/" + name
-			if not _exports.has(name):
-				if request is Dictionary and request.get("optional",false): continue
-				return "missing_operation/" + id + "/" + name
-			var offer: Array = _exports[name]
-			if id not in offer[0]: return "forbidden/" + id + "/" + name
-			if version != (offer[2] if offer.size()>2 else 1): return "version/" + name
-			var source = name.get_slice(".",0)
-			var operation: Callable = offer[1]
-			if offer.size()>3 and offer[3]: operation = operation.bind(id)
-			links[name] = operation
-			_entries[source].supplied.get_or_add(name,[]).append(id)
-			if spec.has("authorize") and name in spec.get("proof_for",[]):
-				_specs[source].get_or_add("approvals",{})[id] = spec.authorize
+		var issue := _connect_requests(id,spec.get("needs",[]),links,spec)
+		if issue!="": return issue
 		var selected := {}
 		for need in spec.get("check",[]):
 			if not need is String:

@@ -7,6 +7,7 @@ var run := preload("vault.gd").identity()
 var phase := "preparing"
 var battle: String
 var branch: String
+var _sample := Time.get_ticks_usec
 var _clock = Timebase.new(run,preload("../core/elapsed.gd").new())
 var _agenda = preload("agenda.gd").new(null,run)
 var _graph = preload("assembly.gd").new()
@@ -16,6 +17,8 @@ var _build: Array
 var _source := {}
 var _opening := {}
 var _prior := {}
+var _clients := {}
+var _essential := {}
 var _historical := false
 var _committed := false
 var _busy := false
@@ -25,7 +28,8 @@ var _checkpoint_issue := ""
 var _terminal := {}
 var _frozen := {}
 
-func _init(store, records, build: Array) -> void:
+func _init(store, records, build: Array, device_clock := Time.get_ticks_usec) -> void:
+	_sample = device_clock
 	_archive = preload("../persistence/archive.gd").new(store,records,run)
 	_build = build
 
@@ -65,11 +69,29 @@ func start(content: Dictionary, saved: Dictionary, history: bool, reopening := {
 		identity.prior_opening = _archive.imported_opening()
 		identity.empty_evidence = _prior.get("empty_evidence",{})
 		_clock_state = _prior.clock.duplicate()
-		if not _clock.restore(_clock_state,Time.get_ticks_usec()): return "invalid_clock"
+		if not _clock.restore(_clock_state,_sample.call()): return "invalid_clock"
 	issue = _graph.connect_all(_prior.get("owners",{}))
+	if issue=="": issue = _graph.connect_clients(preload("../product.gd").CLIENT_NEEDS,_clients)
+	if issue=="" and not _historical:
+		_essential = _graph.contributors("essential")
+		if _essential.is_empty(): return "missing_essential_provider"
 	if issue=="": issue = _graph.start(_opening,_archive)
 	if issue=="" and not reopening.is_empty(): issue = check_reopening(reopening,content)
 	return "preparing" if issue=="" else issue
+
+func essential() -> String:
+	if phase=="closed": return "obsolete"
+	for check in _essential.values():
+		var issue: String = check.call()
+		if issue!="": return issue
+	return ""
+
+func device(instance: String, owner: String, use: String, args := []) -> Dictionary:
+	if instance!=run or phase=="closed" or not _clients.get(owner,{}).has(use): return {"status":"obsolete"}
+	if use=="G6.scene":
+		if not _committed and phase!="ready": return {"status":"unavailable"}
+	elif not _committed or phase not in ["running","paused"]: return {"status":"unavailable"}
+	return _clients[owner][use].callv(args)
 
 func progress(amount: int) -> String:
 	if phase!="preparing" or _busy or amount<1: return "invalid_prepare"
@@ -121,9 +143,9 @@ func activate() -> void:
 		_change("history")
 		return
 	if _clock_state.is_empty():
-		_clock.resume(run,Time.get_ticks_usec())
+		_clock.resume(run,_sample.call())
 	else:
-		_clock.restore(_clock_state,Time.get_ticks_usec())
+		_clock.restore(_clock_state,_sample.call())
 	_change("paused" if _clock.paused else "running")
 	if phase=="running":
 		_graph.collect()
@@ -150,13 +172,16 @@ func reading(key: String) -> bool:
 func restricted() -> bool:
 	return not _historical and _archive.purpose()=="local"
 
-func commit_activation() -> void:
+func commit_activation(stopped := false) -> void:
 	# Candidate activation and opening settlement may still fail. Only Battle
 	# can commit the new clock and enable effects outside the selected graph.
 	if _committed or phase not in ["running","paused","history"]: return
+	if stopped and phase=="running":
+		_clock.freeze()
+		_change("paused")
 	_committed = true
 	if phase == "running":
-		_clock.restore(_clock.save(),Time.get_ticks_usec())
+		_clock.restore(_clock.save(),_sample.call())
 	for listener in _graph.contributors("committed").values():
 		listener.call(run)
 
@@ -172,6 +197,22 @@ func check_reopening(expected: Dictionary, opening: Dictionary) -> String:
 	var actual: Dictionary = _archive.restart_source(_source)
 	if actual.has("error"): return actual.error
 	return "" if actual.origin == expected else "restart/changed_origin"
+
+func settled_for_switch() -> bool:
+	if phase in ["history","finished"]: return true
+	return phase=="paused" and _stop=="" and _agenda.public_boundary() and _driver.point().at==_clock.now
+
+func locked() -> bool:
+	return _busy or (_accepted!="" and phase in ["paused","settling"])
+
+func has_offer() -> bool:
+	return not _offer.is_empty()
+
+func still_authorized(key: String) -> bool:
+	return reading(key) and not _authorized("outcome").is_empty()
+
+func fresh_only() -> bool:
+	return _archive.from_legacy()
 
 func busy() -> bool:
 	return _busy or (_accepted!="" and phase=="paused")
@@ -192,7 +233,7 @@ func _advance(budget: int, allow_dispatch := false) -> void:
 		for collect_input in _graph.contributors("ingress").values():
 			incoming.append(collect_input.call())
 		var start: int = _clock.now
-		cutoff = Time.get_ticks_usec()
+		cutoff = _sample.call()
 		_clock.sample(run,cutoff)
 		for deliver in incoming:
 			deliver.call(run,start,_clock.now,cutoff)
@@ -220,9 +261,8 @@ func pause() -> String:
 	return phase
 
 func resume() -> String:
-	if _accepted!="": return "confirmation_pending"
-	_offer.clear()
-	if _busy or phase!="paused" or not _clock.resume(run,Time.get_ticks_usec()): return "unavailable"
+	if _accepted!="" or has_offer(): return "confirmation_pending"
+	if _busy or phase!="paused" or not _clock.resume(run,_sample.call()): return "unavailable"
 	_change("running")
 	if _stop!="": _advance(0)
 	if _stop!="": return _stop
@@ -252,8 +292,11 @@ func _snapshot() -> Dictionary:
 	return _archive.compose(battle,branch,cut,_clock.save(),_driver.versions(),_graph.versions(),
 		evidence.records,_source,world,states,schedule)
 
-func save(path: String) -> Error:
-	if busy(): return ERR_BUSY
+func recovery() -> Dictionary:
+	return _archive.recovery() if _committed and phase in ["running","paused"] else {}
+
+func save(path) -> Error:
+	if busy() or has_offer(): return ERR_BUSY
 	if phase=="finished":
 		return _archive.save_terminal(path) if not _authorized("outcome").is_empty() else ERR_CANT_CREATE
 	if phase not in ["paused","running"] or not _agenda.public_boundary(): return ERR_BUSY
@@ -279,27 +322,23 @@ func _end_view() -> Dictionary:
 
 func request_finish(mode: String) -> Dictionary:
 	if _busy or _accepted!="" or phase not in ["running","paused"]: return {"error":"unavailable"}
-	var running: bool = _offer.get("resume",phase=="running")
 	_offer.clear()
 	if phase=="running": pause()
 	var view := _end_view()
 	if view.has("error"):
-		if running and _stop=="": resume()
 		return view
 	if mode not in view.options:
-		if running: resume()
 		return {"error":"unavailable_reason","options":view.options}
 	var token := preload("vault.gd").identity()
-	_offer = {"token":token,"mode":mode,"resume":running,"cut":_driver.point(),"view":view.duplicate(true)}
+	_offer = {"token":token,"mode":mode,"cut":_driver.point(),"view":view.duplicate(true)}
 	view.token = token
 	view.reason = mode
 	return view
 
 func cancel_finish(token: String) -> String:
 	if _busy or phase!="paused" or token!=_offer.get("token"): return "obsolete"
-	var running: bool = _offer.resume
 	_offer.clear()
-	return resume() if running else phase
+	return phase
 
 func confirm_finish(token: String) -> String:
 	if _busy or phase!="paused" or token!=_offer.get("token"): return "obsolete"
@@ -357,6 +396,8 @@ func close() -> void:
 	_committed = false
 	_clock.freeze()
 	phase = "closed"
+	_clients.clear()
+	_essential.clear()
 	_graph.close()
 	_archive.close()
 	_driver = null

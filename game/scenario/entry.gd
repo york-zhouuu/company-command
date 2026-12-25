@@ -8,8 +8,28 @@ func manifest() -> Dictionary:
 		"give":{"departure":[["C2"],departure],
 			"opening":[["C2","G6","D3","D4","H3","B4","E3","E4","E2"],opening,1,true],
 			"address":[["H1","C2","E5","H3","D4"],address,1,true],
-			"layout":[["H1"],layout],
-			"environment":[["G2"],_climate]}}
+			"layout":[["H1"],layout],"scene":[["G6"],scene]}}
+
+var _scene := ""
+
+static func scene_key(definition: Dictionary) -> String:
+	return var_to_bytes(definition).hex_encode().sha256_text()
+
+static func describe(definition: Dictionary) -> Dictionary:
+	if not preload("../world/contract.gd").plain(definition) or not definition.has("version") or not definition.get("entities") is Dictionary:
+		return {}
+	var modules = definition.get("modules")
+	if not modules is Dictionary or not modules.get("E1") is Dictionary or not modules.get("C2",{}) is Dictionary: return {}
+	var address := address_of(definition)
+	if address.has("error") or public_title(definition).strip_edges().is_empty(): return {}
+	var modes := ["independent"]
+	if not address.is_empty():
+		modes = ["point"]
+		if modules.E1.get("interval_us",0)==0: modes.append("new")
+	return {"title":public_title(definition),"version":definition.version,"modes":modes,"key":scene_key(definition)}
+
+func scene() -> Dictionary:
+	return {"key":_scene,"mode":startup_mode}
 
 var _formation := {}
 var _extraction := {}
@@ -45,6 +65,7 @@ func begin(content: Dictionary, storage) -> String:
 	if content.entities.has("H1") or content.entities.has("H2"): return "foreign_structure_source"
 	var modules: Dictionary = content.get("modules",{})
 	var mission: Dictionary = modules.get("E1",{})
+	_scene = storage.scene_key
 	_scenario = mission.duplicate(true)
 	_objectives = modules.get("D4",{}).duplicate(true)
 	_tasks = modules.get("D5",{}).duplicate(true)
@@ -128,9 +149,6 @@ func mount(_content: Dictionary) -> String:
 	_environment.bind(take("E2.read",[{}]),queue.bind("E1",_environment))
 	parts.E1 = _environment
 	return ""
-
-func _climate() -> Callable:
-	return _environment.environment
 
 static func _geometry(value: Dictionary) -> bool:
 	return value.has("version") and value.get("uses") is Array and value.get("physical") is bool

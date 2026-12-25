@@ -187,10 +187,18 @@ func save_legacy(path: String, state: Dictionary) -> Error:
 		return ERR_FILE_UNRECOGNIZED
 	return _write(path, {"format": FORMAT, "session": state},true)
 
+static func legacy_file(path: String) -> bool:
+	if path=="" or slot_path(path)!=path or path.to_lower().begins_with("user://campaign-preparation/"): return false
+	var base := "user://"
+	for item in path.trim_prefix(base).split("/"):
+		var directory := DirAccess.open(base)
+		if directory==null or directory.is_link(item): return false
+		base = base.path_join(item)
+	return true
+
 func legacy_slot(path: String) -> Dictionary:
 	path = slot_path(path)
-	if path=="":
-		return {}
+	if not legacy_file(path): return {}
 	var envelope := _load(path)
 	if envelope.get("format") not in [PRIOR,FORMAT]:
 		return {}

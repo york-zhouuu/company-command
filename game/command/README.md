@@ -27,7 +27,7 @@
 
 D3 通过 D5.qualification 取生效段，按 E2 事实判断。D4 只按关卡的原版收件项、期限和汇总方式结清。D3.contributions 汇合 D5 责任段、E3 实付工作、H4 后果和 H5 来源。无唯一依据的死亡不记个人击杀。C2 在同一结清点保存事件、各人参与、未知来源及修订。战间查阅仅投影获准字段。
 
-Battle.personnel 和 personnel_page 只读已发布记录。使用 select_force 取得所选父点的管理资格，以 prepare_personnel 提交分支、前修订、批号及申请，prepared_personnel 读取该准备单。E1 只交选中引用。C2 按原管理范围与人员状态重新核受理，借调期满保留原隶属，H4 核实际出勤。重开仍引用原准备版本。
+Battle.personnel 和 personnel_page 只读已发布记录。[系统菜单](../client/README.md)只查阅、选用已发布准备单。原裸管理凭据入口已退出。A2 经 Battle.management_page 取得所选父点的受限操作，以 edit_plan 交上版引用、批号和申请，sheet 取获准内容。E1 只交选中引用。C2 按原管理范围与人员状态重新核受理，借调期满保留原隶属，H4 核实际出勤。重开仍引用原准备版本。
 
 名册读权覆盖截至发布时已生效的隶属和借调区间。C2 从组织原件提取 affiliations，保留单位及生效所需字段，不公开受限调动文书。查询时先按 at 计算 unit 和 serving，再按单位筛选和比较。after 只裁剪材料，不改变隶属。
 

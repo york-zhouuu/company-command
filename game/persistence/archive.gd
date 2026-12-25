@@ -17,6 +17,8 @@ var _saved := {}
 var _origin := preload("campaign.gd").new()
 var _records: Records
 var _run := ""
+var _from_legacy := false
+var _scene_key := ""
 var _source_snapshot := ""
 var _title := ""
 var _decision_seed := ""
@@ -34,6 +36,7 @@ func _init(storage, records, run: String) -> void:
 
 func pin(saved: Dictionary, request: Dictionary, content: Dictionary, history: bool) -> String:
 	var restoring := not saved.is_empty()
+	_from_legacy = restoring and saved.get("manifest")!=4
 	if restoring and (not Vault.valid_key(saved.get("battle")) or not Vault.valid_key(saved.get("branch"))): return "invalid_identity"
 	if restoring and not request.is_empty(): return "multiple_sources"
 	var selected := request.duplicate()
@@ -52,6 +55,7 @@ func pin(saved: Dictionary, request: Dictionary, content: Dictionary, history: b
 	elif selected.has("decision_seed"): return "foreign_decision_basis"
 	_basis_open = true
 	_title = E1.public_title(content)
+	_scene_key = E1.scene_key(content)
 	if restoring and saved.get("manifest")==4:
 		if not _new or not saved.get("origin") is Dictionary: return "unsupported_origin"
 		selected = saved.origin.duplicate()
@@ -87,7 +91,7 @@ func finalize_opening() -> String:
 
 func scope(owner: String, requests: Dictionary) -> Dictionary:
 	match owner:
-		"E1": return {"source":_origin.source,"confirm":_origin.confirm,"decision_basis":_decision_basis}
+		"E1": return {"scene_key":_scene_key,"source":_origin.source,"confirm":_origin.confirm,"decision_basis":_decision_basis}
 		"E2": return {"chunk":_store.chunk,"put_chunk":_store.put_chunk.bind(Vault.SEGMENTS if _new else Vault.ROOT),"has_chunk":_store.has_chunk}
 	var scopes := {}
 	if purpose()=="campaign":
@@ -358,17 +362,17 @@ func compose(battle: String, branch: String, cut: Dictionary, clock: Dictionary,
 		state.basis = _origin.basis()
 	return state
 
-func save_terminal(path: String) -> Error:
-	if _new: return _records.save(path,{},_title,_ticket)
+func save_terminal(path) -> Error:
+	if _new: return _records.save(path,{},_title,_ticket,_from_legacy)
 	return _store.save_legacy(path,_saved)
 
-func publish(state: Dictionary, path: String) -> Error:
+func publish(state: Dictionary, path) -> Error:
 	var status := _write_snapshot(state,path)
 	if status==OK: _records.remember(_run,state,path)
 	return status
 
-func _write_snapshot(state: Dictionary, path: String) -> Error:
-	if _new: return _records.save(path,state,_title)
+func _write_snapshot(state: Dictionary, path) -> Error:
+	if _new: return _records.save(path,state,_title,"",_from_legacy)
 	var receipt: String = _store.put_chunk(state.battle,_legacy_record(state))
 	if receipt == "": return ERR_CANT_CREATE
 	state.checkpoint = receipt
@@ -390,8 +394,14 @@ func publication() -> Dictionary:
 		status.lookup = _pending_record
 	return status
 
+func from_legacy() -> bool:
+	return _from_legacy
+
+func recovery() -> Dictionary:
+	return _records.availability(_run,_store)
+
 func refresh_availability() -> void:
-	_recoverable = _records.availability(_run,_store)
+	_recoverable = recovery()
 
 # This lookup can disclose only a final result. A private intermediate
 # chunk never establishes publication of a campaign.

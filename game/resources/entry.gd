@@ -2,8 +2,8 @@ extends "../runtime/participant.gd"
 
 func manifest() -> Dictionary:
 	return {"id":"G6","after":["E1"],"deploy_after":["E5"],
-		"needs":["E1.opening"],
-		"give":{"propagation":[["E2","H2","H3","H4","E5","G3","H5"],_propagation.view,1,true],"model_bundle":[["X3"],model_bundle,2],
+		"needs":["E1.opening","E1.scene"],
+		"give":{"scene":[["G2"],scene],"propagation":[["E2","H2","H3","H4","E5","G3","H5"],_propagation.view,1,true],"model_bundle":[["X3"],model_bundle,2],
 			"medical":[["H4"],medical],"method_terms":[["D1","D2","E3"],terms,2],
 			"qualification":[["C2"],personnel.qualification],"qualification_scope":[["C2"],personnel.covers],
 			"practice":[["C2"],personnel.practice],"organization":[["C2","D1"],personnel.organization],"succession":[["C2","D1"],personnel.succession],
@@ -12,6 +12,11 @@ func manifest() -> Dictionary:
 			"sensory_parts":[["E2"],geometry.resolve],
 			"visibility":[["B1","B2","B4","D1","D4","D5","C2","E2"],settings,1,true],
 			"channels":[["E3","B1"],radio]}}
+
+var _scene := {}
+
+func scene() -> Dictionary:
+	return _scene.duplicate()
 
 var _models = preload("model_catalog.gd").new()
 
@@ -50,6 +55,7 @@ func begin(content: Dictionary, _storage) -> String:
 	error = _methods.freeze(modules,content.get("equipment",{}),_medical)
 	if error!="": return error
 	parts.G6 = geometry
+	_scene = take("E1.scene")
 	var opening: Dictionary = take("E1.opening")
 	error = _propagation.freeze(opening.propagation,modules.get("G6",{}),content.get("equipment",{}))
 	if error!="": return error

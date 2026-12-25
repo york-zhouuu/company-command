@@ -1,6 +1,10 @@
 extends RefCounted
 # The product changes the whole reader/writer cohort together after P8.
 const WRITE_VERSION := 4
+# Device owners are outside the persisted cohort.
+# The future personnel page is not loaded by the assembly.
+const MANAGEMENT_PAGE := "res://client/personnel.gd"
+const CLIENT_NEEDS := {"G1":["X3.device_status","X3.remote_policy"],"G2":["G6.scene","X3.device_status"]}
 
 # The explicit edges first restore the pre-qualification cohort, then
 # publish certified qualifications on the checked candidate.

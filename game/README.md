@@ -4,7 +4,7 @@
 
 [项目原则](../AGENTS.md) · [跨模块交接](../模块概要设计/跨模块交接.md) · [X4 装配与调度](runtime/README.md) · [E2 事实与空间协议](world/README.md) · [实际进度](../openspec/specs/world-entity-state/接入记录.md)
 
-[工程](project.godot)将 [Battle](runtime/battle.gd) 登记为自动加载入口。没有自动开局、主场景或代替角色下决定的脚本。正式关卡、出勤和行动发起者尚未装配。
+[工程](project.godot)将 [Battle](runtime/battle.gd) 登记为自动加载入口。[主场景](client/main.tscn)进入[系统菜单](client/README.md)，不自动开局。正式发行关卡与战术页面另由内容和业务方提供。
 
 - [X3 本地推理与调度](inference/README.md) 已在产品清单登记。首发可玩对局需要 Apple Silicon 上的受信双模型安装。资源不足或组合不符时拒绝新候选，原局保留。只读历史不启动模型。C1、C3、C4 尚未装配，不产生角色判断。
 - [Session](runtime/session.gd) 在候选实例内建局或恢复，所有已启用方就绪后才切换。[X1](core/clock.gd) 交有效时段，[Agenda](runtime/agenda.gd) 组织到期、条件唤醒、连续动作与同刻处理。

@@ -64,8 +64,8 @@ static func _path(parent: String, branch: String, revision: int) -> String:
 static func read(parent: String, ref: Dictionary) -> Dictionary:
 	if parent!=ref.get("parent") or not Vault.valid_key(ref.get("branch")) or not ref.get("revision") is int or ref.revision<=0: return {}
 	var row: Dictionary = Vault.probe(_path(parent,ref.branch,ref.revision)).get("value",{})
-	if row.get("ref")!=ref or row.get("version")!=1 or row.previous!=ref.revision-1: return {}
-	return row
+	if row.get("ref")!=ref or row.get("version")!=1 or row.get("previous")!=ref.revision-1 or not Vault.valid_key(ref.get("batch")) or not row.get("body") is Dictionary: return {}
+	return row if Unit.readable_preparation(row.body,ref) else {}
 
 func edit(branch: String, previous: int, batch: String, requests: Array) -> Dictionary:
 	if not Vault.valid_key(branch) or not Vault.valid_key(batch) or previous<0 or not preload("../world/contract.gd").plain(requests): return {"status":"invalid"}
@@ -93,3 +93,27 @@ func view(ref: Dictionary) -> Dictionary:
 	var row := read(_parent,ref)
 	if row.is_empty(): return {"status":"unavailable"}
 	return Unit.prepared_page(_roster,row.body)
+
+func page(offset: int, count: int) -> Dictionary:
+	if _parent=="" or offset<0 or count<1: return {"error":"invalid_page"}
+	var choices := []
+	var incomplete := false
+	var folder := ROOT+_parent
+	if DirAccess.dir_exists_absolute(folder):
+		var root := DirAccess.open(folder)
+		if root==null: return {"error":"list_unavailable"}
+		for branch in root.get_directories():
+			if not Vault.valid_key(branch) or root.is_link(branch): continue
+			var dir := DirAccess.open(folder+"/"+branch)
+			if dir==null:
+				incomplete = true
+				continue
+			for file in dir.get_files():
+				if not file.is_valid_int() or dir.is_link(file) or str(int(file))!=file: continue
+				var item := Vault.probe(_path(_parent,branch,int(file)))
+				var ref = item.get("value",{}).get("ref")
+				if not ref is Dictionary or ref.get("branch")!=branch or ref.get("revision")!=int(file) or read(_parent,ref).is_empty():
+					incomplete = true
+					continue
+				choices.append(ref)
+	return {"items":choices.slice(offset,offset+count),"total":choices.size(),"incomplete":incomplete}
