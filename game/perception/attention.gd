@@ -62,6 +62,15 @@ func _pool(cues: Array) -> Array:
 		# visible operator into one impression must not erase their attribution.
 		if cue.sense=="light" and cue.source=="direct" and cue.proof[0] in ["pulse","surface"]:
 			cue.visual = [{"ticket":cue.ticket,"proof":cue.proof,"place":cue.location,"features":cue.features.duplicate()}]
+		# A visual sample closes its exposure. Tactile coordinates refer
+		# to the instant of actual contact, before its publication.
+		if cue.source=="direct":
+			for feature in cue.features:
+				if feature.kind!="control": continue
+				var frame: Dictionary = cue.get("touch_frame",{})
+				if cue.proof[0]=="surface": frame = {"at":cue.proof[3],"seq":cue.proof[2]}
+				if frame.is_empty(): continue
+				cue.get_or_add("control_samples",[]).append({"value":feature.value,"seq":frame.seq,"at":frame.at,"exposure":feature.exposure})
 		if cue.has("stream") and cue.experience=="shock": cue.shocks = [cue.stream]
 		# A layer and a surface cannot lend one another a location ticket.
 		var key := JSON.stringify([cue.sense, cue.region,"medium"]) if cue.proof[0]=="medium" else JSON.stringify([cue.sense, cue.region])
@@ -109,6 +118,7 @@ func _pool(cues: Array) -> Array:
 			prior.experience = cue.experience
 		if prior.source == "direct" and cue.has("patch"):
 			prior.patch = cue.patch
+		if cue.has("control_samples"): prior.get_or_add("control_samples",[]).append_array(cue.control_samples)
 		if cue.has("visual"): prior.get_or_add("visual",[]).append_array(cue.visual)
 		prior.get_or_add("related", []).append(cue.proof)
 	return groups.values()
@@ -247,6 +257,15 @@ func _compete(cues: Array, now: int) -> void:
 				details.append({"kind": "clear_sightlines", "value": cue.patch.samples, "precision": "sampled_only"})
 			var material := {"from": cue.from, "to": cue.to, "formed": cue.to, "available": now, "sense": cue.sense, "source": cue.source,
 				"location": cue.location, "features": details, "limits": ["sampled_only"] if not details.is_empty() else ["unresolved"], "resolution": "impression" if details.is_empty() else "partial"}
+			# Keep the observer frame with the recognised control, not the
+			# end of the window. The surface address never leaves perception.
+			if cue.source=="direct":
+				for detail in details:
+					if detail.kind!="control": continue
+					for sample in cue.get("control_samples",[]):
+						if sample.exposure<=cue.invested and sample.value==detail.value:
+							material.get_or_add("control_samples",[]).append({"value":detail.value.duplicate(true),"seq":sample.seq,"at":sample.at})
+							break
 			var visual := []
 			if cue.source=="direct" and cue.has("visual") and not cue.get("related",[]).is_empty():
 				for sample in cue.visual:

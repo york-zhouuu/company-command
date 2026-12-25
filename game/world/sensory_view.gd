@@ -271,6 +271,8 @@ func visual(batch: Dictionary,part: Dictionary,sample: Dictionary) -> Dictionary
 	var material := _surface(part.candidate,part.part,cut,"light",true)
 	if material.is_empty(): return {"error":"missing_surface"}
 	for feature in material.features:
+		if feature.has("area") and feature.kind=="control":
+			feature.local = sample.target_frame.affine_inverse()*Transform3D(frame.basis,frame.point)
 		if feature.has("center"): feature.center = inverse*(sample.target_frame*feature.center-frame.point)
 		if feature.has("normal"): feature.normal = inverse*sample.target_frame.basis*feature.normal
 	var rays := []

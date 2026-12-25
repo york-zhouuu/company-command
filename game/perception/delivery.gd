@@ -35,7 +35,7 @@ static func publish(book: Dictionary, picked: Dictionary) -> void:
 		book.links[key] = Vault.identity()
 	personal.link = book.links[key]
 	personal.id = Vault.identity()
-	for field in ["action_trace","signal_cue"]: picked.material.erase(field)
+	for field in ["action_trace","signal_cue","control_samples"]: picked.material.erase(field)
 	if (personal.has("action_trace") or personal.has("signal_cue")) and picked.cause.size()==2:
 		book.B3.get_or_add("action_sources",{})[personal.id] = picked.cause[1].duplicate()
 	book.B3.rows.append(personal)

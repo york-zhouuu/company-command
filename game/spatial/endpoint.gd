@@ -117,6 +117,16 @@ func _validate(ctx: Dictionary, req: Dictionary) -> String:
 		return "obsolete"
 	return ""
 
+# A single geometry grant names the entire measured interval, not a
+# reusable query over arbitrary entities. The scope is revoked by E4.
+func operation(request: Dictionary) -> Dictionary:
+	var ctx := _context()
+	if ctx.is_empty() or _purpose not in ["overlap","sweep"] or request!=_scope.get("operation"): return {}
+	if request.point!=ctx.point or request.actor!=_scope.actor or request.to>_scope.until: return {}
+	var service = _service.get_ref()
+	if service.synchronize()!="" or ctx.timeline.current.point!=request.point: return {}
+	return preload("operation_window.gd").measure(ctx,request)
+
 func observe(req: Dictionary) -> Dictionary:
 	return _submit("observe", req)
 
@@ -166,11 +176,12 @@ func _compute(ctx: Dictionary, req: Dictionary) -> Dictionary:
 	if loaded.has("error"):
 		return {"status": "obsolete" if loaded.error == "obsolete" else "missing_basis"}
 	if _purpose != "observe":
-		var result: Dictionary = Attempt.new(_scope, ctx.precision).execute(loaded.view, _purpose, req,ctx.moving_hosts)
+		var result: Dictionary = Attempt.new(_scope, ctx.precision).execute(loaded.view, _purpose, req,ctx.moving_hosts,ctx.structure)
 		if not result.has("status") and result.uncovered.is_empty():
 			result.hold = Evidence.retain(loaded.view, req, result, _purpose, ctx.version)
 		result.erase("moving_hosts")
 		result.erase("ground")
+		result.erase("structure_paths")
 		return result
 	var observer = Observation.new(req, ctx.precision, _scope.get("field",{}), ctx.models)
 	observer.instant(loaded.view)

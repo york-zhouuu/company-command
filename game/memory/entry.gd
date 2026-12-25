@@ -10,7 +10,7 @@ func manifest() -> Dictionary:
 			"processing":{"to":["X3"],"version":1,"fields":["processing"]}},
 		"import_prior":import_prior,
 		"give":{"decision_basis":[["X3"],decision_basis],"desk":[["B4"],desk],"material_groups":[["D1"],material_groups],"accept_handling":[["D1"],accept_handling],"emergency":[["B4"],emergency],"vacancy":[["D1"],vacancy],"order_evidence":[["D1"],order_evidence],"action_proof":[["D1","E3","B1"],action_proof,1,true],"finish_processing":[["X3"],service.finish_processing],"processing_events":[["X3"],service.bind_processor],"input_evidence":[["X3"],service.input_evidence],
-			"route_basis":[["D1"],route_basis],"action_cue":[["D1"],service.cue],"action_view":[["E3"],service.action_view],
+			"interaction_basis":[["D1"],interaction_basis],"route_basis":[["D1"],route_basis],"action_cue":[["D1"],service.cue],"action_view":[["E3"],service.action_view],
 			"on_change":[["C1","C3"],on_change,1,true],"briefing":[["B4"],service.briefing],
 			"continuity":[["C2"],continuity,2],
 			"memory":[["C1","C3","C4","X3","D1","D2","C5","C2"],service.input_for,1,true]}}
@@ -129,6 +129,24 @@ func opening_empty(key: String, data: Dictionary) -> bool:
 # The live path honours revocation. Evidence keeps the original, not a
 # new recollection made with the person's current state of mind.
 func route_basis(request: Dictionary, at: int, original: Dictionary) -> Dictionary:
+	var packet := _decision_packet(request,at,original)
+	return {} if packet.is_empty() else preload("materials.gd").space(packet.view)
+
+func interaction_basis(request: Dictionary, at: int, original: Dictionary) -> Dictionary:
+	var use = request.get("use","target")
+	var basis = preload("interaction_evidence.gd")
+	if use=="later":
+		if original.is_empty():
+			if not running() or at!=take("E2.point").at: return {}
+		elif not at_evidence(original) or at>original.at: return {}
+		var people: Dictionary = service.people if original.is_empty() else _evidence_own.B3.people
+		return basis.later(people.get(request.get("actor"),{}),request,at,not original.is_empty())
+	var packet := _decision_packet(request,at,original)
+	if packet.is_empty(): return {}
+	var home: Dictionary = service.people if original.is_empty() else _evidence_own.B3.people
+	return basis.select(home[request.actor],packet,request,at)
+
+func _decision_packet(request: Dictionary, at: int, original: Dictionary) -> Dictionary:
 	var live := original.is_empty()
 	if live:
 		if not running() or at!=take("E2.point").at: return {}
@@ -146,7 +164,7 @@ func route_basis(request: Dictionary, at: int, original: Dictionary) -> Dictiona
 	if live and (not book.awake or materials.check(book,request,packet,at).status!="current"): return {}
 	for item in view.items:
 		if packet.versions.get(item.id)!=item.revision: return {}
-	return materials.space(view)
+	return packet
 
 func action_proof(point: Dictionary, request: Dictionary, caller: String) -> bool:
 	if not at_evidence(point): return false
@@ -156,6 +174,39 @@ func action_proof(point: Dictionary, request: Dictionary, caller: String) -> boo
 		var read: Dictionary = book.reading.get(request.read,{})
 		return read.get("provider")=="B1" and read.term==request.term and read.epoch==request.epoch
 	if caller not in ["D1","E3"]: return false
+	if caller=="D1" and request.has("material"):
+		var source: Dictionary = request.material
+		if source.actor!=request.actor or source.term!=request.term: return false
+		var original := interaction_basis(source,request.at,point)
+		if original.is_empty(): return false
+		if source.get("use")!="later":
+			if request.view.until<=request.at or request.view.until>mini(original.until,source.until): return false
+			original.until = request.view.until
+		return original==request.view
+	if caller=="D1" and request.has("packets"):
+		var packages := {}
+		for src in request.sources:
+			if src.actor!=request.actor or src.term!=request.term or request.at>=src.until: return false
+			if _decision_packet(src,request.at,point).is_empty(): return false
+			packages[src.package] = src
+		for proof in request.packets:
+			var source: Dictionary = packages.get(proof.package,{})
+			if source.is_empty() or proof.observer!=source.actor or proof.term!=source.term or proof.until<=request.at: return false
+			if proof.post!=source.post or proof.work!=source.work or proof.generation!=source.generation or proof.purpose!=source.purpose or proof.uses!=["basis"]: return false
+			var packet: Dictionary = book.packets[proof.package]
+			if proof.get("through",-1)<packet.view.version or proof.through>book.revision: return false
+			for change in book.changes:
+				if change.at<request.at and change.revision>proof.through: return false
+				if change.at>request.at and change.revision<=proof.through: return false
+			var materials = preload("materials.gd")
+			var signed: Dictionary = materials.dependencies(book,packet,true)
+			var at_use := packet.duplicate()
+			at_use.view = packet.view.duplicate()
+			at_use.view.version = proof.through
+			var adopted: Dictionary = materials.dependencies(book,at_use,true)
+			if signed.status!="current" or adopted.status!="current" or signed.basis!=adopted.basis: return false
+			packages.erase(proof.package)
+		return packages.is_empty()
 	if request.has("start"): return request.start>=0 and request.start<=book.revision
 	var row: Dictionary = book.rows.get(request.ref,{})
 	if row.get("term")!=request.term or row.get("created",0)>request.revision or row.revision<request.revision: return false
@@ -173,7 +224,7 @@ func _action_boundary(point: Dictionary) -> bool:
 			var owner: String = "B1" if read.provider=="B1" else "E3"
 			if not take(owner+".action_proof",[point,query]): return false
 		for row in book.rows.values():
-			for field in ["action_trace","signal_cue"]:
+			for field in ["action_trace","signal_cue","control_samples"]:
 				if not row.has(field): continue
 				var query := {"actor":actor,"id":row.raw.get("id",""),"field":field,"link":row[field]}
 				if not take("B2.action_proof",[point,query]): return false

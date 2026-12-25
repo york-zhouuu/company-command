@@ -51,6 +51,8 @@ func page(after: Dictionary, through: Dictionary, senses: Array, radius: float, 
 				"root": pulse.root.duplicate(), "effect": pulse.effect.duplicate(),
 				"branch": pulse.branch.duplicate(), "segment": [pulse.start, pulse.end],
 				"position": position, "data": pulse.data.duplicate(true)})
+			if pulse.has("touch") and pulse.kind=="body" and pulse.recipient==_observer:
+				result.items.back().touch = pulse.touch.duplicate(true)
 			if pulse.has("motion"): result.items.back().flow = pulse.flow
 			if pulse.has("collision"): result.items.back().collision = true
 		if result.items.size() >= limit and seq < through.seq:

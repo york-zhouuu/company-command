@@ -172,31 +172,35 @@ static func leave_field(state: Dictionary) -> void:
 		var support: Dictionary = state.support[id]
 		if not support.has("custody"): state.support.erase(id)
 
+static func options(state: Dictionary, profile: Dictionary, function: String) -> Array:
+	if state.dead or state.loss>=profile.faint: return []
+	if state.loss>=profile.effort_limit and function in profile.get("strenuous",[]): return []
+	var choices := []
+	var chains: Array = profile.functions.get(function,[])
+	for i in chains.size():
+		if chains[i].any(func(z):return state.regions.get(z,{}).get("damage",0)>=profile.zones[z].disable): continue
+		var parts: Array = profile.exclusive[function][i] if profile.get("exclusive",{}).has(function) else []
+		if parts not in choices: choices.append(parts.duplicate())
+	return choices
+
 static func limits(state: Dictionary, profile: Dictionary) -> Dictionary:
-	var disabled := []
 	var awake: bool = not state.dead and state.loss<profile.faint
 	var blocked := []
 	var gains := {}
 	for zone in state.regions:
 		var tissue: Dictionary = profile.zones[zone]
 		if state.regions[zone].damage>=tissue.disable:
-			disabled.append(zone)
 			for sense in tissue.get("gain",{}):
 				gains[sense] = gains.get(sense,1.0)*tissue.gain[sense]
 	for function in profile.functions:
-		var possible := false
-		for chain in profile.functions[function]:
-			if chain.all(func(zone): return zone not in disabled):
-				possible = true
-				break
-		if not awake or not possible or (state.loss>=profile.effort_limit and function in profile.get("strenuous",[])):
-			blocked.append(function)
+		if options(state,profile,function).is_empty(): blocked.append(function)
 	if not awake:
 		for function in ["move","service","observe","communicate","rescue"]:
 			if function not in blocked:
 				blocked.append(function)
-	return {"blocks":blocked,"sensory":{"conscious":awake,"dead":state.dead,"gain":gains,
+	var limits := {"blocks":blocked,"sensory":{"conscious":awake,"dead":state.dead,"gain":gains,
 		"load":minf(1.0,state.loss/profile.fatal)},"from":state.at,"review":deadline(state,profile)}
+	return limits
 
 static func signs(state: Dictionary, profile: Dictionary, zone: String) -> Dictionary:
 	var wound: Dictionary = state.regions.get(zone,{})

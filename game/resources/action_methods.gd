@@ -1,6 +1,10 @@
 extends RefCounted
 ## Content-owned bounds. Never consult deployment, inventory or an actor’s private history.
 var _terms := {}
+var _interaction := {}
+
+func interaction_rules() -> Dictionary:
+	return _interaction.duplicate(true)
 
 func freeze(modules: Dictionary, equipment: Dictionary, medical) -> String:
 	var walks = modules.get("E3",{}).get("walking",{})
@@ -18,7 +22,10 @@ func freeze(modules: Dictionary, equipment: Dictionary, medical) -> String:
 			if not walk.get("steps",[{}]).front() is Dictionary: return "invalid_walk_step/"+method
 			if not profile.formations.all(func(id): return id is String and id!=""): return "invalid_walk_formation/"+method
 			if rules.walking(profile,profile.formations.front(),profile.distance).is_empty(): return "invalid_walk_rate/"+method
-	var sources := {"motion":{"":{"methods":modules.get("E3",{}).get("methods",{}),"version":modules.get("E3",{}).get("version",1)}},
+	_interaction = modules.get("G6",{}).get("interactions",{}).duplicate(true)
+	var invalid = preload("interaction_rules.gd").validate(_interaction,equipment,medical)
+	if invalid!="": return "interaction/"+invalid
+	var sources := {"interaction":_interaction,"motion":{"":{"methods":modules.get("E3",{}).get("methods",{}),"version":modules.get("E3",{}).get("version",1)}},
 		"walk":{"":{"methods":modules.get("E3",{}).get("walking",{}),"version":modules.get("E3",{}).get("version",1)}},
 		"rescue":{"":{"methods":medical.methods,"version":medical.version}},"equipment":equipment,
 		"vehicle":modules.get("G6",{}).get("vehicles",{})}
@@ -47,7 +54,7 @@ func freeze(modules: Dictionary, equipment: Dictionary, medical) -> String:
 						"units":step.get("units",m.get("units",{})),"support":step.get("support",{}),
 						"formation":step.get("formation",m.get("formation",{}))})
 					var phase: Dictionary = phases.back()
-					for field in ["tool","material","tools","materials","cost","amount","quantity","poses","pose","direction","carry","support","positions","formation","sharing","units","release","time","load","station","resumable"]:
+					for field in ["tool","material","tools","materials","cost","amount","quantity","poses","pose","direction","carry","support","positions","formation","sharing","units","release","time","load","station","resumable","face","target","reach","pay","operator","people","roles","force","function","alternatives","commitment","interrupt","routine","reservable"]:
 						if step.has(field) or m.has(field): phase[field] = step.get(field,m.get(field))
 					phase.duration_unit = "us"
 					phase.inputs = inputs(step)
@@ -126,13 +133,15 @@ static func valid_sharing(rule: Dictionary) -> bool:
 static func demands(keys: Array, rule: Dictionary, step := {}, exclusive := []) -> Array:
 	var shared: Dictionary = rule.get("sharing",{}).duplicate()
 	shared.merge(step.get("sharing",{}),true)
-	if shared.is_empty(): return keys
 	var result := []
-	for key in keys:
-		var name: String = key[0] if key[0] in ["place","device"] else key[1]
+	for source in keys:
+		var key: Array = source.key if source is Dictionary else source
+		var name: String = key[0] if key[0] in ["place","device","vehicle","reservation"] else key[1]
 		var spec: Dictionary = shared.get(name,{})
 		if spec.is_empty() or key in exclusive or name in ["move","support","aid","vehicle","reservation"]:
-			result.append(key)
+			result.append(source)
 		else:
-			result.append({"key":key,"group":spec.group,"size":spec.size,"capacity":spec.capacity})
+			var entry := {"key":key,"group":spec.group,"size":spec.size,"capacity":spec.capacity}
+			if source is Dictionary: entry.merge(source)
+			result.append(entry)
 	return result

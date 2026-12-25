@@ -411,6 +411,22 @@ func location(id: String, cut: Dictionary) -> Dictionary:
 		id = link.get("host", "")
 	return {"point": frame.origin, "basis": frame.basis}
 
+# Old H1 seams carry a named axis. A breach lives in its original
+# local frame and carries the span of the two non-normal dimensions.
+func passage_view(source: Dictionary) -> Dictionary:
+	if source.has("axis") or source.get("vehicle",false) or not source.has("region"): return source
+	var gate := source.duplicate()
+	var id: String = gate.get("key","")
+	if id.ends_with("/x"): gate.axis = 2
+	elif id.ends_with("/z"): gate.axis = 0
+	elif collective!=null:
+		var basis: Dictionary = collective.original_opening(gate)
+		if not basis.is_empty():
+			gate.axis = basis.axis
+			gate.local = basis.local
+			gate.original_frame = basis.frame
+	return gate
+
 func project(role: String, row: Dictionary) -> Dictionary:
 	return _rules.projected(role, row)
 
@@ -439,7 +455,7 @@ func space_delta(role: String, after: Dictionary, through: Dictionary, limit: in
 		var cut := {"run": run, "seq": seq, "at": event.at}
 		var entities := {}
 		for id in event.patch:
-			if project(role, event.patch[id]).is_empty():
+			if project(role, event.patch[id]).is_empty() and not event.patch[id].has("passage"):
 				continue
 			var row := row_at(id, cut)
 			if row.has("placement"):
@@ -623,6 +639,14 @@ func confirms_motion(actor: String, item: Dictionary) -> bool:
 	for part in group.intent:
 		if part.paths.has(actor):
 			return true
+		if part.owner!="E3": continue
+		var work: String = item.get("trace",{}).get("action","")
+		var record: Dictionary = part.record
+		if record.get("outward")=="interaction" and record.get("work")==work and item.to==record.to:
+			if record.phase in ["start","exchange"] and group.get("physical",{}).get("stopped","") not in ["","blocked","stopped","unpowered"]: continue
+			if actor in record.team or actor in record.get("replaced",[]): return true
+		var closed: Dictionary = record.get("released_controls",{}).get(work,{})
+		if closed.get("to")==item.to and actor in closed.get("team",[]): return true
 	return false
 
 func requires_review(role: String, patches: Dictionary) -> bool:

@@ -3,12 +3,12 @@ const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
 	return {"id":"E5","version":2,"upgrade":{"prior":1,"call":retained_fragments},"after":["B2","H2","C2"],
-		"needs":["C2.not_deployed","E3.defense_step","G3.track_measure","E2.protection","E2.release_at","D1.action_proof","E2.layer","D1.backup","G6.propagation","G6.device_coverage","E1.address","E2.read",{"name":"E2.evidence","version":2},{"name":"C2.roster","version":2},"G3.reach","G3.device",{"name":"H4.protection_batch","version":2},"E3.vehicle_inputs","H3.verify_loads","H2.verify_loads"],
+		"needs":["E2.operation_proof","C2.not_deployed","E3.defense_step","G3.track_measure","E2.protection","E2.release_at","D1.action_proof","E2.layer","D1.backup","G6.propagation","G6.device_coverage","E1.address","E2.read",{"name":"E2.evidence","version":2},{"name":"C2.roster","version":2},"G3.reach","G3.device",{"name":"H4.protection_batch","version":2},"E3.vehicle_inputs","H3.verify_loads","H2.verify_loads"],
 		"schema":schema,"registrations":{"equipment":{"version":1,"seal":seal,"scope":_scope}},"deploy_after":["C2"],
 		"import_prior":import_prior,
 		"check":[{"source":"E3","use":"watches","version":1,"fields":["watches"],"request":_exterior_request},{"source":"E2","version":1,"use":"exterior","fields":["loads"],"request":_exterior_request}],
 		"projections":{"flight_match":{"to":["H5"],"version":2,"fields":["direct","releases"],"select":_flight_match}},
-		"give":{"withdrawal":[["E3"],gear.withdrawal],"carriers":[["D4"],_carriers],"receipt":[["E2"],gear.layer_receipt],
+		"give":{"operation_power":[["H2"],gear.operation_power],"tool_use":[["D2","E3"],gear.tool_use],"withdrawal":[["E3"],gear.withdrawal],"carriers":[["D4"],_carriers],"receipt":[["E2"],gear.layer_receipt],
 			"media_protection":[["H4"],gear.media_protection],
 			"medical":[["E3"],gear.medical],
 			"vehicle_supply":[["H3"],vehicle_supply],
@@ -157,6 +157,12 @@ func proof(saved: Dictionary) -> Dictionary:
 	return _sources if _sources.has("error") else {}
 
 func reconcile(records: Dictionary,point: Dictionary) -> String:
+	var loads := {}
+	var devices: Dictionary = gear.snapshot(point)
+	for id in devices:
+		var current: Dictionary = devices[id].service.get("drive_loads",{})
+		if not current.is_empty(): loads[id] = current
+	if not take("E2.operation_proof",[point,{"loads":loads}]): return "operation_charges"
 	if not gear.defense.matches(records.E3.watches,point,ports["E2.evidence"]): return "unconfirmed_watch"
 	for permit in _permits:
 		if not take("D1.action_proof",[point,permit]): return "backup_authorization"

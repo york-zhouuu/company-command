@@ -178,6 +178,9 @@ func joint_changed(id: String) -> void:
 			permits.withdraw.call(id,address[2],grant.token,address[0])
 		return
 	var decision: Dictionary = _agreement.call(id)
+	if decision.has("tool"):
+		permits.tool.call(id,decision)
+		return
 	if id.begins_with("transfer/"):
 		if decision.is_empty() or _transfers.has(id) or facts.cursor().at>=decision.start_before: return
 		var pair: Array = JSON.parse_string(id.trim_prefix("transfer/"))
@@ -189,7 +192,7 @@ func joint_changed(id: String) -> void:
 		var budget: Dictionary = cost.quote.call(id,decision.intent,0,id,{task.actor:{"us":approach.to-approach.from}})
 		if budget.is_empty(): return
 		var ticket: Dictionary = permits.transfer.call(id,pair[0],decision.transfer_token,pair[3],approach,claim.get("generation",0))
-		if ticket.status=="scheduled": _transfers[id] = ticket.generation
+		if ticket.status=="scheduled": _transfers[id] = claim.get("generation",0)+1
 		return
 	if _claims.has(id):
 		var claim: Dictionary = _claims[id]
@@ -480,13 +483,18 @@ func _schedule_motion(id: String, task: Dictionary, revision: int, retime: bool)
 		var scope: Dictionary = _agreement.call(id)
 		if scope.get("intent")!=decision.intent or scope.get("appointments")!=decision.appointments: return false
 		return cost.quote.call(id,scope.intent,0,attempt,demands)==quote
-	permits.request.call(id,_keys(task),current,_receive.bind(id,task,revision,quote),quote)
+	var paths := scheduled_paths({"data":task,"start":point.at},point.at+duration)
+	for item in task.choice.cargo:
+		if not paths.has(item.id): return {"status":"missing_basis"}
+	var window := {"actor":task.actor,"from":point.at,"to":point.at+duration,"paths":paths,"roots":paths.keys()}
+	permits.apply_for.call(id,_keys(task),current,_receive.bind(id,task,revision,quote),quote,{"window":window})
 	return {"status":"pending_claim"}
 
 func _keys(task: Dictionary) -> Array:
 	var selected := []
 	for actor in [task.actor]+task.choice.participants:
 		for key in ["move"]+_methods[task.choice.method].get("resources",[]): selected.append([actor,key])
+	if task.enter: selected.append(["reservation",task.slot])
 	var cargo := []
 	for item in task.choice.cargo: cargo.append(["device",item.id])
 	return preload("../resources/action_methods.gd").demands(selected+cargo,_methods[task.choice.method],{},cargo)
@@ -648,6 +656,9 @@ func reservation_valid(job: Dictionary) -> bool:
 	return true
 
 func scheduled_paths(job: Dictionary, through: int) -> Dictionary:
+	return _path_envelope(job,through,false)
+
+func _path_envelope(job: Dictionary, through: int, prior: bool) -> Dictionary:
 	var leg := _section(job.data,job.start,through)
 	var paths: Dictionary = leg.choice.together.duplicate()
 	paths[leg.actor] = leg.samples
@@ -655,7 +666,21 @@ func scheduled_paths(job: Dictionary, through: int) -> Dictionary:
 		var motion: Dictionary = leg.choice
 		motion.merge({"actor":leg.actor,"samples":leg.samples,"from":job.start,"to":through,
 			"carrier_samples":job.data.get("carrier_samples",job.data.samples)},true)
-		paths.merge(passage.carried_paths(facts.cursor(),motion))
+		if prior:
+			var point: Dictionary = facts.at_time(job.start)
+			for item in motion.cargo:
+				var location: Dictionary = facts.read(item.id,["placement"],point).get("facts",{}).get("placement",{})
+				if location.is_empty(): return {}
+				var basis := func(knot: Dictionary):
+					var pose := Transform3D(knot.get("basis",Basis.IDENTITY),knot.point)
+					if not knot.has("host"): return pose
+					var parent: Dictionary = facts.position(knot.host,point)
+					if parent.status!="ok": return null
+					return Transform3D(parent.pose.basis,parent.pose.point)*pose
+				var track := preload("../traversal/projection.gd").carried_path(motion,item,location,basis)
+				if track.is_empty(): return {}
+				paths[item.id] = track
+		else: paths.merge(passage.carried_paths(facts.cursor(),motion))
 	return paths
 
 func physical_paths(job: Dictionary) -> Dictionary:
@@ -912,7 +937,14 @@ func restore(saved: Dictionary) -> bool:
 	var jobs: Dictionary = clock.pending_work()
 	for id in jobs:
 		var job: Dictionary = jobs[id]
-		if job.continuous and (not job.data.has("lease") or not permits.recover.call(id,_keys(job.data),job.data.lease)): return false
+		if job.continuous:
+			if not job.data.has("lease") or job.data.samples.is_empty(): return false
+			var launch: Dictionary = job.duplicate()
+			launch.start = job.data.samples.front().at
+			var paths := _path_envelope(launch,job.due,true)
+			if paths.is_empty(): return false
+			var window := {"actor":job.data.actor,"from":launch.start,"to":job.due,"paths":paths,"roots":paths.keys()}
+			if not permits.recover_window.call(id,_keys(job.data),job.data.lease,{"window":window,"origin":facts.at_time(launch.start)}): return false
 		if job.data.get("wait_expiry",false):
 			if job.continuous or not saved.suspended.has(id):
 				return false

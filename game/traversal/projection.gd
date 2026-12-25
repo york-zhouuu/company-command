@@ -138,24 +138,10 @@ func group(motion: Dictionary, profile: Dictionary) -> Dictionary:
 			return {}
 		# A loose shared object travels as one real body. Its initial pose
 		# must already match the actual handoff. Attached items came via members.
-		var chain := []
-		# Project the original knots before slicing. A scheduler boundary is
-		# never an extra turn of the carried object.
-		var carrier: Array = motion.get("carrier_samples",motion.samples)
-		for knot in carrier:
-			var transform: Transform3D = _world_frame(knot) * item.local
-			if not fault.is_empty():
-				return {}
-			var sample := {"point": transform.origin, "at": knot.at}
-			if thing.placement.has("basis") or transform.basis != Basis.IDENTITY:
-				sample.basis = transform.basis
-			chain.append(sample)
-		chain = Track.section(chain,motion.from,motion.to)
-		if not thing.placement.point.is_equal_approx(chain.front().point) or not thing.placement.get("basis", Basis.IDENTITY).is_equal_approx(chain.front().get("basis", Basis.IDENTITY)):
+		var chain := carried_path(motion,item,thing.placement,_world_frame)
+		if chain.is_empty() or not fault.is_empty():
 			fault = "displaced_cargo"
 			return {}
-		chain[0] = thing.placement.duplicate(true)
-		chain[0].at = motion.from
 		cargo_paths[item.id] = chain
 		visited[item.id] = true
 		mass = Rules.add(mass, thing.get("mass"))
@@ -205,3 +191,23 @@ func group(motion: Dictionary, profile: Dictionary) -> Dictionary:
 				if first.distance_to(second) > profile.max_spacing:
 					blocks.append("move")
 	return party
+
+static func carried_path(motion: Dictionary,item: Dictionary,placement: Dictionary,resolve: Callable) -> Array:
+	var chain := []
+	# Project the original knots before slicing. A scheduler boundary is
+	# never an extra turn of the carried object.
+	var carrier: Array = motion.get("carrier_samples",motion.samples)
+	for knot in carrier:
+		var frame = resolve.call(knot)
+		if not frame is Transform3D: return []
+		var transform: Transform3D = frame * item.local
+		var sample := {"point": transform.origin, "at": knot.at}
+		if placement.has("basis") or transform.basis != Basis.IDENTITY:
+			sample.basis = transform.basis
+		chain.append(sample)
+	chain = Track.section(chain,motion.from,motion.to)
+	if not placement.point.is_equal_approx(chain.front().point) or not placement.get("basis", Basis.IDENTITY).is_equal_approx(chain.front().get("basis", Basis.IDENTITY)):
+		return []
+	chain[0] = placement.duplicate(true)
+	chain[0].at = motion.from
+	return chain

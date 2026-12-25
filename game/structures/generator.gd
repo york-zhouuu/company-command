@@ -5,6 +5,7 @@ const Partition = preload("partition.gd")
 const Blueprint = preload("blueprint.gd")
 const Kit = preload("../resources/building_kit.gd")
 var kit = Kit.new()
+var mechanisms := {}
 var sites = {}
 var job = ""
 var choices = []
@@ -95,6 +96,7 @@ func continue_build(id: String, budget: int) -> String:
 		budget -= 1
 		tried += 1
 		var build = Blueprint.new(kit)
+		build.mechanisms = mechanisms
 		var failure = ""
 		for i in choices.size():
 			var option = choices[i]

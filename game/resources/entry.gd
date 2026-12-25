@@ -5,6 +5,7 @@ func manifest() -> Dictionary:
 		"needs":["E1.opening","E1.scene"],
 		"give":{"scene":[["G2"],scene],"propagation":[["E2","H2","H3","H4","E5","G3","H5"],_propagation.view,1,true],"model_bundle":[["X3"],model_bundle,2],
 			"medical":[["H4"],medical],"method_terms":[["D1","D2","E3"],terms,2],
+			"interaction_rules":[["H1","H2"],_methods.interaction_rules],
 			"qualification":[["C2"],personnel.qualification],"qualification_scope":[["C2"],personnel.covers],
 			"practice":[["C2"],personnel.practice],"organization":[["C2","D1"],personnel.organization],"succession":[["C2","D1"],personnel.succession],
 			"task_conditions":[["D3"],task_conditions],

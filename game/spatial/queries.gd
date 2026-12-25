@@ -15,6 +15,7 @@ var _live := false
 var _ports := []
 var _precision := {}
 var _hosts: Callable
+var _structure: Callable
 var _models := {}
 
 static func authorize(scope: Dictionary):
@@ -32,6 +33,8 @@ func install(issue: Callable, _channel, content: Dictionary, _restoring: bool) -
 	return ""
 
 func connect_owners(resources: Dictionary) -> String:
+	_timeline.regions = resources.opening_regions
+	_structure = resources.structure_motion
 	var issue: String = _timeline.open(_reader, resources.G6)
 	if not issue.is_empty():
 		return issue
@@ -80,7 +83,7 @@ func context() -> Dictionary:
 	if not _live or _phase == "finished":
 		return {}
 	return {"phase": _phase, "point": _reader.cursor(), "timeline": _timeline,
-		"precision": _precision, "version": RULES,"moving_hosts":_hosts,"models":_models}
+		"precision": _precision, "version": RULES,"moving_hosts":_hosts,"structure":_structure,"models":_models}
 
 # Only an opaque local revision crosses into the execution service.
 func local_basis(area: AABB, after := -1, previous := "") -> String:
@@ -93,7 +96,9 @@ func local_basis(area: AABB, after := -1, previous := "") -> String:
 func review(point: Dictionary, requests: Array, proposals: Array) -> Dictionary:
 	if _phase != "running" or not synchronize().is_empty() or _timeline.current.point != point:
 		return {}
-	return Review.new(_timeline.current, _precision, RULES).evaluate(requests, proposals)
+	var reached: Dictionary = _structure.call(point,point.at,true)
+	if reached.has("error"): return {}
+	return Review.new(_timeline.current, _precision, RULES).evaluate(requests, proposals,reached.paths)
 
 func _revoke() -> void:
 	for ref in _ports:
@@ -114,7 +119,9 @@ func close() -> void:
 func body_sweep(paths: Dictionary, begin: int, end: int) -> Dictionary:
 	if _phase!="running" or not synchronize().is_empty() or _timeline.current.point.at!=begin:
 		return {"error":"missing_motion_cut"}
-	return _timeline.body_sweep(paths,begin,end,_precision.meters)
+	var motion: Dictionary = _structure.call(_timeline.current.point,end)
+	if motion.has("error"): return motion
+	return _timeline.body_sweep(paths,begin,motion.at,_precision.meters,motion.paths)
 
 # E3 may ask about a particular reach. Return no intervening object IDs.
 func reachable(actor: String, patient: String, start: Vector3, end: Vector3, reach: float, surface := false) -> bool:

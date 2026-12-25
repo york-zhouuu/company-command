@@ -226,12 +226,24 @@ func apply(part: Dictionary, packets: Array,samples: Dictionary,pools: Dictionar
 		pieces.append_array(rest)
 	return {"pieces":pieces,"lost_mass":dust,"changed":not cuts.is_empty(),"receipts":receipts,"locations":locations}
 
-# Only the island containing the registered material datum keeps the key.
+# A surviving hinge anchors identity ahead of the original material datum.
 func split(part: Dictionary, pieces: Array, stamp: String) -> Dictionary:
 	var groups = Solid.islands(pieces,kit.data.precision)
 	groups.sort_custom(func(a,b): return Solid.extent(a).position<Solid.extent(b).position)
 	var datum: Vector3 = part.get("datum",part.prototype.front().box.position)
 	var result = {}
+	var selected := -1
+	var area := 0.0
+	var joints: Array = part.get("joints",{}).values()
+	if part.get("hinge",{}).has("attachment"): joints.append(part.hinge.attachment)
+	if not joints.is_empty() and not part.get("loose",false):
+		for i in groups.size():
+			var remaining := 0.0
+			for piece in groups[i]:
+				for joint in joints: remaining += piece.box.intersection(joint).get_volume()
+			if remaining>area:
+				selected = i
+				area = remaining
 	for i in groups.size():
 		var body = part.duplicate(true)
 		body.pieces = groups[i]
@@ -246,11 +258,14 @@ func split(part: Dictionary, pieces: Array, stamp: String) -> Dictionary:
 		if part.has("resting"):
 			body.resting = {}
 
-		if not groups[i].any(func(p): return p.box.has_point(datum)):
+		if selected==i:
+			if not groups[i].any(func(p):return p.box.has_point(datum)): body.datum = body.pieces.front().box.get_center()
+		elif selected>=0 or not groups[i].any(func(p): return p.box.has_point(datum)):
 			body.key = JSON.stringify(["split",part.key,stamp,i])
 			body.datum = body.pieces.front().box.get_center()
 			body.parent = part.key
 			body.erase("hinge")
+			body.erase("joints")
 		result[body.key] = body
 	# Retain a contact on at most one island. A contact on the shared
 	# boundary belongs to the remnant on the loaded side of the normal.
@@ -290,7 +305,7 @@ func split(part: Dictionary, pieces: Array, stamp: String) -> Dictionary:
 static func openings(source: Dictionary, parts: Dictionary, axis: int) -> Array:
 	var free = [source.bounds]
 	for member in parts.values():
-		if member.source!=source.key or member.frame!=source.frame:
+		if member.source!=source.key or (member.key!=source.key and member.frame!=parts.get(source.key,source).frame):
 			continue
 		for piece in member.pieces:
 			var wall: AABB = piece.box

@@ -64,23 +64,36 @@ func observe(sample: Dictionary, impression: Dictionary, exposed: Array, rules: 
 						"entity":source,"part":part,"samples":samples,"error":step}
 	return {"subject":source,"part":part,"engaged":exchange,"location":location,"patch":patch}
 
+func _observe_act(actor: String, work: String, row: Dictionary) -> void:
+	var acts: Dictionary = _acts.get_or_add(actor,{})
+	acts.erase(work)
+	acts[work] = row
+
 func _commit(event: Dictionary) -> void:
 	for effect in event.effects.values():
 		for part in effect.intent:
 			var operator := _operator(effect,part)
 			if operator!="":
-				_acts[operator] = {"action":"fire","from":event.at,"to":event.at,"ended":true}
+				_observe_act(operator,"fire",{"action":"fire","from":event.at,"to":event.at,"ended":true})
 			if part.owner!="E3": continue
 			var action: Dictionary = part.get("record",{})
-			if action.get("outward") not in ["motion","rescue"]: continue
+			for released in action.get("released_controls",{}):
+				var close: Dictionary = action.released_controls[released]
+				for person in close.team:
+					_observe_act(person,released,{"action":"interaction","from":close.from,"to":close.to,"ended":true})
+			if action.get("outward") not in ["motion","rescue","interaction"]: continue
 			var stopped: bool = effect.get("physical",{}).has("stopped")
 			var finish: int = mini(event.at,action.to)
 			if finish<action.from: continue
+			if action.get("phase") in ["start","exchange"] and stopped: continue
+			var work: String = action.get("work",action.outward)
+			for actor in action.get("replaced",[]):
+				_observe_act(actor,work,{"action":action.outward,"from":action.get("previous_start",event.at),"to":event.at,"ended":true})
 			var performers: Array = action.get("active",action.get("participants",[part.subject]))
 			for actor in performers:
-				_acts[actor] = {"action":action.outward,"from":action.from,"to":finish,"ended":stopped or action.get("end",true)}
+				_observe_act(actor,work,{"action":action.outward,"from":action.from,"to":finish,"ended":stopped or action.get("end",true)})
 			if action.get("carried",false) and action.recipient not in performers:
-				_acts[action.recipient] = {"action":"carried","from":action.from,"to":finish,"ended":stopped or action.get("end",true)}
+				_observe_act(action.recipient,work,{"action":"carried","from":action.from,"to":finish,"ended":stopped or action.get("end",true)})
 
 func outward(scope: Dictionary, links: Dictionary, cut: Dictionary, step: float, window: int) -> Dictionary:
 	while _through<cut.seq:
@@ -96,10 +109,17 @@ func outward(scope: Dictionary, links: Dictionary, cut: Dictionary, step: float,
 		var field := {"kind":"friendly","location":{"point":pose.point.snapped(Vector3.ONE*step),"error":step},
 			"pose":row.get("pose",""),"facing":-pose.basis.z,"signs":Health.outward(row)}
 		if row.placement.has("floor"): field.location.floor = row.placement.floor
-		var action: Dictionary = _acts.get(actor,{})
-		if action.get("to",-1)>=links[actor].since and action.to+window>cut.at:
-			field.action = action.duplicate()
-			field.action.from = maxi(field.action.from,links[actor].since)
+		var visible := []
+		for action in _acts.get(actor,{}).values():
+			var finish: int = cut.at if action.action=="interaction" and not action.ended else action.to
+			if finish<links[actor].since or finish+window<=cut.at: continue
+			var disclosed: Dictionary = action.duplicate()
+			disclosed.to = finish
+			disclosed.from = maxi(action.from,links[actor].since)
+			visible.append(disclosed)
+		if not visible.is_empty():
+			field.actions = visible
+			field.action = visible.back().duplicate()
 		output[actor] = {"observer":actor,"data":field}
 	if _world.missing(): return {}
 	_edition.publish(scope,output)
@@ -165,10 +185,15 @@ func _match_row(condition: Dictionary, cut: Dictionary, row: Dictionary) -> Dict
 	return {"met":result,"at":cut.at,"seq":cut.seq}
 
 func capture() -> Dictionary:
-	return {"through":_through,"acts":_acts,"delivery":_edition.capture()}
+	return {"through":_through,"delivery":_edition.capture()}
 
 func restore(saved: Dictionary) -> bool:
-	if not saved.get("through") is int or saved.through>_world.cursor().seq or not saved.get("acts") is Dictionary: return false
-	_through = saved.through
-	_acts = saved.acts
+	if not saved.get("through") is int or saved.through<0 or saved.through>_world.cursor().seq: return false
+	_acts.clear()
+	_through = 0
+	while _through<saved.through:
+		var event: Dictionary = _world.entry(_through+1)
+		if event.is_empty(): return false
+		_commit(event)
+		_through += 1
 	return _edition.restore(saved.get("delivery",{}))

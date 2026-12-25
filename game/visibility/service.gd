@@ -131,7 +131,7 @@ func _resolve(cut: Dictionary) -> String:
 		_deadline(item.until,now)
 	for row in next.observations.values(): _deadline(row.data.until,now)
 	for row in next.motion.values():
-		if row.data.has("action"): _deadline(row.data.action.to+_rules.observation,now)
+		for act in row.data.get("actions",[row.data.action] if row.data.has("action") else []): _deadline(act.to+_rules.observation,now)
 	_schedule(_due)
 	if _issue!="": return _issue
 	for key in _tickets:

@@ -12,6 +12,7 @@ var _processed := {}
 var withdrawals := {}
 var _deferred := {}
 var _gestures := {}
+var _waiting_signal := {}
 var cost: Dictionary
 var stage_for: Callable
 var _listeners := {}
@@ -109,6 +110,10 @@ func collect(cut: Dictionary, round_id: int) -> Array:
 		if not _processed[key] is Dictionary or not _processed[key].has("attempt"): continue
 		if not current.has(key) or not _authority.can_finish.call(key,_processed[key].attempt):
 			withdrawals[key] = _processed[key].attempt
+	for key in _waiting_signal.keys():
+		if not current.has(key):
+			_resources.cancel_claim.call(key)
+			_waiting_signal.erase(key)
 	for key in _gestures.keys():
 		if not current.has(key): _cancel_signal(key)
 	for key in _deferred.keys():
@@ -128,7 +133,7 @@ func collect(cut: Dictionary, round_id: int) -> Array:
 				_notices.get_or_add(address,{})[key] = notice
 				_processed[key] = cut.at
 			"signal":
-				if not _gestures.has(key): _request_signal(item,cut)
+				if not _gestures.has(key) and not _waiting_signal.has(key): _request_signal(item,cut)
 	_notify()
 	return messages
 
@@ -138,13 +143,21 @@ static func _leaves(proof: Dictionary) -> Array:
 	for child in proof.get("parts",[]): refs.append_array(_leaves(child))
 	return refs
 
+static func _signal_keys(actor: String,rule: Dictionary) -> Array:
+	var keys := []
+	for name in rule.resources: keys.append([actor,name])
+	return preload("../resources/action_methods.gd").demands(keys,rule)
+
+func _wait_for_signal(item: Dictionary,keys: Array) -> void:
+	var key: String = item.key
+	_waiting_signal[key] = item.duplicate(true)
+	_resources.listen.call(key,keys,func():_waiting_signal.erase(key))
+
 func _request_signal(item: Dictionary, cut: Dictionary) -> void:
 	var terms: Dictionary = _terms.call(item.kind,item.plan.get("model",""),item.plan.method)
 	var rule: Dictionary = terms.signals.get(item.payload.signal,{})
 	if rule.is_empty() or cut.at+rule.duration>item.until: return
-	var keys := []
-	for name in rule.resources: keys.append([item.actor,name])
-	keys = preload("../resources/action_methods.gd").demands(keys,rule)
+	var keys := _signal_keys(item.actor,rule)
 	var quote: Dictionary = cost.signal.call(item,rule.duration)
 	if quote.is_empty(): return
 	var job := {"item":item,"rule":rule,"keys":keys,"quote":quote}
@@ -176,6 +189,8 @@ func _valid(job: Dictionary) -> bool:
 
 func _receive(granted: bool, generation: int, job: Dictionary) -> String:
 	var key: String = job.item.key
+	if not granted and _gestures.has(key) and _valid(job):
+		_wait_for_signal(job.item,job["keys"])
 	if not granted or not _gestures.has(key) or not _valid(job) or not cost.hold.call(job.quote):
 		_gestures.erase(key)
 		return "returned"
@@ -240,7 +255,7 @@ func settled(ticket: Dictionary, receipt: Dictionary) -> void:
 
 func capture() -> Dictionary:
 	return {"version":1,"subscriptions":_subscriptions.duplicate(true),"notices":_notices.duplicate(true),
-		"processed":_processed.duplicate(true),"gestures":_gestures.duplicate(true)}
+		"waiting":_waiting_signal.duplicate(true),"processed":_processed.duplicate(true),"gestures":_gestures.duplicate(true)}
 
 func restore(state: Dictionary) -> bool:
 	if state.get("version")!=1: return false
@@ -258,7 +273,14 @@ func restore(state: Dictionary) -> bool:
 		var keys := []
 		for name in job.rule.resources: keys.append([job.item.actor,name])
 		if job.keys!=preload("../resources/action_methods.gd").demands(keys,job.rule): return false
-		if not _resources.recover.call(key,job.keys,job.lease): return false
+		if tickets[key].due!=job.began+job.rule.duration or tickets[key].due<=facts.cursor().at: return false
+		if not _resources.recover_window.call(key,job.keys,job.lease,{"window":{},"origin":facts.at_time(job.began)}): return false
+	for key in state.waiting:
+		var item: Dictionary = state.waiting[key]
+		if item.key!=key or item.op!="signal" or _gestures.has(key) or _processed.has(key): return false
+		var rule: Dictionary = _terms.call(item.kind,item.plan.get("model",""),item.plan.method).get("signals",{}).get(item.payload.signal,{})
+		if rule.is_empty(): return false
+		_wait_for_signal(item,_signal_keys(item.actor,rule))
 	for address in _subscriptions:
 		if address!=_address(_subscriptions[address]): return false
 	return true

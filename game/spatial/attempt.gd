@@ -228,7 +228,7 @@ func _concurrent(view,provider: Callable) -> Dictionary:
 		ground.erase(id)
 	return {"hosts":hosts,"ground":ground}
 
-func execute(view, op: String, req: Dictionary,hosts: Callable) -> Dictionary:
+func execute(view, op: String, req: Dictionary,hosts: Callable,structures: Callable) -> Dictionary:
 	var issue := _setup(view, op, req)
 	if not issue.is_empty():
 		return {"status": issue}
@@ -240,7 +240,7 @@ func execute(view, op: String, req: Dictionary,hosts: Callable) -> Dictionary:
 	var moving := {}
 	var ground := {}
 	var execution: bool = (op=="sweep" or (op=="clearance" and req.get("execution",false))) and req.has("samples")
-	if execution:
+	if execution or (req.has("samples") and op in ["overlap","clearance"]):
 		var actual := _concurrent(view,hosts)
 		if actual.has("error"): return {"status":"missing_basis","source":actual.error}
 		moving = actual.hosts
@@ -248,6 +248,14 @@ func execute(view, op: String, req: Dictionary,hosts: Callable) -> Dictionary:
 		_tracks.merge(moving)
 		_tracks.merge(ground)
 		for id in ground: _rivals[id] = true
+	var actual_motion := {}
+	var next_motion := -1
+	if _to>_from and (execution or req.has("samples")):
+		var segment: Dictionary = structures.call(view.point,_to)
+		if segment.has("error"): return {"status":"missing_basis","source":"structure_motion"}
+		if segment.at<_to and not segment.paths.is_empty(): next_motion = segment.at
+		actual_motion = segment.paths
+		_tracks.merge(actual_motion)
 	var outside := "shorten" if execution else "forbidden"
 	for region in Span.intervals(_from, _to, _tracks):
 		var span = Span.new(view, _tracks, region[0], region[1])
@@ -274,8 +282,19 @@ func execute(view, op: String, req: Dictionary,hosts: Callable) -> Dictionary:
 					if tip.distance_to(_center)+allowance>_grant.radius: return {"status":outside}
 		if not _motion.probe_allowed(span, _actor, _center, _grant.radius):
 			return {"status":outside}
+		var offset: int = _motion.ranges.size()
 		_motion.scan(span, _roots, _ignore, view.subtree(_rivals.keys()), extras)
+		if next_motion>=0:
+			for id in actual_motion:
+				if span.pieces(id).any(func(piece):return _motion.ranges.slice(offset).any(func(r):return piece.box.intersects(r.bounds))):
+					_motion.gaps.append({"from":maxi(_from,next_motion),"to":_to,"reason":"structure_boundary"})
+					next_motion = -1
+					break
 	var result: Dictionary = _motion.result(_from)
+	for gate in result.get("openings",[]):
+		if actual_motion.has(gate.source): gate.moving = true
 	result.moving_hosts = moving
-	result.ground = ground
+	result.structure_paths = actual_motion
+	result.ground = ground.duplicate()
+	result.ground.merge(actual_motion)
 	return result

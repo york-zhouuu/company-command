@@ -45,6 +45,30 @@ func rest_limit(surface: String,point: Vector3,paths: Dictionary,begin: int,end:
 		exit = maxi(exit,begin+delta)
 	return exit
 
+# The authored field watches the physical reference point of each free
+# body. Items attached to it do not create additional entrants.
+func senses(fields: Dictionary, paths: Dictionary, start: int, end: int) -> Dictionary:
+	var answer := {"at":end,"inside":{}}
+	if fields.is_empty(): return answer
+	var candidates := []
+	for key in index.rows:
+		var item: Dictionary = index.rows[key]
+		if not item.get("present",true) or item.get("kind") not in ["person","vehicle","device"] or item.get("placement",{}).has("host"): continue
+		candidates.append(key)
+	for key in candidates:
+		var path: Array = index.chain(key,paths,start,end)
+		if path.is_empty(): continue
+		var point: Vector3 = Space.transform(path,1.0).origin
+		for id in fields:
+			var field: Dictionary = fields[id]
+			var inv: Transform3D = field.frame.affine_inverse()
+			if field.box.has_point(inv*point): answer.inside[id] = true
+			if end<=start or not paths.has(key): continue
+			var initial: bool = field.box.has_point(inv*Space.transform(path,0.0).origin)
+			var shift := Geo.crossing(field.box,[[field.frame,field.frame]],path,Vector3.ZERO,Vector3.ZERO,end-start,initial)
+			if shift>0: answer.at = mini(answer.at,start+shift)
+	return answer
+
 func measure(paths: Dictionary, moving: Array, begin: int, end: int, changed: Dictionary = {}, required_paths: Dictionary = {}) -> Dictionary:
 	var result = {"at":end,"point":cut,"purpose":"structure-sweep/1","revision":_catalog.revision(),
 		"coverage":[begin,end],"error_m":epsilon,"contacts":[]}
@@ -85,9 +109,11 @@ func measure(paths: Dictionary, moving: Array, begin: int, end: int, changed: Di
 			convoy.merge(vehicles[id])
 	for id in moving:
 		var own: Dictionary = convoy if vehicles.has(id) else index.subtree([id])
-		var body: Array = pieces.get(id,[])
-		for child in vehicles.get(id,{}):
-			if index.rows[child].kind == "component":
+		var body: Array = pieces.get(id,[]).duplicate()
+		var joint: Dictionary = index.rows.get(id,{}).get("structure",{}).get("hinge",{})
+		for child in own:
+			if child==id: continue
+			if joint.has("model") or (vehicles.has(id) and vehicles[id].has(child) and index.rows[child].kind=="component"):
 				body.append_array(pieces.get(child,[]))
 		if body.is_empty():
 			return {"error":"missing_mover"}
@@ -102,6 +128,11 @@ func measure(paths: Dictionary, moving: Array, begin: int, end: int, changed: Di
 					if not report.missing.is_empty():
 						return {"error":"incomplete_structure_sweep"}
 					for hit in report.contacts:
+						if joint.has("model") and hit.initial and hit.gap>=-epsilon and hit.state!="uncertain":
+							var aligned: bool = other==joint.host or other in joint.members
+							var before := Geo.separate(Geo.sample(a,0.0),Geo.sample(b,0.0))
+							var after := Geo.separate(Geo.sample(a,1.0),Geo.sample(b,1.0))
+							if (aligned or hit.exit<end) and after.gap>=before.gap-epsilon and hit.gap>=before.gap-epsilon: continue
 						var at = maxi(begin+1,hit.enter) if begin<end else begin
 						if at>result.at:
 							continue
@@ -145,6 +176,8 @@ static func moving_mass(rows: Dictionary) -> Dictionary:
 			return {"error":"unbound_load"}
 		var load = roots.get_or_add(root,{"members":{},"mass":0.0,"shares":{},"kind":rows[root].kind})
 		load.members[id] = row.get("mass")
+		if row.placement.get("host")==root and row.placement.get("relation")=="mounted":
+			load.get_or_add("mounts",{})[id] = row.placement.point
 		load.mass += mass_of(row)
 	# A suspended person's whole attachment tree is carried. Each real
 	# support bears its fraction, including the patient's equipment.

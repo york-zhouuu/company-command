@@ -49,7 +49,7 @@ func _close(id: String, now: int, retain: int, loss: bool) -> void:
 	item.last = true
 	item.lost_contact = loss
 	item.until = mini(now+retain,item.at+retain)
-	for field in ["action","surface","facing","signs","pose","track"]: item.erase(field)
+	for field in ["action","actions","surface","facing","signs","pose","track"]: item.erase(field)
 
 func merge(context: Dictionary, automatic: Dictionary, observed: Dictionary, policy: Dictionary, now: int) -> Dictionary:
 	due = -1
@@ -116,6 +116,19 @@ func merge(context: Dictionary, automatic: Dictionary, observed: Dictionary, pol
 		else: _waiting[id] = pending
 	for id in _latest.keys():
 		var item: Dictionary = _latest[id]
+		if item.has("actions"):
+			var visible := []
+			for act in item.actions:
+				var deadline: int = act.to+policy.observation
+				if deadline<=now: continue
+				_wake(deadline,now)
+				visible.append(act)
+			if visible.is_empty():
+				item.erase("actions")
+				item.erase("action")
+			else:
+				item.actions = visible
+				item.action = visible.back()
 		if item.until<=now and not item.get("last",false):
 			_close(id,now,policy.retain,false)
 		if _latest.has(id):

@@ -208,6 +208,6 @@ class Contact:
 		return role == _owner and _source.get_ref().owned_effect(role,subject,ref)
 	func accepts(data: Dictionary) -> bool:
 		var world = _source.get_ref()
-		return world.persistable(data) and world.collective != null and world.collective.accepts(data)
+		return world.persistable(data) and world.collective != null and world.collective.accepts_material(data)
 	func access(role: String, scope: Dictionary):
 		return _source.get_ref().access(role,scope) if role == _owner else null

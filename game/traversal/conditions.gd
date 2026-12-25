@@ -35,13 +35,16 @@ static func _rules(connection: Dictionary) -> Dictionary:
 
 func _opening(crossing: Dictionary) -> void:
 	var gate: Dictionary = _rows.get(crossing.id,{}).get("passage",{})
-	if not gate.get("vehicle",false):
+	if not gate.get("vehicle",false) and (not gate.has("region") or not gate.has("axis")):
 		_limit(crossing.from,"missing_basis","aperture")
 		return
 	var lane := _rules(gate)
 	var check := {"blocked":[],"unknown":[]}
-	Rules.need(check,"opening",gate.open)
+	# A turning leaf is measured by its actual moving surfaces. A fully
+	# closed stationary opening has no clearance even for a point mover.
+	if not gate.has("mechanism") or not crossing.get("moving",false): Rules.need(check,"opening",gate.open)
 	if lane.has("methods"): Rules.need(check,"method",_party.method in lane.methods)
+	if gate.get("one_way",false): Rules.need(check,"direction",crossing.delta[gate.axis]>0.0)
 	if lane.has("directions") and lane.directions.is_empty():
 		check.blocked.append("direction")
 	elif lane.has("directions"):
@@ -49,7 +52,9 @@ func _opening(crossing: Dictionary) -> void:
 		if is_zero_approx(distance):
 			_limit(crossing.from,"missing_basis","gate_orientation")
 		else:
-			Rules.need(check,"direction",(gate.positive if distance>0 else gate.negative) in lane.directions)
+			var direction: String = (gate.positive if distance>0 else gate.negative) if gate.get("vehicle",false) else ("positive" if distance>0 else "negative")
+			var side: String = gate.get("sides",["",""])[1 if distance>0 else 0] if not gate.get("vehicle",false) else ""
+			Rules.need(check,"direction",direction in lane.directions or (not side.is_empty() and side in lane.directions))
 	var width: float = crossing.extent[2 if gate.axis==0 else 0]
 	var height: float = crossing.extent[2 if gate.axis==1 else 1]
 	Rules.compare(check,"width",gate.width,maxf(width,_profile.width))
@@ -167,6 +172,7 @@ func interpret(clearance: Dictionary, physical: Dictionary) -> Dictionary:
 	if clearance.get("lost_contact",-1)>=0: _limit(clearance.lost_contact,"blocked","contact")
 	var openings: Array = clearance.get("openings",[])
 	for crossing in openings:
+		if not _rows.get(crossing.id,{}).get("passage",{}).get("open",false) and openings.any(func(h):return h.id!=crossing.id and h.get("source",h.id)==crossing.get("source",crossing.id) and h.actor==crossing.actor and h.from<=crossing.from and h.to>=crossing.to and _rows.get(h.id,{}).get("passage",{}).get("open",false)): continue
 		var using := {}
 		for item in openings:
 			if item.id==crossing.id and item.from<=crossing.from and item.to>=crossing.from:

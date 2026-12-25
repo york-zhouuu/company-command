@@ -4,6 +4,8 @@ extends RefCounted
 const Solid = preload("solids.gd")
 const Frame = preload("frame.gd")
 const Kit = preload("../resources/building_kit.gd")
+const Mechanism = preload("../resources/interaction_rules.gd")
+var mechanisms := {}
 var kit
 var parts = {}
 var spaces = {}
@@ -105,6 +107,28 @@ func _portal(id: String, span: float, height: float, w: float, t: Transform3D, s
 		_fail("missing_closure/"+id)
 		return
 	var leaf = ""
+	var rule: Dictionary = {}
+	var host := ""
+	var rest := Transform3D(Basis.IDENTITY,shift)*t*Transform3D(Basis.IDENTITY,gap.position)
+	if door.get("operable",false) and not door.has("mechanism"):
+		_fail("missing_mechanism/"+id)
+		return
+	if door.has("mechanism"):
+		rule = mechanisms.get(door.mechanism,{})
+		host = source+"/"+door.get("anchor","")
+		if rule.is_empty() or not door.has("leaf") or not parts.has(host) or parts[host].role!="frame":
+			_fail("unknown_mechanism_or_host/"+id)
+			return
+		if door.get("locked",false) and open or rule.has("power") and door.get("supply","")=="":
+			_fail("invalid_initial_drive/"+id)
+			return
+		var motion := Mechanism.pose(rule,1.0)
+		var endpoint := Transform3D(Basis.IDENTITY,gap.position)*motion*Transform3D(Basis.IDENTITY,-gap.position)
+		if door.has("pose") and not endpoint.is_equal_approx(door.pose):
+			_fail("inconsistent_endpoint/"+id)
+			return
+		door = door.duplicate(true)
+		door.pose = endpoint
 	if door.has("leaf"):
 		var posed = t
 		if open:
@@ -115,13 +139,42 @@ func _portal(id: String, span: float, height: float, w: float, t: Transform3D, s
 		leaf = _piece(id+"/leaf",door.leaf,gap,sides,false,false,1,posed)
 		if not leaf.is_empty():
 			parts[leaf].hinge = {"rest":Transform3D(Basis.IDENTITY,shift)*t,"pose":door.get("pose",Transform3D.IDENTITY)}
+	if not rule.is_empty() and not leaf.is_empty():
+		var anchor: Dictionary = parts[host]
+		var mount: AABB = anchor.frame.affine_inverse()*rest*rule.mount
+		if not anchor.pieces.any(func(piece):return piece.box.intersects(mount)):
+			_fail("missing_anchor_material/"+id)
+			return
+		if not parts[leaf].pieces.any(func(piece):return piece.box.intersects(rule.mount)):
+			_fail("missing_leaf_attachment/"+id)
+			return
+		for key in rule.controls:
+			var face: Dictionary = rule.controls[key].duplicate(true)
+			var member: Dictionary = anchor if face.get("fixed",false) else parts[leaf]
+			if not member.pieces.any(func(piece):return piece.box.intersects(face.box)):
+				_fail("missing_control_material/"+id)
+				return
+			member.get_or_add("controls",{})[key] = face
+		anchor.get_or_add("joints",{})[leaf] = mount
+		parts[leaf].hinge = {"flipped":id.ends_with("/z"),"controls":rule.controls.duplicate(true),"model":door.mechanism,"version":rule.version,"host":host,"aperture":source,"rest":rest,
+			"mount":mount,"attachment":rule.mount,"supply":door.get("supply",""),"feed_host":door.get("supply_mount",host),"fraction":1.0 if open else 0.0,"locked":door.get("locked",false)}
 	var region: AABB = Transform3D(Basis.IDENTITY,shift)*t*gap
-	var link = {"key":source,"sides":sides,"region":region,"leaf":leaf,"width":gap.size.x,"height":gap.size.y,
+	var link = {"axis":0 if absf(t.basis.z.x)>absf(t.basis.z.z) else 2,"key":source,"sides":sides,"region":region,"leaf":leaf,"width":gap.size.x,"height":gap.size.y,
 		"open":open,"unrestricted":true,"operable":door.get("operable",false),"methods":door.get("methods",[]),
 		"directions":door.get("directions",[]),"one_way":door.get("one_way",false),"sill":low,
 		"capacity":int(door.get("capacity",1)),"handle":door.get("handle",region.get_center())}
+	if not rule.is_empty() and not leaf.is_empty():
+		link.operable = true
+		link.mechanism = door.mechanism
+		var drive: String = source if not door.has("drive") else prefix+"/drive/"+door.drive
+		link.drive = drive
+		parts[leaf].hinge.drive = drive
 	openings[source] = link
 	contacts[source] = {"part":leaf,"region":region,"sides":sides}
+	if not rule.is_empty():
+		contacts[source].controls = rule.controls.duplicate(true)
+		contacts[source].host = host
+		contacts[source].drive = link.drive
 
 func _edge(level: String, id: String, a: String, b: String, origin: Vector3, size: float, along_z: bool, height: float) -> void:
 	if a == b:
@@ -337,6 +390,18 @@ func _connectivity() -> String:
 					var via = edge.via
 					if not via.open and (rule.get("immediate",false) or not via.get("operable",false)):
 						continue
+					if not via.open:
+						if not via.has("mechanism"): continue
+						var mount: Dictionary = parts[via.leaf].hinge
+						var model: Dictionary = mechanisms[mount.model]
+						var possible: Array = rule.get("interactions",model.methods.keys())
+						if not Mechanism.permits(model,via.sides.find(current),mount.locked,possible,mount.flipped,parts[via.leaf].bounds): continue
+						var clear: AABB = mount.rest.affine_inverse()*via.region
+						var endpoint: AABB = Mechanism.pose(model,1.0)*parts[via.leaf].bounds
+						if endpoint.intersects(clear.grow(-kit.data.precision)):
+							var overlap := endpoint.intersection(clear)
+							var width := maxf(overlap.position.x-clear.position.x,clear.end.x-overlap.end.x)
+							if width<rule.width and overlap.position.y<rule.height: continue
 					if via.width >= rule.width and via.height >= rule.height and via.sill <= rule.step:
 						pending.append(edge.to)
 			if not seen.has(destination):
@@ -344,6 +409,18 @@ func _connectivity() -> String:
 	return ""
 
 func seal() -> Dictionary:
+	var groups := {}
+	for link in openings.values():
+		if link.has("drive"): groups.get_or_add(link.drive,[]).append(link.leaf)
+	for members in groups.values():
+		members.sort()
+		var base: Dictionary = parts[members.front()].hinge
+		for leaf in members:
+			var hinge: Dictionary = parts[leaf].hinge
+			for key in ["stroke_us","return_us","power","dwell_us"]:
+				if mechanisms[base.model].get(key)!=mechanisms[hinge.model].get(key): return {"error":"incompatible_drive/"+hinge.drive}
+			if base.fraction!=hinge.fraction or base.locked!=hinge.locked: return {"error":"inconsistent_drive/"+hinge.drive}
+			hinge.members = members.duplicate()
 	var reason = _connectivity()
 	if reason != "":
 		return {"error":reason}
@@ -394,7 +471,7 @@ static func aperture(link: Dictionary) -> Dictionary:
 static func fixture(member: Dictionary, graph: Dictionary, catalog) -> Dictionary:
 	var key: String = member.key
 	var row = {"kind":"fixture","placement":{"point":member.frame.origin,"basis":member.frame.basis},
-		"structure":member,"geometry":catalog.geometry(key,member.pieces,member.revision)}
+		"structure":member,"geometry":catalog.geometry(key,member.pieces,member.revision,member)}
 	var socket = catalog.data.members[member.profile].get("socket",[])
 	if not socket.is_empty():
 		row.socket = socket.duplicate()

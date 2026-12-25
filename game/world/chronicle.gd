@@ -288,11 +288,11 @@ func reopen_sources(world, at: int) -> String:
 			for group in event.effects.values():
 				if group.get("ref")!=[seq,index]: return "misplaced_source"
 				index += 1
-				if group.get("physical",{}).has("stopped"): continue
+				var stopped: bool = group.get("physical",{}).has("stopped")
 				var item: Dictionary = group.intent.front()
-				if item.record.has("extraction") and not world.fields.withdraw(group.intent,event.at):
+				if not stopped and item.record.has("extraction") and not world.fields.withdraw(group.intent,event.at):
 					return "unsettled_intake"
-				if item.owner=="H5":
+				if not stopped and item.owner=="H5":
 					if item.record.has("passage"):
 						if _prior_format==FIXED or not _passage(world,group,seq): return "invalid_passage"
 					else:
@@ -301,8 +301,9 @@ func reopen_sources(world, at: int) -> String:
 				for i in group.intent.size():
 					var part: Dictionary = group.intent[i]
 					for n in part.pulses.size():
-						if offset>=event.pulses.size(): return "missing_signal"
 						var raw: Dictionary = part.pulses[n]
+						if stopped and (group.physical.has("effect") or not preload("physical_cut.gd").retained_signal(group.physical.stopped,raw,event.at)): continue
+						if offset>=event.pulses.size(): return "missing_signal"
 						var pulse: Dictionary = event.pulses[offset]
 						if not _published(group,part,i,n,raw,pulse,event.at): return "unbound_signal"
 						offset += 1

@@ -45,7 +45,7 @@ static func retain(view, request: Dictionary, result: Dictionary, purpose: Strin
 				if nearby.has(id): continue
 				for member in view.subtree([id]):
 					if _inside(span,member,[region]):
-						nearby[id] = _digest(ground[id])
+						nearby[id] = {"path":ground[id].duplicate(true)} if result.get("structure_paths",{}).has(id) else _digest(ground[id])
 						break
 	return {"id": request.id, "actor": request.actor, "purpose": purpose, "point": view.point.duplicate(),
 		"version": version, "resources": view.revision(), "ranges": ranges.duplicate(true),
@@ -96,7 +96,19 @@ static func recheck(view, held: Dictionary, actor: String, version: int, paths: 
 	# Peers may complete an attachment at the endpoint. Their own group
 	# must prove the discrete target separately from this shared sweep.
 	for id in held.get("ground",{}):
-		if not paths.has(id) or _digest(paths[id])!=held.ground[id]: return "obsolete_geometry"
+		if not paths.has(id): return "obsolete_geometry"
+		var prior = held.ground[id]
+		if prior is Dictionary:
+			var path: Array = paths[id]
+			if path!=prior.path:
+				# A mechanical stop is the original prefix followed by rest.
+				# The normal movement review still sweeps every reached pose.
+				var end: int = path.back().at
+				if end!=prior.path.back().at or path.front()!=prior.path.front() or path.size()<2: return "obsolete_geometry"
+				if Track.placement(path.back())!=Track.placement(path[-2]) or path[-2].at!=end-1: return "obsolete_geometry"
+				var before: Dictionary = Track.interpolate(prior.path,end-1)
+				if not before.point.is_equal_approx(path[-2].point) or not before.get("basis",Basis.IDENTITY).is_equal_approx(path[-2].get("basis",Basis.IDENTITY)): return "obsolete_geometry"
+		elif _digest(paths[id])!=prior: return "obsolete_geometry"
 		expected[id] = true
 	var unexpected := []
 	for id in changes:

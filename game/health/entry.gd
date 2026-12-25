@@ -10,6 +10,7 @@ func manifest() -> Dictionary:
 		"projections":{"flight_match":{"to":["H5"],"version":1,"fields":["direct"],"select":_flight_match}},
 		"give":{"consequences":[["D3"],consequences],"protection_batch":[["E5"],protection_batch,2],
 			"care":[["E3"],service.care_part],
+			"usable_parts":[["D2","E3"],usable_parts,1,true],
 			"receipt":[["E2"],service.receipt],
 			"admission":[["C2"],admission],"people":[["E3"],people],"attendance":[["D4"],attendance,2],
 			"station":[["H3"],service.station],
@@ -58,6 +59,12 @@ func seal(conclusion: Dictionary) -> Dictionary:
 
 var _sources := {}
 var _prior_direct := false
+
+func usable_parts(actor: String,function: String,cut: Dictionary,permitted: Array,required: bool,caller: String) -> Dictionary:
+	service.recovering_parts = caller=="D2" and restoring and stage not in ["running","paused","closed"] and cut.get("run")==run
+	var answer: Dictionary = service.usable_parts(actor,function,cut,permitted,required)
+	service.recovering_parts = false
+	return answer
 
 func restore_parts() -> String:
 	_prior_direct = previous.get("H4",{}).get("version")==3

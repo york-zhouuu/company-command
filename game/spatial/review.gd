@@ -22,7 +22,11 @@ func _init(view, precision: Dictionary, version: int) -> void:
 	_precision = precision
 	_rules = version
 
-func evaluate(queries: Array, proposals: Array) -> Dictionary:
+func evaluate(queries: Array, proposals: Array, reached := {}) -> Dictionary:
+	for id in reached:
+		_paths[id] = reached[id]
+		_changes[id] = _view.rows[id].duplicate()
+		_changes[id].placement = Track.placement(reached[id].back())
 	var now: int = _view.point.at
 	for proposal in proposals:
 		_groups[proposal.key] = proposal

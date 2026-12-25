@@ -35,7 +35,11 @@ static func handling(task: Dictionary,step: Dictionary,port,cut: Dictionary,due:
 		var first: Dictionary = row.placement.duplicate(true)
 		var last := first.duplicate()
 		if id==task.patient:
-			if first.has("host"): return false
+			if first.has("host"):
+				if step.op!="unload" or first.host!=task.plan.slot: return false
+				var prior: Dictionary = port.position(task.patient,cut)
+				if prior.status!="ok": return false
+				first = {"point":prior.pose.point,"basis":prior.pose.basis}
 			last = goal.duplicate()
 		else:
 			var helper: Dictionary = port.position(id,cut)

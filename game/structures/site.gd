@@ -17,6 +17,7 @@ func begin(plan: Dictionary, location: Dictionary, resources: Dictionary, saved:
 	address = location.duplicate()
 	_frozen = resources.get("buildings",{}).duplicate(true)
 	_frozen["sensory_materials"] = resources.get("sensory",{}).get("materials",{}).duplicate(true)
+	if not generator.mechanisms.is_empty(): _frozen.interactions = generator.mechanisms.duplicate(true)
 	_request = plan.duplicate(true)
 	if not saved.is_empty():
 		return _recover(saved,resources)
@@ -53,6 +54,17 @@ func attach(world) -> String:
 			return "conflicting_origin/"+key
 		if item.is_empty() and revision == 0:
 			return "incomplete_origin/"+key
+	# Recheck the original installation only. A supply lost later in the
+	# battle must not prevent restoration of the damaged mechanism.
+	for link in root.openings.values():
+		if not link.has("mechanism"): continue
+		var rule: Dictionary = generator.mechanisms[link.mechanism]
+		if not rule.has("power"): continue
+		var hinge: Dictionary = root.rows[link.leaf].structure.hinge
+		var supply: Dictionary = start.patch.get(hinge.supply,{})
+		var placement: Dictionary = supply.get("placement",{})
+		if supply.get("origin")!="E5" or supply.get("model")!=rule.power.model or placement.get("relation")!="mounted" or placement.host!=hinge.feed_host or not root.rows.has(hinge.feed_host):
+			return "missing_drive_supply/"+link.key
 	permit = Origin.new(root,generator.kit.data,world)
 	return ""
 

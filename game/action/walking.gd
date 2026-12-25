@@ -16,6 +16,8 @@ var _local: Callable
 var _feedback
 var _view: Callable
 var _zones: Dictionary
+var field
+var clearance: Callable
 var _jobs := {}
 var _issue := ""
 
@@ -35,6 +37,16 @@ func install(reader, queue, access: Dictionary) -> void:
 
 func bind_motion(passage) -> void:
 	_motion.passage = passage
+
+func approach(id: String, scope: Dictionary, path: Dictionary) -> bool:
+	if _jobs.has(id) or path.get("usable",0)<=0: return false
+	var actor: String = scope.intent.actor
+	_jobs[id] = {"id":id,"actor":actor,"term":scope.signatures[actor][0],"revision":scope.signatures[actor][1],"index":0,
+		"plan":scope.intent.duplicate(true),"path":path.duplicate(true),"status":"ready","edge":0,"elapsed":0,"attempt":0,"approach":true,"root_revision":scope.root_revision}
+	return true
+
+func drop_approach(id: String) -> void:
+	if _jobs.get(id,{}).get("approach",false): _end(_jobs[id])
 
 func input_for(proof: Dictionary, role: String) -> Callable:
 	var grant: Dictionary = _rights.grant.call(proof,role)
@@ -97,14 +109,14 @@ func _zone(job: Dictionary):
 	return _zones.get(job.plan.get("exit_zone"))
 
 func _scope(job: Dictionary, cut: Dictionary) -> Dictionary:
-	var scope: Dictionary = _rights.step.call(job.id,job.plan,0,cut.at)
+	var scope: Dictionary = _rights.segment.call(job.id,job.actor,"approach",0,cut.at) if job.get("approach",false) else _rights.step.call(job.id,job.plan,0,cut.at)
 	if scope.get("signatures",{}).get(job.actor)!=[job.term,job.revision]: return {}
 	return scope
 
 func _release(job: Dictionary) -> void:
 	if not job.has("expense"): return
 	var used: int = job.elapsed-job.offset
-	if not _cost.settle.call(job.expense,{job.actor:{"us":used}},job.get("effect",[])): _issue = "E3/walk_cost"
+	if not _cost.settle.call(job.expense,{job.actor:{"us":used}},job.get("effect",[]),{"revision":job.get("root_revision",job.revision),"operator":job.actor,"method":job.plan.method}): _issue = "E3/walk_cost"
 	_uses.release.call(job.id,job.lease)
 	for field in ["lease","expense","ticket","offset","began","due","effect"]: job.erase(field)
 
@@ -114,8 +126,9 @@ func _end(job: Dictionary) -> void:
 		_motion.discard(job.ticket.id)
 	_release(job)
 	_uses.cancel_claim.call(job.id)
-	_rights.stop.call(job.id)
 	_jobs.erase(job.id)
+	if job.get("approach",false): field.approached(job.id,job.get("approach_complete",false))
+	else: _rights.stop.call(job.id)
 
 func _listen(job: Dictionary) -> void:
 	var resume := func():
@@ -125,6 +138,14 @@ func _listen(job: Dictionary) -> void:
 func _area(job: Dictionary) -> AABB:
 	var place := Leg.pose(job.leg,job.elapsed)
 	return AABB(place.point,Vector3.ZERO).grow(job.leg.radius)
+
+func retry_opening(id: String, cut: Dictionary) -> void:
+	var job: Dictionary = _jobs.get(id,{})
+	if job.get("status")!="waiting" or job.get("approach",false) or job.get("opening_attempted",false): return
+	var scope := _scope(job,cut)
+	if scope.is_empty() or cut.at>=_latest(job,scope) or not _capable(job,cut): return
+	if _location(job,cut)!=Leg.pose(job.leg,job.elapsed) or _changed(job,cut): return
+	job.opening_attempted = field.opening(id,job.actor,_area(job))
 
 func _changed(job: Dictionary, cut: Dictionary) -> bool:
 	var prior := {"run":cut.run,"at":job.wait.at,"seq":job.wait.seq}
@@ -139,7 +160,7 @@ func _latest(job: Dictionary, scope: Dictionary) -> int:
 func _halt(job: Dictionary) -> void:
 	if job.has("last") and not job.get("reached",false):
 		var cut: Dictionary = _facts.cursor()
-		var trace := {"action":job.id,"step":0,"attempt":job.attempt,"version":job.revision,"outcome":"stopped"}
+		var trace := {"action":job.id,"step":0,"attempt":job.attempt,"version":job.get("root_revision",job.revision),"outcome":"stopped"}
 		var source := {"id":job.id,"generation":job.revision,"trace":{job.actor:trace}}
 		_feedback.record(job.actor,source,"stopped",cut.at,cut,job.last)
 	_end(job)
@@ -183,7 +204,8 @@ func collect(cut: Dictionary) -> String:
 				continue
 		if job.status=="occupied": continue
 		if job.status=="waiting":
-			if not _changed(job,cut): continue
+			if not job.get("approach",false) and field.active(job.id): continue
+			if not job.erase("recheck") and not _changed(job,cut) and job.wait.get("retry",job.latest)>cut.at: continue
 			job.erase("wait")
 			job.status = "ready"
 		if job.status!="ready": continue
@@ -205,13 +227,17 @@ func collect(cut: Dictionary) -> String:
 			continue
 		job.attempt += 1
 		var key := "walk/"+JSON.stringify([job.id,job.term,job.revision,job.attempt])
-		var quote: Dictionary = _cost.quote.call(job.id,job.plan,0,key,{job.actor:{"us":duration}})
+		var quote: Dictionary = _cost.segment.call(job.id,job.actor,"approach",0,key,{job.actor:{"us":duration}}) if job.get("approach",false) else _cost.quote.call(job.id,job.plan,0,key,{job.actor:{"us":duration}})
 		if quote.is_empty():
 			_end(job)
 			continue
 		job.status = "claiming"
 		var eligible := func(): return job.status=="claiming" and not _scope(job,_facts.cursor()).is_empty()
-		_uses.request.call(job.id,_keys(job),eligible,_receive.bind(job,quote),quote)
+		var track := [Leg.sample(job.leg,cut.at,job.elapsed,cut.at),Leg.sample(job.leg,cut.at,job.elapsed,cut.at+duration)]
+		var window := {"actor":job.actor,"from":cut.at,"to":cut.at+duration,"paths":{job.actor:track},"roots":[job.actor]}
+		if job.get("approach",false):
+			_uses.approach.call(job.id,job.actor,job.revision,window,_keys(job),eligible,_receive.bind(job,quote),quote)
+		else: _uses.apply_for.call(job.id,_keys(job),eligible,_receive.bind(job,quote),quote,{"window":window})
 	return _issue
 
 func _receive(granted: bool, generation: int, job: Dictionary, quote: Dictionary) -> String:
@@ -238,12 +264,16 @@ func next_at() -> int:
 	var due := -1
 	for job in _jobs.values():
 		if job.status not in ["waiting","occupied"]: continue
-		due = job.latest if due<0 else mini(due,job.latest)
+		var edge: int = mini(job.latest,job.get("wait",{}).get("retry",job.latest))
+		due = edge if due<0 else mini(due,edge)
 	return due
 
 func collect_due(cut: Dictionary) -> Dictionary:
 	for job in _jobs.values():
 		if job.status in ["waiting","occupied"] and job.latest<=cut.at: _end(job)
+		elif job.status=="waiting" and job.wait.get("retry",job.latest)<=cut.at:
+			job.wait.erase("retry")
+			job.recheck = true
 	return {"error":_issue} if _issue!="" else {}
 
 func _segment(ticket: Dictionary, through: int) -> Array:
@@ -291,7 +321,7 @@ func settled(ticket: Dictionary, reply: Dictionary) -> void:
 	var job: Dictionary = _jobs[ticket.data.job]
 	if reply.status!="applied":
 		_motion.discard(ticket.id)
-		if reply.status in _motion.WAIT:
+		if reply.status in _motion.WAIT or reply.status=="blocked":
 			_release(job)
 			var cut: Dictionary = _facts.cursor()
 			var scope := _scope(job,cut)
@@ -304,6 +334,13 @@ func settled(ticket: Dictionary, reply: Dictionary) -> void:
 			job.latest = _latest(job,scope)
 			job.status = "waiting"
 			job.wait = {"at":cut.at,"seq":cut.seq,"geometry":_local.call(_area(job))}
+			var end: int = cut.at+Leg.horizon(job.leg,job.elapsed)
+			var path := [Leg.sample(job.leg,cut.at,job.elapsed,cut.at),Leg.sample(job.leg,cut.at,job.elapsed,end)]
+			var motion := {"actor":job.actor,"from":cut.at,"to":end,"samples":path,"authorization":job.id,"resource":"",
+				"method":job.plan.method,"formation":job.plan.formation,"direction":job.leg.direction,"id":job.id,"version":1,"generation":job.attempt,"until":scope.until}
+			var probe: Dictionary = clearance.call(cut,{"actor":job.actor,"roots":[job.actor],"from":cut.at,"to":end,"paths":{job.actor:path},"passage":motion})
+			if probe.get("next",-1)>cut.at: job.wait.retry = probe.next
+			retry_opening(job.id,cut)
 		else: _halt(job)
 		return
 	var report: Dictionary = _motion.report(ticket.id)
@@ -315,7 +352,7 @@ func settled(ticket: Dictionary, reply: Dictionary) -> void:
 	job.last = {"root":reply.root,"effect":reply.effect}
 	job.elapsed += reply.at-ticket.start
 	var distance: float = report.samples.front().point.distance_to(report.samples.back().point)
-	ticket.trace = {job.actor:{"action":job.id,"step":0,"attempt":job.attempt,"version":job.revision,
+	ticket.trace = {job.actor:{"action":job.id,"step":0,"attempt":job.attempt,"version":job.get("root_revision",job.revision),
 		"outcome":"movement_ended" if finished else "motion"}}
 	_feedback.record(job.actor,ticket,"motion",ticket.start,reply,reply,{"distance":distance,"finished":finished})
 	if stopped:
@@ -332,7 +369,9 @@ func settled(ticket: Dictionary, reply: Dictionary) -> void:
 	job.erase("latest")
 	if arrived: job.reached = true
 	job.status = "arrived" if arrived else "ready"
-	if not arrived and finished: _end(job)
+	if not arrived and finished:
+		if job.get("approach",false): job.approach_complete = true
+		_end(job)
 
 func action_stage(id: String,actor: String) -> Dictionary:
 	var row: Dictionary = _jobs.get(id,{})
@@ -347,6 +386,14 @@ func handoffs(cut: Dictionary) -> Array:
 			result.append({"work":job.id,"actor":job.actor,"zone":job.plan.exit_zone,"revision":job.revision,"term":job.term})
 	return result
 
+func participation(cut: Dictionary, rows: Dictionary) -> void:
+	for job in _jobs.values():
+		if not job.has("expense") or not job.has("effect") or job.elapsed==job.offset: continue
+		var through: int = mini(cut.at,job.began+job.elapsed-job.offset)
+		rows[job.expense] = {"action":job.id,"step":0,"revision":job.get("root_revision",job.revision),"start":job.began,"at":through,
+			"people":{job.actor:{"us":through-job.began,"charge":0}},"effect":job.effect,
+			"method":job.plan.method,"operator":job.actor,"duty":job.plan.get("duty","")}
+
 func capture() -> Dictionary:
 	var records := _jobs.duplicate(true)
 	for job in records.values():
@@ -360,7 +407,7 @@ func restore(state: Dictionary) -> bool:
 	var pending: Dictionary = _clock.pending_work()
 	for id in _jobs:
 		var job: Dictionary = _jobs[id]
-		if job.id!=id or job.actor!=job.plan.actor or job.index!=0 or job.revision!=job.plan.revision: return false
+		if job.id!=id or job.actor!=job.plan.actor or job.index!=0 or (not job.get("approach",false) and job.revision!=job.plan.revision): return false
 		if job.status not in ["waiting","occupied","ready","working","paused","arrived"]: return false
 		if job.status=="occupied": _listen(job)
 		if job.has("wait")!=(job.status=="waiting"): return false
@@ -373,7 +420,10 @@ func restore(state: Dictionary) -> bool:
 		if job.expense!="walk/"+JSON.stringify([id,job.term,job.revision,job.attempt]): return false
 		if ticket.due!=job.due or job.ticket.id!="E3.walk/"+job.expense: return false
 		job.ticket = _clock.result(ticket.id)
-		if not _uses.recover.call(id,_keys(job),job.lease): return false
+		var launch: Dictionary = ticket.duplicate()
+		launch.start = job.began
+		var window := {"actor":job.actor,"from":job.began,"to":ticket.due,"paths":scheduled_paths(launch,ticket.due),"roots":[job.actor]}
+		if not _uses.recover_window.call(id,_keys(job),job.lease,{"window":window,"origin":_facts.at_time(job.began)}): return false
 		pending.erase(ticket.id)
 	return pending.is_empty()
 
@@ -401,7 +451,7 @@ func proves(job: Dictionary, request: Dictionary) -> bool:
 func evidence(cut: Dictionary, signed: Callable) -> bool:
 	for job in _jobs.values():
 		var request := {"id":job.id,"actor":job.actor,"term":job.term,"revision":job.revision,
-			"route":job.plan.route,"plan":job.plan,"path":job.path,"index":0,"state":job.status}
+			"route":job.plan.route,"plan":job.plan,"path":job.path,"index":0,"state":job.status,"approach":job.get("approach",false)}
 		if job.status=="working":
 			request.merge({"began":job.began,"due":job.due,"expense":job.expense})
 		if not signed.call(cut,request): return false
@@ -424,7 +474,7 @@ func evidence(cut: Dictionary, signed: Callable) -> bool:
 		if job.status!="paused" and not _capable(job,cut): return false
 		if job.status=="waiting":
 			if job.wait.at<origin.at or job.wait.at>cut.at or job.wait.seq<origin.seq or job.wait.seq>cut.seq: return false
-			if not job.wait.geometry is String or _changed(job,cut): return false
+			if not job.wait.geometry is String or (not field.active(job.id) and _changed(job,cut)): return false
 		if job.status in ["occupied","waiting"]:
 			var scope := _scope(job,cut)
 			if scope.is_empty() or job.latest!=_latest(job,scope): return false
@@ -432,6 +482,7 @@ func evidence(cut: Dictionary, signed: Callable) -> bool:
 	return true
 
 func close() -> void:
+	field = null
 	_jobs.clear()
 	_facts = null
 	_rights.clear()

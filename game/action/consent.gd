@@ -10,6 +10,9 @@ var _choices := {}
 var _versions := {}
 var _expiry := -1
 var _attending: Callable
+const FieldChoice = preload("interaction_choice.gd")
+var personal_basis: Callable
+var path_for: Callable
 var route_for: Callable
 var exit_for: Callable
 var _term_for: Callable
@@ -25,7 +28,7 @@ func _init(port, active: Callable, attending: Callable, term_for: Callable) -> v
 	_active = active
 
 func reservation_authority() -> Dictionary:
-	return {"contribute":contribute,"agreement":agreement,"authorized_scope":authorized_scope,
+	return {"tool_current":tool_current,"field_terms":locate,"field_cost":field_cost,"transferable":transferable,"allocation":allocation,"submission":submission,"adopt_submission":adopt_submission,"contribute":contribute,"agreement":agreement,"authorized_scope":authorized_scope,
 		"joint_until":joint_until,"release_motion":release_motion,
 		"seat_budget":seat_budget,"step":step,"term":_term,"wait_version":_wait_version}
 
@@ -107,12 +110,20 @@ func _reserve(id: String, revision: int, intent: Dictionary, choice: Dictionary,
 		return answer
 	var plan := _reservation_plan(id,intent,signer.actor)
 	if plan.is_empty(): return "invalid_reservation"
-	return _submit("motion",address,revision,plan,choice,signer.proof,signer.role)
+	return _submit(_reserve_family(plan),address,revision,plan,choice,signer.proof,signer.role)
+
+static func _reserve_family(plan: Dictionary) -> String:
+	return "tool" if plan.get("resource_kind")=="tool" else "motion"
 
 static func _reservation_plan(name: String, intent: Dictionary, actor: String) -> Dictionary:
 	if name.is_empty() or not intent.get("slot") is String or not intent.get("area") is AABB or not intent.area.has_volume(): return {}
 	if intent.has("permit") or not intent.get("participants",[]).is_empty() or not intent.get("cargo",[]).is_empty(): return {}
 	var plan := intent.duplicate(true)
+	if plan.get("resource_kind","seat") not in ["seat","tool"]: return {}
+	if plan.get("resource_kind")=="tool":
+		if not plan.has("model") or plan.get("work","")=="" or plan.get("function","")=="": return {}
+		if not plan.get("index") is int or plan.index<0 or not plan.get("root_revision") is int: return {}
+		plan.item = plan.slot
 	plan.merge({"actor":actor,"enter":true,"team":[actor],"participants":[],"cargo":[],"reservation":name},true)
 	return plan
 
@@ -132,7 +143,7 @@ func _respond(slot: String, permit: String, holder: String, recipient: String, a
 		if agree:
 			plan = _reservation_plan(request.get("name",""),request.get("intent",{}),actor)
 			if plan.get("slot")!=slot: return "invalid_reservation"
-		var result := _submit("motion","transfer/"+key,revision,plan,request.get("choice",{}),signer.proof,signer.role)
+		var result := _submit(_reserve_family(plan),"transfer/"+key,revision,plan,request.get("choice",{}),signer.proof,signer.role)
 		if result not in ["recorded","withdrawn"]: return result
 	var stamp := _remember("transfer",key,signer,revision)
 	stamp.request = [agree,request.duplicate(true)]
@@ -151,19 +162,25 @@ func _respond(slot: String, permit: String, holder: String, recipient: String, a
 	_clock.earlier("received",_facts.cursor().at,{})
 	return "recorded"
 
-func contribute(job: Dictionary, grant: Dictionary, point: Dictionary):
-	var input: Dictionary = job.data
+func transferable(id: String, input: Dictionary, grant: Dictionary, point: Dictionary) -> bool:
 	var key := JSON.stringify([input.slot,grant.get("reference",grant.token),grant.holder,input.actor])
 	var consent: Dictionary = _votes.get(key, {})
 	if not grant.order.is_empty() or not grant.personal or grant.holder == input.actor:
-		return null
-	var proof = _facts.begin(job.id, input.slot, "transfer_consent", point)
+		return false
 	for actor in [grant.holder, input.actor]:
 		if not consent.has(actor) or consent[actor].get("token")!=grant.token or consent[actor].get("pair")!=[_term(grant.holder),_term(input.actor)] or not Deadlines.through(_facts.cursor().at,consent[actor].until) or _term_for.call(actor).get("term") != consent[actor].term:
-			return null
-		var scope: Dictionary = _scope.call(actor,consent[actor].term,{"id":job.id,"resource":input.slot,"use":"transfer"},point.at)
-		if not scope.ok: return null
-		proof.cause(consent[actor].seq)
+			return false
+		var scope: Dictionary = _scope.call(actor,consent[actor].term,{"id":id,"resource":input.slot,"use":"transfer"},point.at)
+		if not scope.ok: return false
+	return true
+
+func contribute(job: Dictionary, grant: Dictionary, point: Dictionary):
+	var input: Dictionary = job.data
+	if not transferable(job.id,input,grant,point): return null
+	var key := JSON.stringify([input.slot,grant.get("reference",grant.token),grant.holder,input.actor])
+	var proof = _facts.begin(job.id,input.slot,"transfer_consent",point)
+	for actor in [grant.holder,input.actor]:
+		proof.cause(_votes[key][actor].seq)
 	proof.require("D2")
 	return proof
 
@@ -303,6 +320,10 @@ func invalidate(actor: String) -> void:
 func _continues(row: Dictionary) -> bool:
 	var current := _term(row.actor)
 	if current<=0: return false
+	if row.kind=="tool":
+		var root: Dictionary = _choices.get(row.plan.work,{}).get(row.actor,{})
+		if root.get("revision")!=row.plan.root_revision or root.get("ended",false) or root.get("term")!=current: return false
+	if row.has("interaction") and current!=row.term: return false
 	if row.term==current: return true
 	if row.plan.has("rear_post") or row.permission.has("assessor") or row.permission.has("assessment"): return false
 	if not row.permission.get("after",[]).is_empty() or not row.permission.get("backup",{}).is_empty(): return false
@@ -411,7 +432,7 @@ func _expense_qualification_choice(ref: Dictionary, actor: String) -> Dictionary
 	return stored.get("qualification_choice",{})
 
 func work_authority() -> Dictionary:
-	return {"vehicle_exit":vehicle_exit,"backup":backup,"grant":_grant,"submit":_submit,"step":step,"status":status,"owner":owner,"stop":release_motion,"events":events,"subscriptions":subscriptions,"pause":paused,"start_before":start_before,"exchange":exchange,"support":support,"end_exchange":end_exchange,"suspend":suspend,"invited":_invited,"decline":decline,"prior":prior_decision,"trace":trace_scope,"can_finish":can_finish,"adopt":adopt_scope}
+	return {"resume_control":resume_control,"specialist":specialist,"continue_work":continue_work,"allocation":allocation,"segment":segment,"proposal":proposal,"locate":locate,"vehicle_exit":vehicle_exit,"backup":backup,"grant":_grant,"submit":_submit,"step":step,"status":status,"owner":owner,"stop":release_motion,"events":events,"subscriptions":subscriptions,"pause":paused,"start_before":start_before,"exchange":exchange,"support":support,"end_exchange":end_exchange,"suspend":suspend,"invited":_invited,"decline":decline,"prior":prior_decision,"trace":trace_scope,"can_finish":can_finish,"adopt":adopt_scope}
 
 func owner(id: String, actor: String, term: int) -> bool:
 	var row: Dictionary = _choices.get(id,{}).get(actor,{})
@@ -432,19 +453,49 @@ static func _bounded(value) -> bool:
 	return (value is int or value is float) and value>=0 and is_finite(value)
 
 static func _purpose(plan: Dictionary) -> Dictionary:
-	return {"subject":plan.get("patient",plan.get("item",plan.get("actor"))),
+	return {"subject":plan.get("subject",plan.get("patient",plan.get("item",plan.get("actor")))) if plan.has("label") else plan.get("patient",plan.get("item",plan.get("actor"))),
 		"duty":plan.get("duty",""),"version":plan.get("duty_version",0),"objective":plan.get("objective",""),
 		"obstacle":plan.get("obstacle"),"seat":plan.has("slot"),"reservation":plan.get("reservation"),"permit":plan.get("permit"),"enter":plan.get("enter"),"zone":plan.get("zone"),"cargo":plan.get("cargo",[])}
 
-func _task(actor: String, term: int, id: String, plan: Dictionary, resource: String, at: int, risk := -1.0, choice = null) -> Dictionary:
+func _task(actor: String, term: int, id: String, plan: Dictionary, resource: String, at: int, risk := -1.0, choice = null, physical := []) -> Dictionary:
 	var permission: Dictionary = _choices.get(id,{}).get(actor,{}).get("permission",{}) if choice==null else choice
-	return _scope.call(actor,term,{"id":id,"promise":permission.get("promise",{}),"duty":plan.get("duty",""),"version":plan.get("duty_version",0),
-		"use":plan.get("method",""),"resource":resource,"subject":_purpose(plan).subject,
+	var root := id
+	if plan.get("resource_kind")=="tool" and (id.begins_with("reserve/") or id.begins_with("transfer/")):
+		root = plan.work
+		var signed: Dictionary = _choices.get(root,{}).get(actor,{})
+		if signed.get("revision")!=plan.root_revision or signed.get("term")!=term: return {"ok":false}
+		plan = _actual(signed.plan,plan.method,_purpose(signed.plan).subject)
+		permission = signed.permission
+	return _scope.call(actor,term,{"id":root,"promise":permission.get("promise",{}),"duty":plan.get("duty",""),"version":plan.get("duty_version",0),
+		"use":plan.get("method",""),"resource":resource,"physical":physical,"subject":_purpose(plan).subject,
 		"risk":risk if risk>=0 else _terms.call(_choices.get(id,{}).get(actor,{}).get("kind",""),plan.get("model",""),plan.get("method","")).get("risk",0) if _choices.get(id,{}).has(actor) else 0},at)
+
+static func invitation_matches(original: Dictionary,plan: Dictionary) -> bool:
+	if original==plan: return true
+	if original.get("handover",[])!=plan.team: return false
+	var next := original.duplicate(true)
+	next.team = next.handover
+	next.actor = next.team.front()
+	next.operator = next.actor
+	next.revision += 1
+	next.roles = original.get("next_roles",{})
+	for key in ["handover","next_roles","operators"]: next.erase(key)
+	return plan==next
 
 func _invited(id: String, plan: Dictionary, reference, grant: Dictionary) -> bool:
 	var actor: String = grant.actor
 	var now: int = _facts.cursor().at
+	if plan.has("label"):
+		if not reference is Dictionary or reference.get("role") not in ["C1","C3"]: return false
+		var known := FieldChoice.signed_source(reference,grant,reference.role,"invitation",now,personal_basis)
+		if known.is_empty(): return false
+		var issuer: Dictionary = _choices.get(id,{}).get(known.author,{})
+		if issuer.has("retaining"): issuer = issuer.retaining
+		if issuer.get("kind")!="interaction" or issuer.actor!=issuer.plan.actor or not owner(id,issuer.actor,issuer.term) or issuer.until<now: return false
+		if known.sent_at<issuer.at or known.sent_at>now: return false
+		if issuer.plan!=plan and issuer.permission.get("handover",[])!=plan.team: return false
+		if not invitation_matches(issuer.plan,plan): return false
+		return known.text==FieldChoice.text(id,issuer.plan,actor)
 	return reference!=null and grant.known.any(func(k): return k is Dictionary and k.get("kind")=="invitation" and k.get("plan")==plan and k.get("ref")==reference and k.get("action")==id and k.get("subject")==_purpose(plan).subject and k.get("assignment","")==plan.get("roles",{}).get(actor,"") and k.get("actor")==actor and k.get("version")==plan.get("revision",1) and k.get("term")==grant.term and k.get("until",0)>now)
 
 # Declining an invitation is scoped to that proposal, not a withdrawal
@@ -486,6 +537,8 @@ func _submit(kind: String, id: String, revision: int, plan: Dictionary, choice: 
 	var professional := []
 	var request_promise := {}
 	var duty_reference := {}
+	var interaction := {}
+	var retained_issuer := 0
 	if plan.is_empty():
 		if _choices.has(id):
 			_choices[id].erase(actor)
@@ -494,8 +547,46 @@ func _submit(kind: String, id: String, revision: int, plan: Dictionary, choice: 
 		var team: Array = plan.get("team",[])
 		if not _roles(plan,team) or actor not in team or not team.all(func(a): return a is String and team.count(a)==1): return "invalid_team"
 		if plan.has("token") or plan.has("motion") or plan.has("exit_basis"): return "invalid_subject"
-		var terms: Dictionary = _terms.call(kind,plan.get("model",""),plan.get("method",""))
+		var terms := _tool_method(plan,grant.term,now) if kind=="tool" else FieldChoice.terms(_terms,kind,plan,maxi(first_step,0))
 		if terms.is_empty() or plan.get("version")!=terms.version or team.size()<terms.people: return "unknown_method"
+		if kind=="interaction":
+			if first_step!=0 or not id.begins_with("E3.interact/"): return "invalid_root"
+			interaction = FieldChoice.select(plan,choice,grant,role,now,personal_basis,path_for)
+			if interaction.is_empty(): return "unconfirmed"
+			if not interaction.approach.is_empty():
+				var walk_method: Dictionary = _terms.call("walk","",interaction.approach.method)
+				if walk_method.is_empty() or walk_method.risk>choice.get("risk",-1): return "outside_limits"
+				if not _task(actor,grant.term,id,_actual(plan,interaction.approach.method,plan.subject),"",now,walk_method.risk,choice).ok: return "not_authorized"
+			if plan.actor==actor and _choices.get(id,{}).has(actor):
+				var prior: Dictionary = _choices[id][actor].plan
+				if prior!=plan and plan.revision<=prior.get("revision",0): return "obsolete"
+			if plan.actor==actor and choice.has("invitation") and not choice.get("reply",false): return "invalid_initiator"
+			var initiator: String = JSON.parse_string(id.trim_prefix("E3.interact/"))[0]
+			if (plan.actor!=actor or actor!=initiator) and not choice.has("invitation"):
+				var previous: Dictionary = _choices.get(id,{}).get(actor,{})
+				var retained: Dictionary = previous.get("retaining",previous)
+				retained_issuer = retained.get("revision",0)
+				if retained.get("plan",{}).get("actor")!=actor or retained.plan.get("handover")!=plan.team or retained.permission.get("handover")!=plan.team or not invitation_matches(retained.plan,plan): return "invitation_required"
+		elif plan.has("label") or plan.has("sequence"): return "invalid_purpose"
+		if choice.has("opening"):
+			if kind not in ["walk","rescue"] or not choice.opening is Dictionary: return "invalid_opening"
+			var opening: Dictionary = choice.opening
+			var child: Dictionary = opening.get("plan",{})
+			if child.get("team")!=[actor] or child.get("actor")!=actor or child.has("handover") or opening.has("approach"): return "invalid_opening"
+			if not _roles(child,[actor]) or child.get("until",0)<=now or child.until>plan.until: return "invalid_limits"
+			if child.get("duty","")!=plan.get("duty","") or child.get("duty_version",0)!=plan.get("duty_version",0): return "invalid_duty"
+			var work := FieldChoice.terms(_terms,"interaction",child)
+			if work.get("version")!=child.get("version") or work.is_empty() or work.people!=1 or work.risk>choice.get("risk",-1): return "outside_limits"
+			if work.steps.any(func(s):return s.op not in ["open","press","release"] or not s.inputs.is_empty() or s.get("people",1)!=1 or not s.get("routine",false)): return "not_routine"
+			var permit: Dictionary = opening.duplicate(true)
+			permit.limits = choice.get("limits",{})
+			interaction = FieldChoice.select(child,permit,grant,role,now,personal_basis,path_for)
+			if interaction.is_empty() or not _task(actor,grant.term,id,child,"",now,work.risk,choice).ok: return "unconfirmed"
+			interaction.opening = child.duplicate(true)
+			var on_step = opening.get("during",0)
+			if not on_step is int or on_step<0 or on_step>=terms.steps.size(): return "invalid_root"
+			if kind=="rescue" and terms.steps[on_step].op not in ["move","carry"]: return "not_in_transit"
+			interaction.during = on_step
 		if plan.has("exit_zone") and (kind not in ["vehicle","walk","rescue"] or not plan.exit_zone is String): return "invalid_exit"
 		if plan.has("route") or kind=="walk":
 			if kind!="walk" or not id.begins_with("E3.walk/") or team!=[actor] or plan.get("actor")!=actor or plan.has("slot"): return "invalid_walk"
@@ -518,7 +609,10 @@ func _submit(kind: String, id: String, revision: int, plan: Dictionary, choice: 
 				var legs: Array = terms.steps.filter(func(phase): return phase.op in ["drive","tow"])
 				if legs.size()!=1 or terms.steps.back().op not in ["drive","tow"]: return "invalid_extraction_method"
 		if plan.get("patient","") in team and (kind!="rescue" or terms.steps.any(func(s): return s.op in ["lift","carry","load","unload","lower"] or s.get("carry",false))): return "passive_subject"
-		var request := _task(actor,grant.term,id,plan,"",now,terms.risk,choice)
+		if kind=="tool":
+			var root: Dictionary = _choices[plan.work][actor]
+			if choice.get("promise",{})!=root.permission.get("promise",{}): return "invalid_promise"
+		var request := _task(actor,grant.term,id,plan,plan.slot if kind=="tool" else "",now,terms.risk,choice)
 		if not request.get("ok",false): return "not_authorized"
 		duty_reference = request.get("reference",{})
 		request_promise = request.get("promise",{})
@@ -534,12 +628,35 @@ func _submit(kind: String, id: String, revision: int, plan: Dictionary, choice: 
 		for key in ["patient","item","tractor","obstacle","slot"]:
 			if plan.get(key,"")!="": required.append(plan[key])
 		if kind=="equipment" and plan.has("protection"): required.append(plan.protection.protect)
+		if plan.has("then"):
+			if kind!="interaction" or not plan.then is Dictionary or plan.has("handover"): return "invalid_continuation"
+			var family: String = plan.then.get("family","")
+			var next: Dictionary = plan.then.get("plan",{})
+			if family not in ["equipment","vehicle","rescue"] or next.has("then") or next.has("label"): return "invalid_continuation"
+			if not _roles(next,team) or next.get("team")!=team or next.get("revision")!=plan.revision or next.get("until",0)>plan.until or next.get("until",0)<=now: return "invalid_team"
+			if next.get("duty","")!=plan.get("duty","") or next.get("duty_version",0)!=plan.get("duty_version",0): return "invalid_duty"
+			if next.has("exit_zone") or next.has("rear_post") or next.has("protection") or next.has("backup") or next.has("motion") or next.has("token"): return "separate_authorization"
+			var next_method := FieldChoice.terms(_terms,family,next)
+			if next_method.is_empty() or next_method.version!=next.get("version") or team.size()<next_method.people or next_method.risk>choice.risk: return "unknown_method"
+			if family=="rescue":
+				if not next.get("zone") is String or not next.get("patient") is String: return "invalid_patient"
+				if next.patient in team and next_method.steps.any(func(s):return s.op in ["lift","carry","load","unload","lower"] or s.get("carry",false)): return "passive_subject"
+			elif not next.get("item") is String: return "invalid_subject"
+			if family=="vehicle" and not grant.known.any(func(k):return k is Dictionary and k.get("kind")=="vehicle" and k.get("actor")==actor and k.get("term")==grant.term and k.get("item")==next.item and k.get("until",-1)>now and next.method in k.get("methods",[])): return "unconfirmed"
+			for name in ["patient","item","tractor","slot","station","obstacle","socket"]:
+				if next.has(name): required.append(next[name])
+			required.append_array(next.get("cargo",[])+next.get("tools",{}).values()+next.get("materials",{}).values())
+			if not _task(actor,grant.term,id,next,next.get("item",""),now,next_method.risk,choice).ok: return "not_authorized"
 		if not required.all(knows): return "unconfirmed"
 		if kind=="vehicle" and not grant.known.any(func(k): return k is Dictionary and k.get("kind")=="vehicle" and k.get("actor")==actor and k.get("term")==grant.term and k.get("item")==plan.item and k.get("until",-1)>now and plan.method in k.get("methods",[])): return "unconfirmed"
 		if not choice.has("assessor") and not _bounded(choice.get("known_risk")): return "risk_required"
 		if choice.has("assessor") and not choice.assessor is Dictionary: return "invalid_assessor"
 		if not id.begins_with("reserve/") and not id.begins_with("transfer/") and _choices.has(id) and not _choices[id].is_empty() and not owner(id,actor,grant.term) and not choice.get("reply",false): return "invitation_required"
-		if choice.get("reply",false) and not choice.has("invitation"): return "invitation_required"
+		if choice.get("reply",false) and not choice.has("invitation"):
+			# The issuer already knows the exact handover it proposed.
+			var live_choice: Dictionary = _choices.get(id,{}).get(actor,{})
+			var original: Dictionary = live_choice.get("retaining",live_choice)
+			if kind!="interaction" or original.get("plan",{}).get("actor")!=actor or original.plan.get("handover")!=team or original.permission.get("handover")!=team: return "invitation_required"
 		if choice.has("invitation") and not _invited(id,plan,choice.invitation,grant): return "unconfirmed"
 		for amount in choice.get("limits",{}).values():
 			if not _bounded(amount): return "invalid_limits"
@@ -576,6 +693,15 @@ func _submit(kind: String, id: String, revision: int, plan: Dictionary, choice: 
 		var row := {"actor":actor,"term":grant.term,"index":index,"at":now,"revision":revision,"signed":revision,"kind":kind,
 			"plan":plan.duplicate(true),"permission":choice.duplicate(true),"targets":targets.duplicate(),"first_step":first_step,
 			"until":end,"mark_evidence":grant.get("evidence",{}).duplicate(true) if choice.get("after",[]).any(func(item):return item.get("message",{}).get("kind")=="mark") else {},"start":start,"deadlines":deadlines,"role":role}
+		if not interaction.is_empty():
+			interaction.start = start
+			row.interaction = interaction
+			if kind=="interaction" and choice.has("invitation"): row.interaction.invitation = choice.invitation.duplicate(true)
+		var live: Dictionary = _choices.get(id,{}).get(actor,{})
+		if kind=="interaction" and live.has("plan") and live.plan.get("handover",[])==team and live.plan!=plan and live.term==grant.term and not live.get("ended",false):
+			row.retaining = live.duplicate(true)
+		elif live.has("retaining") and live.plan==plan and live.term==grant.term and not live.get("ended",false):
+			row.retaining = live.retaining.duplicate(true)
 		_choices.get_or_add(id,{})[actor] = row
 		reply = "recorded"
 	var stamp := _remember("action",id,grant,revision)
@@ -587,6 +713,14 @@ func _submit(kind: String, id: String, revision: int, plan: Dictionary, choice: 
 		_history[key] = {"actor":actor,"action":id,"term":grant.term,"revision":revision,"at":now,"index":_choices[id][actor].index,
 			"until":_choices[id][actor].until,"posts":_term_for.call(actor).get("posts",[]).duplicate(),"duty":plan.get("duty",""),"duty_version":plan.get("duty_version",0),
 			"limits":choice.get("limits",{}).duplicate(true),"backup":choice.get("backup",{}).duplicate(true)}
+		if kind=="tool":
+			_history[key].tool_origin = _choices[plan.work][actor].revision
+			_history[key].tool_cut = _facts.cursor().seq
+			_history[key].tool_stage = _choices[plan.work][actor].kind
+		if not interaction.is_empty():
+			_history[key].interaction = interaction.duplicate(true)
+			if kind=="interaction" and retained_issuer>0:
+				_history[key].prior_issuer = retained_issuer
 		if not duty_reference.is_empty(): _history[key].duty_reference = duty_reference
 		if not request_promise.is_empty(): _history[key].promise = request_promise
 		_history[key].appointment_basis = _staff.call("signature_basis",actor,grant.term,{})
@@ -624,10 +758,16 @@ func _delegate_now(row: Dictionary, rule: Dictionary, team: Dictionary) -> Dicti
 func _accepts(row: Dictionary, team: Dictionary, plan: Dictionary, terms: Dictionary, index: int, id: String, now: int, bounds: Dictionary) -> bool:
 	var limits: Dictionary = row.permission
 	if index<row.get("first_step",0): return false
+	if row.kind=="interaction":
+		if row.plan!=plan or row.term!=_term(row.actor): return false
+		if terms.scope.method not in limits.get("methods",row.plan.get("sequence",[row.plan.method])): return false
+		if row.plan.get("limits",{}).get("risk",INF)<terms.risk: return false
+		if not _task(row.actor,row.term,id,_actual(plan,terms.scope.method,plan.subject),"",now,terms.risk).get("ok",false): return false
+	elif plan.has("label"): return false
 	if row.kind=="walk" and (plan!=row.plan or plan.team!=[row.actor]): return false
 	if row.get("ended",false) or row.until<now or not _continues(row) or _purpose(row.plan)!=_purpose(plan): return false
-	if not _task(row.actor,_term(row.actor),id,plan,plan.get("slot",plan.get("item","")),now).get("ok",false): return false
-	if plan.method not in limits.get("methods",[row.plan.method]) or terms.version!=plan.version or row.plan.get("model","")!=plan.get("model",""): return false
+	if not _task(row.actor,_term(row.actor),id,plan,plan.get("slot",plan.get("item","")),now,terms.risk).get("ok",false): return false
+	if (row.kind!="interaction" and plan.method not in limits.get("methods",[row.plan.method])) or terms.version!=plan.version or row.plan.get("model","")!=plan.get("model",""): return false
 	if plan.get("stage","") not in limits.get("stages",[row.plan.get("stage","")]): return false
 	var assignment: String = plan.get("roles",{}).get(row.actor,"")
 	if assignment!=row.plan.get("roles",{}).get(row.actor,""): return false
@@ -722,11 +862,13 @@ func step(id: String, plan: Dictionary, index: int, now: int, support_only := fa
 	var risk := INF
 	for actor in plan.team:
 		if not rows.has(actor) or (rows[actor].get("paused",false) and not support_only): return {}
-		team[actor] = rows[actor]
-		limit = mini(limit,rows[actor].until)
-		risk = minf(risk,rows[actor].permission.risk)
+		var primary: Dictionary = rows[actor]
+		if primary.get("retaining",{}).get("plan")==plan and not primary.get("ended",false): primary = primary.retaining
+		team[actor] = primary
+		limit = mini(limit,primary.until)
+		risk = minf(risk,primary.permission.risk)
 	if team.is_empty() or not _roles(plan,team.keys()): return {}
-	var terms: Dictionary = _terms.call(team.values()[0].kind,plan.get("model",""),plan.method)
+	var terms := _tool_method(plan,team[plan.actor].term,now) if team.values()[0].kind=="tool" else FieldChoice.terms(_terms,team.values()[0].kind,plan,index)
 	if terms.is_empty() or index<0 or index>=terms.steps.size() or team.size()<terms.people: return {}
 	for key in terms.roles:
 		if plan.get("roles",{}).values().count(key)<terms.roles[key]: return {}
@@ -739,7 +881,7 @@ func step(id: String, plan: Dictionary, index: int, now: int, support_only := fa
 		if not _accepts(row,team,plan,terms,index,id,now,bounds): return {}
 		appointments[row.actor] = row.term
 		signatures[row.actor] = [row.term,row.revision]
-		var source: Dictionary = _task(row.actor,_term(row.actor),id,plan,"",now)
+		var source: Dictionary = _task(row.actor,_term(row.actor),id,plan,"",now,terms.risk)
 		if not source.ok: return {}
 		limit = mini(limit,source.until)
 		if assignment_origin.is_empty():
@@ -747,7 +889,8 @@ func step(id: String, plan: Dictionary, index: int, now: int, support_only := fa
 			if source.get("origin",{}).is_empty() or basis.is_empty(): return {}
 			assignment_origin = {"duty":source.origin,"appointment":basis.through}
 		for resource in resources_for(plan,terms.steps[index]):
-			var scoped := _task(row.actor,_term(row.actor),id,plan,resource,now)
+			var phase_plan := _actual(plan,terms.scope.method,plan.subject) if row.kind=="interaction" else plan
+			var scoped := _task(row.actor,_term(row.actor),id,phase_plan,resource,now,terms.risk)
 			if not scoped.ok: return {}
 			limit = mini(limit,scoped.until)
 			if not _assignments(scoped.allocations,allocations): return {}
@@ -786,6 +929,16 @@ func _assignments(sources: Array, allocations: Array) -> bool:
 		if assignment not in allocations: allocations.append(assignment)
 	return true
 
+func tool_current(grant: Dictionary) -> bool:
+	var actor: String = grant.holder
+	var origin: Dictionary = _choices.get(grant.source,{}).get(actor,{})
+	if origin.get("revision")!=grant.revision or origin.term!=grant.term or origin.get("ended",false): return false
+	var plan: Dictionary = origin.plan
+	if plan.get("work")!=grant.tool.work or plan.root_revision!=grant.tool.revision or plan.index!=grant.tool.step: return false
+	if step(grant.source,plan,0,_facts.cursor().at).is_empty(): return false
+	var job: Dictionary = _choices.get(plan.work,{}).get(actor,{})
+	return job.get("revision")==plan.root_revision and job.term==grant.term and not job.get("ended",false) and job.until>=_facts.cursor().at and _continues(job)
+
 func agreement(id: String) -> Dictionary:
 	var token := ""
 	if id.begins_with("transfer/"):
@@ -796,8 +949,15 @@ func agreement(id: String) -> Dictionary:
 			token = vote.token
 	var rows: Dictionary = _choices.get(id,{})
 	for row in rows.values():
-		if row.kind=="motion" and row.actor==row.plan.actor:
+		if (row.kind=="motion" or row.plan.get("resource_kind")=="tool") and row.actor==row.plan.actor:
 			var scope := step(id,row.plan,0,_facts.cursor().at)
+			if row.kind=="tool" and not scope.is_empty():
+				var signed: Dictionary = _choices[row.plan.work][row.actor]
+				var work := FieldChoice.terms(_terms,signed.kind,signed.plan,row.plan.index)
+				if work.is_empty(): return {}
+				var phase: Dictionary = work.steps[row.plan.index]
+				scope.tool = {"model":row.plan.model,"function":row.plan.function,"cost":phase.get("cost",0),
+					"reach":phase.get("reach",0),"work":row.plan.work,"revision":row.plan.root_revision,"step":row.plan.index}
 			if token!="" and not scope.is_empty(): scope.transfer_token = token
 			return scope
 	return {}
@@ -896,7 +1056,9 @@ func restore(state: Dictionary) -> bool:
 		for actor in _choices[id]:
 			var row: Dictionary = _choices[id][actor]
 			if actor!=row.actor or not _matches_version("action",id,actor,row): return false
-			if _versions[_version_key("action",id,actor)].request!=[row.plan,row.permission]: return false
+			var root: Dictionary = row.get("root_plan",row.plan)
+			if _versions[_version_key("action",id,actor)].request!=[root,row.permission]: return false
+			if row.has("root_plan") and (root.get("then")!={"family":row.kind,"plan":row.plan} or not row.has("activation")): return false
 			var key := JSON.stringify([_version_key("action",id,actor),row.term,row.revision])
 			var signed: Dictionary = _history.get(key,{})
 			if signed.get("qualification_choice",{}).get("first_step",0)!=row.get("first_step",0): return false
@@ -978,7 +1140,25 @@ func _qualification_signature(signed: Dictionary, point: Dictionary, verify: Cal
 	if choice.is_empty() or not signed.qualification_proofs is Array:
 		return false
 	var plan: Dictionary = choice.plan
-	var terms: Dictionary = _terms.call(choice.family,plan.get("model",""),plan.get("method",""))
+	var terms := {}
+	if choice.family=="tool":
+		var key := JSON.stringify([_version_key("action",plan.work,signed.actor),signed.term,signed.get("tool_origin")])
+		var root: Dictionary = _history.get(key,{})
+		var source: Dictionary = root.get("qualification_choice",{})
+		if source.is_empty() or root.revision!=plan.root_revision or root.at>signed.at or root.until<signed.at: return false
+		if source.family!=signed.tool_stage:
+			if not _activated(root,signed.at,signed.get("tool_cut",0)): return false
+			source = source.plan.get("then",{})
+		if source.get("family")!=signed.tool_stage: return false
+		var task := FieldChoice.terms(_terms,source.family,source.plan,plan.index)
+		if task.is_empty() or task.version!=plan.version or task.scope.method!=plan.method or plan.index>=task.steps.size(): return false
+		var item: Dictionary = task.steps[plan.index]
+		if not item.get("reservable",false) or source.plan.get("tools",{}).get(plan.model)!=plan.slot: return false
+		if item.get("tool")!=plan.model and plan.model not in item.get("tools",[]): return false
+		if item.get("function",plan.model)!=plan.function: return false
+		terms = _tool_terms(task,item)
+	else:
+		terms = FieldChoice.terms(_terms,choice.family,plan,maxi(choice.get("first_step",0),0))
 	if terms.get("version")!=plan.get("version"):
 		return false
 	var first_step = choice.get("first_step")
@@ -1009,9 +1189,9 @@ func _qualification_proofs(scope: Dictionary, point: Dictionary, verify: Callabl
 		return false
 	var method: Dictionary = use_data.method
 	var plan: Dictionary = use_data.plan
-	if method.get("method")!=plan.get("method") or method.get("model")!=plan.get("model","") or method.get("version")!=plan.get("version"):
+	if method.get("model")!=plan.get("model","") or method.get("version")!=plan.get("version"):
 		return false
-	var terms: Dictionary = _terms.call(method.get("family",""),method.model,method.method)
+	var terms := FieldChoice.terms(_terms,method.get("family",""),plan,scope.step)
 	if terms.get("scope")!=method or scope.step<0 or scope.step>=terms.steps.size() or not plan.get("team") is Array:
 		return false
 	var expected := []
@@ -1032,9 +1212,13 @@ func _qualification_proofs(scope: Dictionary, point: Dictionary, verify: Callabl
 		var key: String = JSON.stringify([_version_key("action",scope.action,actor),scope.signers[actor],revision])
 		var original: Dictionary = _history.get(key,{})
 		var choice: Dictionary = original.get("qualification_choice",{})
-		if choice.is_empty() or choice.family!=method.family or original.at>scope.began or original.until<scope.began:
+		if choice.is_empty() or original.at>scope.began or original.until<scope.began:
 			return false
-		if scope.step<choice.get("first_step",0):
+		if choice.family!=method.family and choice.plan.get("then",{}).get("family")==method.family:
+			if not _activated(original,scope.began,scope.began_seq): return false
+		if choice.family!=method.family and not _signed_segment(original,method,plan):
+			return false
+		if choice.family==method.family and scope.step<choice.get("first_step",0):
 			return false
 		for other in plan.team:
 			if other in choice.plan.team or other in choice.partners.get("people",[]):
@@ -1053,6 +1237,21 @@ func _qualification_proofs(scope: Dictionary, point: Dictionary, verify: Callabl
 			return false
 		submitted.append([basis.actor,basis.skills])
 	return expected.size()==submitted.size() and expected.all(func(requirement): return requirement in submitted)
+
+func _activated(original: Dictionary, at: int, seq: int) -> bool:
+	if not original.has("activation") or original.activation[0]>seq: return false
+	for receipt in _attempts.values():
+		if receipt is Dictionary and receipt.get("effect")==original.activation:
+			return receipt.at<=at and receipt.get("participation",{}).get("result")=="completed"
+	return false
+
+static func _signed_segment(original: Dictionary, method: Dictionary, plan: Dictionary) -> bool:
+	var interaction: Dictionary = original.get("interaction",{})
+	var last: Dictionary = original.get("qualification_choice",{}).get("plan",{}).get("then",{})
+	if last.get("family")==method.family and last.get("plan")==plan: return true
+	if method.family=="interaction": return interaction.get("opening")==plan
+	var leg: Dictionary = interaction.get("approach",{})
+	return method.family=="walk" and not leg.is_empty() and leg.route==plan.get("route") and leg.method==plan.method and leg.formation==plan.get("formation") and plan.team==[original.actor]
 
 static func _roles(plan: Dictionary, team: Array) -> bool:
 	if team.is_empty() or not plan.get("roles",{}) is Dictionary or not plan.get("operators",{}) is Dictionary: return false
@@ -1106,9 +1305,13 @@ func status(id: String, plan: Dictionary, index: int, at: int) -> String:
 
 # A revision can narrow a limit but cannot erase prior expenditure. One
 # attempt is charged once, even if an interval closes in several slices.
-func quote(id: String, plan: Dictionary, index: int, attempt: String, demands: Dictionary, prior := {}) -> Dictionary:
-	var scope := step(id,plan,index,_facts.cursor().at) if prior.is_empty() else exchange(id,prior,plan,index,_facts.cursor().at)
+func quote(id: String, plan: Dictionary, index: int, attempt: String, demands: Dictionary, prior := {}, replacing := "") -> Dictionary:
+	var scope := step(id,plan,index,_facts.cursor().at) if prior.is_empty() or prior==plan else exchange(id,prior,plan,index,_facts.cursor().at)
 	if scope.is_empty(): return {}
+	if replacing!="":
+		var original: Dictionary = _pending.get(replacing,{})
+		if original.get("action")!=id or original.step!=index or original.get("qualification_use",{}).get("plan")!=prior: return {}
+		scope.replacing = replacing
 	return _quote_scope(id,index,attempt,demands,scope)
 
 func signal_quote(item: Dictionary, duration: int) -> Dictionary:
@@ -1128,9 +1331,14 @@ func _quote_scope(id: String,index: int,attempt: String,demands: Dictionary,scop
 		for unit in demands.get(actor,{}):
 			var amount = demands[actor][unit]
 			if not _bounded(amount): return {}
+			if row.has("interaction") and not limits.has(unit) and amount>0: return {}
 			var tag := JSON.stringify([id,actor,row.term,unit])
-			items[tag] = {"key":tag,"amount":amount,"unit":unit,"limit":limits.get(unit,9223372036854775807),"actor":actor,"revision":row.revision}
+			var cap = limits.get(unit,9223372036854775807)
+			if row.has("interaction"): cap = min(cap,row.interaction.limits.get(unit,cap))
+			items[tag] = {"key":tag,"amount":amount,"unit":unit,"limit":cap,"actor":actor,"revision":row.revision}
 	var ref := {"action":id,"step":index,"began":_facts.cursor().at,"attempt":attempt,"items":items,"until":scope.until,"signers":scope.appointments}
+	if scope.has("replacing"): ref.replacing = scope.replacing
+	if scope.get("purpose") in ["opening","approach"]: ref.segment = scope.purpose
 	if scope.get("purpose")=="signal":
 		ref.purpose = "signal"
 	if scope.has("qualification_proofs"):
@@ -1157,6 +1365,22 @@ func disallowed(refs: Dictionary) -> Dictionary:
 	for key in _pending:
 		for item in _pending[key].items.values():
 			totals[item.key] = totals.get(item.key,0)+item.amount
+	# Only the remaining quantity reserved by the same action at this instant
+	# can pass to the next lease. D2 excludes two successors of one lease.
+	var used := {}
+	for handle in refs:
+		var next: Dictionary = refs[handle]
+		if not next.has("replacing"): continue
+		var prior: Dictionary = _pending.get(next.replacing,{})
+		if prior.is_empty() or used.has(next.replacing) or prior.action!=next.action or prior.step!=next.step:
+			denied[handle] = true
+			continue
+		used[next.replacing] = true
+		for tag in next.items:
+			if not prior.items.has(tag): continue
+			var old: Dictionary = prior.items[tag]
+			var left: int = maxi(0,old.amount-(_facts.cursor().at-prior.began)) if old.unit=="us" else old.amount
+			totals[tag] -= mini(left,next.items[tag].amount)
 	for handle in refs:
 		var ref: Dictionary = refs[handle]
 		if ref.until<_facts.cursor().at or _attempts.has(ref.attempt) or _pending.has(ref.attempt):
@@ -1199,7 +1423,7 @@ func settle_cost(attempt: String, actual: Dictionary, effect := [], participatio
 
 func cost_port(caller: String):
 	if caller=="D2": return assess_batch
-	return {"quote":quote,"hold":hold,"settle":settle_cost,"current":expense_current,"signal":signal_quote}
+	return {"segment":segment_cost,"quote":quote,"hold":hold,"settle":settle_cost,"current":expense_current,"signal":signal_quote}
 
 # Only B1 can bind the single accepted attempt. Never return an arbitrary
 # actor's channel grant or allow E3 to replace a sentence after recognition.
@@ -1221,6 +1445,29 @@ func send_permit(key: String, attempt: String) -> Dictionary:
 		if attempt!="": _attempts[tag] = attempt
 		return {"valid":true,"evidence":evidence.duplicate(true),"actor":event.actor,"term":event.term,"until":data.until,"message":data}
 	return {}
+
+func field_cost(id: String, step_index: int, plan: Dictionary, charge: Dictionary, needs: Dictionary, stations: Dictionary) -> bool:
+	var ref: Dictionary = _quotes.get(charge.get("attempt",""),{})
+	if ref.get("action")!=id or ref.step!=step_index or ref.began!=_facts.cursor().at: return false
+	if ref.get("qualification_use",{}).get("plan")!=plan: return false
+	var physical := []
+	for actor in plan.team:
+		var station: Dictionary = stations[actor]
+		var scope := allocation(id,plan,step_index,station,_facts.cursor())
+		if scope.is_empty() or scope.assignment_origin!=ref.assignment_origin: return false
+		for target in physical_resources(station):
+			if target not in physical: physical.append(target)
+		for decision in scope.allocations:
+			if decision not in ref.allocations: ref.allocations.append(decision)
+		ref.until = mini(ref.until,scope.until)
+	ref.physical = physical
+	for actor in needs:
+		var row: Dictionary = _choices.get(id,{}).get(actor,{})
+		if row.is_empty() or ref.signature_revisions.get(actor)!=row.revision: return false
+		for unit in needs[actor]:
+			var tag := JSON.stringify([id,actor,row.term,unit])
+			if ref.items.get(tag,{}).get("amount",-1)<needs[actor][unit]: return false
+	return true
 
 func assess_batch(refs: Dictionary) -> Dictionary:
 	var batch := {}
@@ -1268,7 +1515,8 @@ func paused(id: String, team: Array) -> bool:
 # Each departing carrier must have chosen to pass the load to these partners.
 # No incoming signer can grant that choice on the departing person's behalf.
 func exchange(id: String, old: Dictionary, replacement: Dictionary, index: int, at: int) -> Dictionary:
-	if old.patient!=replacement.patient or old.method!=replacement.method or _purpose(old)!=_purpose(replacement): return {}
+	if old.get("patient")!=replacement.get("patient") or old.method!=replacement.method or _purpose(old)!=_purpose(replacement): return {}
+	if old.has("label") and (not replacement.has("label") or replacement.revision<=old.revision or old.model!=replacement.model or old.get("handover",[])!=replacement.team): return {}
 	var result := step(id,replacement,index,at)
 	if result.is_empty(): return {}
 	result.start_before = mini(result.start_before,start_before(id,old))
@@ -1279,7 +1527,7 @@ func exchange(id: String, old: Dictionary, replacement: Dictionary, index: int, 
 		var row: Dictionary = rows.get(actor,{})
 		if row.is_empty() or not _continues(row) or row.until<at or row.plan!=old: return {}
 		if row.permission.get("handover",[])!=replacement.team: return {}
-		var scope := _task(actor,_term(actor),id,old,old.patient,at)
+		var scope := _task(actor,_term(actor),id,old,old.get("patient",old.get("subject","")),at)
 		if not scope.ok or not _assignments(scope.allocations,result.allocations): return {}
 		result.until = mini(result.until,mini(row.until,scope.until))
 		result.signers.append(actor)
@@ -1291,13 +1539,33 @@ func support(id: String, plan: Dictionary, index: int, now: int) -> bool:
 	for actor in plan.team:
 		var row: Dictionary = _choices.get(id,{}).get(actor,{})
 		if row.is_empty() or not owner(id,actor,row.term) or row.until<now or _purpose(row.plan)!=_purpose(plan): return false
-		if not _task(actor,_term(actor),id,plan,plan.patient,now).get("ok",false): return false
+		if not _task(actor,_term(actor),id,plan,plan.get("patient",plan.get("subject","")),now).get("ok",false): return false
 	return true
 
 func end_exchange(id: String, plan: Dictionary) -> void:
 	adopt_scope(id,plan)
 	for row in _choices.get(id,{}).values():
+		row.erase("retaining")
 		if row.actor not in plan.team: row.ended = true
+
+func resume_control(id: String,actor: String,term: int,revision: int,request: Dictionary) -> bool:
+	var row: Dictionary = _choices.get(id,{}).get(actor,{})
+	if not owner(id,actor,term) or not row.get("manual_pause",false): return false
+	var original: Dictionary = row.get("root_plan",row.plan)
+	if request.get("plan",original)!=original or request.get("choice",row.permission)!=row.permission: return false
+	if not suspend(id,actor,term,revision,row.plan,"resume"): return false
+	row.erase("manual_pause")
+	row.erase("paused")
+	_versions[_version_key("action",id,actor)].resume_control = request.duplicate(true)
+	return true
+
+func specialist(id: String,actor: String,term: int,revision: int,op: String,request: Dictionary) -> String:
+	var row: Dictionary = _choices.get(id,{}).get(actor,{})
+	if not row.has("activation") or not owner(id,actor,term): return ""
+	if op=="resume":
+		if not resume_control(id,actor,term,revision,request): return ""
+	elif not suspend(id,actor,term,revision,row.plan,op): return ""
+	return row.kind
 
 func suspend(id: String, actor: String, term: int, revision: int, plan: Dictionary, op: String) -> bool:
 	var row: Dictionary = _choices.get(id,{}).get(actor,{})
@@ -1312,6 +1580,7 @@ func suspend(id: String, actor: String, term: int, revision: int, plan: Dictiona
 	row.manual_pause = true
 	row.control_revision = revision
 	_dirty[id] = true
+	_clock.earlier("received",_facts.cursor().at,{})
 	return true
 
 func adopt_scope(id: String, plan: Dictionary) -> void:
@@ -1325,15 +1594,24 @@ func adopt_scope(id: String, plan: Dictionary) -> void:
 func expense_current(attempt: String) -> bool:
 	var ref: Dictionary = _pending.get(attempt,{})
 	if ref.is_empty() or ref.until<_facts.cursor().at: return false
+	for actor in ref.get("signature_revisions",{}):
+		# An outgoing operator attests to the handover, never to later work.
+		var qualification: Dictionary = ref.get("qualification_use",{})
+		if qualification.has("exchange_from") and actor not in qualification.plan.team: continue
+		var current: Dictionary = _choices.get(ref.action,{}).get(actor,{})
+		if current.get("retaining",{}).get("revision")==ref.signature_revisions[actor]: current = current.retaining
+		if ref.has("segment") or ref.get("qualification_use",{}).get("method",{}).get("family")=="interaction":
+			if current.get("revision")!=ref.signature_revisions[actor] or not owner(ref.action,actor,ref.signers[actor]): return false
 	for item in ref.items.values():
 		var row: Dictionary = _choices.get(ref.action,{}).get(item.actor,{})
+		if row.get("retaining",{}).get("revision")==item.revision: row = row.retaining
 		if row.get("term")!=ref.signers.get(item.actor) or row.get("ended",false): return false
 		var limits: Dictionary = row.permission.get("limits",{})
 		if not limits.has(item.unit): continue
 		var total = _spent.get(item.key,0)
 		for hold_ref in _pending.values():
 			total += hold_ref.items.get(item.key,{}).get("amount",0)
-		if total>limits[item.unit]: return false
+		if total>min(limits[item.unit],row.get("interaction",{}).get("limits",{}).get(item.unit,limits[item.unit])): return false
 	return true
 
 func prior_decision(id: String, revision: int, op: String, request: Dictionary, grant: Dictionary) -> String:
@@ -1342,6 +1620,9 @@ func prior_decision(id: String, revision: int, op: String, request: Dictionary, 
 	if prior.revision!=revision: return "obsolete"
 	if prior.get("op")=="decline":
 		return prior.reply if op=="decline" and prior.get("invitation")==request.get("invitation") else "conflict"
+	if prior.get("op")=="resume" and prior.has("resume_control"):
+		if op!="resume": return "conflict"
+		return "recorded" if prior.resume_control==request else "conflict"
 	if prior.get("op") in ["support","pause_hold","pause"]: return "recorded" if prior.op==op else "conflict"
 	var plan: Dictionary = request.get("plan",{}) if op in ["agree","resume","handover","take_over"] else {}
 	var choice: Dictionary = request.get("choice",{}) if not plan.is_empty() else {}
@@ -1372,10 +1653,210 @@ func performed() -> Dictionary:
 		var efforts := {}
 		for actor in bill.actual:
 			var amount: Dictionary = bill.actual[actor]
-			if amount.get("us",0)>0 or amount.get("charge",0)>0:
+			if amount.get("us",0)>0 or amount.get("charge",0)>0 or not bill.effect.is_empty():
 				efforts[actor] = {"us":amount.get("us",0),"charge":amount.get("charge",0)}
 		if efforts.is_empty(): continue
 		rows[key] = {"action":scope.action,"step":scope.step,"start":scope.began,"at":bill.at,
 			"people":efforts,"effect":bill.effect.duplicate(),"duty":scope.get("qualification_use",{}).get("plan",{}).get("duty","")}
 		rows[key].merge(bill.get("participation",{}))
 	return {"rows":rows}
+
+static func _actual(plan: Dictionary, method: String, subject: String) -> Dictionary:
+	var result := plan.duplicate()
+	result.method = method
+	result.subject = subject
+	return result
+
+# The root remains the single signature, budget and duty. Only the active
+# segment is exposed to the specialist, after a confirmed final control.
+func continue_work(id: String, plan: Dictionary, receipt: Dictionary) -> bool:
+	if receipt.get("at")!=_facts.cursor().at or not plan.has("then"): return false
+	for actor in plan.team:
+		var row: Dictionary = _choices.get(id,{}).get(actor,{})
+		if row.get("plan")!=plan or not owner(id,actor,row.term) or row.get("paused",false): return false
+	for actor in plan.team:
+		var row: Dictionary = _choices[id][actor]
+		_signed(id,row).activation = receipt.effect.duplicate()
+		row.root_plan = row.plan
+		row.activation = receipt.effect.duplicate()
+		row.kind = plan.then.family
+		row.plan = plan.then.plan.duplicate(true)
+		row.until = mini(row.until,row.plan.until-1)
+		_dirty[id] = true
+	_clock.earlier("received",receipt.at,{})
+	return true
+
+func proposal(id: String, recipient: String, grant: Dictionary) -> String:
+	var row: Dictionary = _choices.get(id,{}).get(grant.actor,{})
+	if row.get("kind")!="interaction" or row.plan.actor!=grant.actor or not owner(id,grant.actor,grant.term): return ""
+	if row.until<_facts.cursor().at: return ""
+	return FieldChoice.text(id,row.plan,recipient)
+
+func _signed(id: String, row: Dictionary) -> Dictionary:
+	return _history.get(JSON.stringify([_version_key("action",id,row.actor),row.term,row.revision]),{})
+
+func locate(id: String, actor: String, revision: int, arrived := false) -> Dictionary:
+	var row: Dictionary = _choices.get(id,{}).get(actor,{})
+	if row.get("revision")!=revision or not row.has("interaction") or not owner(id,actor,row.term): return {}
+	var now: int = _facts.cursor().at
+	var selection: Dictionary = row.interaction
+	if row.until<now or row.get("paused",false): return {}
+	var local_plan: Dictionary = selection.get("opening",row.plan)
+	var view: Dictionary = selection.view
+	if selection.search!=null:
+		var signed := _signed(id,row)
+		if not signed.has("search_start"):
+			if not arrived:
+				return {"status":"approach","approach":selection.approach.duplicate(true),"until":row.until}
+			signed.search_start = _facts.cursor().duplicate()
+		if not signed.has("bound") or now>=signed.bound.view.until:
+			var after: int = signed.get("bound",{}).get("view",{}).get("revision",row.start)
+			var query := {"actor":actor,"term":row.term,"use":"later","after":after,"arrived":signed.search_start.at,"arrival_seq":signed.search_start.seq,"label":local_plan.label,"area":selection.search}
+			query.through = _cue.call(actor,row.term,{}).get("position",0)
+			view = personal_basis.call(query,now,{})
+			if view.get("status")!="unique": return {"status":view.get("status","waiting"),"approach":selection.approach.duplicate(true),"until":row.until}
+			if signed.has("bound"): signed.get_or_add("previous",[]).append(signed.bound)
+			signed.bound = {"query":query,"at":now,"view":view}
+		view = signed.bound.view
+		if now>=view.until: return {}
+	return {"status":"ok","at":view.at,"sample":view.get("sample",{}).duplicate(),"location":view.location.duplicate(),"sides":selection.sides.duplicate(),
+		"parts":row.permission.get("parts",{}).duplicate(true),"approach":selection.approach.duplicate(true),
+		"until":row.until,"switch":row.permission.get("switch",false)}
+
+# The requester cannot name a package. D2 can only project the currently
+# pending first use of this exact signature. A later stage reuses adoption.
+func submission(id: String, actor: String, revision: int) -> Dictionary:
+	var row: Dictionary = _choices.get(id,{}).get(actor,{})
+	if row.get("revision")!=revision or not row.has("interaction") or not owner(id,actor,row.term): return {}
+	var signed := _signed(id,row)
+	if signed.has("adoption"): return {"adopted":signed.adoption.duplicate(),"term":row.term}
+	var packets := []
+	var until := mini(row.until+1,row.interaction.view.until)
+	var route = row.plan.get("route") if row.kind=="walk" else row.interaction.approach.get("route")
+	for src in [row.interaction.basis,row.interaction.get("invitation"),route]:
+		if src==null: continue
+		until = mini(until,src.until)
+		var ref := {"observer":actor,"term":row.term,"run":_facts.cursor().run,"post":src.post,"work":src.work,
+			"package":src.package,"generation":src.generation,"purpose":src.purpose,"uses":["basis"]}
+		if ref not in packets: packets.append(ref)
+	for ref in packets: ref.until = until
+	return {"packets":packets,"until":until,"term":row.term}
+
+func adopt_submission(id: String, actor: String, revision: int, cut: Dictionary, accepted: bool, inspected := []) -> bool:
+	if _facts.cursor()!=cut: return false
+	var ref := submission(id,actor,revision)
+	if ref.is_empty(): return false
+	if ref.has("adopted"): return true
+	var row: Dictionary = _choices[id][actor]
+	if not accepted:
+		row.ended = true
+		_dirty[id] = true
+		_changed.call(id)
+		return false
+	if ref.until<=cut.at or inspected.size()!=ref.packets.size(): return false
+	for i in inspected.size():
+		if not inspected[i].has("through"): return false
+		ref.packets[i].through = inspected[i].through
+		if ref.packets[i]!=inspected[i]: return false
+	var signed := _signed(id,row)
+	signed.adoption = {"actor":actor,"term":row.term,"revision":revision,"action":id,"at":cut.at,"seq":cut.seq,"packets":ref.packets}
+	return true
+
+# Reapply the same duty to the physical resource, the control group and
+# each real item. The declared subject may never relax a prohibition.
+static func physical_resources(station: Dictionary) -> Array:
+	return [station.resource,station.part,station.host,JSON.stringify(station.group)]
+
+func allocation(id: String, plan: Dictionary, index: int, physical: Dictionary, cut: Dictionary, holding := false) -> Dictionary:
+	if _facts.cursor()!=cut or not plan.has("label"): return {}
+	var result := step(id,plan,index,cut.at,holding)
+	if result.is_empty() and plan.team.size()==1:
+		result = segment(id,plan.actor,"opening",index,cut.at)
+		if result.get("intent")!=plan: return {}
+	if result.is_empty(): return {}
+	var method := FieldChoice.terms(_terms,"interaction",plan,index)
+	var resources := resources_for(plan,method.steps[index])
+	for key in ["resource","part","host"]:
+		if physical.get(key,"")=="": return {}
+		resources.append(physical[key])
+	resources.append(JSON.stringify(physical.group))
+	for actor in plan.team:
+		var row: Dictionary = _choices[id][actor]
+		for name in resources:
+			var actual := _actual(plan,method.scope.method,plan.subject)
+			var duty := _task(actor,row.term,id,actual,name,cut.at,method.risk,null,[physical.resource,physical.part,physical.host])
+			if not duty.ok or not _assignments(duty.allocations,result.allocations): return {}
+			result.until = mini(result.until,duty.until)
+	return result
+
+# An individual tool reservation is a choice about the real signed use,
+# not an invented equipment job. It occupies no working hand.
+func _tool_method(plan: Dictionary, term: int, now: int) -> Dictionary:
+	var row: Dictionary = _choices.get(plan.work,{}).get(plan.actor,{})
+	if row.get("revision")!=plan.root_revision or row.get("term")!=term or row.get("kind") not in ["rescue","interaction","equipment","vehicle"]: return {}
+	if row.until<now or row.get("ended",false) or row.get("paused",false) or not _continues(row): return {}
+	if row.plan.get("duty")!=plan.get("duty") or row.plan.get("duty_version")!=plan.get("duty_version"): return {}
+	var work := FieldChoice.terms(_terms,row.kind,row.plan,plan.index)
+	if work.is_empty() or work.scope.method!=plan.get("method") or plan.index>=work.steps.size(): return {}
+	var phase: Dictionary = work.steps[plan.index]
+	var operator: String = row.plan.get("operators",{}).get(plan.index,row.plan.get("operator",row.plan.team.front()))
+	if row.kind=="vehicle": operator = preload("../resources/action_methods.gd").vehicle_operator(row.plan,plan.index)
+	if operator!=plan.actor: return {}
+	if not phase.get("reservable",false) or (phase.get("tool")!=plan.model and plan.model not in phase.get("tools",[])) or phase.get("function",plan.model)!=plan.function: return {}
+	if row.plan.get("tools",{}).get(plan.model)!=plan.slot or plan.until>row.until+1: return {}
+	return _tool_terms(work,phase)
+
+static func _tool_terms(work: Dictionary,phase: Dictionary) -> Dictionary:
+	return {"scope":work.scope,"version":work.version,"risk":work.risk,"steps":[{"skills":phase.get("skills",{}),"op":"reserve"}],"people":1,"roles":{},"signals":{}}
+
+# Only an already signed step can be projected. Never use the requesting
+# executor's own route, participant list, disposition or maximum risk.
+func segment(id: String, actor: String, purpose: String, index: int, at: int) -> Dictionary:
+	var row: Dictionary = _choices.get(id,{}).get(actor,{})
+	if not row.has("interaction") or row.get("paused",false) or at!=_facts.cursor().at or not owner(id,actor,row.term) or row.until<at: return {}
+	var selection: Dictionary = row.interaction
+	var root := step(id,row.plan,selection.get("during",0),at)
+	if root.is_empty(): return {}
+	var plan := {}
+	var kind := ""
+	if purpose=="approach" and row.kind=="interaction" and not selection.approach.is_empty():
+		kind = "walk"
+		var leg: Dictionary = selection.approach
+		var chosen: Dictionary = _terms.call(kind,"",leg.method)
+		if chosen.is_empty(): return {}
+		plan = {"team":[actor],"actor":actor,"method":leg.method,"version":chosen.version,"route":leg.route,"formation":leg.formation,
+			"until":row.plan.until,"duty":row.plan.get("duty",""),"duty_version":row.plan.get("duty_version",0)}
+	elif purpose=="opening" and selection.has("opening"):
+		kind = "interaction"
+		plan = selection.opening
+	else: return {}
+	var terms := FieldChoice.terms(_terms,kind,plan,index)
+	if terms.is_empty() or index<0 or index>=terms.steps.size() or terms.people!=1 or terms.risk>row.permission.risk: return {}
+	if terms.risk>minf(root.risk,selection.limits.get("risk",INF)) or at>=plan.until: return {}
+	for role in terms.roles:
+		if plan.get("roles",{}).values().count(role)<terms.roles[role]: return {}
+	var bound := {"until":mini(row.until,plan.until-1),"proofs":[]}
+	if not _include_qualification(bound,actor,row.term,_method_skills(actor,plan,terms,index),terms.scope,at): return {}
+	var actual := _actual(row.plan,terms.scope.method,row.plan.subject) if kind=="walk" else _actual(plan,terms.scope.method,plan.subject)
+	var duty := _task(actor,row.term,id,actual,"",at,terms.risk)
+	if not duty.ok or _staff.call("current",actor,row.term,{})<0: return {}
+	var basis: Dictionary = _staff.call("signature_basis",actor,row.term,{})
+	if basis.is_empty(): return {}
+	var signatures := {}
+	var appointments := {}
+	signatures[actor] = [row.term,row.revision]
+	appointments[actor] = row.term
+	return {"intent":plan.duplicate(true),"during":selection.get("during",0),"root_revision":row.plan.get("revision",1),"purpose":purpose,"signatures":signatures,"signers":[actor],"appointments":appointments,
+		"risk":row.permission.risk,"until":mini(root.until,mini(bound.until,duty.until)),"start_before":mini(root.start_before,plan.until),
+		"allocations":[],"assignment_origin":{"duty":duty.origin,"appointment":basis.through},"method_version":terms.version,
+		"qualification_proofs":bound.proofs,"qualification_method":terms.scope}
+
+func segment_cost(id: String, actor: String, purpose: String, index: int, attempt: String, demands: Dictionary, replacing := "") -> Dictionary:
+	var scope := segment(id,actor,purpose,index,_facts.cursor().at)
+	if scope.is_empty() or demands.keys()!=[actor]: return {}
+	if replacing!="":
+		var original: Dictionary = _pending.get(replacing,{})
+		if original.get("action")!=id or original.step!=index or original.get("segment")!=purpose: return {}
+		scope.replacing = replacing
+	elif _facts.cursor().at>=scope.start_before: return {}
+	return _quote_scope(id,index,attempt,demands,scope)

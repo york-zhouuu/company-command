@@ -400,7 +400,8 @@ func _combine(id: String, notices: Array, cut: Dictionary, protection = null) ->
 		"incapacitated":prior.sensory.conscious and not limits.sensory.conscious and not limits.sensory.dead}
 	draft.record.issues = issues
 	if protection!=null: draft.record.protection = protection.duplicate(true)
-	if not amended.is_empty() or limits.blocks!=prior.blocks or limits.sensory.dead!=prior.sensory.dead or limits.sensory.conscious!=prior.sensory.conscious:
+	var changed_parts: bool = profile.get("exclusive",{}).keys().any(func(fn):return Body.options(row.injuries,profile,fn)!=Body.options(state,profile,fn))
+	if not amended.is_empty() or changed_parts or limits.blocks!=prior.blocks or limits.sensory.dead!=prior.sensory.dead or limits.sensory.conscious!=prior.sensory.conscious:
 		for role in ["C2","D1","D3","D4"]:
 			var publication := {"corrects":amended,"type":"capacity","revision":state.revision,"at":cut.at,
 				"dead":state.dead,"able":limits.sensory.conscious}
@@ -545,3 +546,21 @@ func consequences(changes: Dictionary) -> Array:
 			"sources":body.sources.map(func(link):return link.share),"roots":roots,"corrects":corrected,"aid":body.outcome.duplicate(true),
 			"fatal":body.get("fatal",false),"down":body.get("incapacitated",false)})
 	return result+removed
+
+# Only alternatives for the named function leave H4. No zone damage or diagnosis.
+var recovering_parts := false
+
+func usable_parts(actor: String, function: String, cut: Dictionary, permitted := [], required := false) -> Dictionary:
+	if _closed or (_port.cursor()!=cut and not recovering_parts): return {"status":"obsolete"}
+	if not _book.bindings.has(actor): return {"status":"absent"}
+	var row: Dictionary = _port.read(actor,["injuries","body_limits"],cut).get("facts",{})
+	if not row.has("injuries"): return {"status":"absent"}
+	var profile: Dictionary = _kit.bodies[_book.bindings[actor]]
+	if not profile.functions.has(function): return {"status":"unmapped"}
+	if not profile.get("exclusive",{}).has(function) and required: return {"status":"unmapped"}
+	var choices := Body.options(row.injuries,profile,function)
+	if not permitted.is_empty():
+		choices = permitted.filter(func(parts):return parts in choices)
+
+	return {"status":"blocked" if choices.is_empty() else "ok","choices":choices,
+		"until":row.body_limits.physical.review,"at":cut.duplicate()}

@@ -815,9 +815,10 @@ func action_scope(actor: String, term: int, request: Dictionary, now: int) -> Di
 		var mine: bool = who.actor==actor and who.term==term
 		var subject = request.get("subject","")
 		var targets: Array = duty.get("targets",[])
-		if mine and request.get("use") in duty.get("prohibited",[]) and (targets.is_empty() or subject in targets or id==duty_id): return {"ok":false}
+		if mine and request.get("use") in duty.get("prohibited",[]) and (targets.is_empty() or subject in targets or request.get("resource") in targets or id==duty_id): return {"ok":false}
 		if id==duty_id and mine and request.get("version")==duty.version:
 			if not targets.is_empty() and not subject in targets: return {"ok":false}
+			if not request.get("physical",[]).is_empty() and subject not in request.physical and not targets.is_empty(): return {"ok":false}
 			if duty.has("risk") and request.get("risk",0)>duty.risk: return {"ok":false}
 			if request.get("use") in duty.get("prohibited",[]) or not duty.get("methods",[]).is_empty() and request.use not in duty.methods: return {"ok":false}
 			matched = true

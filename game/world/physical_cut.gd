@@ -1,4 +1,7 @@
 extends RefCounted
+
+static func retained_signal(reason, pulse: Dictionary, at: int) -> bool:
+	return pulse.start<at or (reason in ["blocked","stopped","unpowered"] and pulse.has("touch"))
 ## H2 binds this resolver to E2 for the lifetime of a candidate. Scope
 ## consists of affected physical components, never personal information.
 const Track = preload("trajectory.gd")
@@ -22,6 +25,9 @@ func _init(log, catalog, role: String, solver, issue: Callable, precision: float
 	_solver = solver
 	_issuer = issue
 	_tolerance = precision
+
+func original_opening(gate: Dictionary) -> Dictionary:
+	return _solver.original_opening(gate) if _solver!=null else {}
 
 func initialize(cut: Dictionary) -> String:
 	if not due(cut.at):
@@ -60,8 +66,21 @@ func matches_structure(air: Dictionary, held: Dictionary, matches_contact: Calla
 		if not matches_contact.call(part,held.get(id,{})): return false
 	return count==held.size() and moving==air.size()
 
-func accepts(action: Dictionary) -> bool:
-	return _solver.accepts(action)
+func accepts_material(action: Dictionary) -> bool:
+	return not action.has("control") and _solver.accepts(action)
+
+func accepts(packet: Dictionary, owner: String, key: String, actor: String, cut: Dictionary) -> bool:
+	if packet.action.has("control"):
+		return owner=="E3" and _solver.drive.valid(packet,key,actor,cut)
+	return _solver.accepts(packet.action)
+
+func changed(patch: Dictionary) -> void:
+	_solver.reconsider(patch)
+
+var _actual := {}
+
+func reached() -> Dictionary:
+	return _actual.duplicate(true)
 
 func due(at: int) -> bool:
 	return _solver.due(at)
@@ -94,16 +113,16 @@ func limit(cut: Dictionary, end: int, paths: Dictionary) -> int:
 				var stop := surfaces.rest_limit(surface,resting[surface].point,paths,cut.at,end)
 				if stop>=0: end = mini(end,maxi(cut.at+1,stop))
 	var forecast = _solver.forecast(cut,end)
-	if not forecast.has("paths"):
-		return forecast.at
 	var sweep = Sweep.new(_catalog,cut,_history.entities,forecast.paths,_tolerance)
 	var curves = paths.duplicate()
 	curves.merge(forecast.paths,true)
+	var observation: Dictionary = sweep.senses(_solver.drive.regions(),paths,cut.at,forecast.at)
+	if forecast.paths.is_empty(): return observation.at
 	var result = sweep.measure(curves,forecast.paths.keys(),cut.at,forecast.at,{},forecast.paths if not paths.is_empty() else {})
 	if result.has("error"):
 		defer_cut(result.error)
 		return cut.at
-	return result.at
+	return mini(result.at,observation.at)
 
 func _expand(rows: Dictionary, seeds: Dictionary, bounds: Dictionary, loads: Dictionary) -> Dictionary:
 	var queue = seeds.keys()
@@ -113,6 +132,11 @@ func _expand(rows: Dictionary, seeds: Dictionary, bounds: Dictionary, loads: Dic
 		var row: Dictionary = rows[id]
 		var source: String = row.structure.source
 		peers.get_or_add(source,[]).append(id)
+		var h: Dictionary = row.structure.get("hinge",{})
+		if h.has("model"):
+			peers.get_or_add(h.host,[]).append(id)
+			peers.get_or_add(id,[]).append(h.host)
+			peers[id].append_array(h.members)
 	for key in loads:
 		var load: Dictionary = loads[key]
 		var share_ids = load.shares.keys()
@@ -191,32 +215,56 @@ func depends_on_cut(batch: Dictionary) -> bool:
 				return true
 	return false
 
+# E5 marks only elapsed, already consumed inputs. A proposed pickup or
+# completion payment may not survive the refusal of the controlling action.
+static func earned(batch: Dictionary) -> Dictionary:
+	var paid := Track.reached(batch.paths)
+	for part in batch.intent:
+		if part.owner!="E5" or not part.record.get("elapsed_use",false): continue
+		var edits: Dictionary = part.edits.get(part.subject,{})
+		for field in ["stock","service"]:
+			if edits.has(field): paid.get_or_add(part.subject,{})[field] = edits[field]
+	return paid
+
 func compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary) -> Dictionary:
 	if not _solver.occupied_domain: return {}
 	# Recalculate bearing from exactly the patch publication will keep.
 	# Reached motion remains, handoff and stock changes do not.
 	var stopped := {}
+	var cancelled := {}
 	var effective := batches.duplicate()
 	var contacts := []
 	while true:
 		var outcome := _compose(cut,effective,conflicts,contacts)
-		if not outcome.has("interruptions"): return outcome
+		if not outcome.has("interruptions"):
+			if not cancelled.is_empty() and not outcome.has("error"):
+				outcome.cancellations = cancelled
+				outcome.interruptions = stopped
+			return outcome
 		var revised := false
 		for group in outcome.interruptions:
 			if stopped.has(group): continue
 			stopped[group] = outcome.interruptions[group]
-			var retained := Track.reached(batches[group].paths)
-			if retained==batches[group].patch: continue
+			var retained := earned(batches[group])
+			var controlled: bool = batches[group].intent.any(func(i):return i.contacts.any(func(c):return c.action.has("control")))
+			if not controlled and retained==batches[group].patch: continue
+			if controlled: cancelled[group] = stopped[group]
 			effective[group] = batches[group].duplicate()
 			effective[group].patch = retained
+			if controlled:
+				effective[group].intent = batches[group].intent.duplicate(true)
+				for part in effective[group].intent:
+					part.contacts = part.contacts.filter(func(c):return not c.action.has("control"))
 			revised = true
 		if not revised:
 			outcome.interruptions = stopped
+			outcome.cancellations = cancelled
 			return outcome
 	return {}
 
 func _compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary, contacts: Array) -> Dictionary:
 	_moving = {}
+	_actual = {}
 	_candidate = {}
 	var valid = {}
 	var rows = _history.entities.duplicate()
@@ -279,6 +327,9 @@ func _compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary, conta
 		_moving[id] = true
 		sampled[id] = true
 	var sweep = Sweep.new(_catalog,cut,_history.entities,sampled,_tolerance)
+	var census = Sweep.new(_catalog,cut,rows,{},_tolerance)
+	var sensed: Dictionary = census.senses(_solver.drive.regions(),{},cut.at,cut.at).inside
+	_solver.changed_sensors(sensed,seeds)
 	var bearing = sweep.loads(rows,members,feet,changed,_solver.contacts)
 	if bearing.has("error"):
 		return {"error":bearing.error}
@@ -333,7 +384,8 @@ func _compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary, conta
 		if _solver.affected_root(id) and (not rows[id].get("present",false) or rows[id].placement!=_history.entities.get(id,{}).get("placement")):
 			departed[id] = true
 	contacts.append({"loads":restricted,"seeds":seeds,"surfaces":sampled})
-	var result: Dictionary = _solver.evaluate(cut,data,inputs,contacts,fresh,flight,proof,valid.keys(),releases,departed,seeds)
+	var result: Dictionary = _solver.evaluate(cut,data,inputs,contacts,fresh,flight,proof,valid.keys(),releases,departed,seeds,sensed)
+	_actual = flight.paths
 	if result.has("error") or result.is_empty():
 		return result
 	var ids = data.keys()
@@ -384,6 +436,16 @@ func _compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary, conta
 	var event = JSON.stringify([_role,cut.seq+1,cut.at])
 	var draft = port.begin(event,result.anchor,"physical",cut,"0")
 	draft.record = result.record
+	if not result.get("feeds",{}).is_empty():
+		# An independent change to the same equipment is committed first.
+		# Its publication wakes H2 at this instant, before a new paid span.
+		for group in batches:
+			if conflicts.has(group): continue
+			for id in batches[group].patch:
+				if batches[group].patch[id].has("service"): result.feeds.erase(id)
+		var work: Dictionary = _solver.drive.power.call("contribute",cut,{"feeds":result.feeds,"event":event})
+		if not work.has("parts"): return {"error":"unconfirmed_drive_load"}
+		for part in work.parts: draft.include(part)
 	draft.cause(cut.seq)
 	for id in result.edits:
 		if not data.has(id):
@@ -406,6 +468,7 @@ func _compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary, conta
 	var interruptions = {}
 	for key in valid:
 		var root = valid[key]
+		if result.get("rejected",{}).has(key): interruptions[root] = result.rejected[key]
 		for subject in result.interrupt:
 			var mover: String = subject
 			var row: Dictionary = rows.get(subject,{})
@@ -417,6 +480,7 @@ func _compose(cut: Dictionary, batches: Dictionary, conflicts: Dictionary, conta
 
 func accept(reply: Dictionary) -> void:
 	_moving.clear()
+	_actual.clear()
 	if reply.status=="applied":
 		_solver.adopt(_candidate,reply)
 	else:

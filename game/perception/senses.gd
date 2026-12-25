@@ -67,7 +67,7 @@ func feedback(items: Array, run: String, receipts: Dictionary) -> void:
 			_omit(item.to, "unconscious", proof)
 			continue
 		var level: float = item.data.get("intensity", _p.channels.body.get("feedback", 1.0))
-		var cue := _cue("body", item.from, item.to, level, state, proof)
+		var cue := _cue("body",item.from,item.to,level,state,proof)
 		if cue.is_empty():
 			continue
 		cue.cause = [item.root, item.effect]
@@ -127,6 +127,7 @@ func _light(sample: Dictionary, cut: Dictionary, key: Array, state: Dictionary, 
 		for hit in valid_rays:
 			if feature.has("normal") and feature.normal.dot(hit.ray.normal) < feature.get("facing", 0.9):
 				continue
+			if feature.kind=="control" and feature.has("area") and not feature.area.grow(_p.precision).has_point(feature.local*hit.ray.position): continue
 			if feature.has("center") and hit.ray.position.distance_to(feature.center) > feature.size * 0.5:
 				continue
 			var angular: float = feature.size / hit.distance
@@ -135,6 +136,15 @@ func _light(sample: Dictionary, cut: Dictionary, key: Array, state: Dictionary, 
 				continue
 			if feature.get("skill", "") != "" and not feature.skill in _p.get("literacy", []):
 				continue
+			if feature.kind=="control":
+				if not feature.value is String or feature.value.is_empty(): continue
+				var visible := Measure.location(_p,"light",hit.exposure,hit.ray.position-sample.origin,sample.origin)
+				if visible.is_empty(): continue
+				var surface: Dictionary = feature.duplicate()
+				surface.value = {"label":feature.value,"location":visible}
+				seen.append(surface)
+				names.append(feature.value)
+				break
 			seen.append(feature)
 			if feature.kind != "instrument":
 				names.append(feature.value)
@@ -343,6 +353,8 @@ func _signal(reader, item: Dictionary, first: int, last: int, cut: Dictionary, r
 		level = Measure.signal_level(sense,level,ray.transmission,delta.length(),state.climate)
 	else:
 		level *= state.gain.get(data.get("area", ""), 1.0)
+		if item.get("touch",{}).get("actor")==_actor and item.touch.get("relative") is Vector3:
+			delta = item.touch.relative
 	var eye: Vector3 = state.eye if sense=="light" else Vector3.ZERO
 	var cue := _cue(sense, first, last, level, state, proof, delta,eye)
 	if cue.is_empty():
@@ -356,6 +368,20 @@ func _signal(reader, item: Dictionary, first: int, last: int, cut: Dictionary, r
 	for field in audible[sense]:
 		if data.get(field) is String and cue.level >= _p.channels[sense].detail:
 			_detail(cue, field, data[field], "resolved")
+	if sense=="body" and item.get("touch",{}).get("actor")==_actor:
+		if cue.level>=_p.channels.body.detail and cue.location.has("relative") and item.touch.get("label","")!="":
+			_detail(cue,"control",{"label":item.touch.label,"location":cue.location.duplicate()},"tactile")
+			cue.touch_frame = {"seq":item.touch.seq,"at":item.touch.at}
+		# Feedback was collected first. A matching effort proves the
+		# effort alone. Fold it into the actually received contact.
+		for prior in cues:
+			if prior.get("region")!="effort" or prior.cause!=cue.cause or prior.proof.front()!="E3": continue
+			if prior.to<first or prior.from>last: continue
+			for feature in prior.features:
+				if feature not in cue.features: cue.features.append(feature)
+			if prior.has("action_trace"): cue.action_trace = prior.action_trace
+			cues.erase(prior)
+			break
 	if sense=="body" and data.has("action_trace") and cue.level>=_p.channels.body.detail:
 		cue.action_trace = data.action_trace
 	if data.has("signal_cue") and cue.level>=_p.channels[sense].detail:

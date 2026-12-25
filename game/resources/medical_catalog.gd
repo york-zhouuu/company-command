@@ -64,6 +64,16 @@ func freeze(content: Dictionary) -> String:
 				for zone in chain:
 					if not b.zones.has(zone):
 						return "unknown_zone"
+		for function in b.get("exclusive",{}):
+			var uses = b.exclusive[function]
+			if not b.functions.has(function) or not uses is Array or uses.size()!=b.functions[function].size(): return "exclusive/"+function
+			for i in uses.size():
+				var chain: Array = b.functions[function][i]
+				if not uses[i] is Array or uses[i].is_empty(): return "exclusive/"+function
+				var seen := {}
+				for zone in uses[i]:
+					if zone not in chain or seen.has(zone): return "exclusive_zone/"+function
+					seen[zone] = true
 		for function in b.get("strenuous",[]):
 			if not b.functions.has(function):
 				return "unknown_function"

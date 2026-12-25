@@ -22,7 +22,7 @@ static func _text(data: Dictionary, profile: Dictionary) -> String:
 	var lines := PackedStringArray()
 	var labels: Dictionary = profile.get("labels",{})
 	for feature in data.get("features",[]):
-		lines.append(str(labels.get(feature.kind,feature.kind)) + " " + str(feature.value))
+		lines.append(str(labels.get(feature.kind,feature.kind)) + " " + str(feature.value.label if feature.kind=="control" and feature.value is Dictionary else feature.value))
 	if not lines.is_empty():
 		return " · ".join(lines)
 	if data.has("reason"):
@@ -112,9 +112,9 @@ static func add(book: Dictionary, kind: String, data: Dictionary, now: int, cata
 		book.rows[prev].conflicts.append(id)
 		touched.append(prev)
 	row.created = book.revision+1
-	for field in ["appointment","judgement","action_trace","signal_cue"]:
+	for field in ["appointment","judgement","action_trace","signal_cue","control_samples"]:
 		if not row.raw.has(field): continue
-		if (kind=="B2" and field in ["action_trace","signal_cue"]) or (kind=="B1" and field=="judgement") or (kind=="C2" and field=="appointment"):
+		if (kind=="B2" and field in ["action_trace","signal_cue","control_samples"]) or (kind=="B1" and field=="judgement") or (kind=="C2" and field=="appointment"):
 			row[field] = row.raw[field].duplicate(true)
 		row.raw.erase(field)
 		data = data.duplicate()
@@ -234,7 +234,7 @@ static func _space(raw: Dictionary) -> Dictionary:
 	if raw.has("mark"):
 		impression.mark = raw.mark
 		impression.precision = raw.get("precision","reported")
-	impression.features = raw.get("features",[]).filter(func(f): return f.kind in ["anchor","connection","area","clear_sightlines","travel"])
+	impression.features = raw.get("features",[]).filter(func(f): return f.kind in ["anchor","connection","area","clear_sightlines","travel","control","opening","sensation"])
 	return impression
 
 # Prior impressions remain personal history. A route from a different

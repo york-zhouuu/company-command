@@ -39,6 +39,14 @@ func _init(index, curves: Dictionary, first: int, last: int, patch: Dictionary =
 		else:
 			_temporary[id] = result.parts
 
+	for id in view.mouths:
+		var gate: Dictionary = view.mouths[id]
+		if not gate.has("local") or not changed.has(gate.source): continue
+		var links: Array = view.chain(gate.source,paths,first,last,patch)
+		if links.is_empty(): continue
+		changed[id] = true
+		_temporary[id] = [view.aperture(id,gate,links)]
+
 func subtree(roots: Array) -> Dictionary:
 	return Space.descendants(roots, _children)
 

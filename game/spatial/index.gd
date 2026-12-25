@@ -16,6 +16,8 @@ var _static := {}
 var _dynamic := {}
 var _wide := {}
 var _keys := {}
+var regions: Callable
+var mouths := {}
 var _catalog
 
 func _init(catalog) -> void:
@@ -111,8 +113,26 @@ static func descendants(roots: Array, links: Dictionary) -> Dictionary:
 
 # A changed child is a root itself, so the old closure also covers all newly
 # attached descendants. Build the whole replacement before touching the grid.
+func aperture(id: String, gate: Dictionary, links := []) -> Dictionary:
+	var box: AABB = gate.get("local",gate.region)
+	var shape := Catalog._shape({"shape":"box","size":box.size},1.0)
+	if shape.is_empty(): return {}
+	shape.uses = ["aperture"]
+	var path: Array = links.duplicate()
+	if path.is_empty() and gate.has("local"): path.append([gate.frame,gate.frame])
+	var offset := Transform3D(Basis.IDENTITY,box.get_center())
+	path.append([offset,offset])
+	var start := transform(path,0.0)
+	var finish := transform(path,1.0)
+	var bound := motion(path,shape.extent)
+	var bounds := AABB(start*shape.points[0],Vector3.ZERO)
+	for vertex in shape.points: bounds = bounds.expand(start*vertex).expand(finish*vertex)
+	return {"entity":id,"part":"passage","shape":shape,"path":path,"speed":bound.speed,"turn":bound.turn,
+		"start":start,"finish":finish,"box":bounds.grow(bound.turn),"source":gate.source,"axis":gate.axis,"capacity":gate.capacity}
+
 func apply(cut: Dictionary, entities: Dictionary) -> String:
 	var affected := subtree(entities.keys())
+	var openings: Dictionary = regions.call(cut,affected.keys()) if regions.is_valid() else {}
 	var replacement := {}
 	for id in affected:
 		var row: Dictionary = entities.get(id, rows.get(id, {}))
@@ -122,6 +142,10 @@ func apply(cut: Dictionary, entities: Dictionary) -> String:
 		if built.status != "ok":
 			return built.status + "/" + id
 		replacement[id] = built.parts
+		if openings.has(id):
+			var boundary := aperture(id,openings[id])
+			if boundary.is_empty(): return "invalid_opening/"+id
+			replacement[id].append(boundary)
 	_prior_change = changed_at if not point.is_empty() else -1
 	_changed_bounds.clear()
 	for id in affected:
@@ -140,6 +164,8 @@ func apply(cut: Dictionary, entities: Dictionary) -> String:
 			continue
 		rows[id] = row
 		attach(id,row)
+	for id in affected: mouths.erase(id)
+	mouths.merge(openings)
 	for id in replacement:
 		_put(id, replacement[id])
 		if _prior_change >= 0 and bounds.has(id):

@@ -3,12 +3,12 @@ const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
 	return {"id":"G3","after":["E2"],
-		"needs":[{"name":"H5.contours","optional":true},"G6.propagation","E2.read","E2.moving_load","G6.geometry","H4.occupied","E5.occupied",{"name":"E3.curves","version":2},"E2.flight_basis"],
+		"needs":[{"name":"H5.contours","optional":true},"G6.propagation","E2.read","E2.moving_load","G6.geometry","H4.occupied","E5.occupied",{"name":"E3.curves","version":2},"E2.flight_basis","E2.structure_motion","E2.opening_regions"],
 		"schema":schema,"refresh":refresh,
 		"give":{"track_measure":[["E5"],_sensor.device],"onboard":[["E2"],_sensor.onboard],"flight_span":[["H5"],_flight.certify],"flight_resolve":[["E2"],_flight.resolve],
 			"vehicle_limits":[["E3"],vehicle_limits],"cabin":[["E2"],cabin],"carried":[["E3"],carried],"sync":[["B2"],refresh],"review":[["E2"],query.review],
 			"observe":[["E2"],observe],"field_light":[["E2"],field_light],"field_exposure":[["E2"],_flight.field_exposure],
-			"geometry":[["E4"],geometry],
+			"geometry":[["E4"],geometry],"claim_origin":[["E4"],claim_origin],
 			"sweep":[["E3","E4"],query.body_sweep],
 			"basis":[["E3"],query.local_basis],
 			"reach":[["H3","E5","E3"],query.reachable],
@@ -33,11 +33,24 @@ func ready() -> String:
 	var regions = preload("vehicle_contact.gd").new(take("G6.geometry"),ports["H4.occupied"],ports["E5.occupied"])
 	_sensor.install(query,take("G6.propagation").profiles,ports.get("H5.contours",Callable()))
 	_flight.install(query,regions,ports["E3.curves"],ports["E2.flight_basis"],take("G6.propagation"),_models)
-	return query.connect_owners({"G6":take("G6.geometry"),"models":_models,"moving_hosts":ports["E3.curves"].bind(true)})
+	return query.connect_owners({"opening_regions":ports["E2.opening_regions"],"structure_motion":ports["E2.structure_motion"],"G6":take("G6.geometry"),"models":_models,"moving_hosts":ports["E3.curves"].bind(true)})
 
 func phase(next: String) -> void:
 	super.phase(next)
 	query.set_phase(next)
+
+# Inspect the original occupancy of two submitted envelopes, or the fixed
+# apertures crossed by one. Never run a new live reach or sensor forecast.
+func claim_origin(cut: Dictionary, work: Dictionary) -> Dictionary:
+	if not restoring or stage!="preparing" or not (work.has("peer") or work.get("allocation",false)): return {}
+	var context: Dictionary = query.context()
+	if context.is_empty() or cut.run!=context.point.run or cut.seq>context.point.seq or cut.at>context.point.at: return {}
+	var frame: Dictionary = context.timeline.at(cut)
+	if not frame.has("view"): return {}
+	context.point = cut
+	context.timeline = {"current":frame.view}
+	context.structure = func(_cut,through): return {"paths":{},"at":through}
+	return preload("operation_window.gd").measure(context,work)
 
 func vehicle_limits(actor: String) -> Dictionary:
 	var problem: String = query.synchronize()

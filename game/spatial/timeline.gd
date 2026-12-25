@@ -3,6 +3,7 @@ extends RefCounted
 const Space = preload("index.gd")
 const VERSION := 2
 const BATCH := 128
+var regions: Callable
 var current
 var problem := ""
 var _catalog
@@ -24,6 +25,7 @@ func snapshot(point: Dictionary) -> Dictionary:
 	if reply.point != point or reply.version != VERSION:
 		return {"error": "unsupported_projection"}
 	var view = Space.new(_catalog)
+	view.regions = regions
 	var issue: String = view.apply(point, reply.entities)
 	return {"view": view} if issue.is_empty() else {"error": issue}
 
@@ -70,8 +72,10 @@ func close() -> void:
 	_catalog = null
 	current = null
 
-func body_sweep(paths: Dictionary, begin: int, end: int, tolerance: float) -> Dictionary:
+func body_sweep(paths: Dictionary, begin: int, end: int, tolerance: float, structures := {}) -> Dictionary:
 	if paths.is_empty() or not current.rows.has_all(paths.keys()):
 		return {"error":"missing_body"}
 	var sweep = preload("structure_sweep.gd").new(_catalog,current.point,current.rows,paths,tolerance,current)
-	return sweep.measure(paths,paths.keys(),begin,end)
+	var curves := paths.duplicate()
+	curves.merge(structures)
+	return sweep.measure(curves,paths.keys(),begin,end)

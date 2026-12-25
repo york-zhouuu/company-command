@@ -56,6 +56,29 @@ static func connections(parts: Dictionary, kit: Dictionary) -> Dictionary:
 		nodes[key] = describe(p,kit)
 		neighbors[key] = []
 		surfaces[key] = []
+	# A hung leaf transfers its load through the surviving mount, even
+	# when fully open. A brush against another wall cannot become a weld.
+	for id in nodes:
+		var hinge: Dictionary = parts[id].get("hinge",{})
+		if not hinge.has("model") or not nodes.has(hinge.host) or parts[id].get("loose",false): continue
+		var host: Dictionary = parts[hinge.host]
+		var anchor: AABB = host.frame*hinge.mount
+		for leaf in parts[id].pieces:
+			var foot: AABB = leaf.box.intersection(hinge.attachment)
+			if not foot.has_volume(): continue
+			for base in host.pieces:
+				var joined := anchor.intersection(host.frame*base.box)
+				if not joined.has_volume(): continue
+				var surface := joined.intersection((hinge.rest*foot).grow(kit.precision))
+				if not surface.has_volume(): continue
+				var axis: int = surface.size.min_axis_index()
+				var area: float = surface.get_volume()/surface.size[axis]
+				var strength := minf(kit.materials[leaf.material].bond*(1-leaf.damage),kit.materials[base.material].bond*(1-base.damage))
+				var patch := {"surface":surface,"area":area,"axis":axis,"layers":[leaf.layer,base.layer],"strength":area*strength}
+				joints.append(_joint(id,hinge.host,patch,parts,nodes,kit))
+				if not neighbors[id].has(hinge.host):
+					neighbors[id].append(hinge.host)
+					neighbors[hinge.host].append(id)
 	var ids = nodes.keys()
 	ids.sort_custom(func(a,b):
 		var la = nodes[a].bounds.position.x
@@ -71,6 +94,7 @@ static func connections(parts: Dictionary, kit: Dictionary) -> Dictionary:
 				break
 			if not x.bounds.grow(e).intersects(y.bounds):
 				continue
+			if [a,b].any(func(k):return parts[k].get("hinge",{}).has("model") and not parts[k].get("loose",false)): continue
 			for i in x.shapes:
 				for k in y.shapes:
 					var patch = Solid.face(i.box,k.box,e)

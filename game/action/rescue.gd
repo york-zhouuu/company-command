@@ -14,6 +14,8 @@ var _facts
 var _clock
 var _catalog
 var _care: Callable
+var field
+var clearance: Callable
 var _supply: Callable
 var available: Callable
 var _authority: Dictionary
@@ -54,6 +56,7 @@ func _input(op: String, id: String, revision: int, request: Dictionary, proof: D
 	if grant.get("actor")!=actor or grant.get("term")!=term or id.is_empty() or revision<1 or not Data.plain(request):
 		return {"status":"forbidden"}
 	var action: Dictionary = _actions.get(id,{})
+	if id.begins_with("E3.interact/"): return {"status":"unknown"}
 	var ref := "rescue/"+id
 	if op!="progress":
 		var intent := "pause_hold" if op=="pause" and action.get("carrying",false) else op
@@ -70,6 +73,7 @@ func _input(op: String, id: String, revision: int, request: Dictionary, proof: D
 			if action.status=="exchanging":
 				_stop(action,"interrupted")
 			elif action.has("exchange"):
+				action.erase("exchange_wait")
 				_uses.cancel_claim.call(_token(action))
 				action.erase("exchange")
 				action.erase("exchange_end")
@@ -117,6 +121,29 @@ func _input(op: String, id: String, revision: int, request: Dictionary, proof: D
 					if plan.get("tools",{}).get(step.tool)!=action.plan.tools[step.tool]: return {"status":"changed_support"}
 	var outcome: String = _authority.submit.call("rescue",ref,revision,plan,choice,proof,role,op,-1)
 	if outcome!="recorded": return {"status":outcome}
+	return begin_signed(id,plan,op)
+
+static func work_id(id: String) -> String:
+	return id if id.begins_with("E3.interact/") else "rescue/"+id
+
+# Resuming the retained team's work supersedes the unaccepted handover.
+# Cancel only its application, never the support lease already in use.
+func _resume_team(action: Dictionary) -> void:
+	if action.has("exchange") or action.has("exchange_wait"):
+		_uses.cancel_claim.call(_token(action))
+		action.erase("exchange_wait")
+		action.erase("exchange")
+		action.erase("exchange_end")
+	action.status = "waiting"
+
+func resume_signed(id: String) -> void:
+	var current: Dictionary = _actions.get(id,{})
+	if current.get("status") in ["paused","conditional_pause","supported"]: _resume_team(current)
+
+func begin_signed(id: String,plan: Dictionary,op := "agree") -> Dictionary:
+	var action: Dictionary = _actions.get(id,{})
+	var rule: Dictionary = _catalog.methods[plan.method]
+	var version: int = plan.get("revision",1)
 	if action.get("carrying",false) and version!=action.revision:
 		action.exchange = plan.duplicate(true)
 		return {"status":"recorded","revision":version}
@@ -130,7 +157,7 @@ func _input(op: String, id: String, revision: int, request: Dictionary, proof: D
 			if action.has("lease"): action.claim = _token(action)
 		action.merge({"revision":version,"plan":plan.duplicate(true),"team":plan.team.duplicate(),"zone":plan.zone,
 			"method":plan.method,"patient":plan.patient,"status":"waiting"},true)
-	if op=="resume" and action.status in ["paused","interrupted","supported"]: action.status = "waiting"
+	if op=="resume" and action.status in ["paused","interrupted","supported"]: _resume_team(action)
 	return {"status":"recorded","revision":version}
 
 func _step(action: Dictionary) -> Dictionary:
@@ -150,7 +177,9 @@ func _keys(action: Dictionary) -> Array:
 	if step.op in ["move","load","unload","support"]:
 		for id in action.team+[action.patient]: keys.append([id,"move"])
 		keys.append([action.patient,"support"])
-	if action.plan.has("slot") and step.op in ["load","unload"]: keys.append(["place",action.plan.slot])
+	if action.plan.has("slot") and step.op in ["load","unload"]:
+		keys.append(["place",action.plan.slot])
+		if step.op=="load": keys.append(["reservation",action.plan.slot])
 	var exclusive := []
 	# A tool consumed at the start and retained until the end keeps its
 	# original lease throughout this step, including across restoration.
@@ -162,10 +191,11 @@ func _keys(action: Dictionary) -> Array:
 # A stationary team supports the casualty, not the destination. The place
 # is claimed with the next transfer, even when the same seat is proposed.
 func _support_keys(action: Dictionary) -> Array:
-	return _keys(action).filter(func(item): return (item.key if item is Dictionary else item)[0]!="place")
+	return _keys(action).filter(func(item): return (item.key if item is Dictionary else item)[0] not in ["place","reservation"])
 
 func _retain_support(action: Dictionary) -> void:
 	action.held = _support_keys(action)
+	_uses.stationary.call(_token(action),action.lease)
 	_uses.narrow.call(_token(action),action.lease,action.held)
 
 func _return_seat(action: Dictionary) -> void:
@@ -180,7 +210,7 @@ func _return_seat(action: Dictionary) -> void:
 		action.erase("reservation")
 
 static func _care_claim(action: Dictionary) -> Dictionary:
-	return {"id":"rescue/"+action.id,"version":action.revision,"step":action.index,"team":action.team}
+	return {"id":work_id(action.id),"version":action.revision,"step":action.index,"team":action.team}
 
 func _loading(action: Dictionary, cut: Dictionary, through: int) -> String:
 	return _uses.loading.call(action.patient,action.plan.slot,action.get("seat",""),cut,through,_care_claim(action))
@@ -218,14 +248,14 @@ func _seat(action: Dictionary, cut: Dictionary, step: Dictionary, budget: Dictio
 		"method":rule.movement,"assistance":{"helpers":action.team,"patient":action.patient,"reach":rule.reach,
 			"origin":rule.get("origin",Vector3.ZERO),"contact":rule.get("contact",Vector3.ZERO)}}
 	var key := JSON.stringify(["load",action.id,action.revision,action.index,action.attempt])
-	var ticket: Dictionary = _uses.reserve.call(key,"rescue/"+action.id,action.plan,action.index,approach,budget,action.spent.get(action.index,[]))
+	var ticket: Dictionary = _uses.reserve.call(key,work_id(action.id),action.plan,action.index,approach,budget,action.spent.get(action.index,[]))
 	if ticket.status=="scheduled": action.reservation = key
 	else: _seat_failed(action,ticket.status)
 	return false
 
 func _seat_failed(action: Dictionary, reason: String) -> void:
 	action.denial = reason
-	if reason not in ["occupied","reserved","busy","missing_basis","obsolete_permit"]:
+	if reason not in ["reconsider","occupied","reserved","busy","missing_basis","obsolete_permit"]:
 		_stop(action,"interrupted")
 
 func _withdrawal_move(action: Dictionary) -> bool:
@@ -237,7 +267,7 @@ func _span(action: Dictionary, cut: Dictionary) -> int:
 	if not _withdrawal_move(action): return duration
 	if _inside(action,cut): return 0
 	var motion := {"team":action.team,"patient":action.patient}
-	if not Motion.establish(action.plan,motion,_catalog.methods[action.method],cut.at,cut.at+duration,_facts): return duration
+	if not Motion.establish(action.plan,motion,_catalog.methods[action.method],cut.at,cut.at+step.duration-action.elapsed,_facts): return duration
 	var edge := Zone.first_common(zones[action.plan.exit_zone],motion.paths)
 	return duration if edge<0 else edge-cut.at
 
@@ -257,8 +287,8 @@ func handoffs(cut: Dictionary) -> Array:
 	var groups := []
 	for action in _actions.values():
 		if action.status!="arrived" or not _eligible(action,cut) or not _inside(action,cut): continue
-		if _authority.pause.call("rescue/"+action.id,action.team): continue
-		groups.append({"work":"rescue/"+action.id,"roots":action.team+[action.patient],"patient":action.patient,
+		if _authority.pause.call(work_id(action.id),action.team): continue
+		groups.append({"work":work_id(action.id),"roots":action.team+[action.patient],"patient":action.patient,
 			"team":action.team.duplicate(),"zone":action.plan.exit_zone,"origin":action.log.back().effect,"revision":action.revision})
 	return groups
 
@@ -279,11 +309,11 @@ func departed(ids: Array) -> void:
 		else:
 			_stop(action,"departed")
 			if action.patient in ids: _releases.erase(_token(action))
-		_authority.stop.call("rescue/"+action.id)
+		_authority.stop.call(work_id(action.id))
 
 func collect(cut: Dictionary) -> void:
 	for action in _actions.values():
-		if _authority.pause.call("rescue/"+action.id,action.team):
+		if _authority.pause.call(work_id(action.id),action.team):
 			if action.status in ["working","waiting","blocked"]:
 				_stop(action,"paused")
 				action.conditional_pause = true
@@ -291,23 +321,24 @@ func collect(cut: Dictionary) -> void:
 		if action.has("frozen"):
 			_continue_transport(action,cut)
 			continue
-		if action.erase("conditional_pause") and action.status in ["paused","supported"]: action.status = "waiting"
+		if action.erase("conditional_pause") and action.status in ["paused","supported"] and not action.has("exchange"): _resume_team(action)
 		if action.status=="supported" and action.has("exchange"):
 			if action.team==action.exchange.team:
-				var next: Dictionary = _authority.step.call("rescue/"+action.id,action.exchange,action.index,cut.at)
+				var next: Dictionary = _authority.step.call(work_id(action.id),action.exchange,action.index,cut.at)
 				if not next.is_empty():
 					_return_seat(action)
 					action.claim = _token(action)
 					action.plan = action.exchange
 					action.revision = action.plan.revision
-					_authority.adopt.call("rescue/"+action.id,action.plan)
+					_authority.adopt.call(work_id(action.id),action.plan)
 					action.until = next.until
+					action.erase("exchange_wait")
 					action.erase("exchange")
 					action.status = "waiting"
-			else: _offer_exchange(action,cut)
+			elif not action.get("exchange_wait",false): _offer_exchange(action,cut)
 			if action.status!="waiting": continue
 		if action.status in ["waiting","blocked"]:
-			var before: int = _authority.start_before.call("rescue/"+action.id,action.plan)
+			var before: int = _authority.start_before.call(work_id(action.id),action.plan)
 			action.latest = mini(action.get("latest",before),before) if action.status=="blocked" else before
 			if cut.at>=action.latest:
 				_stop(action,"expired")
@@ -319,7 +350,7 @@ func collect(cut: Dictionary) -> void:
 			continue
 		if action.status!="waiting": continue
 		var step := _step(action)
-		var ref: String = "rescue/"+action.id
+		var ref: String = work_id(action.id)
 		var scope: Dictionary = _authority.step.call(ref,action.plan,action.index,cut.at)
 		if scope.is_empty():
 			if action.get("carrying",false) or action.plan.until<=cut.at: _stop(action,"interrupted")
@@ -347,7 +378,20 @@ func collect(cut: Dictionary) -> void:
 		if step.op=="load" and not _seat(action,cut,step,quote): continue
 		action.status = "claiming"
 		var eligible := func(): return action.status=="claiming" and _eligible(action,_facts.cursor())
-		_uses.request.call(_token(action),_keys(action),eligible,_receive.bind(action,quote),quote)
+		var span := {"team":action.team,"patient":action.patient,"plan":action.plan}
+		if duration>0 and step.op in ["move","load","unload"]:
+			var end: int = cut.at+step.duration-action.elapsed
+			var ready: bool = Motion.handling(span,step,_facts,cut,end) if step.op!="move" else Motion.establish(action.plan,span,_catalog.methods[action.method],cut.at,end,_facts)
+			if ready and cut.at+duration>end:
+				for path in span.paths.values():
+					var last: Dictionary = path.back().duplicate()
+					last.at = cut.at+duration
+					path.append(last)
+			if not ready:
+				_stop(action,"interrupted")
+				continue
+		var window := {"actor":action.operator,"from":cut.at,"to":cut.at+duration,"paths":span.get("paths",{}),"roots":action.team+[action.patient]}
+		_uses.apply_for.call(_token(action),_keys(action),eligible,_receive.bind(action,quote),quote,{"window":window,"passive":action.patient,"work":ref,"step":action.index,"operator":action.operator})
 
 func _receive(granted: bool, generation: int, action: Dictionary, quote: Dictionary) -> String:
 	if action.status!="claiming": return "returned"
@@ -359,6 +403,7 @@ func _receive(granted: bool, generation: int, action: Dictionary, quote: Diction
 	action.held = _keys(action)
 	action.expense = quote.attempt
 	action.started = _facts.cursor().at
+	action.erase("current_effect")
 	action.status = "working"
 	if action.get("carrying",false): _schedule(action,"perform",action.started+_step(action).duration)
 	else: _schedule(action,"open",action.started)
@@ -374,13 +419,15 @@ func _finish(action: Dictionary, success: bool, release := true, effect := [], r
 			actual[actor] = {"us":seconds,"charge":step.get("cost",0) if actor==action.operator and (action.get("charged",false) or (success and not action.spent.has(action.index))) else 0}
 		if step.has("tool"): actual[action.operator]["tool/"+step.tool] = actual[action.operator].charge
 		var paid: Array = action.spent.get(action.index,effect) if action.get("charged",false) else effect
-		var event := {"operator":action.operator,"method":step.op}
+		var event := {"operator":action.operator,"method":step.op,"revision":action.revision,"operation":step.op,"result":"completed" if success else "stopped"}
 		if not success: event.interruption = reason
+		elif not effect.is_empty(): event.confirmed = effect.duplicate()
 		if not cost.settle.call(action.expense,actual,paid,event): payment_issue = true
 		action.erase("expense")
 		action.erase("charged")
 	action.erase("frozen")
 	action.erase("delay")
+	action.erase("resumed_at")
 	if release and action.has("lease"):
 		_uses.release.call(_token(action),action.lease)
 		action.erase("lease")
@@ -422,6 +469,7 @@ func _schedule(action: Dictionary, phase: String, due: int) -> void:
 
 func _stop(action: Dictionary, reason: String) -> void:
 	if action.status=="arrived" and reason=="paused": return
+	action.erase("exchange_wait")
 	_uses.cancel_claim.call(_token(action))
 	if action.status=="exchanging": _end_exchange(action,false)
 	if action.has("ticket"):
@@ -478,9 +526,9 @@ func _support_roots(action: Dictionary, point: Dictionary, team: Array, draft = 
 func _eligible(action: Dictionary, point: Dictionary, supporting := false, incoming := false) -> bool:
 	var rule: Dictionary = _catalog.methods[action.method]
 	if supporting:
-		if not _authority.support.call("rescue/"+action.id,action.plan,action.index,point.at): return false
+		if not _authority.support.call(work_id(action.id),action.plan,action.index,point.at): return false
 	elif action.has("expense") and not cost.current.call(action.expense): return false
-	elif _authority.step.call("rescue/"+action.id,action.plan,action.index,point.at).is_empty(): return false
+	elif _authority.step.call(work_id(action.id),action.plan,action.index,point.at).is_empty(): return false
 	var patient: Dictionary = _facts.position(action.patient,point)
 	if patient.status!="ok":
 		return false
@@ -596,7 +644,7 @@ func payment_proven(request: Dictionary, cut: Dictionary) -> bool:
 	if elapsed>0 and (bill.span.team!=action.team or bill.span.through>through): return false
 	var due: int = cut.at+(duration-elapsed)
 	if step.op=="load" and _loading(action,cut,due)!="ok": return false
-	if action.has("frozen") and (cut.at>=_expiry(action,cut) or _changed(action,action.frozen,cut)): return false
+	if action.has("frozen") and (cut.at>=_expiry(action,cut) or (not field.active(work_id(action.id)) and _changed(action,action.frozen,cut))): return false
 	return due<=action.until
 
 func physical_paths(job: Dictionary) -> Dictionary:
@@ -658,6 +706,10 @@ func _supply_step(action: Dictionary, draft, step: Dictionary, point: Dictionary
 	var charge: bool = (action.phase=="open" if at_start else final) and not action.spent.has(action.index)
 	var load: float = _facts.read(action.patient,["mass"]).get("facts",{}).get("mass",0.0) if step.op in ["move","load","unload"] else 0.0
 	if charge: draft.record.debit = step.get("cost",0)
+	if action.phase=="open":
+		var use: Dictionary = _uses.redeem_tool.call(draft.key,action.operator,item,work_id(action.id),action.index,point,action.lease,_token(action))
+		if use.status=="ok": draft.include(use.part)
+		elif use.status!="free": return false
 	var part = _supply.call(draft.key,action.team,item,step,charge,load,point)
 	if part==null:
 		return false
@@ -675,7 +727,7 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 		var handoff = _facts.begin(job.id,action.patient,"change_bearers",point)
 		if not _support_roots(action,point,action.exchange.team,handoff): return {"result":{"status":"interrupted"}}
 		handoff.set_fact(action.patient,"carriers",action.exchange.team)
-		handoff.record = {"work":"rescue/"+action.id,"step":action.index,"expense":action.expense,
+		handoff.record = {"work":work_id(action.id),"step":action.index,"expense":action.expense,
 			"patient":action.patient,"method":action.method,"old":action.team,"new":action.exchange.team,"from":job.start,"to":at}
 		return {"group":handoff}
 	if not _eligible(action,point):
@@ -691,7 +743,7 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 			return {"result":{"status":measured.get("status","interrupted")}}
 		point.at = job.start
 	var draft = _facts.begin(job.id,action.operator,"rescue_step",point,str(at))
-	draft.record = {"work":"rescue/"+action.id,"expense":action.expense,"outward":"rescue","carried":handling or (step.op=="move" and rule.get("carry",false)),"end":final,"method":action.method,"index":action.index,"from":job.start,"to":at,
+	draft.record = {"work":work_id(action.id),"expense":action.expense,"outward":"rescue","carried":handling or (step.op=="move" and rule.get("carry",false)),"end":final,"method":action.method,"index":action.index,"from":job.start,"to":at,
 		"participants":action.team,"recipient":action.patient,"phase":action.phase}
 	if not _supply_step(action,draft,step,point,final):
 		return {"result":{"status":"supply_changed"}}
@@ -739,7 +791,7 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	for actor in action.team:
 		var feedback = draft if actor==draft.subject else _facts.begin(draft.key,actor,"rescue_contact",point)
 		var cue: Dictionary = rule.get("feedback",{}).duplicate(true)
-		cue.action_trace = {"action":"rescue/"+action.id,"version":action.revision,"step":action.index,"attempt":action.attempt}
+		cue.action_trace = {"action":work_id(action.id),"version":action.revision,"step":action.index,"attempt":action.attempt}
 		cue.sensation = step.op if final else "contact"
 		cue.action_trace.outcome = cue.sensation
 		cue.area = action.zone
@@ -770,7 +822,30 @@ func _freeze(action: Dictionary, job: Dictionary, reason: String) -> void:
 		"due":job.due,"at":cut.at,"seq":cut.seq}
 	work.geometry = local_basis.call(_area(work,action))
 	work.remeasure = reason=="obsolete_geometry" and cut.at>job.start
+	var paths: Dictionary = work.data.paths.duplicate(true)
+	for key in paths:
+		var part: Array = Motion.Track.section(paths[key],work.start,work.due)
+		for knot in part: knot.at += cut.at-work.start
+		paths[key] = part
+	var probe: Dictionary = clearance.call(cut,{"actor":action.operator,"roots":paths.keys(),"from":cut.at,"to":work.due+cut.at-work.start,"paths":paths})
+	if probe.get("next",-1)>cut.at: work.retry = probe.next
 	action.frozen = work
+	_try_opening(action)
+	_uses.stationary.call(_token(action),action.lease)
+
+func retry_opening(id: String, cut: Dictionary) -> void:
+	var action: Dictionary = _actions.get(id.trim_prefix("rescue/"),{})
+	if not action.has("frozen") or work_id(action.id)!=id or action.get("opened",false): return
+	if cut.at>=_expiry(action,cut) or not _eligible(action,cut) or not reservation_valid(action.frozen): return
+	if _changed(action,action.frozen,cut) or _authority.pause.call(id,action.team): return
+	_try_opening(action)
+
+func _try_opening(action: Dictionary) -> void:
+	if action.get("opened",false): return
+	for actor in action.team:
+		if field.opening(work_id(action.id),actor,_area(action.frozen,action),action.index):
+			action.opened = true
+			break
 
 func _changed(action: Dictionary, work: Dictionary, cut: Dictionary) -> bool:
 	if work.remeasure or local_basis.call(_area(work,action),work.seq,work.geometry)!=work.geometry: return true
@@ -782,7 +857,7 @@ func _changed(action: Dictionary, work: Dictionary, cut: Dictionary) -> bool:
 	return false
 
 func _expiry(action: Dictionary,cut: Dictionary) -> int:
-	var scope: Dictionary = _authority.step.call("rescue/"+action.id,action.plan,action.index,cut.at)
+	var scope: Dictionary = _authority.step.call(work_id(action.id),action.plan,action.index,cut.at)
 	if scope.is_empty(): return cut.at
 	var limit := mini(action.until,scope.until)
 	if action.has("seat_basis"): limit = mini(limit,action.seat_basis.until)
@@ -800,18 +875,34 @@ func _continue_transport(action: Dictionary, cut: Dictionary) -> void:
 	if not reservation_valid(work):
 		_stop(action,"interrupted")
 		return
-	if not _changed(action,work,cut): return
+	if field.active(work_id(action.id)) or not _changed(action,work,cut): return
 	var delay: int = cut.at-work.start
 	var data: Dictionary = work.data.duplicate(true)
 	for path in data.paths.values():
 		for knot in path: knot.at += delay
-	var receipt: Dictionary = _clock.plan(work.id,work.generation,cut.at+remaining,data,true)
-	if receipt.status!="scheduled":
-		_stop(action,"interrupted")
-		return
-	action.delay = action.get("delay",0)+delay
-	action.ticket = work.id
-	action.erase("frozen")
+	var window := {"actor":action.operator,"roots":data.paths.keys(),"paths":data.paths,"from":cut.at,"to":cut.at+remaining}
+	var original: int = action.lease
+	var valid := func():return action.has("frozen") and action.get("lease")==original and _facts.cursor()==cut and _eligible(action,cut)
+	var receive := func(granted: bool, generation: int):
+		if not valid.call(): return "returned"
+		if not granted:
+			work.remeasure = false
+			work.geometry = local_basis.call(_area(work,action))
+			work.seq = cut.seq
+			work.at = cut.at
+			_uses.listen.call(_token(action),action.held,func():work.remeasure = true)
+			return "returned"
+		var receipt: Dictionary = _clock.plan(work.id,work.generation,cut.at+remaining,data,true)
+		if receipt.status!="scheduled":
+			work.remeasure = true
+			return "returned"
+		action.lease = generation
+		action.delay = action.get("delay",0)+delay
+		action.resumed_at = cut.at
+		action.ticket = work.id
+		action.erase("frozen")
+		return "accepted"
+	_uses.apply_for.call(_token(action),action.held,valid,receive,{},{"window":window,"passive":action.patient,"work":work_id(action.id),"step":action.index,"operator":action.operator})
 
 func settled(job: Dictionary, reply: Dictionary) -> void:
 	var action: Dictionary = _actions[job.data.id]
@@ -821,11 +912,12 @@ func settled(job: Dictionary, reply: Dictionary) -> void:
 		return
 	var step := _step(action)
 	if reply.status!="applied":
-		if job.continuous and reply.status in Motion.WAIT:
+		if job.continuous and (reply.status in Motion.WAIT or reply.status=="blocked"):
 			_freeze(action,job,reply.status)
 			return
 		_stop(action,"interrupted")
 		return
+	action.current_effect = reply.effect
 	if action.phase=="perform" and step.op in ["move","load","unload"]:
 		_motion.discard(job.id,str(reply.seq))
 	if reply.get("physical",{}).has("stopped"):
@@ -867,17 +959,29 @@ func settled(job: Dictionary, reply: Dictionary) -> void:
 	action.index += 1
 	if action.index==_catalog.methods[action.method].steps.size():
 		action.status = "completed"
-		_authority.stop.call("rescue/"+action.id)
+		_authority.stop.call(work_id(action.id))
 	else:
 		action.erase("latest")
 		action.status = "waiting"
+
+func participation(cut: Dictionary, rows: Dictionary) -> void:
+	for action in _actions.values():
+		if action.status=="exchanging" or not action.has("expense") or not action.has("current_effect") or rows.has(action.expense): continue
+		var end: int = action.frozen.start if action.has("frozen") else cut.at
+		var step := _step(action)
+		var length := clampi(end-action.started-action.get("delay",0),0,step.duration+step.get("hold",0))
+		var people := {}
+		for actor in action.team:
+			people[actor] = {"us":length,"charge":step.get("cost",0) if actor==action.operator and action.get("charged",false) else 0}
+		rows[action.expense] = {"action":work_id(action.id),"step":action.index,"revision":action.revision,"start":action.started,
+			"at":end,"effect":action.current_effect,"people":people,"operator":action.operator,"method":step.op,"result":"active","duty":action.plan.get("duty","")}
 
 func next_at() -> int:
 	var edge: int = -1 if _releases.is_empty() else _facts.cursor().at
 	for action in _actions.values():
 		if action.has("frozen"):
 			var cut: Dictionary = _facts.cursor()
-			var expiry := maxi(cut.at,_expiry(action,cut))
+			var expiry := maxi(cut.at,mini(_expiry(action,cut),action.frozen.get("retry",action.until)))
 			if edge<0 or expiry<edge: edge = expiry
 		elif action.status in ["waiting","blocked"]:
 			var latest: int = action.get("latest",action.plan.until)
@@ -890,6 +994,9 @@ func next_at() -> int:
 
 func collect_due(cut: Dictionary) -> Dictionary:
 	for action in _actions.values():
+		if action.has("frozen") and action.frozen.get("retry",cut.at+1)<=cut.at:
+			action.frozen.erase("retry")
+			action.frozen.remeasure = true
 		if action.has("frozen") and cut.at>=_expiry(action,cut):
 			_stop(action,"interrupted")
 			continue
@@ -929,6 +1036,9 @@ func applied(receipts: Dictionary) -> String:
 func capture() -> Dictionary:
 	return {"version":2,"serial":_motion.capture(),"actions":_actions.duplicate(true),"releases":_releases.duplicate(true)}
 
+var prior_claims := false
+var previous_field_work := {}
+
 func restore(saved: Dictionary) -> bool:
 	if not saved.get("actions") is Dictionary or not saved.get("releases") is Dictionary or (saved.get("version")!=2 and (not saved.actions.is_empty() or not saved.releases.is_empty())):
 		return false
@@ -940,15 +1050,18 @@ func restore(saved: Dictionary) -> bool:
 			return false
 		if action.get("carrying",false):
 			if not _support_roots(action,_facts.cursor(),action.team): return false
+		if action.get("exchange_wait",false):
+			if action.status!="supported" or not action.has("exchange"): return false
+			_uses.listen.call(_token(action),_exchange_keys(action),func():action.erase("exchange_wait"))
 		if action.has("frozen"):
 			var work: Dictionary = action.frozen
 			if not work.has_all(["start","due","at","seq","geometry","generation","id","remeasure","data"]): return false
 			if action.status!="working" or action.has("ticket") or not requires_movement(work): return false
 			var cut: Dictionary = _facts.cursor()
-			if work.start>work.at or work.at>cut.at or work.seq>cut.seq or work.remeasure: return false
+			if work.start>work.at or work.at>cut.at or work.seq>cut.seq or (work.remeasure and not previous_field_work.has(work_id(action.id))): return false
 			if work.due-work.start>action.until-cut.at or work.data.id!=action.id: return false
 			var receipt: Dictionary = _clock.result(work.id)
-			if receipt.status not in Motion.WAIT or receipt.generation!=work.generation: return false
+			if (receipt.status not in Motion.WAIT and receipt.status!="blocked") or receipt.generation!=work.generation: return false
 			if not reservation_valid(work) or not _recover(action): return false
 			continue
 		if action.status=="blocked": _wait_for_release(action)
@@ -969,14 +1082,46 @@ func close() -> void:
 	_motion.passage = null
 	_care = Callable()
 	_supply = Callable()
+	field = null
 	_reach = Callable()
 
 func _recover(action: Dictionary) -> bool:
 	var keys := _keys(action)
 	if action.status=="exchanging": keys = _exchange_keys(action)
 	elif action.get("carrying",false) and action.status in ["supported","waiting","blocked","arrived"]: keys = _support_keys(action)
-	if action.get("held")!=keys: return false
-	return _uses.recover.call(_token(action),keys,action.get("lease",0))
+	if prior_claims:
+		var original: Array = keys.filter(func(key):return (key.key if key is Dictionary else key)[0]!="reservation")
+		if action.get("held")!=original: return false
+		if original!=keys:
+			if _step(action).op!="load" or not action.has("ticket") and not action.has("frozen"): return false
+			action.held = keys.duplicate(true)
+	elif action.get("held")!=keys: return false
+	var window := {}
+	var rule := {"work":work_id(action.id),"step":action.index,"passive":action.patient,"operator":action.operator}
+	if action.has("frozen"):
+		var frozen: Dictionary = action.frozen
+		if _uses.subscribed.call(_token(action)): _uses.listen.call(_token(action),keys,func():frozen.remeasure = true)
+	elif action.status=="exchanging":
+		var roots: Array = action.team+[action.patient]
+		for actor in action.exchange.team:
+			if actor not in roots: roots.append(actor)
+		window = {"actor":action.team.front(),"from":action.exchange_start,"to":action.exchange_end,"roots":roots,"paths":{}}
+	elif action.status in ["working","holding"]:
+		var work: Dictionary = _clock.pending_work().get(action.ticket,{})
+		if work.is_empty(): return false
+		var paths: Dictionary = work.data.get("paths",{})
+		window = {"actor":action.operator,"from":action.started,"to":action.started+action.duration,"paths":paths,"roots":action.team+[action.patient]}
+		if action.has("delay"):
+			if not action.has("resumed_at"):
+				if not prior_claims: return false
+				action.resumed_at = work.start
+			window.from = action.resumed_at
+			window.to = work.due
+			window.roots = paths.keys()
+		if action.phase=="hold" and window.to!=work.due: return false
+	rule.window = window
+	if not window.is_empty(): rule.origin = _facts.at_time(window.from)
+	return _uses.recover_window.call(_token(action),keys,action.get("lease",0),rule)
 
 static func _contact(action: Dictionary) -> Dictionary:
 	return {"id":action.id,"revision":action.revision,"patient":action.patient,"zone":action.zone,"method":action.method,
@@ -997,7 +1142,7 @@ func _exchange_keys(action: Dictionary) -> Array:
 
 func _can_exchange(action: Dictionary, point: Dictionary) -> bool:
 	if not action.has("exchange") or not action.get("carrying",false): return false
-	var approved: Dictionary = _authority.exchange.call("rescue/"+action.id,action.plan,action.exchange,action.index,point.at)
+	var approved: Dictionary = _authority.exchange.call(work_id(action.id),action.plan,action.exchange,action.index,point.at)
 	if approved.is_empty() or approved.until<action.get("exchange_end",point.at): return false
 	if action.status!="exchanging" and point.at>=approved.start_before: return false
 	return _eligible(action,point,true) and _support_roots(action,point,action.exchange.team) and _eligible(_incoming(action),point,false,true)
@@ -1006,7 +1151,7 @@ func _offer_exchange(action: Dictionary, point: Dictionary) -> void:
 	var duration: int = _catalog.methods[action.method].exchange_duration
 	action.exchange_end = point.at+duration
 	if not _can_exchange(action,point): return
-	var ref := "rescue/"+str(action.id)
+	var ref := work_id(action.id)
 	action.attempt += 1
 	var attempt := JSON.stringify([ref,"exchange",action.revision,action.attempt])
 	var demands := {}
@@ -1014,9 +1159,16 @@ func _offer_exchange(action: Dictionary, point: Dictionary) -> void:
 	var quote: Dictionary = cost.quote.call(ref,action.exchange,action.index,attempt,demands,action.plan)
 	if quote.is_empty(): return
 	var valid := func(): return action.status=="supported" and _can_exchange(action,_facts.cursor())
-	_uses.request.call(_token(action),_exchange_keys(action),valid,_take_exchange.bind(action,quote),quote)
+	var roots: Array = action.team+[action.patient]
+	for actor in action.exchange.team:
+		if actor not in roots: roots.append(actor)
+	var window := {"actor":action.team.front(),"from":point.at,"to":action.exchange_end,"roots":roots,"paths":{}}
+	_uses.apply_for.call(_token(action),_exchange_keys(action),valid,_take_exchange.bind(action,quote),quote,{"window":window,"passive":action.patient,"work":ref,"step":action.index,"operator":action.operator})
 
 func _take_exchange(granted: bool, generation: int, action: Dictionary, quote: Dictionary) -> String:
+	if not granted and _can_exchange(action,_facts.cursor()):
+		action.exchange_wait = true
+		_uses.listen.call(_token(action),_exchange_keys(action),func():action.erase("exchange_wait"))
 	if not granted or not _can_exchange(action,_facts.cursor()) or not cost.hold.call(quote): return "returned"
 	var ticket: Dictionary = _clock.plan(quote.attempt,0,action.exchange_end,{"id":action.id})
 	if ticket.status!="scheduled":
@@ -1039,7 +1191,7 @@ func _end_exchange(action: Dictionary, success: bool, effect := []) -> void:
 	action.erase("expense")
 	if success:
 		_return_seat(action)
-		_authority.end_exchange.call("rescue/"+action.id,action.exchange)
+		_authority.end_exchange.call(work_id(action.id),action.exchange)
 		action.plan = action.exchange
 		action.team = action.plan.team
 		action.revision = action.plan.revision
@@ -1047,6 +1199,7 @@ func _end_exchange(action: Dictionary, success: bool, effect := []) -> void:
 		action.until = action.plan.until-1
 		action.elapsed = 0
 	_retain_support(action)
+	action.erase("exchange_wait")
 	action.erase("exchange")
 	action.erase("exchange_end")
 	action.erase("exchange_start")

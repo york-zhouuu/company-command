@@ -91,6 +91,7 @@ func read(id: String, fields: Array, point: Dictionary = {}) -> Dictionary:
 	for name in fields:
 		if projection.has(name):
 			out[name] = projection[name]
+	if _name=="E4" and out.has("passage"): out.passage = world.passage_view(out.passage)
 	var accuracy: float = _grant.get("precision", 0.0)
 	if accuracy > 0 and out.get("placement", {}).has("point"):
 		out.placement.point = out.placement.point.snapped(Vector3.ONE * accuracy)
@@ -300,6 +301,19 @@ func delivered(id: String) -> Dictionary:
 func reserved_slots() -> Array:
 	var world = _origin.get_ref()
 	return world.reserved_slots(self) if valid(world) and "reservation" in _grant.fields else []
+
+# Only E5 may close the stock ledger at the retirement commit. Keep
+# containment and custody from the final instant of attendance.
+func departing_equipment(id: String, fields: Array) -> Dictionary:
+	if _name!="E5": return {"status":"forbidden"}
+	var prior := last_present(id,fields)
+	if not prior.has("departure"): return prior
+	var world = _origin.get_ref()
+	var at: Dictionary = prior.departure
+	var final: Dictionary = world.row_at(id,{"run":world.run,"seq":at.seq,"at":at.at})
+	for field in ["stock","service","lots"]:
+		if field in fields and final.has(field): prior.facts[field] = final[field]
+	return prior
 
 func last_present(id: String, fields: Array) -> Dictionary:
 	var world = _origin.get_ref()

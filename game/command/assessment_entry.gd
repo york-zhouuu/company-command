@@ -94,8 +94,22 @@ func contributions(cut: Dictionary, own: Dictionary) -> Dictionary:
 			var fact := {"category":"work","since":bill.start,"at":bill.at,"us":bill.people[actor].us,
 				"role":"operator" if bill.get("operator")==actor else "participant","step":bill.step}
 			if bill.has("method"): fact.method = bill.method
+			fact.revision = bill.get("revision",1)
+			if bill.has("result"):
+				fact.result = bill.result
+				if bill.result=="completed" and not bill.effect.is_empty():
+					fact.operation = bill.operation
+					fact.confirmed = bill.get("confirmed",bill.effect).duplicate()
 			if bill.has("interruption"): fact.interruption = bill.interruption
-			_credit(ledger,actor,["work",key],fact)
+			var portions := []
+			for duty in duties.rows:
+				if duty.id!=bill.get("duty","") or duty.person!=actor: continue
+				var first := maxi(duty.since,bill.start)
+				var last := mini(duty.until,bill.at)
+				if last>first: portions.append({"since":first,"at":last,"version":duty.version,"role":duty.role})
+			if not portions.is_empty(): fact.assignments = portions
+			var paid = bill.effect if not bill.effect.is_empty() else key
+			_credit(ledger,actor,["work",bill.action,paid,bill.step,bill.start,bill.at],fact)
 		if not bill.effect.is_empty(): effects.get_or_add(JSON.stringify(bill.effect),[]).append(bill)
 	var exposures := {}
 	var revisions := {}

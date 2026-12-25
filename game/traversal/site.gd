@@ -92,6 +92,18 @@ func carried_paths(cut: Dictionary,motion: Dictionary) -> Dictionary:
 	var party: Dictionary = facts.group(motion,_methods[motion.method])
 	return party.get("cargo_paths",{}) if facts.fault=="" else {}
 
+# Reconsidering an existing attempt never grants passage or consumes a ticket.
+func reconsider(cut: Dictionary, motion: Dictionary) -> Dictionary:
+	if _purpose!="sweep" or _phase!="running" or _cursor.cursor()!=cut or motion.from!=cut.at: return {}
+	if not _valid(motion) or not _methods.has(motion.method) or motion.to>motion.until: return {}
+	var assessment := _compute(cut,{"motion":motion.duplicate(true)})
+	return {"status":assessment.status,"at":assessment.get("at",cut.at),"edges":assessment.get("boundaries",[])}
+
+func preview(cut: Dictionary, motion: Dictionary) -> Dictionary:
+	if _purpose!="overlap" or _phase!="running" or _cursor.cursor()!=cut or motion.from!=cut.at: return {}
+	if not _valid(motion) or not _methods.has(motion.method) or motion.to>motion.until: return {}
+	return _compute(cut,{"motion":motion.duplicate(true)})
+
 func dispatch(cut: Dictionary, motion: Dictionary) -> Dictionary:
 	if _phase != "running":
 		return {"status": "paused" if _phase == "paused" else "obsolete"}
@@ -231,6 +243,9 @@ class Motion extends Port:
 class Assessment extends Port:
 	func _init(book) -> void:
 		super(book)
+	func preview(cut: Dictionary, application: Dictionary) -> Dictionary:
+		return _book.preview(cut,application)
+
 	func assess(cut: Dictionary, application: Dictionary) -> Dictionary:
 		return _book.dispatch(cut, application)
 # Current physical work position. No personal route or remote station facts

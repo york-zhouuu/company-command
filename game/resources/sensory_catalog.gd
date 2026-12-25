@@ -64,10 +64,11 @@ func load_content(source: Dictionary) -> String:
 			if not part is Dictionary or not source.materials.has(part.get("material")) or not part.get("features", []) is Array:
 				return "surface_medium"
 			for feature in part.get("features", []):
-				if not feature is Dictionary or not feature.get("kind") in ["shape", "colour", "mark", "text", "opening", "edge", "landmark", "instrument"]:
+				if not feature is Dictionary or not feature.get("kind") in ["shape", "colour", "mark", "text", "opening", "edge", "landmark", "instrument","control"]:
 					return "feature_kind"
 				if not feature.get("value") is String or not positive(feature.get("size")) or not feature.get("requires", []) is Array:
 					return "feature"
+				if feature.kind=="control" and not feature.has_all(["center","normal"]): return "unlocated_control"
 				if feature.has("center") and not feature.center is Vector3:
 					return "feature_center"
 				if not feature.get("exposure", 0) is int or feature.get("exposure", 0) < 0 or not positive(feature.get("contrast", 1)):

@@ -9,7 +9,7 @@ func manifest() -> Dictionary:
 			"cabin_balance":{"to":["H3"],"version":1,"fields":["tracks"],"select":_cabin_balance},
 			"flight_match":{"to":["H5"],"version":2,"fields":["direct","delegations","balance"],"select":_flight_match},
 			"motion":{"to":["B4"],"version":1,"fields":["motion"],"select":_public_motion}},
-		"give":{"emission":[["H5"],emission],"amended_shares":[["H4"],amended_shares],"practice_record":[["C2"],practice_record],"handoff_receipts":[["D1"],handoff_receipts],"defense_paid":[["E3"],defense_paid],"action_proof":[["D1","D2","E3","B2"],action_proof,1,true],"read":[["E1","D1","D2","E3","E4","E5","C2","C5","G3","H4","B1"],reader,1,true],
+		"give":{"operation_proof":[["D1","D2","E3","H2","E5"],operation_proof,1,true],"emission":[["H5"],emission],"amended_shares":[["H4"],amended_shares],"practice_record":[["C2"],practice_record],"handoff_receipts":[["D1"],handoff_receipts],"defense_paid":[["E3"],defense_paid],"action_proof":[["D1","D2","E3","B2"],action_proof,1,true],"read":[["E1","D1","D2","E3","E4","E5","C2","C5","G3","H4","B1"],reader,1,true],
 			"point":[["B1","B2","B3","B4","C2","E3","D1","D4","D5"],point],
 			"location":[["H1"],location],
 			"structure":[["H2"],structure],
@@ -21,7 +21,7 @@ func manifest() -> Dictionary:
 			"impact":[["H3"],impact],
 			"portions":[["H5"],allocation,2,true],
 			"flight":[["H5"],flight],"flight_history":[["H5"],flight_history],
-			"flight_basis":[["G3"],flight_basis],
+			"opening_regions":[["G3"],opening_regions],"structure_motion":[["G3"],structure_motion],"flight_basis":[["G3"],flight_basis],
 			"protection":[["H4","E5"],protection,1,true],
 			"release_at":[["E5"],release_at],
 			"protection_receipt":[["H4"],protection_receipt],
@@ -120,7 +120,17 @@ func checkpoint() -> Dictionary:
 var _direct := {}
 var _balance := {}
 
+var _operations
+
+func operation_proof(cut: Dictionary, query: Dictionary, caller: String) -> bool:
+	if not at_evidence(cut): return false
+	if _operations==null:
+		_operations = preload("operation_proof.gd").new()
+		_operations.collect(_world,cut)
+	return _operations.check(caller,query)
+
 func end_evidence() -> void:
+	_operations = null
 	_split.legacy = false
 	_direct = {}
 	_balance = {}
@@ -219,6 +229,25 @@ func observe(light: Callable, listening: Callable) -> Dictionary:
 
 func impact() -> Dictionary:
 	return _split.vehicle_port()
+
+func opening_regions(cut: Dictionary, ids: Array) -> Dictionary:
+	if not _world.valid_point(cut): return {}
+	var result := {}
+	for id in ids:
+		var row: Dictionary = _world.row_at(id,cut)
+		var gate: Dictionary = _world.passage_view(row.get("passage",{}))
+		if row.get("present",false) and gate.has("region") and not gate.get("vehicle",false) and (gate.get("open",false) or not row.has("parent_source")):
+			result[id] = {"region":gate.region,"source":gate.get("leaf",id),"axis":gate.get("axis",-1),"capacity":gate.get("capacity",2147483647)}
+			if gate.has("local"):
+				result[id].local = gate.local
+				result[id].frame = gate.original_frame if gate.has("original_frame") else _world.row_at(gate.leaf,cut).structure.frame
+	return result
+
+func structure_motion(cut: Dictionary, through: int, paid := false) -> Dictionary:
+	if cut!=_world.cursor() or through<cut.at: return {"error":"obsolete"}
+	if _world.collective==null: return {"paths":{},"at":through}
+	if paid: return {"paths":_world.collective.reached(),"at":cut.at}
+	return _world.collective.moving_members(cut,through)
 
 func flight_basis(cut: Dictionary, through: int) -> Dictionary:
 	if not running(): return {"error":"obsolete"}
@@ -390,7 +419,7 @@ func handoff_receipts(cut: Dictionary) -> Dictionary:
 				if part.owner=="E3" and row.has("arrived") and not group.get("physical",{}).has("stopped"):
 					arrivals.append({"zone":row.arrived,"step":row.index,"team":row.participants.duplicate(),"action":row.work,
 						"at":event.at,"expense":row.expense,"effect":group.ref.duplicate(),"rescue":true})
-				if part.owner=="E3" and row.get("work","").begins_with("rescue/") and row.get("phase")=="perform" and not part.paths.is_empty():
+				if part.owner=="E3" and row.get("outward")=="rescue" and row.get("phase")=="perform" and not part.paths.is_empty():
 					if row.to!=event.at or row.from>=row.to: return {"error":"transport_interval"}
 					var span: Dictionary = transports.get_or_add(row.expense,{"work":row.work,"team":row.participants,
 						"step":row.index,"start":row.from,"through":row.from,"duration":0})
@@ -398,7 +427,7 @@ func handoff_receipts(cut: Dictionary) -> Dictionary:
 						return {"error":"transport_origin"}
 					span.through = row.to
 					span.duration += row.to-row.from
-				if part.owner=="E3" and row.get("work","").begins_with("E3.walk/"):
+				if part.owner=="E3" and row.get("outward")=="motion" and row.has("walk_edge"):
 					if not row.has_all(["from","to","expense","walk_edge","elapsed","edge_done"]) or row.to!=event.at or row.from>=row.to:
 						return {"error":"walk_interval"}
 					var path: Array = part.paths.get(part.subject,[])

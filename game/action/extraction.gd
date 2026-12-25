@@ -1,6 +1,7 @@
 extends "../runtime/work.gd"
 ## One group per publication. Re-read the next tree after every actual release.
 ## Nothing here survives a public boundary. E2 owns the permanent receipt.
+var field
 var _walk
 var _rescue
 var _vehicles
@@ -53,11 +54,14 @@ func _proposal(request: Dictionary, cut: Dictionary, name: String) -> Dictionary
 	var action: Dictionary = batch.action
 	var lead = facts.begin(name,action.roots.front(),"extraction",cut)
 	lead.record.extraction = action
+	var work: Dictionary = field.leaving(batch.ids,cut)
+	if not work.closing.is_empty(): lead.record.released_controls = work.closing
 	if not facts.request_exit(lead): return {}
 	for role in batch.owners:
 		var targets: Array = batch.owners[role]
-		if targets.is_empty(): continue
+		if targets.is_empty() and not (role=="E5" and not work.supplies.is_empty()): continue
 		var args := [lead.key,targets,cut]
+		if role=="E5": args.append(work.supplies)
 		if role=="H3": args.append_array([action.roots.front(),request.effect])
 		if not _contributors[role].callv(args):
 			facts.discard_exit(lead)
@@ -96,6 +100,7 @@ func settled(_job: Dictionary, reply: Dictionary) -> void:
 	_scheduled = {}
 	if reply.status in ["applied","already_applied"]:
 		if batch.action.has("effect"): _withdrawn.call(batch.action.roots,reply.effect)
+		field.departed(batch.ids,reply,batch.group.record.get("released_controls",{}))
 		_gravity.departed(batch.ids)
 		_rescue.departed(batch.ids)
 	elif reply.status not in ["conflict","stale_extraction","obsolete","stale_condition","stale_target"]:
@@ -110,3 +115,4 @@ func close() -> void:
 	_walk = null
 	_vehicles = null
 	_gravity = null
+	field = null

@@ -17,6 +17,7 @@ var _ids := []
 var _last := {}
 var _wear := {}
 var _power := {}
+var _motor_rates := {}
 var _next := -1
 var _work = Workshop.new()
 var _sensors = Sensors.new()
@@ -94,7 +95,7 @@ func install(reader, agenda, reach: Callable, sample: Callable) -> String:
 	var current := snapshot(facts.cursor())
 	var point: Dictionary = facts.cursor()
 	for id in _ids:
-		var last: Dictionary = facts.last_present(id,FIELDS)
+		var last: Dictionary = facts.departing_equipment(id,FIELDS)
 		if last.status!="present": return "E5/missing_deployment"
 		if not balanced(last.facts): return "E5/inconsistent_item"
 		_last[id] = last.get("departure",{}).get("at",point.at)
@@ -136,7 +137,7 @@ func medical() -> Dictionary:
 	return {"supply":_work.supply,"available":_work.available}
 
 func fieldwork() -> Dictionary:
-	return {"watch":defense.open,"order":defense.order,"reserve_step":defense.reserve,"cease":defense.cease,"holding":defense.holding,"step_basis":_work.step_basis,"physical":_work.physical,"method":_work.method,"step":_work.perform,"can":_work.eligible,"reserve":_work.resources,"confirm":_work.acknowledge}
+	return {"apply_input":_work.apply_input,"watch":defense.open,"order":defense.order,"reserve_step":defense.reserve,"cease":defense.cease,"holding":defense.holding,"step_basis":_work.step_basis,"physical":_work.physical,"method":_work.method,"step":_work.perform,"can":_work.eligible,"reserve":_work.resources,"confirm":_work.acknowledge}
 
 func consumer(role: String) -> Dictionary:
 	if role=="C4":
@@ -304,6 +305,7 @@ func _plan(rows: Dictionary, at: int) -> void:
 	var standby: Dictionary = defense.standby(rows,_models,_connections(rows,facts.cursor()),at)
 	_wear = {}
 	_power.clear()
+	_motor_rates.clear()
 	for id in rows:
 		var item: Dictionary = rows[id]
 		var rule: Dictionary = _models[item.model]
@@ -324,6 +326,12 @@ func _plan(rows: Dictionary, at: int) -> void:
 			if Rules.active(item,name,fn) or standby.get(id)==name:
 				power += fn.get("drain",0)
 				use = true
+		for source in state.get("drive_loads",{}):
+			var load: Dictionary = state.drive_loads[source]
+			if load.host!=item.placement.get("host") or load.epoch!=state.epoch or not Rules.active(item,load.function,rule.functions[load.function]): continue
+			use = true
+			power += load.rate
+			_motor_rates.get_or_add(id,{})[source] = load.duplicate()
 		var prior: Dictionary = previous.get(id,{})
 		var forces := {}
 		for pressure in state.pressure.values():
@@ -426,8 +434,13 @@ func collect_due(cut: Dictionary) -> Dictionary:
 		notices.get_or_add(letter.subject,[]).append(letter)
 		if not current.has(letter.subject):
 			return {"error":"equipment_recipient"}
+	var metered := {}
 	for id in current:
 		_elapsed(id,current[id],cut.at)
+		if _motor_rates.has(id) and _last[id]<cut.at:
+			metered[id] = {"from":_last[id],"to":cut.at,"loads":_motor_rates[id].duplicate(true),
+				"rate":_power[id],"before":prior[id].service.get("residue",0),"after":current[id].service.residue,
+				"paid":prior[id].stock-current[id].stock}
 		var entries: Dictionary = current[id].inscriptions
 		for key in entries.keys():
 			if entries[key] is Dictionary and entries[key].until<=cut.at:
@@ -452,12 +465,13 @@ func collect_due(cut: Dictionary) -> Dictionary:
 	for id in current:
 		var after: Dictionary = current[id]
 		after.functions = ready[id]
-		if prior[id]==after and not notices.has(id) and not sampled.has(id) and not limits.ledger.has(id):
+		if not metered.has(id) and prior[id]==after and not notices.has(id) and not sampled.has(id) and not limits.ledger.has(id):
 			_last[id] = cut.at
 			continue
 		var part = facts.begin("E5/"+str(cut.seq+1),id,"condition",cut)
 		var changes: Dictionary = effects.get(id,{})
 		part.record = changes.get("record",{}).duplicate(true)
+		if metered.has(id): part.record.motor_use = metered[id]
 		if limits.ledger.has(id): part.record.protection = limits.ledger[id]
 		for letter in notices.get(id,[]):
 			part.acknowledge(letter.id)
@@ -568,7 +582,7 @@ func restore(state: Dictionary) -> bool:
 	if state.get("version") not in [3,4,5] or state.get("point")!=point.seq or state.get("campaign")!=_continuity.capture():
 		return false
 	for id in _ids:
-		var last: Dictionary = facts.last_present(id,FIELDS)
+		var last: Dictionary = facts.departing_equipment(id,FIELDS)
 		if last.status!="present" or state.last.get(id,-1)!=last.get("departure",{}).get("at",point.at):
 			return false
 	_last = state.last.duplicate()
@@ -614,9 +628,14 @@ func falling_profiles() -> Dictionary:
 			var rule: Dictionary = _models[item.model]
 			result[id] = {"device":true,"gravity":rule.get("gravity",9.81),"tolerance":rule.get("tolerance",0.01)}
 	return result
-func withdrawal(key: String, devices: Array, cut: Dictionary) -> bool:
+func withdrawal(key: String, devices: Array, cut: Dictionary, inputs := []) -> bool:
 	if not settled() or cut!=facts.cursor(): return false
 	var parts := []
+	for charge in inputs:
+		var paid: Dictionary = _work.apply_input(key,charge.actor,charge.id,charge.item,charge.step,"stop",charge.used,cut)
+		if not paid.has("part"): return false
+		paid.part.record.expense = charge.expense
+		parts.append(paid.part)
 	for id in devices:
 		if id not in _ids or _last.get(id)!=cut.at: return false
 		var part = facts.begin(key,id,"leave_equipment",cut)
@@ -630,7 +649,7 @@ func closing_rows(cut: Dictionary) -> Dictionary:
 		_elapsed(id,rows[id],cut.at)
 	for id in _ids:
 		if rows.has(id): continue
-		var last: Dictionary = facts.last_present(id,FIELDS)
+		var last: Dictionary = facts.departing_equipment(id,FIELDS)
 		if last.has("departure"): rows[id] = last.facts
 	return rows
 
@@ -642,3 +661,64 @@ func occupied(id: String,cut: Dictionary):
 	for name in model.get("parts",{}):
 		if model.parts[name].has("region"): regions[name] = model.parts[name].region
 	return {"regions":regions,"required":Catalogue.needs_coverage(model),"epoch":original.service.epoch}
+
+# Only an independently usable piece of equipment can be lent. Read the
+# actual linkage and current function; this never moves or expends it.
+func operation_power(op: String, cut: Dictionary, request: Dictionary) -> Dictionary:
+	if not _ready or facts.cursor()!=cut: return {}
+	if op=="available":
+		var item := operating_basis(request.id,cut)
+		if item.is_empty() or item.stock<=0 or item.model!=request.rule.model or item.placement.get("relation")!="mounted" or item.placement.host!=request.host: return {}
+		if not Rules.active(item,request.rule.function,_models[item.model].functions[request.rule.function]): return {}
+		var through: int = _use_edge(request.id,request.rule.function,cut,{})
+		var prior: Dictionary = item.service.get("drive_loads",{}).get(request.source,{})
+		var active: bool = prior.get("epoch")==item.service.epoch and prior.get("host")==request.host
+		var load: int = _power.get(request.id,0)+(0 if active else request.rule.per_second)
+		var limit: int = cut.at+maxi(1,ceili((item.stock*1000000.0-item.service.get("residue",0))/load))
+		return {"active":true,"until":mini(through,limit) if through>=0 else limit,"epoch":item.service.epoch}
+	if op!="contribute": return {}
+	var contributions := []
+	for id in request.feeds:
+		var item := row(id,cut)
+		if item.is_empty(): continue
+		var original: Dictionary = item.service.get("drive_loads",{})
+		var feeds := original.duplicate(true)
+		for source in request.feeds[id]:
+			var input: Dictionary = request.feeds[id][source]
+			if not input.enabled:
+				feeds.erase(source)
+				continue
+			var actual := operating_basis(id,cut)
+			if actual.is_empty() or actual.placement.get("host")!=input.host or not Rules.active(actual,input.function,_models[actual.model].functions[input.function]): return {"error":"drive_supply_changed"}
+			var demand := {"host":input.host,"epoch":item.service.epoch,"rate":input.rate,"function":input.function}
+			if demand.keys().any(func(k):return feeds.get(source,{}).get(k)!=demand[k]):
+				feeds[source] = demand
+				feeds[source].start = cut.at
+		if feeds==original: continue
+		var part = facts.begin(request.event,id,"mechanism_load",cut)
+		var service: Dictionary = part.read(id,["service","placement","functions"]).service.duplicate(true)
+		if feeds.is_empty(): service.erase("drive_loads")
+		else: service.drive_loads = feeds
+		service.revision += 1
+		part.set_fact(id,"service",service)
+		part.record = {"supply":id,"epoch":service.epoch,"at":cut.at,"prior":original,"loads":feeds,"unit":"charge_per_second"}
+		part.require("H2")
+		contributions.append(part)
+	return {"parts":contributions}
+
+func tool_use(actor: String, id: String, request: Dictionary, cut: Dictionary) -> Dictionary:
+	if not _ready or facts.cursor()!=cut: return {"status":"obsolete"}
+	var item := row(id,cut)
+	if item.is_empty() or item.get("model")!=request.get("model"): return {"status":"absent"}
+	var name: String = request.get("function","")
+	var relation: String = item.placement.get("relation","")
+	if request.get("kind")=="material":
+		if relation!="carried" or item.placement.get("host")!=actor: return {"status":"not_held"}
+		if item.service.scrap or request.quantity>item.stock-energy_due(id,item,cut.at): return {"status":"insufficient_stock"}
+		return {"status":"ok","held":true,"epoch":item.service.epoch,"revision":item.service.revision,"seq":cut.seq}
+	if relation=="mounted" or item.placement.get("worn",false): return {"status":"fixed"}
+	if not item.functions.get(name,false) or item.stock-energy_due(id,item,cut.at)<request.get("cost",0): return {"status":"unavailable"}
+	if relation=="carried" and item.placement.host!=actor and not request.get("reserve",false): return {"status":"handover_required"}
+	if request.get("reach",0)<=0 or not _work._near(actor,id,request.reach,cut): return {"status":"out_of_reach"}
+	return {"status":"ok","until":_use_edge(id,name,cut,{}),"held":relation=="carried","revision":item.service.revision,
+		"epoch":item.service.epoch,"at":cut.at,"seq":cut.seq}

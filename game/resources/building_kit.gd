@@ -83,12 +83,18 @@ func strata(profile: String, box: AABB) -> Array:
 static func slice_key(piece: Dictionary,index: int) -> String:
 	return str(piece.layer)+"/"+str(index)
 
-func geometry(id: String, pieces: Array, sequence: int) -> Dictionary:
+func geometry(id: String, pieces: Array, sequence: int, hinge := {}) -> Dictionary:
 	var parts = {}
 	for piece in pieces:
 		var mat: Dictionary = data.materials[piece.material]
 		var key := slice_key(piece,parts.size())
+		var features: Array = mat.get("features",[]).filter(func(f): return f.kind!="control")
+		for face in hinge.get("controls",{}).values():
+			var region: AABB = piece.box.intersection(face.box)
+			if not region.has_volume(): continue
+			features.append({"kind":"control","value":face.label,"center":region.get_center(),"normal":face.normal,
+				"area":region,"size":face.box.size.length(),"exposure":face.get("exposure",0)})
 		parts[key] = {"box": piece.box, "material": mat.medium, "layer": piece.layer,
-			"features": mat.get("features", []), "uses": mat.get("uses", ["physical","light","sound","vibration"])}
+			"features": features, "uses": mat.get("uses", ["physical","light","sound","vibration"])}
 	return {"id": id, "version": revision + "/" + str(sequence), "physical": not parts.is_empty(),
 		"uses": [] if parts.is_empty() else ["light","sound","vibration"], "solids": parts}

@@ -60,10 +60,15 @@ func method(plan: Dictionary, cut: Dictionary) -> Dictionary:
 		if link.kind=="component": result.emitter_mount = item.placement.host
 	return result
 
+static func _tools(step: Dictionary) -> Array:
+	var names: Array = step.get("tools",[]).duplicate()
+	if step.has("tool") and step.tool not in names: names.append(step.tool)
+	return names
+
 func resources(plan: Dictionary, rule: Dictionary, index: int) -> Array:
 	var list := [["device",plan.item]]
 	var step: Dictionary = rule.steps[index]
-	for name in step.get("tools",[]):
+	for name in _tools(step):
 		if ["device",plan.tools[name]] not in list: list.append(["device",plan.tools[name]])
 	for name in step.get("materials",{}):
 		if ["device",plan.materials[name]] not in list: list.append(["device",plan.materials[name]])
@@ -77,6 +82,8 @@ func resources(plan: Dictionary, rule: Dictionary, index: int) -> Array:
 			list.append(["place",plan[field]])
 	for tool in rule.get("supporting_station",{}).get("tools",[]):
 		if ["device",tool.id] not in list: list.append(["device",tool.id])
+		for resource in tool.mode.resources:
+			list.append({"key":[rule.operator,resource],"source":tool.id,"use":tool.mode.function})
 	for code in step.get("resources",[]):
 		var required := [rule.get("operator",plan.team.front()),code]
 		if required not in list: list.append(required)
@@ -121,10 +128,11 @@ func eligible(action: Dictionary, cut: Dictionary) -> bool:
 				for blocked in limit.get("blocks",[]):
 					if blocked in required:
 						return false
-	for need in step.get("tools",[]):
+	for need in _tools(step):
 		var id: String = plan.get("tools",{}).get(need,"")
 		var tool: Dictionary = gear.row(id,cut)
-		if not tool.get("functions",{}).get(need,false) or not _near(operator,id,rule.reach,cut):
+		var function: String = step.get("function",need) if step.get("tool")==need or step.get("reservable",false) else need
+		if not tool.get("functions",{}).get(function,false) or not _near(operator,id,rule.reach,cut):
 			return false
 		if tool.placement.get("relation")=="carried" and tool.placement.host not in plan.team:
 			return false
@@ -165,6 +173,30 @@ func _draw(key: String,id: String,kind: String,item: Dictionary,purpose: String,
 	gear.write(part,item,updated)
 	part.record = {"purpose":purpose,"lots":lots}
 	return part
+
+# Material already spent in a paid interval is independent of whether
+# the final control succeeds. Possession changes only on successful pickup.
+func apply_input(key: String, actor: String, id: String, item: Dictionary, stage: Dictionary, phase: String, count: int, cut: Dictionary) -> Dictionary:
+	var original: Dictionary = gear.row(id,cut)
+	if original.is_empty() or original.model!=item.name: return {}
+	var held: bool = original.placement.get("relation")=="carried" and original.placement.host==actor
+	if item.kind=="material":
+		if gear.tool_use(actor,id,{"kind":"material","model":item.name,"quantity":item.quantity},cut).status!="ok": return {}
+	elif phase=="start" and item.kind=="tool":
+		var request := {"model":item.name,"function":stage.function,"reach":stage.reach,"cost":item.cost}
+		if gear.tool_use(actor,id,request,cut).status!="ok": return {}
+	elif not held: return {}
+	if count<0 or count>original.stock-gear.energy_due(id,original,cut.at): return {}
+	var next: Dictionary = original.duplicate(true)
+	var part = gear.facts.begin(key,id,"interaction_use",cut)
+	part.read(id,["placement","functions","stock","service"])
+	if not held:
+		next.placement = {"point":Vector3.ZERO,"relation":"carried","host":actor,"worn":false}
+	var lots := Rules.draw(next,count)
+	gear.write(part,original,next)
+	part.require("E3")
+	part.record = {"input":item.kind,"model":item.name,"epoch":original.service.epoch,"actor":actor,"lots":lots,"amount":count,"elapsed_use":phase!="start" and stage.get("pay")=="elapsed" and item.kind=="tool"}
+	return {"part":part}
 
 func available(team: Array,id: String,step: Dictionary,charge: bool,mass: float,cut: Dictionary) -> bool:
 	return _stock(id,team,step.tool,step.get("cost",0) if charge else 0,mass,cut,false).status=="ok"

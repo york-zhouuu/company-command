@@ -117,7 +117,7 @@ func collect() -> void:
 	service.collect()
 
 func action_proof(point: Dictionary, request: Dictionary, caller: String) -> bool:
-	if caller!="B3" or not at_evidence(point) or request.field not in ["action_trace","signal_cue"]: return false
+	if caller!="B3" or not at_evidence(point) or request.field not in ["action_trace","signal_cue","control_samples"]: return false
 	var page: Dictionary = _evidence_own.B2.books.get(request.actor,{}).get("B3",{})
 	for row in page.get("rows",[]):
 		if row.id==request.id: return row.get(request.field)==request.link

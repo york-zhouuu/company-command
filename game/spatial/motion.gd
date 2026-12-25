@@ -95,8 +95,8 @@ func _openings(span, piece: Dictionary, own: Dictionary, owners: Dictionary) -> 
 			var start: Vector3 = gate.start.affine_inverse()*piece.start.origin
 			var finish: Vector3 = gate.finish.affine_inverse()*piece.finish.origin
 			if start==finish and gate.turn==0.0 and piece.turn==0.0: continue
-			openings.append({"id":gate.entity,"actor":owners.get(piece.entity,piece.entity),"from":hit.enter,"to":hit.exit,
-				"extent":_envelope(span,piece,gate,hit),"delta":finish-start})
+			openings.append({"id":gate.entity,"source":gate.get("source",gate.entity),"actor":owners.get(piece.entity,piece.entity),"from":hit.enter,"to":hit.exit,
+				"capacity":gate.get("capacity",2147483647),"extent":_envelope(span,piece,gate,hit),"delta":finish-start})
 
 func scan(span, roots: Array, omit: Dictionary, competing: Dictionary, extra: Array = []) -> void:
 	gaps.append_array(span.missing)

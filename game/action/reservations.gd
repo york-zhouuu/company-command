@@ -18,6 +18,43 @@ func configure_batch(wake: Callable, budgets: Callable, terms: Callable) -> void
 	_methods = terms
 
 var _methods: Callable
+var _contact: Callable
+var _tool: Callable
+var _current: Callable
+var _adoptions := {}
+
+func configure_field(contact: Callable, anatomy: Callable, operation: Callable, tool: Callable, current: Callable) -> void:
+	_contact = contact
+	_media.anatomy = anatomy
+	_media.ticket = eligible_ticket
+	_media.original_ticket = _original_ticket
+	_media.conflict = operation
+	_tool = tool
+	_current = current
+
+func prior_selections(data: Dictionary, legacy: bool) -> void:
+	_media.prior(data,legacy,facts.cursor())
+
+func _first_use(id: String, people: Dictionary, commit := true) -> bool:
+	var cut: Dictionary = facts.cursor()
+	var fresh := {}
+	for actor in people:
+		var rev: int = people[actor]
+		var source: Dictionary = authority.submission.call(id,actor,rev)
+		if source.is_empty(): return false
+		var key := JSON.stringify([id,actor,source.term,rev])
+		if source.has("adopted"):
+			if _adoptions.get(key,{}).get("seq")!=source.adopted.seq: return false
+			continue
+		if source.until<=cut.at or source.packets.is_empty() or not source.packets.all(func(p):return _current.call(p)):
+			return authority.adopt_submission.call(id,actor,rev,cut,false)
+		fresh[key] = {"actor":actor,"packets":source.packets}
+	if not commit: return true
+	for key in fresh:
+		var actor: String = fresh[key].actor
+		if not authority.adopt_submission.call(id,actor,people[actor],cut,true,fresh[key].packets): return false
+		_adoptions[key] = {"at":cut.at,"seq":cut.seq}
+	return true
 
 func withdrawal(key: String, ids: Array, point: Dictionary) -> bool:
 	var parts := []
@@ -45,6 +82,17 @@ func _obsolete(data: Dictionary) -> bool:
 	return _departed(data)
 
 func adjudicate(point: Dictionary, serial: int) -> String:
+	for key in _decided_tools.keys():
+		if _decided_tools[key]<point.at:
+			_decided_tools.erase(key)
+			_declined.erase(key)
+	for slot in facts.reserved_slots():
+		var grant: Dictionary = facts.read(slot,["reservation"],point).get("facts",{}).get("reservation",{})
+		if not grant.has("tool") or grant.until<point.at: continue
+		var access: Dictionary = _tool.call(grant.holder,slot,grant.tool,point)
+		if authority.tool_current.call(grant) and access.status in ["ok","out_of_reach","handover_required"]: continue
+		var key: String = "invalid/"+grant.token
+		if result(key).status!="pending": withdraw(key,slot,grant.token,grant.holder)
 	for actor in _stops.keys():
 		if not _holding(actor,_stops[actor]): _stops.erase(actor)
 	for job in clock.pending_work().values():
@@ -55,21 +103,29 @@ func adjudicate(point: Dictionary, serial: int) -> String:
 		var row: Dictionary = facts.read(input.slot,["kind","capacity","reservation","members","hull"],point)
 		var fields: Dictionary = row.get("facts",{})
 		if row.status=="missing_basis": continue
-		if not _departed(input) and row.status=="present" and Seat.admission(fields,true)=="ok" and fields.get("reservation",{}).get("until",-1)<point.at and fields.get("members",[]).size()<fields.get("capacity",0): continue
+		if input.has("tool"):
+			if _can_reserve_tool(input,point): continue
+		elif not _departed(input) and row.status=="present" and Seat.admission(fields,true)=="ok" and _ticket_allowed(id,input,fields.get("reservation",{}),point) and fields.get("members",[]).size()<fields.get("capacity",0): continue
 		_offers.erase(id)
 		_media.cancel(id,"reservation")
-		_declined[id] = {"status":"unavailable"}
+		_declined[id] = {"status":"unavailable","generation":input.get("previous",0)+1}
 		_media.request_round.call()
 	return _media.settle(point,serial)
 
 func bind_assessment(port) -> void:
 	passage = port
 
+func next_at() -> int:
+	return _media.next_at()
+
+func collect_due(point: Dictionary) -> Dictionary:
+	return _media.collect_due(point)
+
 func movement(released: Callable, notify: Callable) -> Dictionary:
 	_media.movement_released = released
 	_media.bind_movement(notify)
 	var uses := resources("movement")
-	uses.merge({"watch":_media.watch,"transfer":transfer,"reserve":reserve,"withdraw":withdraw,"result":reservation_result,"cancel":cancel_reservation,
+	uses.merge({"tool":tool_request,"watch":_media.watch,"transfer":transfer,"reserve":reserve,"withdraw":withdraw,"result":reservation_result,"cancel":cancel_reservation,
 		"admission":admission,"motion_permission":motion_permission,"movement_scope":movement_scope,
 		"redeem":redeem,"interrupted":interrupted,"release_motion":authority.release_motion,
 		"available":_available,"claims":_joint_claims})
@@ -82,11 +138,11 @@ func _joint_claims() -> Dictionary:
 	var pending := {}
 	for id in _offers:
 		var task: Dictionary = _offers[id]
-		if not task.has("assistance"):
+		if not task.has("assistance") and not task.has("tool") and task.op=="reserve":
 			pending[id] = {"action":task.approach.action,"slot":task.slot,"actor":task.actor,"until":task.until}
 	for job in clock.pending_work().values():
 		var task: Dictionary = job.data
-		if task.get("op") == "reserve" and not task.has("assistance") and task.get("approach",{}).has("action"):
+		if task.get("op") == "reserve" and not task.has("tool") and not task.has("assistance") and task.get("approach",{}).has("action"):
 			var id = task.approach.get("action")
 			pending[job.id] = {"action":id,"slot":task.slot,"actor":task.actor,"until":task.until}
 	return pending
@@ -105,14 +161,16 @@ func media_for(owner: String) -> Dictionary:
 
 
 static func declaration() -> Dictionary:
-	return {"version": 3, "fields": {
+	return {"version": 4, "fields": {
 		"reservation": {"type": TYPE_DICTIONARY, "authorize": _authorized},
 		"capacity": {"type": TYPE_INT, "minimum": 1}}}
 
 static func _authorized(_role: String, row: Dictionary, value: Dictionary, contributors: Array) -> bool:
 	var current: Dictionary = row.get("reservation", {})
-	if not row.has("capacity"):
-		return false
+	if row.get("kind")=="device":
+		if value.is_empty(): return current.has("tool")
+		if not value.has("tool") or value.tool.get("model")!=row.model or row.placement.get("relation")=="mounted": return false
+	elif not row.has("capacity"): return false
 	if value.is_empty() or current.is_empty() or value.holder == current.holder:
 		return true
 	return contributors.has("D1")
@@ -122,7 +180,10 @@ func reserve(id: String, actor: String, slot: String, until: int, order := "", p
 		"until": until, "order": order, "personal": personal, "approach": approach},budget)
 
 func transfer(id: String, slot: String, token: String, recipient: String, approach: Dictionary = {}, previous := 0) -> Dictionary:
-	return submit(id, facts.cursor().at, {"op": "transfer", "slot": slot, "actor": recipient, "token": token, "approach": approach},previous)
+	var scope: Dictionary = authority.agreement.call(id)
+	if scope.get("transfer_token")!=token: return {"status":"obsolete"}
+	return _apply_for(id,{"op":"transfer","slot":slot,"actor":recipient,"token":token,"approach":approach,
+		"until":scope.until,"previous":previous})
 
 func withdraw(id: String, slot: String, token: String, actor: String) -> Dictionary:
 	return submit(id, facts.cursor().at, {"op": "withdraw", "slot": slot, "actor": actor, "token": token})
@@ -187,7 +248,7 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 	var point: Dictionary = facts.cursor() if task.op == "expire" else basis(job)
 	var draft = facts.begin(job.id, task.slot, task.op, point)
 	var row: Dictionary = draft.read(task.slot, ["kind","reservation", "capacity", "members", "passage","hull"])
-	if not row.has("capacity"):
+	if not row.has("capacity") and row.get("kind")!="device":
 		return reject("missing_basis" if draft.error == "missing_basis" else "not_a_resource")
 	var grant: Dictionary = row.get("reservation", {})
 	if task.op != "reserve" and grant.get("token") != task.token:
@@ -199,10 +260,13 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 			return reject("not_due")
 		draft.set_fact(task.slot, "reservation", {})
 		return {"group": draft}
-	var admitted := Seat.admission(row,true)
-	if admitted!="ok": return reject(admitted)
-	if row.get("members", []).size() >= row.capacity:
-		return reject("occupied")
+	if task.has("tool"):
+		if not _can_reserve_tool(task,point): return reject("obsolete_tool")
+	elif row.get("kind")=="device": return reject("not_a_seat")
+	else:
+		var admitted := Seat.admission(row,true)
+		if admitted!="ok": return reject(admitted)
+		if row.get("members", []).size() >= row.capacity: return reject("occupied")
 	var actor: Dictionary = draft.read(task.actor, ["identity"])
 	if not actor.has("identity"):
 		return reject("missing_basis" if draft.error == "missing_basis" else "missing_actor")
@@ -228,7 +292,14 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 		if decision.is_empty() or source.plan.patient!=task.actor or source.plan.slot!=task.slot: return reject("consent_required")
 		grant.until = mini(grant.until,decision.until)
 		grant.assistance = {"id":source.action,"version":source.plan.get("revision",1),"step":source.index,"team":source.plan.team.duplicate()}
-	if row.has("passage") or task.op=="transfer" or not task.approach.is_empty():
+	if task.has("tool"):
+		grant.tool = task.tool.duplicate(true)
+		grant.term = authority.term.call(task.actor)
+		grant.reference = task.reference
+		grant.until = mini(grant.until,task.until)
+		grant.source = task.source
+		grant.revision = task.revision
+	elif row.has("passage") or task.op=="transfer" or not task.approach.is_empty():
 		if task.approach.is_empty() or passage == null:
 			return reject("approach_required")
 		var request: Dictionary = task.approach.duplicate(true)
@@ -263,6 +334,7 @@ func prepare(job: Dictionary, at: int) -> Dictionary:
 
 func settled(job: Dictionary, reply: Dictionary) -> void:
 	if job.data.has("lease"): _media.release(job.id,job.data.lease,"reservation")
+	if job.data.op in ["expire","withdraw"] and reply.status=="applied": _media.freed(job.data.slot)
 	if job.data.op == "wait":
 		var stop: Dictionary = job.data.stop
 		var actor: String = job.data.actor
@@ -371,9 +443,17 @@ func _permission(actor: String, slot: String, token: String, choice: Dictionary,
 	return {"until": grant.until, "token": grant.token}
 
 func capture() -> Dictionary:
-	return {"feedback": feedback.capture(), "stops": _stops.duplicate(true),"offers":_offers.duplicate(true)}
+	return {"disputes":_media.disputes(),"waiting":_media.subscriptions(),"generation":_media.sequence(),"adoptions":_adoptions.duplicate(true),"decided_tools":_decided_tools.duplicate(),"selections":_media.selections(),"feedback": feedback.capture(), "stops": _stops.duplicate(true),"offers":_offers.duplicate(true)}
 
 func restore(saved: Dictionary) -> bool:
+	_adoptions = saved.get("adoptions",{}).duplicate(true)
+	_decided_tools = saved.get("decided_tools",{}).duplicate()
+	var expiry := {}
+	for slot in facts.reserved_slots():
+		var grant: Dictionary = facts.read(slot,["reservation"]).get("facts",{}).get("reservation",{})
+		if grant.is_empty() or grant.until<facts.cursor().at: return false
+		if grant.until<9223372036854775807:
+			expiry["expiry/"+grant.token] = {"slot":slot,"token":grant.token,"due":grant.until+1}
 	if not saved.get("stops") is Dictionary or not feedback.restore(saved.get("feedback", {}), facts):
 		return false
 	for actor in saved.stops:
@@ -385,6 +465,10 @@ func restore(saved: Dictionary) -> bool:
 	for job in clock.pending_work().values():
 		var data: Dictionary = job.data
 		if _departed(data): return false
+		if data.get("op")=="expire":
+			if expiry.get(job.id)!={"slot":data.slot,"token":data.token,"due":job.due} or job.continuous: return false
+			expiry.erase(job.id)
+			continue
 		if data.get("op") != "wait":
 			continue
 		var actor = data.get("actor")
@@ -394,9 +478,13 @@ func restore(saved: Dictionary) -> bool:
 			return false
 		if data.vote.get("term") != data.stop.term or not authority.wait_version.call(actor,data.stop.action,data.vote):
 			return false
+	if not expiry.is_empty(): return false
 	for id in saved.get("offers",{}):
 		var row: Dictionary = saved.offers[id]
-		if _departed(row) or not importing or row.get("op")!="reserve" or row.has("lease") or row.get("until",-1)<facts.cursor().at: return false
+		if row.has("tool"):
+			if _departed(row) or not importing or not _offer_tool(id,row): return false
+			continue
+		if _departed(row) or not importing or row.get("op") not in ["reserve","transfer"] or row.has("lease") or row.get("until",-1)<facts.cursor().at: return false
 		if clock.pending_work().has(id) or _apply_for(id,row).status!="scheduled": return false
 	_stops = saved.stops.duplicate(true)
 	return true
@@ -411,15 +499,31 @@ func close() -> void:
 	passage = null
 
 func resources(use: String) -> Dictionary:
-	var operations := {"listen":_media.listen.bind(use),"request":_media.request.bind(use),"cancel_claim":_media.cancel.bind(use),
-		"recover":_media.recover.bind(use),"release":_media.release.bind(use)}
-	if use=="E3.equipment":
+	var operations := {"apply_for":_media.apply_for.bind(use),"assigned":_media.assigned.bind(use),"listen":_media.listen.bind(use),"request":_media.request.bind(use),"cancel_claim":_media.cancel.bind(use),
+		"recover_window":_media.recover_window.bind(use),"recover":_media.recover.bind(use),"release":_media.release.bind(use)}
+	if use in ["assistance","E3.equipment","E3.vehicle"]: operations.stationary = _media.stationary.bind(use)
+	if use=="E3.interact":
+		operations.erase("request")
+		operations.erase("apply_for")
+		operations.cancel_claim = _media.cancel_attempt.bind(use)
+		operations.operate = operate
+		operations.listen_field = listen_field
+		operations.erase("recover_window")
+		operations.erase("recover")
+		operations.recover_field = _recover_field
+		operations.resistance = resistance
+		operations.unlisten = _media.cancel.bind(use)
+		operations.resolve_exchange = _media.resolve_exchange.bind(use)
+	if use=="E3.walk": operations.approach = approach
+	if use in ["E3.equipment","E3.interact","assistance","E3.vehicle"]: operations.redeem_tool = redeem_tool.bind(use)
+	if use in ["E3.equipment","E3.interact"]:
 		operations.narrow = _media.narrow.bind(use)
 		operations.retained = _media.retained.bind(use)
 	return operations
 
 func assistance() -> Dictionary:
 	var uses := resources("assistance")
+	uses.subscribed = _media.subscribed.bind("assistance")
 	uses.merge({"narrow":_media.narrow.bind("assistance"),"reserve":assist,"cancel":cancel_reservation,"result":reservation_result,"withdraw":withdraw,"admission":admission,"loading":loading,"redeem":redeem,"scope":movement_scope})
 	return uses
 
@@ -440,6 +544,10 @@ func assist(id: String, action: String, plan: Dictionary, index: int, approach: 
 var _offers := {}
 var _declined := {}
 
+func _ticket_allowed(id: String, input: Dictionary, grant: Dictionary, cut: Dictionary) -> bool:
+	if input.op=="reserve": return grant.get("until",-1)<cut.at
+	return grant.get("token")!=null and grant.token==input.token and grant.until>=cut.at and authority.transferable.call(id,input,grant,cut)
+
 func _apply_for(id: String, input: Dictionary, budget := {}) -> Dictionary:
 	if _offers.has(id): return {"status":"scheduled"}
 	var now: int = facts.cursor().at
@@ -448,12 +556,14 @@ func _apply_for(id: String, input: Dictionary, budget := {}) -> Dictionary:
 	var checked := Seat.admission(basis_row.facts,true)
 	if checked!="ok": return {"status":checked}
 	var grant: Dictionary = basis_row.facts.get("reservation",{})
-	if not grant.is_empty() and grant.until>=now: return {"status":"reserved"}
+	if not _ticket_allowed(id,input,grant,facts.cursor()): return {"status":"reserved"}
 	if basis_row.facts.get("members",[]).size()>=basis_row.facts.capacity: return {"status":"occupied"}
-	_offers[id] = input.duplicate(true)
+	_offers[id] = input
 	var source: Dictionary = input.get("assistance",{})
 	var eligible := func():
 		if not _offers.has(id) or input.until<facts.cursor().at: return false
+		var current: Dictionary = facts.read(input.slot,["reservation"]).get("facts",{}).get("reservation",{})
+		if not _ticket_allowed(id,input,current,facts.cursor()): return false
 		if source.is_empty():
 			var decision: Dictionary = authority.agreement.call(input.approach.action)
 			return not decision.is_empty() and decision.intent.actor==input.actor and decision.intent.slot==input.slot
@@ -480,6 +590,16 @@ func _apply_for(id: String, input: Dictionary, budget := {}) -> Dictionary:
 			if not source.get("paid",[]).is_empty():
 				facts_needed = facts_needed.duplicate()
 				facts_needed.erase("cost")
+		if input.approach.get("from")!=facts.cursor().at:
+			input.reconsider = true
+			return false
+		var request: Dictionary = input.approach.duplicate(true)
+		var actor: String = source.plan.team.front() if not source.is_empty() else input.actor
+		request.merge({"id":id,"actor":actor,"resource":input.slot,"generation":0,"version":1,"authorization":id,
+			"until":input.until,"scope":movement_scope(actor,request,input.until)},true)
+		if passage==null or passage.preview(facts.cursor(),request).get("status")!="clear":
+			input.unavailable = true
+			return false
 		var duration: int = input.approach.to-input.approach.from+facts_needed.get("hold",0)
 		var refreshed: Dictionary = authority.seat_budget.call(id,name,plan,index,duration,facts_needed)
 		ref.clear()
@@ -494,11 +614,26 @@ func _apply_for(id: String, input: Dictionary, budget := {}) -> Dictionary:
 func _accept(granted: bool, generation: int, id: String) -> String:
 	if not _offers.has(id): return "returned"
 	var input: Dictionary = _offers[id]
+	if not granted and input.get("reconsider",false):
+		_offers.erase(id)
+		_declined[id] = {"status":"reconsider","generation":input.get("previous",0)+1}
+		_media.request_round.call()
+		return "returned"
+	if not granted and input.has("unavailable"):
+		_declined[id] = {"status":"unavailable","generation":input.get("previous",0)+1}
+		_offers.erase(id)
+		_media.request_round.call()
+		return "returned"
+	if not granted and input.op=="transfer":
+		_offers.erase(id)
+		_declined[id] = {"status":"disputed","generation":input.get("previous",0)+1}
+		_media.request_round.call()
+		return "returned"
 	if not granted and input.until>=facts.cursor().at:
 		return "waiting"
 	_offers.erase(id)
-	if granted and input.approach.get("from")!=facts.cursor().at:
-		_declined[id] = {"status":"reconsider"}
+	if granted and not input.has("tool") and input.approach.get("from")!=facts.cursor().at:
+		_declined[id] = {"status":"reconsider","generation":input.get("previous",0)+1}
 		_media.request_round.call()
 		return "returned"
 	if granted:
@@ -525,9 +660,252 @@ func cancel_reservation(ticket: Dictionary) -> String:
 		return "cancelled"
 	return cancel(ticket)
 
-func end_import() -> void:
+func issued() -> Dictionary:
+	var grants := {}
+	for slot in facts.reserved_slots():
+		grants[slot] = facts.read(slot,["reservation"]).facts.reservation
+	return grants
+
+func end_import(original: Callable) -> String:
+	var issue: String = _media.finish_recovery(original)
 	importing = false
 	_media.retire()
+	return issue
 
 func media_claims(owner: String) -> Dictionary:
 	return _media.capture(owner)
+
+var _decided_tools := {}
+
+func tool_request(id: String, scope: Dictionary) -> void:
+	var plan: Dictionary = scope.intent
+	var rev: int = scope.signatures[plan.actor][1]
+	var transfer_use := scope.has("transfer_token")
+	var key := JSON.stringify(["tool",id,rev])
+	if _offers.has(key) or _decided_tools.has(key) or result(key).status!="absent": return
+	if facts.cursor().at>=scope.start_before: return
+	var request := {"op":"transfer" if transfer_use else "reserve","slot":plan.slot,"actor":plan.actor,
+		"reference":plan.reservation,"tool":scope.tool,"token":scope.get("transfer_token",""),"approach":{},
+		"personal":scope.allocations.is_empty(),"order":plan.get("duty",""),"source":id,"revision":rev,"until":scope.until}
+	if _can_reserve_tool(request,facts.cursor()) and _offer_tool(key,request):
+		_decided_tools[key] = scope.until
+
+func _can_reserve_tool(task: Dictionary, cut: Dictionary) -> bool:
+	var scope: Dictionary = authority.agreement.call(task.source)
+	if scope.get("tool")!=task.tool or scope.signatures.get(task.actor,[]).back()!=task.revision: return false
+	if scope.intent.slot!=task.slot or cut.at>=scope.start_before or task.until<cut.at or scope.until<task.until: return false
+	var current: Dictionary = facts.read(task.slot,["reservation"],cut).get("facts",{}).get("reservation",{})
+	if task.op=="transfer":
+		if not _ticket_allowed(task.source,task,current,cut) or current.get("token")!=task.token or scope.get("transfer_token")!=task.token or current.until<cut.at or not current.personal or not current.order.is_empty(): return false
+	elif current.get("until",-1)>=cut.at: return false
+	var reservation: Dictionary = task.tool.duplicate()
+	reservation.reserve = true
+	var item: Dictionary = _tool.call(task.actor,task.slot,reservation,cut)
+	if item.status!="ok" or item.until>=0 and item.until<=cut.at: return false
+	if item.until>=0: task.until = mini(task.until,item.until)
+	return _access(task.actor,task.slot,task.tool,cut)
+
+func _access(actor: String, id: String, tool: Dictionary, cut: Dictionary) -> bool:
+	var target: Dictionary = facts.position(id,cut)
+	if target.status!="ok": return false
+	var reach := {"surface":id,"point":target.pose.point,"distance":tool.reach}
+	var query := {"actor":actor,"roots":[actor],"paths":{},"from":cut.at,"to":cut.at,"pickup":true,"reach":reach}
+	return _media.conflict.call(cut,query).get("reachable",false)
+
+func _original_ticket(lease: Dictionary, rule: Dictionary) -> bool:
+	var issued := {}
+	var picked := {}
+	var origin := {"run":facts.cursor().run,"seq":lease.at[0],"at":lease.at[1]}
+	for tag in lease.declared:
+		var key: Array = JSON.parse_string(tag)
+		if key[0]!="device": continue
+		var item: Dictionary = facts.read(key[1],["reservation","placement"],origin).get("facts",{})
+		var grant: Dictionary = item.get("reservation",{})
+		if not grant.has("tool") or grant.until<origin.at: continue
+		if rule.get("release")==key[1] and item.placement.get("relation")=="carried" and item.placement.host==rule.operator: continue
+		if grant.holder!=rule.operator: return false
+		if rule.get("pickup")==key[1]: picked[key[1]] = grant.tool
+		elif grant.tool.work!=rule.work or grant.tool.step!=rule.step: return false
+		issued[key[1]] = grant.token
+	return issued==lease.tickets and picked==lease.get("pickups",{})
+
+func eligible_ticket(row: Dictionary) -> bool:
+	if row.owner=="reservation": return true
+	var rule: Dictionary = row.get("rule",{})
+	for encoded in row.units:
+		var key: Array = JSON.parse_string(encoded)
+		if key[0]!="device": continue
+		var grant: Dictionary = facts.read(key[1],["reservation"],facts.cursor()).get("facts",{}).get("reservation",{})
+		if not grant.has("tool") or grant.until<facts.cursor().at: continue
+		if row.owner=="E3.equipment" and rule.get("release")==key[1]:
+			var placement: Dictionary = facts.read(key[1],["placement"],facts.cursor()).get("facts",{}).get("placement",{})
+			if placement.get("relation")=="carried" and placement.get("host")==rule.operator: continue
+		if grant.holder!=rule.get("operator") or grant.term!=authority.term.call(grant.holder): return false
+		if row.owner=="E3.equipment" and rule.get("pickup")==key[1]:
+			if not authority.tool_current.call(grant): return false
+			row.get_or_add("pickups",{})[key[1]] = grant.tool
+		elif grant.tool.work!=rule.get("work") or grant.tool.step!=rule.get("step"): return false
+		row.get_or_add("tickets",{})[key[1]] = grant.token
+	return true
+
+func _offer_tool(id: String, task: Dictionary) -> bool:
+	_offers[id] = task
+	var keys := [["reservation",task.slot],["device",task.slot]]
+	var eligible := func():return _offers.has(id) and _can_reserve_tool(task,facts.cursor())
+	if importing: return _media.restore_dispute(id,keys,eligible,_accept.bind(id),"reservation",{})
+	return _media.request(id,keys,eligible,_accept.bind(id),{},"reservation")=="pending"
+
+func redeem_tool(key: String, actor: String, tool: String, work: String, step: int, point: Dictionary, generation: int, claim: String, owner: String) -> Dictionary:
+	var draft = facts.begin(key,tool,"use_reserved_tool",point)
+	var grant: Dictionary = draft.read(tool,["reservation"]).get("reservation",{})
+	if draft.error!="": return {"status":draft.error}
+	var lease: Dictionary = _media.lease_ticket(claim,generation,owner,tool)
+	if lease.is_empty(): return {"status":"obsolete"}
+	if grant.is_empty() or grant.until<point.at: return {"status":"free"} if lease.token=="" else {"status":"obsolete"}
+	if grant.token!=lease.token or lease.work!=work or lease.step!=step: return {"status":"obsolete"}
+	if lease.get("pickup")==grant.tool:
+		work = grant.tool.work
+		step = grant.tool.step
+	if grant.holder!=actor or grant.term!=authority.term.call(actor) or grant.get("tool",{}).get("work")!=work or grant.tool.step!=step: return {"status":"reserved"}
+	draft.valid_until = grant.until
+	draft.record = {"token":grant.token,"work":work,"step":step}
+	draft.require("E3")
+	draft.require("E5")
+	draft.set_fact(tool,"reservation",{})
+	return {"status":"ok","part":draft}
+
+# Physical identity, permitted reach, hands and share counts come from
+# the owners. The executor supplies only the attempt and its actual contacts.
+func _requirements(request: Dictionary, point: Dictionary) -> Dictionary:
+	var plan: Dictionary = request.plan
+	var index: int = request.index
+	var terms := preload("interaction_choice.gd").terms(_methods,"interaction",plan,index)
+	if terms.is_empty(): return {}
+	var phase: Dictionary = terms.steps[index]
+	var people := {}
+	var physical := {}
+	var revisions := {}
+	var stations := {}
+	var tools := {}
+	for actor in plan.team:
+		var local: Dictionary = request.contacts.get(actor,{})
+		if local.get("actor")!=actor or local.get("face")!=phase.face or local.get("use")!="operate": return {}
+		var revision: int = request.limits[actor].revision
+		var signed: Dictionary = authority.field_terms.call(request.id,actor,revision)
+		if signed.get("status")!="ok" or local.get("sides")!=signed.sides or local.get("model")!=plan.model or local.get("version")!=plan.version: return {}
+		revisions[actor] = revision
+		var actual: Dictionary = _contact.call(local,point)
+		if actual.get("status")!="ok": return {}
+		if physical.is_empty():
+			physical = actual
+		elif physical.group!=actual.group: return {}
+		stations[actor] = actual
+		var required: Array = terms.resources+phase.resources
+		var limits: Dictionary = signed
+		people[actor] = {"required":required,"parts":limits.parts,"switch":limits.get("switch",false)}
+		var use: Dictionary = authority.allocation.call(request.id,plan,index,actual,point)
+		if use.is_empty() or use.until<request.window.to: return {}
+		if use.signatures[actor][1]!=revision: return {}
+	var operator: String = plan.get("operators",{}).get(index,plan.get("operator",plan.team.front()))
+	var tickets := []
+	for item in phase.inputs:
+		var target: String = plan[item.kind+"s"][item.name]
+		if item.kind=="material":
+			var material: Dictionary = _tool.call(operator,target,{"kind":"material","model":item.name,"quantity":item.quantity},point)
+			if material.status!="ok": return {}
+			continue
+		var ask := {"model":item.name,"reach":phase.reach,"function":phase.function,"cost":preload("interaction_choice.gd").remaining(phase,item,request.completed)}
+		var availability: Dictionary = _tool.call(operator,target,ask,point)
+		if availability.get("status")!="ok" or not _access(operator,target,ask,point): return {}
+		if availability.until>=0 and availability.until<request.window.to: return {}
+		var grant: Dictionary = facts.read(target,["reservation"],point).get("facts",{}).get("reservation",{})
+		if grant.get("until",-1)>=point.at:
+			if grant.holder!=operator or grant.tool.work!=request.id or grant.tool.step!=index or grant.tool.revision!=request.limits[operator].revision: return {}
+			tickets.append(target)
+		tools[target] = availability
+	var uses := _field_keys(plan,terms,phase,stations,tickets)
+	if request.completed<0 or request.completed+request.window.to-point.at!=phase.duration: return {}
+	var needs := preload("interaction_choice.gd").demand(plan,phase,index,request.completed)
+	return {"keys":uses,"people":people,"stations":stations,"tools":tools,"revisions":revisions,"operator":operator,"needs":needs}
+
+func approach(id: String, actor: String, revision: int, window: Dictionary, keys: Array, eligible: Callable, receive: Callable, charge: Dictionary) -> String:
+	var selected := {actor:revision}
+	var check := func():return eligible.call() and _first_use(id,selected,false)
+	return _media.apply_for(id,keys,check,receive,charge,{"window":window,"adopt":_first_use.bind(id,selected)},"E3.walk")
+
+func resistance(work: String, person: String, ticket: Dictionary, receipt: Dictionary, revision: int, step: int, attempt: int) -> void:
+	if receipt.get("physical",{}).get("stopped") not in ["blocked","stopped","unpowered"]: return
+	var proof := {"root":receipt.root,"effect":receipt.effect,"seq":receipt.seq,"to":receipt.at,
+		"trace":{"action":work,"version":revision,"step":step,"attempt":attempt,"outcome":"blocked"}}
+	if not facts.confirmed(person,proof): return
+	var event := {"id":ticket.id,"generation":ticket.generation,"trace":{person:proof.trace}}
+	feedback.record(person,event,"blocked",receipt.at,receipt,proof)
+
+static func _field_keys(plan: Dictionary,terms: Dictionary,phase: Dictionary,stations: Dictionary,tickets: Array) -> Array:
+	var keys := [["drive",stations[plan.team.front()].group]]
+	var shares := []
+	for actor in plan.team:
+		var actual: Dictionary = stations[actor]
+		keys.append({"key":["station",actual.station],"capacity":actual.capacity,"source":actor})
+		for name in terms.resources+phase.resources: shares.append([actor,name])
+	for item in phase.inputs:
+		var target: String = plan[item.kind+"s"][item.name]
+		keys.append(["device",target])
+		if target in tickets: keys.append(["reservation",target])
+	keys.append_array(preload("../resources/action_methods.gd").demands(shares,terms,phase))
+	return keys
+
+func listen_field(job: Dictionary, step: Dictionary, resume: Callable) -> bool:
+	var evidence: Dictionary = job.blocked
+	var terms := preload("interaction_choice.gd").terms(_methods,"interaction",job.plan,job.index)
+	if terms.is_empty() or not evidence.stations.has_all(job.plan.team): return false
+	var roots: Array = job.plan.team.duplicate()
+	var due: int = evidence.basis[1]+step.duration-job.elapsed
+	var instant := {"run":facts.cursor().run,"at":evidence.basis[1],"seq":evidence.basis[0]}
+	var reserved := []
+	for item in step.inputs:
+		if item.kind!="tool": continue
+		var tool: String = job.plan.tools[item.name]
+		roots.append(tool)
+		var grant: Dictionary = facts.read(tool,["reservation"],instant).get("facts",{}).get("reservation",{})
+		if grant.get("until",-1)>=instant.at: reserved.append(tool)
+	var keys := _field_keys(job.plan,terms,step,evidence.stations,reserved)
+	var span := {"actor":step.operator,"from":instant.at,"to":due,"paths":{},"roots":roots}
+	return _media.listen_field(job.id,keys,span,resume)
+
+func _recover_field(id: String, row: Dictionary) -> bool:
+	var terms := preload("interaction_choice.gd").terms(_methods,"interaction",row.plan,row.index)
+	if terms.is_empty() or not row.stations.has_all(row.plan.team): return false
+	var roots: Array = row.plan.team.duplicate()
+	var tickets := []
+	var saved: Dictionary = _media.restored.get(JSON.stringify(["E3.interact",id]),{})
+	if saved.is_empty(): return false
+	var origin := {"seq":saved.at[0],"at":saved.at[1],"run":facts.cursor().run}
+	for item in row.step.inputs:
+		if item.kind!="tool": continue
+		var target: String = row.plan.tools[item.name]
+		roots.append(target)
+		var ticket: Dictionary = facts.read(target,["reservation"],origin).get("facts",{}).get("reservation",{})
+		if ticket.get("until",-1)<row.at: continue
+		if ticket.holder!=row.step.operator or ticket.token!=saved.tickets.get(target) or ticket.tool.work!=id or ticket.tool.step!=row.index: return false
+		tickets.append(target)
+	var window := {"actor":row.step.operator,"from":row.at,"to":row.due,"paths":{},"roots":roots}
+	return tickets.size()==saved.tickets.size() and _media.recover_field(id,row,_field_keys(row.plan,terms,row.step,row.stations,tickets),window)
+
+func operate(request: Dictionary, eligible: Callable, receive: Callable, cost: Dictionary) -> String:
+	var point: Dictionary = facts.cursor()
+	var required := _requirements(request,point)
+	if required.is_empty() or request.window.from!=point.at or request.window.to<point.at: return "unavailable"
+	if request.window.actor!=required.operator or not request.window.roots.all(func(k):return k in request.plan.team or k in required.tools) or not request.plan.team.all(func(k):return k in request.window.roots): return "unavailable"
+	if not required.tools.keys().all(func(k):return k in request.window.roots) or not request.window.get("paths",{}).keys().all(func(k):return k in request.window.roots): return "unavailable"
+	if not authority.field_cost.call(request.id,request.index,request.plan,cost,required.needs,required.stations): return "unavailable"
+	if not _media.current_generation(request.id,"E3.interact",request.previous): return "obsolete"
+	var valid := func():
+		if not eligible.call() or point!=facts.cursor(): return false
+		return _requirements(request,point)==required and _first_use(request.id,required.revisions,false)
+	var rule := {"people":required.people,"window":request.window,"work":request.id,"step":request.index,"operator":required.operator,
+		"adopt":_first_use.bind(request.id,required.revisions)}
+	var ack := func(ok: bool, generation: int):
+		var result: String = receive.call(ok,generation)
+		return "returned" if result=="waiting" else result
+	return _media.apply_for(request.id,required["keys"],valid,ack,cost,rule,"E3.interact")

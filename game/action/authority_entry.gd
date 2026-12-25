@@ -2,16 +2,16 @@ extends "../runtime/participant.gd"
 const S = preload("../world/schema.gd")
 
 func manifest() -> Dictionary:
-	return {"id":"D1","version":2,"upgrade":{"prior":1,"world_prior":2,"call":upgrade_qualification_consumer},
+	return {"id":"D1","version":3,"upgrade":{"prior":2,"call":upgrade_action,"earlier":{"prior":1,"world_prior":2,"call":upgrade_qualification_consumer}},
 		"empty_from":{"D1.command":"B4","D1.feedback":"B3"},"opening_guard":true,"after":["C2"],
-		"needs":["B3.material_groups","B3.accept_handling","C2.personnelChange","C2.eligibility","C2.file_origin","G6.organization","G6.succession","B1.appointment_path","B1.send","B3.vacancy","B3.order_evidence","B1.formal","B1.letter","C2.membership","D5.constraints","D3.criteria","B1.transmission","E2.handoff_receipts","E2.action_proof","E3.action_proof","E3.paid_work","B1.action_proof","B3.action_proof",{"name":"D5.action_proof","version":2},"E2.read","E2.point",{"name":"C2.term","version":2},{"name":"C2.cooperation","version":2},"C2.skills_at","C2.skill_origin",{"name":"D5.action_scope","version":2},"B3.action_cue","B3.route_basis","E4.chosen_route",{"name":"G6.method_terms","version":2},{"name":"C2.roster","version":2},{"name":"C2.directory","version":2},"B2.conscious","B2.conscious_at","B2.profile","G6.visibility","E3.action_stage",{"name":"E3.changed","version":2},"D2.wait"],
+		"needs":["E2.operation_proof","B3.material_groups","B3.accept_handling","C2.personnelChange","C2.eligibility","C2.file_origin","G6.organization","G6.succession","B1.appointment_path","B1.send","B3.vacancy","B3.order_evidence","B1.formal","B1.letter","C2.membership","D5.constraints","D3.criteria","B1.transmission","E2.handoff_receipts","E2.action_proof","E3.action_proof","E3.paid_work","B1.action_proof","B3.action_proof",{"name":"D5.action_proof","version":2},"E2.read","E2.point",{"name":"C2.term","version":2},{"name":"C2.cooperation","version":2},"C2.skills_at","C2.skill_origin",{"name":"D5.action_scope","version":2},"B3.action_cue","B3.interaction_basis","B3.route_basis","E4.chosen_route",{"name":"G6.method_terms","version":2},{"name":"C2.roster","version":2},{"name":"C2.directory","version":2},"B2.conscious","B2.conscious_at","B2.profile","G6.visibility","E3.action_stage",{"name":"E3.changed","version":2},"D2.wait"],
 		"schema":schema,
 		"give":{"letter_scope":[["B1"],letter_scope],"performed":[["E3"],performed],"emergency_letter":[["B3"],emergency_letter],"personnel":[["C2"],personnel],"record":[["C1","C3","A2"],record,1,true],"can_emit":[["B1"],can_emit],"authorize_terms":[["C2"],authorize_terms],"term_proof":[["C2"],term_proof],"file_scope":[["C2"],file_scope],
-			"appointment":[["C1","C3","A2","B4"],appointment,1,true],"action_proof":[["E3","B1","E5"],action_proof,1,true],"backup":[["E5"],backup],"action_message":[["B1"],message_permit],"action_cost":[["E3","D2"],cost,1,true],"decision":[["E4","D5","E3"],decision],
+			"appointment":[["C1","C3","A2","B4"],appointment,1,true],"action_proof":[["E3","B1","E5","D2"],action_proof,1,true],"backup":[["E5"],backup],"action_message":[["B1"],message_permit],"action_cost":[["E3","D2"],cost,1,true],"decision":[["E4","D5","E3"],decision],
 			"choices":[["B4"],choices],
 			"command":[["D5"],command,2],"standing":[["C1","C3"],standing,1,true],
 			"reserve":[["D2"],reserve,2],
-			"vehicle_material":[["H3"],vehicle_material],"work":[["E3"],work,2],
+			"interaction_material":[["E3"],interaction_material],"vehicle_material":[["H3"],vehicle_material],"work":[["E3"],work,2],
 			"personal":[["B3","E3"],personal,1,true],
 			"agreement":[["E3"],agreement,2],
 			"consent":[["C1","C3"],consent,2,true],
@@ -33,7 +33,9 @@ func mount(_content: Dictionary) -> String:
 	policy.transmission = ports["B1.transmission"]
 	policy.obtain = _obtain
 	parts.D1 = preload("consent.gd").new(take("E2.read",[{}]),running,decision,ports["C2.term"])
+	parts.D1.personal_basis = ports["B3.interaction_basis"]
 	parts.D1.route_for = _authorized_walk
+	parts.D1.path_for = _route_at
 	parts.D1.exit_for = _authorized_exit
 	parts.D1.stage_for = ports["E3.action_stage"]
 	parts.D1.attach(ports["C2.cooperation"],ports["D5.action_scope"],ports["B3.action_cue"],take("G6.method_terms"),ports["E3.changed"],queue.bind("D1",parts.D1),ports["C2.skills_at"])
@@ -114,6 +116,13 @@ func decision(proof: Dictionary,caller: String) -> Dictionary:
 	var limit := mini(term.get("until",9223372036854775807),permit.until)
 	if not preload("../core/deadlines.gd").before(take("E2.point").at,limit): return {}
 	return {"actor":actor,"term":term.term,"until":limit,"run":run,"evidence":permit.get("evidence",{}).duplicate(true),"known":permit.get("known",[]).duplicate()}
+
+func interaction_material(proof: Dictionary, method: String) -> Dictionary:
+	var current := decision(proof,"C4")
+	if current.is_empty(): return {}
+	var ref: Dictionary = proof.get("ref",{})
+	if ref.get("role") not in ["C1","C3"] or method not in ref.get("methods",[]): return {}
+	return preload("interaction_choice.gd").signed_source(ref,current,ref.role,"target",take("E2.point").at,ports["B3.interaction_basis"])
 
 func vehicle_material(proof: Dictionary) -> Dictionary:
 	var current := decision(proof,"C4")
@@ -242,6 +251,15 @@ func schema() -> Dictionary:
 	return S.grant({"version":3,"fields":{"duties":{"type":TYPE_ARRAY,"writers":[],"retired":true}}},
 		{"read":["identity","reservation","body_limits"],"propose":true,"receive":true})
 
+func upgrade_action(own: Dictionary, receipt: Dictionary, signed: bool) -> Dictionary:
+	var state: Dictionary = own.get("D1",{})
+	for row in state.get("history",{}).values():
+		if row.has("interaction") or row.get("action","").begins_with("E3.interact/"): return {}
+	for group in state.get("joint",{}).get("records",{}).values():
+		for choice in group.values():
+			if choice.has("interaction") or choice.has("activation"): return {}
+	return retained_fragments(own,receipt,signed)
+
 func upgrade_qualification_consumer(fragments: Dictionary, proof_data: Dictionary, _authenticated: bool) -> Dictionary:
 	var data = fragments.get("D1")
 	if not data is Dictionary or not data.get("joint") is Dictionary or not data.get("history") is Dictionary:
@@ -295,6 +313,9 @@ func reconcile(_records: Dictionary, point: Dictionary) -> String:
 		elif not signed.get("legacy_appointment",false):
 			return "missing_signature_term"
 		if not take("C2.cooperation",["original",signed.actor,signed.term,appointment]): return "signature_term"
+		if signed.has("interaction"):
+			if not _field_origin(signed,point): return "field_basis"
+		elif signed.has("adoption") or signed.get("qualification_choice",{}).get("family")=="interaction": return "missing_field_basis"
 		if signed.action.begins_with("E3.walk/") or signed.has("walk"):
 			if not signed.action.begins_with("E3.walk/") or not signed.has("walk"): return "missing_walk"
 			if not _authorized_walk(signed.walk,signed.actor,signed.term,signed.walk.role,signed.at,point): return "invalid_walk_origin"
@@ -302,7 +323,7 @@ func reconcile(_records: Dictionary, point: Dictionary) -> String:
 			var origin: Dictionary = signed.get("vehicle_exit",signed.get("rescue_exit"))
 			if not _authorized_exit(origin.basis,origin.zone,signed.actor,signed.term,origin.role,signed.at,point):
 				return "invalid_vehicle_exit_origin"
-		if signed.has("promise") and not take("D5.action_proof",[point,{"promise":signed.promise,"at":signed.at,"actor":signed.actor,"term":signed.term,"action":signed.action}]): return "missing_promise"
+		if signed.has("promise") and not take("D5.action_proof",[point,{"promise":signed.promise,"at":signed.at,"actor":signed.actor,"term":signed.term,"action":signed.qualification_choice.plan.work if signed.has("tool_origin") else signed.action}]): return "missing_promise"
 		if signed.duty!="":
 			var duty := {"duty":signed.duty,"version":signed.duty_version,"at":signed.at,"actor":signed.actor,"term":signed.term,"posts":signed.posts}
 			if signed.has("duty_reference"): duty.reference = signed.duty_reference
@@ -356,6 +377,9 @@ func reconcile(_records: Dictionary, point: Dictionary) -> String:
 			var key := JSON.stringify([JSON.stringify(["action",id,row.actor]),row.term,row.revision])
 			if not state.history.has(key) or not take("B3.action_proof",[point,{"actor":row.actor,"term":row.term,"start":row.start}]): return "individual_basis"
 			var signature: Dictionary = state.history[key]
+			if row.get("activation")!=signature.get("activation"): return "changed_activation"
+			if row.get("interaction")!=signature.get("interaction") or row.has("interaction") and row.interaction.get("start")!=row.start: return "changed_selection"
+			if row.has("interaction") and (row.get("root_plan",row.plan)!=signature.qualification_choice.plan or row.at!=signature.at): return "changed_root"
 			var vehicle_exit: Dictionary = signature.get("vehicle_exit",signature.get("rescue_exit",{}))
 			if row.kind in ["vehicle","rescue"] and row.plan.has("exit_zone"):
 				if not signature.has("vehicle_exit" if row.kind=="vehicle" else "rescue_exit"): return "exit_role"
@@ -379,7 +403,7 @@ func reconcile(_records: Dictionary, point: Dictionary) -> String:
 		var ref: Dictionary = state.pending[key]
 		if key!=ref.get("attempt") or state.attempts.has(key) or not _expense_origin(state,ref,point): return "expense_origin"
 		var query := {"attempt":key,"id":ref.action,"index":ref.step}
-		if ref.action.begins_with("rescue/"):
+		if ref.get("qualification_use",{}).get("method",{}).get("family")=="rescue" or (not ref.has("qualification_use") and ref.action.begins_with("rescue/")):
 			var span: Dictionary = transfers.transports.get(key,{})
 			if not span.is_empty() and (span.work!=ref.action or span.step!=ref.step or span.start<ref.began or span.through>ref.until):
 				return "transport_payment"
@@ -389,6 +413,7 @@ func reconcile(_records: Dictionary, point: Dictionary) -> String:
 			query.transport = {"start":ref.began,"until":ref.until,"durations":durations,"span":span}
 		if not take("E3.action_proof",[point,query]): return "orphan_expense"
 	var totals := {}
+	var closed := []
 	for key in state.attempts:
 		var result = state.attempts[key]
 		if key.begins_with("send/"):
@@ -400,7 +425,20 @@ func reconcile(_records: Dictionary, point: Dictionary) -> String:
 				if not result.effect.is_empty() or result.actual.values().any(func(value): return value.get("us",0)!=0): return "walk_unpaid"
 			var paid := 0
 			for actor in result.actual: paid += result.actual[actor].get("charge",0)
-			if paid>0 or not result.effect.is_empty():
+			if key.begins_with("interaction/"):
+				if result.effect.is_empty():
+					if not result.actual.is_empty(): return "unconfirmed_control"
+				else:
+					var event: Dictionary = result.participation
+					var query := {"expense":key,"id":ref.action,"effect":result.effect,"step":ref.step,"start":ref.began,
+						"end":result.at,"result":event.result,"operator":event.operator,"actual":result.actual,"revisions":ref.signature_revisions,"physical":ref.physical,
+						"signers":ref.signers,"plan":ref.qualification_use.plan}
+					for actor in result.actual:
+						for unit in result.actual[actor]:
+							if result.actual[actor][unit]!=0 and not ref.items.has(JSON.stringify([ref.action,actor,ref.signers.get(actor),unit])): return "unquoted_input"
+					closed.append(key)
+					if not take("E2.operation_proof",[point,query]): return "control_payment"
+			elif paid>0 or not result.effect.is_empty():
 				var original := {"effect":result.effect,"attempt":key,"charge":paid}
 				var use_data: Dictionary = ref.get("qualification_use",{})
 				if use_data.has("exchange_from"):
@@ -417,6 +455,7 @@ func reconcile(_records: Dictionary, point: Dictionary) -> String:
 				if amount<0 or amount>item.amount: return "expense_quantity"
 				totals[item.key] = totals.get(item.key,0)+amount
 		elif not result is int or result>point.at: return "trigger_cut"
+	if not take("E2.operation_proof",[point,{"closed":closed}]): return "unpaid_control"
 	return "" if totals==state.spent else "payment_total"
 
 func cost(caller: String):
@@ -439,8 +478,51 @@ func action_proof(point: Dictionary, request: Dictionary, caller: String) -> boo
 	if not at_evidence(point): return false
 	var state: Dictionary = _evidence_own.D1
 	match caller:
+		"D2":
+			if request.has("adoptions"):
+				var authorized := {}
+				for signed in state.history.values():
+					if not signed.has("adoption"): continue
+					var key := JSON.stringify([signed.action,signed.actor,signed.term,signed.revision])
+					authorized[key] = {"at":signed.adoption.at,"seq":signed.adoption.seq}
+				return authorized==request.adoptions
+			if request.has("allocated"):
+				var ref: Dictionary = state.pending.get(request.expense,{})
+				if ref.get("action")!=request.id or ref.step!=request.step or ref.get("physical")!=request.allocated or ref.began!=request.from: return false
+				var quoted := {}
+				for item in ref.items.values(): quoted.get_or_add(item.actor,{})[item.unit] = item.amount
+				return request.needs==quoted
+			var order: Dictionary = request.order
+			var row: Dictionary
+			var plan: Dictionary
+			if order.has("issued"):
+				var key := JSON.stringify([JSON.stringify(["action",order.source,order.actor]),order.term,order.revision])
+				row = state.history.get(key,{})
+				if row.get("qualification_choice",{}).get("family")!="tool" or row.at>order.issued: return false
+				plan = row.qualification_choice.plan
+			else:
+				row = state.joint.records.get(order.source,{}).get(order.actor,{})
+				if row.get("kind")!="tool" or row.revision!=order.revision: return false
+				plan = row.plan
+			if plan.slot!=order.slot: return false
+			return order.until<=row.until and order.reference==plan.reservation and order.tool.work==plan.work and order.tool.revision==plan.root_revision and order.tool.step==plan.index and order.tool.model==plan.model and order.tool.function==plan.function
 		"B1": return state.attempts.get("send/"+request.key)==request.attempt
 		"E3":
+			if request.has("field"): return _field_work(state,request)
+			if request.has("signal_wait"):
+				var item: Dictionary = request.signal_wait
+				var row: Dictionary = state.joint.records.get(item.id,{}).get(item.actor,{})
+				if row.get("term")!=item.term or row.plan!=item.plan or row.kind!=item.kind: return false
+				if request.has("began"):
+					var held: Dictionary = state.pending.get(item.key,{})
+					if held.get("action")!=item.id or held.step!=item.payload.step or held.began!=request.began or held.get("purpose")!="signal": return false
+					if held.signers!={item.actor:item.term} or held.items.size()!=1: return false
+					var use: Dictionary = held.items.values().front()
+					if use.actor!=item.actor or use.unit!="us" or use.amount!=request.duration or use.revision!=row.revision: return false
+				for index in row.permission.after.size():
+					if JSON.stringify([item.id,item.actor,item.term,row.revision,index])!=item.key: continue
+					return row.permission.after[index]==item.payload and row.get("triggers",{}).get(index)==item.basis
+				return false
 			if request.has("preparation"):
 				return _preparation_charge(state,request)
 			if request.has("spent"):
@@ -459,7 +541,10 @@ func action_proof(point: Dictionary, request: Dictionary, caller: String) -> boo
 			if request.has("route"):
 				var ref: Dictionary = request.route
 				var row: Dictionary = state.joint.records.get(request.id,{}).get(ref.get("actor"),{})
-				if row.get("kind")!="walk" or row.term!=request.term or row.role!=ref.get("role") or row.plan!=request.plan: return false
+				if row.get("term")!=request.term or row.role!=ref.get("role"): return false
+				if request.get("approach",false):
+					if row.kind!="interaction" or not preload("consent.gd")._signed_segment(row,{"family":"walk"},request.plan): return false
+				elif row.kind!="walk" or row.plan!=request.plan: return false
 				if row.get("ended",false) or request.actor!=row.actor or request.revision!=row.revision or row.until<point.at: return false
 				var selected := _route_at(ref,row.at,point)
 				if selected.is_empty() or selected!=request.path: return false
@@ -476,6 +561,7 @@ func action_proof(point: Dictionary, request: Dictionary, caller: String) -> boo
 				if paid_time.has(item.actor) or item.actor not in plan.team or item.amount!=request.due-entry.began: return false
 				paid_time[item.actor] = true
 			if paid_time.size()!=plan.team.size(): return false
+			if request.get("approach",false): return entry.get("segment")=="approach" and entry.signers=={request.actor:request.term}
 			var scope: Dictionary = parts.D1.step(request.id,plan,request.index,point.at)
 			if scope.is_empty() or scope.appointments!=entry.signers or scope.until<request.due: return false
 			if request.has("route"): return true
@@ -571,12 +657,15 @@ func _preparation_charge(state: Dictionary, request: Dictionary) -> bool:
 func _expense_origin(state: Dictionary, ref: Dictionary, point: Dictionary) -> bool:
 	if ref.get("began",point.at+1)>point.at or not ref.has_all(["signers","items","step","attempt","action"]): return false
 	if ref.has("qualification_use") and not _expense_allocations(ref,point): return false
-	for item in ref.items.values():
+	for tag in ref.items:
+		var item: Dictionary = ref.items[tag]
+		if tag!=item.key: return false
 		var term = ref.signers.get(item.actor)
 		var key := JSON.stringify([JSON.stringify(["action",ref.action,item.actor]),term,item.revision])
 		var signed: Dictionary = state.history.get(key,{})
 		if signed.is_empty() or signed.at>ref.began or signed.until<ref.began: return false
-		if item.key!=JSON.stringify([ref.action,item.actor,term,item.unit]) or item.limit!=signed.limits.get(item.unit,9223372036854775807): return false
+		var cap = signed.limits.get(item.unit,9223372036854775807)
+		if item.key!=JSON.stringify([ref.action,item.actor,term,item.unit]) or item.limit!=min(cap,signed.get("interaction",{}).get("limits",{}).get(item.unit,cap)): return false
 		if item.amount<0 or item.amount>item.limit: return false
 	return true
 
@@ -585,7 +674,7 @@ func _expense_allocations(ref: Dictionary, point: Dictionary) -> bool:
 		return false
 	var method: Dictionary = ref.qualification_use.method
 	var lookup: Callable = take("G6.method_terms")
-	var terms: Dictionary = lookup.call(method.family,method.model,method.method)
+	var terms: Dictionary = preload("interaction_choice.gd").terms(lookup,method.family,ref.qualification_use.plan,ref.step) if method.family=="interaction" else lookup.call(method.family,method.model,method.method)
 	if terms.get("scope")!=method or ref.step<0 or ref.step>=terms.steps.size():
 		return false
 	var plan: Dictionary = ref.qualification_use.plan
@@ -594,13 +683,22 @@ func _expense_allocations(ref: Dictionary, point: Dictionary) -> bool:
 		var work: Dictionary = take("E3.paid_work",[point,ref.attempt,ref.action,ref.step])
 		if not _matches_paid_work(work,method,plan,old): return false
 	var resources := preload("consent.gd").resources_for(plan,terms.steps[ref.step])
+	if method.family=="interaction":
+		if not ref.has("physical"): return false
+		resources.append_array(ref.physical)
+	if method.family=="interaction" or ref.get("segment")=="approach":
+		for actor in plan.team:
+			var signature := JSON.stringify([JSON.stringify(["action",ref.action,actor]),ref.signers[actor],ref.signature_revisions[actor]])
+			var adoption: Dictionary = _evidence_own.D1.history.get(signature,{}).get("adoption",{})
+			if adoption.is_empty() or adoption.at>ref.began or adoption.seq>ref.began_seq: return false
 	if not ref.get("began_seq") is int or ref.began_seq>point.seq:
 		return false
 	var claims := {}
 	if not old.is_empty():
-		if method.family!="rescue" or old.get("patient")!=plan.get("patient") or old.get("method")!=plan.method:
+		if method.family not in ["rescue","interaction"] or old.get("patient")!=plan.get("patient") or old.get("method")!=plan.method:
 			return false
-		for actor in old.get("team",[]): claims[actor] = [plan.patient]
+		if method.family=="interaction" and old.get("handover")!=plan.team: return false
+		for actor in old.get("team",[]): claims[actor] = [plan.get("patient",old.get("subject",""))]
 	for actor in plan.team: claims[actor] = resources
 	if claims.size()!=ref.signers.size() or not ref.signers.has_all(claims.keys()):
 		return false
@@ -644,3 +742,84 @@ func letter_scope(document: String, actor: String, term_id: int, post: String) -
 func performed(cut: Dictionary) -> Dictionary:
 	if stage!="paused" or not queue.public_boundary() or take("E2.point")!=cut: return {"error":"unsettled_payments"}
 	return parts.D1.performed()
+
+# Historical decisions never request a live packet or renew an appointment.
+func _field_origin(signed: Dictionary,point: Dictionary) -> bool:
+	var selection: Dictionary = signed.interaction
+	var plan: Dictionary = selection.get("opening",signed.qualification_choice.plan)
+	if not selection.has_all(["basis","view","approach","sides","limits"]) or selection.sides!=plan.sides or selection.limits!=plan.get("limits",{}): return false
+	var source: Dictionary = selection.basis
+	if source.get("label")!=plan.label or source.get("model")!=plan.model or source.get("subject")!=plan.subject: return false
+	var query := {"actor":signed.actor,"term":signed.term,"at":signed.at,"material":source,"view":selection.view}
+	if not take("B3.action_proof",[point,query]): return false
+	var leg: Dictionary = selection.approach
+	if not leg.is_empty() and _route_at(leg.route,signed.at,point)!=leg.path: return false
+	if selection.has("invitation"):
+		var ref: Dictionary = selection.invitation
+		var invitation: Dictionary = take("B3.interaction_basis",[ref,signed.at,point])
+		if ref.actor!=signed.actor or ref.term!=signed.term or invitation.is_empty(): return false
+		var valid := false
+		for issuer in _evidence_own.D1.history.values():
+			if issuer.actor!=invitation.author or issuer.action!=signed.action or issuer.at>invitation.sent_at or issuer.until<signed.at: continue
+			if issuer.get("qualification_choice",{}).get("family")!="interaction": continue
+			var original: Dictionary = issuer.qualification_choice.plan
+			if original.actor!=issuer.actor or not preload("consent.gd").invitation_matches(original,plan): continue
+			if invitation.text==preload("interaction_choice.gd").text(signed.action,original,signed.actor):
+				valid = true
+				break
+		if not valid: return false
+	elif signed.qualification_choice.family=="interaction" and (signed.actor!=plan.actor or not signed.action.begins_with("E3.interact/") or JSON.parse_string(signed.action.trim_prefix("E3.interact/"))[0]!=signed.actor):
+		var key := JSON.stringify([JSON.stringify(["action",signed.action,signed.actor]),signed.term,signed.get("prior_issuer",-1)])
+		var issuer: Dictionary = _evidence_own.D1.history.get(key,{}).get("qualification_choice",{}).get("plan",{})
+		if issuer.get("actor")!=signed.actor or issuer.get("handover")!=plan.team or not preload("consent.gd").invitation_matches(issuer,plan): return false
+	if signed.has("activation"):
+		var terms := preload("interaction_choice.gd").terms(take("G6.method_terms"),"interaction",plan)
+		if not plan.has("then") or terms.is_empty(): return false
+		var found := false
+		for paid in _evidence_own.D1.attempts.values():
+			if not paid is Dictionary or paid.get("effect")!=signed.activation: continue
+			if paid.get("participation",{}).get("result")!="completed": continue
+			var ref: Dictionary = paid.scope
+			if ref.action==signed.action and ref.step==terms.steps.size()-1 and ref.qualification_use.plan==plan and ref.signature_revisions.get(signed.actor)==signed.revision and ref.signers.get(signed.actor)==signed.term: found = true
+		if not found: return false
+	if signed.has("search_start"):
+		if selection.search==null or signed.search_start.at<signed.at or signed.search_start.at>point.at or signed.search_start.seq>point.seq: return false
+		var items: Array = signed.get("previous",[]).duplicate()
+		if signed.has("bound"): items.append(signed.bound)
+		var previous: int = signed.search_start.at
+		var after: int = selection.start
+		for entry in items:
+			var request: Dictionary = entry.query
+			if request.get("after")!=after: return false
+			after = entry.view.revision
+			if request.actor!=signed.actor or request.term!=signed.term or request.use!="later" or request.arrived!=signed.search_start.at or request.get("arrival_seq")!=signed.search_start.seq: return false
+			if entry.at<previous or entry.at>signed.until or request.area!=selection.search or request.label!=plan.label: return false
+			if not take("B3.action_proof",[point,{"actor":signed.actor,"term":signed.term,"material":request,"view":entry.view,"at":entry.at}]): return false
+			previous = entry.view.until
+	elif signed.has("bound") or signed.has("previous"): return false
+	if not signed.has("adoption"): return true
+	var adopted: Dictionary = signed.adoption
+	if adopted.action!=signed.action or adopted.actor!=signed.actor or adopted.term!=signed.term or adopted.revision!=signed.revision: return false
+	if adopted.at<signed.at or adopted.at>signed.until or adopted.seq>point.seq: return false
+	var sources := [source]
+	if selection.has("invitation"): sources.append(selection.invitation)
+	if not leg.is_empty(): sources.append(leg.route)
+	if signed.has("walk"): sources.append(signed.walk.route)
+	return take("B3.action_proof",[point,{"actor":signed.actor,"term":signed.term,"sources":sources,"at":adopted.at,"packets":adopted.packets}])
+
+func _field_work(state: Dictionary,request: Dictionary) -> bool:
+	var rows: Dictionary = state.joint.records.get(request.field,{})
+	var plan: Dictionary = request.plan
+	var issuer: Dictionary = rows.get(plan.actor,{})
+	if issuer.get("plan")!=plan and issuer.has("retaining"): issuer = issuer.retaining
+	if not issuer.has("interaction"): return false
+	if request.child:
+		if issuer.interaction.get("opening")!=plan or issuer.interaction.during!=request.during: return false
+	elif issuer.plan!=plan: return false
+	for actor in request.signatures:
+		var signature: Array = request.signatures[actor]
+		var key := JSON.stringify([JSON.stringify(["action",request.field,actor]),signature[0],signature[1]])
+		var signed: Dictionary = state.history.get(key,{})
+		if not signed.has("adoption") or signed.interaction.get("opening",signed.qualification_choice.plan)!=plan: return false
+	return request.signatures.is_empty() or request.signatures.size()==plan.team.size() and request.signatures.has_all(plan.team)
+

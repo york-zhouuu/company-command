@@ -149,7 +149,7 @@ func resources(plan: Dictionary,rule: Dictionary,index: int) -> Array:
 	var need := [["vehicle",plan.item],["place",Fixed.identity(plan.item,rule.part)]]
 	for item in rule.mounted:
 		need.append(["device",item.id])
-		for resource in item.mode.resources: need.append([rule.operator,resource])
+		for resource in item.mode.resources: need.append({"key":[rule.operator,resource],"source":item.id,"use":item.purpose})
 	if plan.has("tractor"): need.append(["vehicle",plan.tractor])
 	for actor in plan.team:
 		for use in rule.get("resources",[])+["move"]: need.append([actor,use])

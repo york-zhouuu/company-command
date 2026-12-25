@@ -400,7 +400,7 @@ func request(s: Dictionary, op: String, args: Dictionary, token: String) -> Dict
 		if op=="claim_state" and _prior_claims.get(s.operation)!=args.get("claim"): return {"status":"obsolete"}
 		var status := Materials.check(book,s,packet,now)
 		if op == "basis":
-			return {"status":status.status}
+			return {"status":status.status,"through":book.revision} if status.status=="current" else {"status":status.status}
 		if s.role == "X3" and op == "context" and args.get("external",false) and not "external" in s.permissions:
 			return {"status":"forbidden"}
 		if status.status != "current" or op == "recheck":

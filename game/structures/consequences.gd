@@ -70,6 +70,9 @@ func publish(parts: Dictionary, graph: Dictionary, source: Callable, sampled: Di
 			changed[p.source] = true
 		var shape = Blueprint.fixture(p,graph,kit)
 		_delta(id,shape,p.source,sampled.has(id))
+	for id in parts:
+		var mount: Dictionary = parts[id].get("hinge",{})
+		if mount.has("host") and changed.has(mount.host): changed[parts[id].source] = true
 	for key in changed:
 		var blueprint = source.call("original",key,{}).member
 		if blueprint.sides.size()<2:
@@ -81,10 +84,10 @@ func publish(parts: Dictionary, graph: Dictionary, source: Callable, sampled: Di
 		for area in areas:
 			if not area.has_volume():
 				continue
-			var box: AABB = blueprint.frame*area
+			var box: AABB = parts.get(key,blueprint).frame*area
 			var id = JSON.stringify(["opening",key,var_to_bytes(area).hex_encode()])
 			used[id] = true
-			var link = {"key":id,"region":box,"sides":blueprint.sides,"open":true,"leaf":key,"unrestricted":true,
+			var link = {"axis":axis,"key":id,"local":area,"region":box,"sides":blueprint.sides,"open":true,"leaf":key,"unrestricted":true,
 				"width":area.size[2 if axis==0 else 0],"height":area.size[2 if axis==1 else 1],
 				"methods":specification.get("breach_methods",[]),"directions":specification.get("directions",[]),
 				"capacity":specification.get("capacity",2147483647)}
@@ -98,7 +101,14 @@ func publish(parts: Dictionary, graph: Dictionary, source: Callable, sampled: Di
 			var link: Dictionary = old.passage.duplicate(true)
 			if old.has("parent_source"):
 				link.open = false
-			elif parts.has(key) and (parts[key].pieces.is_empty() or parts[key].frame!=blueprint.frame):
-				link.open = true
-				link.operable = false
+			elif parts.has(key):
+				var part: Dictionary = parts[key]
+				var joint: Dictionary = part.get("hinge",{})
+				if joint.has("model") and not part.get("loose",false) and not part.get("moving",false):
+					var anchor: Dictionary = parts.get(joint.host,{})
+					link.operable = part.pieces.any(func(p):return p.box.intersects(joint.attachment)) and anchor.get("pieces",[]).any(func(p):return p.box.intersects(joint.mount))
+					link.open = joint.fraction>0 or part.pieces.is_empty()
+				elif part.get("loose",false) or part.get("moving",false) or part.pieces.is_empty():
+					link.operable = false
+					link.open = not part.pieces.any(func(p):return (part.frame*p.box).encloses(link.region))
 			_delta(id,Blueprint.aperture(link),key)

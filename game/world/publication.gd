@@ -22,7 +22,7 @@ func _reached(prediction: Dictionary) -> Dictionary:
 		if _conflicts.has(group): continue
 		var batch: Dictionary = _changes[group]
 		paths.merge(batch.paths)
-		var effective: Dictionary = Track.reached(batch.paths) if prediction.get("interruptions",{}).has(group) else batch.patch
+		var effective: Dictionary = preload("physical_cut.gd").earned(batch) if prediction.get("interruptions",{}).has(group) else batch.patch
 		for id in effective:
 			var state: Dictionary = _world.project_space(effective[id])
 			if state.has("placement") and effective[id].get("service",{}).has("epoch"):
@@ -63,23 +63,23 @@ func _cohere() -> String:
 	if _world.flight!=null:
 		var response: String = _world.flight.materialize(_changes,_joint)
 		if response!="": return response
-	if not _joint.has("draft"):
-		return ""
-	_physical = _joint.draft
-	var issue = _prepare(_physical)
-	if not issue.is_empty():
-		return issue
-	if _conflicts.has(_physical) or not _changes.has(_physical):
-		return "conflicting_physical_authority"
-	_changes[_physical].spatial = {_physical.key:_joint.proof}
-	for group in _joint.interruptions:
+	if _joint.has("draft"):
+		_physical = _joint.draft
+		var issue = _prepare(_physical)
+		if not issue.is_empty(): return issue
+		if _conflicts.has(_physical) or not _changes.has(_physical): return "conflicting_physical_authority"
+		_changes[_physical].spatial = {_physical.key:_joint.proof}
+	for group in _joint.get("interruptions",{}):
 		# Keep the portion already travelled. A reservation redemption and
 		# the final host transition require a successful landing.
 		var batch: Dictionary = _changes[group]
-		var reached := Track.reached(batch.paths)
+		var reached := preload("physical_cut.gd").earned(batch)
 		batch.patch = reached
 		batch.entries.clear()
-		batch.pulses.clear()
+		if _joint.get("cancellations",{}).has(group):
+			# Retain real prior effort and contact even if the requested control failed.
+			batch.pulses = batch.pulses.filter(func(p):return preload("physical_cut.gd").retained_signal(_joint.cancellations[group],p,_world.now))
+		else: batch.pulses.clear()
 		# No acceptance or contextual report for an unachieved transfer.
 		batch.mail.clear()
 		batch.ack.clear()
@@ -143,7 +143,7 @@ func _prepare_part(group, part, staged: Dictionary) -> String:
 			if packet.action.has("heating") and (role!="H5" or _world.fields==null or not _world.fields.owns(part)):
 				return "invalid_heating_issuer"
 			if packet.action.has("projectile") and (role!="H5" or not _world.partitioned(part.port)): return "invalid_material_issuer"
-			if not _world.collective.accepts(packet.action):
+			if not _world.collective.accepts(packet,role,part.key,part.subject,_world.cursor()):
 				return "invalid_contact"
 			if _log.version(packet.target,"structure")>part.point.seq:
 				return "stale_contact"
@@ -261,6 +261,10 @@ func _prepare_part(group, part, staged: Dictionary) -> String:
 		var pulse: Dictionary = part.pulses[i].duplicate(true)
 		if pulse.id.is_empty() or (pulse.has("recipient") and not _owned(group, part, pulse.recipient)):
 			return "invalid_stimulus"
+		if pulse.has("touch"):
+			var touch: Dictionary = part.record.get("touches",{}).get(pulse.get("recipient"),{})
+			if role!="E3" or pulse.kind!="body" or touch.is_empty() or touch!=pulse.touch or touch.actor!=pulse.recipient or touch.get("at")!=part.point.at or touch.get("seq")!=part.point.seq or not touch.relative is Vector3:
+				return "unconfirmed_contact"
 		if pulse.has("collision") and (role!="H5" or not _world.partitioned(part.port) or not part.record.has("meetings")): return "unmeasured_collision"
 		var passage: bool = group in _flights and part==group and part.record.has("passage")
 		if (pulse.has("motion") or pulse.has("flow")) and not passage: return "unmeasured_signal"
@@ -451,6 +455,9 @@ func settle(groups: Array) -> Dictionary:
 	while not _changes.is_empty():
 		_partition_links()
 		var candidates := _changes.size()
+		if _world.collective!=null:
+			var physical_basis: Dictionary = _world.collective.compose(_world.cursor(),_changes,_conflicts)
+			if physical_basis.has("error"): break
 		_review()
 		if _changes.size() == candidates:
 			_acquisitions()
@@ -471,6 +478,7 @@ func settle(groups: Array) -> Dictionary:
 				if _changes.has(group): _answers[group] = {"status":"unsettled","deferred":true}
 			return _answers
 		_defer_cut(domain_error,prior_conflicts)
+	var before_publication: int = _log.head
 	var entry := {"at": _world.now, "patch": {}, "paths": {}, "effects": {}, "mail": [], "ack": [], "pulses": []}
 	var edges := {}
 	for group in _changes:
@@ -531,6 +539,11 @@ func settle(groups: Array) -> Dictionary:
 				consequence.stopped = _joint.interruptions[source]
 			entry.effects[key].physical = consequence
 			_answers[source].physical = consequence.duplicate(true)
+	for group in _joint.get("cancellations",{}):
+		if not _answers.has(group) or _answers[group].status!="applied" or _answers[group].has("physical"): continue
+		var stopped := {"stopped":_joint.cancellations[group],"remaining":[]}
+		_answers[group].physical = stopped
+		entry.effects[group.key].physical = stopped
 	if not entry.effects.is_empty():
 		Releases.seal(entry,_log.entities)
 		var issue: String = _world.relations.apply(_log.entities, entry.patch, edges)
@@ -562,6 +575,8 @@ func settle(groups: Array) -> Dictionary:
 	if _physical!=null:
 		_world.collective.accept(_answers[_physical])
 		_answers.erase(_physical)
+	if _world.collective!=null and not entry.effects.is_empty() and _log.head>before_publication:
+		_world.collective.changed(entry.patch)
 	for group in equal:
 		var reply: Dictionary = _answers[equal[group]].duplicate()
 		if reply.status == "applied":
