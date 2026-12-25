@@ -2,6 +2,8 @@
 
 ## 现场操作接入
 
+[正式裁决规格](../../openspec/specs/action-resource-arbitration/spec.md) · [正式执行规格](../../openspec/specs/continuous-action-execution/spec.md) · [现场行动交接](../../openspec/specs/continuous-action-execution/现场行动交接.md)
+
 [产品取舍与分工](../../模块概要设计/跨模块交接.md#现场交互与行动裁决) · [D2 入口](reservation_entry.gd) · [E3 入口](entry.gd) · [个人许可](consent.gd) · [操作过程](interaction.gd)
 
 角色决定要做什么、愿意承担哪一步、能否换手以及何时放弃。引擎核原选择、现实可行性和实际完成的部分。选择、获准、实做和本人知道结果各有依据。X3 只交模型结果，不能替人签署或锁定物品。

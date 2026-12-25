@@ -181,4 +181,4 @@ G1 必须能在正式主入口完成本机设置、菜单、准备进度、暂�
 | [暂停行为](../../../战略模拟引擎-六个核心问题与设计决策.md#暂停时玩家可以做什么)、[任职与任务](../../specs/duty-evidence/组织与任务交接.md)、[B4 视图](../../../game/visibility/README.md#下游实际调用) | GI02、GI05，任期与 O1–6。B4 在途部分只按实际已交能力使用 |
 | [运行协议](../../../game/runtime/README.md)、[X1 取样](../../specs/simulation-clock/接入记录.md)、[第四版](../../specs/unit-continuity/第四版接入.md)、[S1–9 原件及发布](../archive/2026-12-24-define-campaign-saves-and-branches/detailed-design.md) | GI03、GS01–02、GS05。旧档和候选实际条件以有效主规格、原方最新入口为准 |
 | [J01b、J02b](../define-model-inference-scheduling/detailed-design.md)、[H1d 产品入口](../../../game/inference/README.md#协同组合)、[G6 原内容](../../../game/resources/README.md)、[后续开发分工](../../../模块概要设计/任职交接后续开发顺序.md) | GI04、GS03–05。须核对 X3/3 提供 v1 状态及同版发布清单。若目标分支尚缺该项，等待原方供给 |
-| [D2/E3 I14–16](../complete-action-arbitration-and-execution/detailed-design.md) 与[双向约定](../../../模块概要设计/跨模块交接.md#现场交互与行动裁决) | 在途并行边界。实施前按实际合入版本核对。受理、占用和现场后果归原方，不向公用装配、场景和存档再增加交互规则 |
+| [D2/E3 I14–16](../archive/2026-12-25-complete-action-arbitration-and-execution/detailed-design.md) 与[双向约定](../../../模块概要设计/跨模块交接.md#现场交互与行动裁决) | 在途并行边界。实施前按实际合入版本核对。受理、占用和现场后果归原方，不向公用装配、场景和存档再增加交互规则 |
