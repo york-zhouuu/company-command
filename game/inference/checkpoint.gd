@@ -1,12 +1,13 @@
 extends RefCounted
-## X3/2. A checkpoint carries causal progress, never a process, callback,
+## X3/3. A checkpoint carries causal progress, never a process, callback,
 ## live equipment credential, model cache or wall-clock timestamp.
 const Work = preload("work.gd")
 const Timeline = preload("timeline.gd")
 const Capacity = preload("capacity.gd")
 const Continuity = preload("continuity.gd")
 const Protocol = preload("protocol.gd")
-const FORMAT := "X3/2"
+const Routes = preload("routes.gd")
+const FORMAT := "X3/3"
 var _entry: WeakRef
 var _frozen := {}
 var _proof := {}
@@ -32,7 +33,23 @@ static func upgrade(own: Dictionary, receipt: Dictionary, _signed: bool) -> Dict
 	if summary(state)!=receipt: return {}
 	for job in state.get("jobs",{}).values():
 		if not Continuity.from_v1(job): return {}
-	state.format = FORMAT
+	state.format = "X3/2"
+	return {"fragments":own,"proof":summary(state)}
+
+static func upgrade_dual(own: Dictionary, receipt: Dictionary, _signed: bool) -> Dictionary:
+	if own.size()!=1 or not own.get("X3") is Dictionary: return {}
+	var state: Dictionary=own.X3
+	if state.get("format")!="X3/2" or not state.has_all(["point","battle","branch"]): return {}
+	if state.has("origin"):
+		if state!={"format":"X3/2","origin":"no_prior_inference","point":state.point,"battle":state.battle,"branch":state.branch}: return {}
+	else:
+		if not state.get("jobs") is Dictionary or not state.get("records") is Array: return {}
+		for job in state.jobs.values():
+			if not job is Dictionary or not job.has_all(["owner","key","ref","attempt","state","received","q","kind"]): return {}
+			if not job.q is Dictionary or not job.q.has_all(["turn","generation"]): return {}
+	if summary(state)!=receipt: return {}
+	if not state.has("origin") and not Routes.from_single(state): return {}
+	state.format=FORMAT
 	return {"fragments":own,"proof":summary(state)}
 
 static func _account(job: Dictionary, offered: Dictionary, claims: Dictionary) -> bool:
@@ -65,7 +82,7 @@ static func summary(state: Dictionary) -> Dictionary:
 			"generation":job.q.generation,"turn":job.q.turn,"received":job.received,"confirmed":job.get("confirmed_at",-1)}
 		if job.has("purpose"): record.purpose = job.purpose
 		if job.has("delivery"): record.delivery = job.delivery
-		if state.format==FORMAT:
+		if state.format!="X3/1":
 			for field in ["handoff","prior_delivery","answer_digest","legacy_confirmed","legacy_ended","legacy_gap"]:
 				if job.has(field): record[field] = job[field]
 		rows[job.key] = record
@@ -134,11 +151,13 @@ static func _batch(batch: Dictionary, jobs: Dictionary) -> Dictionary:
 	var saved := batch.duplicate(true)
 	saved.erase("start")
 	saved.erase("written")
+	saved.generation=""
 	if saved.has("event"):
 		var event: Dictionary = saved.event
 		event.shortfall = event.get("memory",{}).has("shortfall")
 		event.erase("arrival")
 		event.erase("memory")
+		for k in ["generation","lease","order","preparation","ended","cpu_used"]: event.erase(k)
 	for i in saved.keys_order.size():
 		var result: Dictionary = saved.event.rows[i] if saved.has("event") else {}
 		_restrict(jobs[saved.keys_order[i]],saved.rows[i],result)
@@ -165,13 +184,26 @@ func capture() -> Dictionary:
 	var point: Dictionary = entry.queue.stamp()
 	if not timing._due.is_empty() or not timing._ending.is_empty() or point.get("at")!=work.now: return {"error":"unsettled_inference"}
 	var jobs: Dictionary = work.jobs.duplicate(true)
-	for job in jobs.values(): Continuity.capture_job(job)
+	for job in jobs.values():
+		job.erase("prepared_attempt")
+		Continuity.capture_job(job)
+	var active := {}
+	for path in entry._batches:
+		var batch: Dictionary=entry._batches[path]
+		if batch.sent: active[path]=_batch(batch,jobs)
+	var interrupted: Dictionary=timing._interrupted.duplicate(true)
+	var devices: Dictionary=timing._devices.duplicate(true)
+	for device in devices.values(): device.source=""
+	for batch in active.values(): batch.generation=""
+	for batch in interrupted.values(): batch.generation=""
 	var holds: Dictionary = timing._holds.duplicate(true)
 	for row in holds.values():
 		_restrict(jobs[row.key],row,row.result)
 		row.remaining = maxi(0,row.eligible-point.at)
 	var pending := []
 	for batch in timing._pending: pending.append(_batch(batch,jobs))
+	var late: Dictionary=timing._late.duplicate(true)
+	for batch in late.values(): batch.generation=""
 	var tickets: Dictionary = timing._outstanding.duplicate(true)
 	for edge in tickets.values():
 		edge.generation = edge.ticket.generation
@@ -180,10 +212,10 @@ func capture() -> Dictionary:
 		"bundle":{"id":entry._bundle.id,"version":entry.release_id()},"protocol":entry._bundle.protocol,
 		"jobs":jobs,"order":work.sequence,"latest":work._latest.duplicate(),"current":work.current.duplicate(),
 		"tickets":tickets,"past":timing._past.duplicate(true),"holds":holds,
-		"active":_batch(entry.active_batch(),jobs),"pending":pending,"late":timing._late.duplicate(true),
-		"interrupted":timing._interrupted.duplicate(true),"capacity":timing._capacity.capture(),
-		"faults":timing.faults.duplicate(true),"fault_run":timing._fault_run if timing._fault_run!="" else entry.run,"fault":timing._fault,"effective":timing._effective_fault,"reported":timing._fault_reported,
-		"pressure":timing._pressure,"records":timing.records.duplicate(true),"receipt":timing._receipt.duplicate()}
+		"active":active,"pending":pending,"late":late,
+		"interrupted":interrupted,"capacity":timing._capacity.capture(),
+		"faults":timing.faults.duplicate(true),"devices":devices,
+		"records":timing.records.duplicate(true),"receipt":timing._receipt.duplicate()}
 
 func restore(state: Dictionary) -> bool:
 	var entry = _entry.get_ref()
@@ -192,11 +224,14 @@ func restore(state: Dictionary) -> bool:
 	entry._work.now = state.point.at
 	if state.has("origin"):
 		return state=={"format":FORMAT,"origin":"no_prior_inference","battle":entry.battle,"branch":entry.source_branch,"point":entry.queue.stamp()}
-	if state.get("protocol")!=1 or not state.get("bundle") is Dictionary or not state.bundle.has_all(["id","version"]): return false
+	if not Routes.version(state): return false
 	for key in ["jobs","latest","current","tickets","past","holds","active","late","interrupted","capacity","receipt"]:
 		if not state.get(key) is Dictionary: return false
 	if not state.get("pending") is Array or not state.get("records") is Array or not state.get("faults") is Array: return false
-	if not state.has_all(["order","fault","fault_run","effective","reported","pressure"]): return false
+	if not state.has("order") or not state.get("devices") is Dictionary: return false
+	if state.active.size()>2: return false
+	for path in state.active:
+		if path not in ["gpu","ane"] or state.active[path].get("lane")!=path: return false
 	return state.capacity.has_all(["side","actor","recent","last","turn"])
 
 func proof(state: Dictionary) -> Dictionary:
@@ -221,6 +256,10 @@ func _tickets(state: Dictionary, cut: Dictionary) -> bool:
 		var edge := Capacity.deadline(job)
 		if edge.at<=cut.at or not job.has("end") or expected.has(job.end): return false
 		expected[job.end] = ["expiry",job.key,edge.at]
+		if job.has("terminal"):
+			var cause: Dictionary=job.terminal
+			if job.state!="queued" or cause.attempt!=job.attempt or cause.segment!=job.segment or cause.at<cut.at or cause.reason=="" or expected.has(cause.ticket): return false
+			expected[cause.ticket]=["terminal",job.key,cause.at]
 	for row in state.get("holds",{}).values():
 		if not row.get("result") is Dictionary or not row.get("index") is int or row.index<0 or row.index>=row.width: return false
 		if row.result.get("row")!=row.index or row.eligible<=cut.at or row.remaining!=row.eligible-cut.at: return false
@@ -233,17 +272,22 @@ func _tickets(state: Dictionary, cut: Dictionary) -> bool:
 		if row.id!=JSON.stringify([row.result.attempt,int(row.result.segment),row.index]): return false
 	var triggers := {}
 	var timeouts := {}
-	var fault_count := 0
+	for key in state.get("devices",{}):
+		var device: Dictionary=state.devices[key]
+		if device.lane not in ["gpu","ane"] or key!=JSON.stringify([device.run,device.lane]) or device.reason=="": return false
+		if device.effective or device.ticket=="": continue
+		if expected.has(device.ticket): return false
+		expected[device.ticket]=["fault",device.reason]
 	for id in outstanding:
 		var edge: Dictionary = outstanding[id]
 		var actual: Dictionary = pending.get(id,{})
 		if claims.has(id) or actual.get("generation")!=edge.generation or actual.due!=edge.at or actual.start>cut.at or actual.continuous: return false
 		if actual.data!={"kind":edge.kind}: return false
-		var triggered: bool = edge.kind in ["returned","consumed"]
+		var triggered: bool = edge.kind in ["returned","consumed","terminal"]
 		if actual.condition!=(edge.kind if triggered else "") or actual.get("trigger","")!=(id if triggered else ""): return false
 		match edge.kind:
-			"expiry":
-				if expected.get(id)!=["expiry",edge.subject,edge.at]: return false
+			"expiry","terminal":
+				if expected.get(id)!=[edge.kind,edge.subject,edge.at]: return false
 				expected.erase(id)
 			"returned","consumed":
 				var row: Dictionary = state.holds.get(edge.subject,{})
@@ -255,18 +299,58 @@ func _tickets(state: Dictionary, cut: Dictionary) -> bool:
 				if timeouts.has(edge.subject): return false
 				timeouts[edge.subject] = {"id":id,"at":edge.at}
 			"fault":
-				if edge.subject!=state.fault or state.effective!="": return false
-				fault_count += 1
+				if expected.get(id)!=["fault",edge.subject]: return false
+				expected.erase(id)
 			_: return false
 		claims[id] = {"generation":edge.generation,"at":edge.at,"payload":actual.data}
 	for row in state.get("holds",{}).values():
 		if not triggers.has(JSON.stringify([row.id,"returned"])) or row.consumed!=triggers.has(JSON.stringify([row.id,"consumed"])): return false
-	for batch in state.get("pending",[])+[state.get("active",{}),state.get("interrupted",{})]+state.get("late",{}).values():
+	for batch in state.get("pending",[])+state.get("active",{}).values()+state.get("interrupted",{}).values()+state.get("late",{}).values():
 		if batch.is_empty() or not batch.get("sent",false): continue
 		if timeouts.get(batch.id)!={"id":batch.timeout,"at":batch.limit}: return false
 		timeouts.erase(batch.id)
-	if fault_count!=int(state.get("reported",false) and state.get("effective","")==""): return false
 	return timeouts.is_empty() and expected.is_empty() and entry.queue.matches_work("X3",claims)
+
+static func _positions(state: Dictionary, cut: Dictionary) -> bool:
+	if state.has("origin"): return true
+	var paid := {}
+	for i in state.records.size():
+		var record: Dictionary=state.records[i]
+		if not record.has("arrived"): continue
+		if not record.has_all(["attempt","segment","row","eligible","at","batch"]) or record.at>cut.at or record.eligible>record.at: return false
+		var key := JSON.stringify([record.attempt,int(record.segment),int(record.row)])
+		if paid.has(key): return false
+		paid[key]=i
+	if paid!=state.receipt: return false
+	for batch in state.pending+state.active.values():
+		if not batch.get("rows") is Array: return false
+		for row in batch.rows:
+			if not row is Dictionary or not row.has_all(["attempt","segment","row"]): return false
+			var id := JSON.stringify([row.attempt,int(row.segment),int(row.row)])
+			if paid.has(id) or state.holds.has(id): return false
+			paid[id]=-1
+	var late := {}
+	for id in state.holds:
+		var row: Dictionary=state.holds[id]
+		if row.id!=id or paid.has(id): return false
+		var limit: int=row.sent+15000000
+		if row.late!=(row.eligible>limit): return false
+		if not row.late: continue
+		if limit<=cut.at:
+			if state.late.has(row.batch): return false
+			var job: Dictionary=state.jobs[row.key]
+			if job.state not in Work.FINAL and job.get("failure")!="device_timeout": return false
+			continue
+		var batch: Dictionary=state.late.get(row.batch,{})
+		if batch.get("id")!=row.batch or batch.get("arrived")!=true or batch.get("sent")!=true or batch.get("limit")!=limit: return false
+		if batch.run!=row.run or batch.branch!=row.branch or batch.lane!=row.lane or batch.keys_order.size()!=row.width or batch.keys_order[row.index]!=row.key: return false
+		var positions: Dictionary=late.get_or_add(batch.id,{})
+		if positions.has(row.index): return false
+		positions[row.index]=row.key
+	if late.size()!=state.late.size(): return false
+	for id in late:
+		if late[id].size()!=state.late[id].keys_order.size(): return false
+	return true
 
 func _corresponds(state: Dictionary, inputs: Dictionary, cut: Dictionary) -> bool:
 	var offered: Dictionary = inputs.B1.device.duplicate(true)
@@ -274,7 +358,13 @@ func _corresponds(state: Dictionary, inputs: Dictionary, cut: Dictionary) -> boo
 	var used: Dictionary = inputs.B3.processing.inputs.duplicate(true)
 	var log := {}
 	var origins := {}
+	var sent := {}
 	for event in state.get("records",[]):
+		if event.get("sent",-1)>=0:
+			if event.get("lane") not in ["gpu","ane"] or event.get("release")!=state.bundle.version: return false
+			var actual := [event.lane,event.model]
+			if sent.get(event.attempt,actual)!=actual: return false
+			sent[event.attempt]=actual
 		if event.input_status=="pending_evidence": continue
 		if origins.get(event.attempt,[event.run,event.branch])!=[event.run,event.branch]: return false
 		origins[event.attempt] = [event.run,event.branch]
@@ -285,9 +375,10 @@ func _corresponds(state: Dictionary, inputs: Dictionary, cut: Dictionary) -> boo
 	var active := {}
 	var rows := {}
 	var inbound: Array = state.get("pending",[])
-	for position in range(inbound.size()+1):
+	var batches: Array=inbound+state.get("active",{}).values()
+	for position in batches.size():
 		var arrived := position<inbound.size()
-		var batch: Dictionary = inbound[position] if arrived else state.get("active",{})
+		var batch: Dictionary = batches[position]
 		if not arrived and batch.is_empty(): continue
 		if batch.get("sent")!=true or arrived!=batch.has("event") or not batch.get("at") is int: return false
 		if not batch.get("rows") is Array or batch.rows.is_empty() or not batch.has_all(["keys_order","model","charges","run","branch"]): return false
@@ -304,7 +395,7 @@ func _corresponds(state: Dictionary, inputs: Dictionary, cut: Dictionary) -> boo
 			if job.is_empty() or rows.has(key) or job.get("attempt")!=batch.rows[i].attempt or job.segment!=batch.rows[i].segment or batch.rows[i].row!=i: return false
 			if job.state!="inflight" and job.state not in Work.FINAL: return false
 			if job.get("dispatched")!=batch.at or batch.at<job.entered: return false
-			if job.kind!=batch.model or (arrived and not batch.event.rows[i] is Dictionary): return false
+			if not Routes.valid(state,job,batch) or job.kind!=batch.model or (arrived and not batch.event.rows[i] is Dictionary): return false
 			var charge: Dictionary = batch.charges[i]
 			if charge.get("side")!=job.grant.side or charge.get("bytes")!=job.bytes or charge.get("continued")!=(job.segment>0): return false
 			if not charge.has("actor") or charge.get("queued_at")!=job.get("queued_at",job.entered): return false
@@ -324,14 +415,28 @@ func _corresponds(state: Dictionary, inputs: Dictionary, cut: Dictionary) -> boo
 		if held.state!="inflight" and held.state not in Work.FINAL:
 			if not row.late or held.state!="ready" or held.get("failure")!="device_timeout": return false
 		if held.has("input") and (held.input.run!=row.run or held.input.branch!=row.branch): return false
-		if not _allowed(held,row,row.result): return false
+		if not Routes.valid(state,held,row) or not _allowed(held,row,row.result): return false
 		if not Continuity.payable(held,row.result,log.get(held.attempt,{}),row.late): return false
 		rows[row.key] = true
+	for id in state.get("interrupted",{}):
+		var interrupted: Dictionary=state.interrupted[id]
+		var loss: Dictionary=state.devices.get(interrupted.get("loss"),{})
+		if interrupted.get("id")!=id or loss.get("effective",true) or loss.run!=interrupted.run or loss.lane not in [interrupted.lane,"gpu"]: return false
+		for key in interrupted.keys_order:
+			if rows.has(key) or not state.jobs.has(key): return false
+			var job: Dictionary=state.jobs[key]
+			if interrupted.sent:
+				if job.state!="inflight" and job.state not in Work.FINAL: return false
+				if job.get("route")!=interrupted.lane or job.get("dispatched")!=interrupted.limit-15000000: return false
+				rows[key]=true
 	for key in state.get("jobs",{}):
 		var job: Dictionary = state.jobs[key]
+		if not Routes.valid(state,job) or job.get("expiries",0)<0 or job.get("expiries",0)>2: return false
+		if job.has("terminal") and job.state!="queued": return false
 		if job.key!=key or job.attempt=="" or job.order>state.order: return false
 		if not job.has("purpose") and not Continuity.valid_input(job,rows.has(key)): return false
 		for attempt in job.get("registered",{}):
+			if sent.has(attempt) and sent[attempt]!=[job.get("route"),job.kind]: return false
 			var allowed: Dictionary = job.registered[attempt]
 			if allowed.get("attempt")!=attempt or allowed.get("package")!=job.q.package or allowed.get("generation")!=job.q.generation: return false
 			if not job.has("purpose"):
@@ -353,7 +458,7 @@ func _corresponds(state: Dictionary, inputs: Dictionary, cut: Dictionary) -> boo
 			if job.until!=job.scope.until or not _entry.get_ref().take("B3.decision_basis",[cut,witness,job.scope,job.grant.until]): return false
 		if job.state in Work.FINAL: continue
 		if job.state not in ["inflight","queued","ready"] or active.has(job.thread): return false
-		if job.state=="inflight" and not rows.has(key) and key not in state.interrupted.get("keys_order",[]): return false
+		if job.state=="inflight" and not rows.has(key): return false
 		active[job.thread] = key
 		if not job.has("purpose") and state.latest.get(job.thread)!=key: return false
 	for row in offered.values():
@@ -365,6 +470,7 @@ func reconcile(inputs: Dictionary, cut: Dictionary) -> String:
 	_proof = {}
 	if state.get("point")!={"seq":cut.seq,"at":cut.at}: return "wrong_inference_point"
 	if not _tickets(state,cut): return "inference_ticket_mismatch"
+	if not _positions(state,cut): return "inference_row_mismatch"
 	if not _corresponds(state,inputs,cut): return "inference_owner_mismatch"
 	return ""
 
@@ -397,13 +503,8 @@ func _rebind(entry, data: Dictionary) -> void:
 	timing._interrupted = data.interrupted
 	timing._capacity.restore(data.capacity)
 	timing.faults = data.faults
-	# Physical admission belongs to the newly prepared instance. Only an
-	# unresolved old boundary is still owed by the restored simulation.
-	if data.effective=="":
-		timing._fault = data.fault
-		if data.fault!="": timing._fault_run = data.fault_run
-		timing._fault_reported = data.reported
-		timing._pressure = data.pressure
+	# Old faults may settle their own rows only. No old process is armed.
+	timing._devices=data.devices
 	for id in data.tickets:
 		var edge: Dictionary = data.tickets[id]
 		edge.ticket = {"run":entry.run,"owner":"X3","generation":edge.generation,"id":id}
@@ -411,26 +512,33 @@ func _rebind(entry, data: Dictionary) -> void:
 	for batch in timing._pending:
 		batch.event.arrival = 0
 		batch.event.memory = {"shortfall":true} if batch.event.shortfall else {}
-	var interrupted: Dictionary = data.active
-	if not interrupted.is_empty() and timing._fault!="":
-		# A known failure on a paused device closes its original rows at the
-		# pending fault boundary. Never replace those rows with another try.
-		timing._interrupted = interrupted
-		interrupted = {}
-	if not interrupted.is_empty():
-		timing._cancel(interrupted.timeout)
-		for key in interrupted.keys_order:
-			timing._failure(work.jobs[key],"instance_replaced",true,work.now,false,interrupted)
+	var running := {}
+	var frozen := {}
+	for batch in data.interrupted.values():
+		for key in batch.keys_order: frozen[key]=true
+	for batch in data.active.values():
+		var loss := JSON.stringify([batch.run,batch.lane])
+		var required := JSON.stringify([batch.run,"gpu"])
+		if data.devices.has(required): loss=required
+		if data.devices.has(loss) and not data.devices[loss].effective:
+			batch.loss=loss
+			batch.erase("rows")
+			timing._interrupted[batch.id]=batch
+			for key in batch.keys_order: frozen[key]=true
+			continue
+		timing._cancel(batch.timeout)
+		for key in batch.keys_order:
+			running[key]=true
+			timing._failure(work.jobs[key],"instance_replaced",true,work.now,false,batch)
 	for key in data.current.values():
 		var job: Dictionary = work.jobs[key]
 		var q: Dictionary = job.q
-		var was_running: bool = key in interrupted.get("keys_order",[])
-		var unsent: bool = job.state=="queued" and job.has("input") and key not in data.interrupted.get("keys_order",[])
+		var was_running: bool = running.has(key)
+		var unsent: bool = job.state=="queued" and job.has("input") and not frozen.has(key) and not job.has("terminal")
 		if unsent: timing._failure(job,"instance_replaced",false,work.now)
 		if job.has("purpose"): work._optional[q.operation] = key
 		if job.get("purpose")=="process":
-			entry.take("B1.finish_processing",[q.operation,job.cursor,job.identity])
-			job.revoked = true
+			job.close_prior=true
 		if job.get("purpose")=="organize":
 			var renewed: Dictionary = work.materials.memory(job,"claim_state",{"prior_run":job.claim_run,"at":job.claimed_at})
 			if renewed.get("status")=="claimed":
@@ -439,20 +547,18 @@ func _rebind(entry, data: Dictionary) -> void:
 				job.claim = renewed.claim
 				job.scope.claim = renewed.claim
 			else:
-				var closed: Dictionary = entry.take("B3.finish_processing",[{"actor":q.actor,"operation":q.operation,"claim":job.claim,
-					"package":q.package,"reason":"expired","prior_run":job.claim_run}])
-				job.conclusion = closed.get("status","")
-				job.revoked = true
+				job.close_prior=true
 		job.branch = entry.branch
 		job.run = entry.run
 		job.noticed = false
-		if job.get("revoked",false) or not job.keep or work._context(job,"resume").is_empty():
-			work.close_job(job,"lost")
+		if job.get("close_prior",false) or not job.keep or work._context(job,"resume").is_empty():
+			job.lost_on_resume=true
+			if not job.has("terminal"): timing.terminal(job,"lost")
 			continue
+		if job.has("terminal") or frozen.has(key): continue
 		if was_running or unsent:
 			work.restart_attempt(job)
 		elif job.state=="inflight":
-			# The saved row still owes effective time. Only a later demand
-			# for another segment can require rebuilding a private cache.
-			job.rebuild = true
-
+			job.rebuild=true
+		if job.state=="queued" and job.get("route")=="ane" and not entry._host.auxiliary() and not entry._host.awaiting_auxiliary():
+			timing.terminal(job,"original_route_unavailable")

@@ -129,6 +129,17 @@ func used(job: Dictionary) -> bool:
 func verify(guard: Dictionary, args: Dictionary) -> bool:
 	return not _output.is_empty() and _output.guard==guard and _output.result==args
 
+# Only at the results barrier, for an unrecoverable old claim. No new grant.
+func finish_prior(job: Dictionary) -> void:
+	var entry=_entry.get_ref()
+	var q: Dictionary=job.q
+	if job.purpose=="process":
+		entry.take("B1.finish_processing",[q.operation,job.cursor,job.identity])
+		return
+	var closed: Dictionary=entry.take("B3.finish_processing",[{"actor":q.actor,"operation":q.operation,
+		"claim":job.claim,"package":q.package,"reason":"expired","prior_run":job.claim_run}])
+	job.conclusion=closed.get("status","")
+
 func finish(job: Dictionary, result: Dictionary) -> bool:
 	var parsed = result.get("parsed")
 	var valid := result.get("status")=="complete" and parsed is Dictionary and parsed.size()==1 and job.get("full",false)==true
